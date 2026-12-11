@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.PedestrianAndTrafficTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T15:01:47.488Z" hostname="ASUS-TUF-AMIT" time="0.11">
+<testsuite name="com.traffic.escape.compat.PedestrianAndTrafficTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:55:38.190Z" hostname="ASUS-TUF-AMIT" time="0.137">
   <properties/>
-  <testcase name="ambient cars remain inside the road loop with safe spacing and pause for exit()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.013"/>
-  <testcase name="pedestrian routes remain on footpaths away from roads decorations and controls()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.08"/>
-  <testcase name="walkers reverse deterministically cycle characters and respect pause()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.012"/>
+  <testcase name="ambient cars remain inside the road loop with safe spacing and pause for exit()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.014"/>
+  <testcase name="pedestrian routes remain on footpaths away from roads decorations and controls()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.108"/>
+  <testcase name="walkers reverse deterministically cycle characters and respect pause()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.01"/>
   <testcase name="looping pedestrians turn with their connected footpath()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
-  <testcase name="pedestrian assets and animation support every manifest direction()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.0"/>
+  <testcase name="pedestrian assets and animation support every manifest direction()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

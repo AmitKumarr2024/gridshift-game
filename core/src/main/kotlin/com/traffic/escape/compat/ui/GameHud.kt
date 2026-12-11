@@ -40,9 +40,6 @@ class GameHud(
         drawHudButton(controls.hint, "HINT", "ui/buttons/hint-button.png", true)
         val restartBounds = UiBounds(screen.restartLeft, screen.restartBottom, screen.restartWidth, screen.restartHeight)
         drawHudButton(restartBounds, "RESTART", "ui/buttons/restart-button.png", true)
-        drawCircleControl(controls.zoomOut, "-")
-        drawCircleControl(controls.zoomIn, "+")
-        drawResetControl(controls.resetZoom)
         if (hint != null) {
             val hintBounds = UiBounds(screen.screenWidth * 0.18f, screen.screenHeight * 0.2f, screen.screenWidth * 0.64f, 36f)
             drawHudPanel(hintBounds)
@@ -159,36 +156,6 @@ class GameHud(
             UiBounds(bounds.left + 2f, bounds.bottom + 2f, bounds.width - 4f, bounds.height - 4f),
             max(1f, radius - 2f),
             PANEL_COLOR
-        )
-    }
-
-    private fun drawCircleControl(bounds: UiBounds, label: String) {
-        val radius = min(bounds.width, bounds.height) / 2f
-        shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.color = BUTTON_SHADOW
-        shapes.circle(bounds.left + radius, bounds.bottom + radius - 2f, radius)
-        shapes.color = BUTTON_BORDER
-        shapes.circle(bounds.left + radius, bounds.bottom + radius, radius)
-        shapes.color = BUTTON_COLOR
-        shapes.circle(bounds.left + radius, bounds.bottom + radius, radius * 0.84f)
-        shapes.end()
-        drawText(label, bounds.left + radius, bounds.bottom + radius - bounds.height * 0.16f, TEXT_COLOR)
-    }
-
-    private fun drawResetControl(bounds: UiBounds) {
-        val radius = min(bounds.width, bounds.height) / 2f
-        shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.color = BUTTON_SHADOW
-        shapes.circle(bounds.left + radius, bounds.bottom + radius - 1f, radius)
-        shapes.color = BUTTON_BORDER
-        shapes.circle(bounds.left + radius, bounds.bottom + radius, radius)
-        shapes.color = BUTTON_COLOR
-        shapes.circle(bounds.left + radius, bounds.bottom + radius, radius * 0.84f)
-        shapes.end()
-        val iconSize = radius * 0.82f
-        drawSpriteFit(
-            "ui/buttons/restart-button.png",
-            UiBounds(bounds.left + radius - iconSize / 2f, bounds.bottom + radius - iconSize / 2f, iconSize, iconSize)
         )
     }
 

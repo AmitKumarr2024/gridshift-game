@@ -38,7 +38,8 @@ data class CityDecorationPlacement(
     val width: Float,
     val height: Float,
     val anchorRatioX: Float,
-    val anchorRatioY: Float
+    val anchorRatioY: Float,
+    val entrancePaths: List<DecorationBounds> = emptyList()
 ) {
     val bounds: DecorationBounds
         get() = DecorationBounds(
@@ -51,7 +52,6 @@ data class CityDecorationPlacement(
 
 object CityDecorationLayout {
     private val topLeftPrimary = listOf(
-        "city/buildings/cafe/cafe-building.png",
         "city/buildings/apartment/apartment-building.png",
         "city/buildings/office/office-building.png"
     )
@@ -63,35 +63,43 @@ object CityDecorationLayout {
     private val topRightSecondary = listOf(
         "city/buildings/convenience-store/convenience-store.png",
         "nature/bushes/bush-yellow-green.png",
-        "city/traffic-signs/sign-parking.png"
+        "city/decorations/flower-planters/flower-planter-pink.png"
     )
     private val topRightPrimary = listOf(
         "nature/trees/tree-pink-flowering.png",
-        "city/infrastructure/road-barriers/road-barriers/road-barrier-red-white.png",
-        "city/infrastructure/fences/fences/fence-metal.png"
+        "city/infrastructure/fences/fences/fence-metal.png",
+        "nature/decorative-plants/plant-broad-leaf-green.png"
     )
     private val bottomLeft = listOf(
         "nature/gardens/garden-rectangular.png",
-        "city/furniture/benches/bench-wooden.png",
-        "city/furniture/trash-bins/trash-bin-green.png"
+        "nature/flower-beds/flower-bed-purple.png",
+        "city/buildings/cafe/cafe-building.png"
     )
     private val bottomRight = listOf(
         "nature/gardens/garden-curved.png",
-        "city/streetlights/streetlight-classic.png",
-        "nature/decorative-plants/plant-broad-leaf-green.png"
+        "nature/trees/tree-green-leafy.png",
+        "city/decorations/flower-planters/flower-planter-pink.png"
     )
 
     fun create(level: LevelDefinition, layout: GameLayout): List<CityDecorationPlacement> {
         val roadTiles = RoadEnvironmentLayout.create(level, layout)
         if (roadTiles.isEmpty()) return emptyList()
 
-        val roadBounds = RoadEnvironmentLayout.cityBounds(layout).sidewalk
+        val sidewalkBounds = RoadEnvironmentLayout.cityBounds(layout).sidewalk
+        val roadBounds = roadTiles.map { tile ->
+            DecorationBounds(
+                tile.centerX - tile.width / 2f,
+                tile.centerY - tile.height / 2f,
+                tile.centerX + tile.width / 2f,
+                tile.centerY + tile.height / 2f
+            )
+        }
         val cell = layout.cellSize
         val margin = max(4f, cell * 0.12f)
         val roadGap = max(4f, cell * 0.18f)
         val topBand = DecorationBounds(
             left = margin,
-            bottom = roadBounds.top + roadGap,
+            bottom = sidewalkBounds.top + roadGap,
             right = layout.screenWidth - margin,
             top = layout.screenHeight - margin
         )
@@ -99,7 +107,7 @@ object CityDecorationLayout {
             left = margin,
             bottom = margin,
             right = layout.screenWidth - margin,
-            top = roadBounds.bottom - roadGap
+            top = sidewalkBounds.bottom - roadGap
         )
         val protectedBounds = buildList {
             add(DecorationBounds(
@@ -123,6 +131,15 @@ object CityDecorationLayout {
                     right = layout.restartLeft + layout.restartWidth,
                     top = layout.restartBottom + layout.restartHeight
                 )
+            )
+            addAll(roadBounds)
+            val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
+            addAll(
+                listOf(
+                    controls.pause,
+                    controls.undo,
+                    controls.hint
+                ).map { DecorationBounds(it.left, it.bottom, it.right, it.top) }
             )
             addAll(exitCorridors(level, layout))
         }
@@ -150,7 +167,86 @@ object CityDecorationLayout {
             protectedBounds,
             placements
         )
-        return placements
+        val connectedBuildings = connectBuildings(placements, sidewalkBounds, protectedBounds, layout)
+        val result = connectedBuildings.toMutableList()
+        addSidewalkInfrastructure(sidewalkBounds, protectedBounds, result, layout)
+        return result
+    }
+
+    private fun connectBuildings(
+        placements: List<CityDecorationPlacement>,
+        sidewalk: DecorationBounds,
+        protectedBounds: List<DecorationBounds>,
+        layout: GameLayout
+    ): List<CityDecorationPlacement> {
+        val entranceWidth = max(8f, layout.cellSize * 0.24f)
+        return placements.mapNotNull { placement ->
+            if (!placement.path.startsWith("city/buildings/")) return@mapNotNull placement
+            val bounds = placement.bounds
+            val fromTop = bounds.bottom >= sidewalk.top
+            val facadeY = if (fromTop) bounds.bottom else bounds.top
+            val sidewalkY = if (fromTop) sidewalk.top else sidewalk.bottom
+            val entrance = DecorationBounds(
+                left = placement.anchorX - entranceWidth / 2f,
+                bottom = min(sidewalkY, facadeY),
+                right = placement.anchorX + entranceWidth / 2f,
+                top = max(sidewalkY, facadeY)
+            )
+            val clear = entrance.left >= 0f && entrance.bottom >= 0f &&
+                entrance.right <= layout.screenWidth && entrance.top <= layout.screenHeight &&
+                protectedBounds.none(entrance::intersects) &&
+                placements.none { other -> other !== placement && entrance.intersects(other.bounds) }
+            if (clear) placement.copy(entrancePaths = listOf(entrance)) else null
+        }
+    }
+
+    private fun addSidewalkInfrastructure(
+        sidewalk: DecorationBounds,
+        protectedBounds: List<DecorationBounds>,
+        placements: MutableList<CityDecorationPlacement>,
+        layout: GameLayout
+    ) {
+        val cell = layout.cellSize
+        val fixtures = listOf(
+            SidewalkFixture("city/furniture/benches/bench-wooden.png", Edge.TOP, 0.1f),
+            SidewalkFixture("city/furniture/trash-bins/trash-bin-green.png", Edge.TOP, 0.9f),
+            SidewalkFixture("city/streetlights/streetlight-classic.png", Edge.BOTTOM, 0.1f),
+            SidewalkFixture("city/traffic-signs/sign-parking.png", Edge.LEFT, 0.5f),
+            SidewalkFixture("city/infrastructure/road-barriers/road-barriers/road-barrier-red-white.png", Edge.RIGHT, 0.5f)
+        )
+        val entrancePaths = placements.flatMap { it.entrancePaths }
+
+        fixtures.forEach { fixture ->
+            val sprite = EnvironmentSpriteCatalog.sprite(fixture.path)
+            val scale = min(
+                1f,
+                min(cell * 0.7f / sprite.height, cell * 0.7f / sprite.width)
+            )
+            val width = sprite.width * scale
+            val height = sprite.height * scale
+            val anchor = when (fixture.edge) {
+                Edge.TOP -> sidewalk.left + sidewalk.width * fixture.position to sidewalk.top - cell * 0.08f
+                Edge.BOTTOM -> sidewalk.left + sidewalk.width * fixture.position to sidewalk.bottom + cell * 0.08f
+                Edge.LEFT -> sidewalk.left + cell * 0.08f to sidewalk.bottom + sidewalk.height * fixture.position
+                Edge.RIGHT -> sidewalk.right - cell * 0.08f to sidewalk.bottom + sidewalk.height * fixture.position
+            }
+            val placement = CityDecorationPlacement(
+                path = fixture.path,
+                anchorX = anchor.first,
+                anchorY = anchor.second,
+                width = width,
+                height = height,
+                anchorRatioX = sprite.anchorX,
+                anchorRatioY = sprite.anchorY
+            )
+            val bounds = placement.bounds
+            val clear = bounds.left >= 0f && bounds.bottom >= 0f &&
+                bounds.right <= layout.screenWidth && bounds.top <= layout.screenHeight &&
+                protectedBounds.none(bounds::intersects) &&
+                placements.none { other -> bounds.intersects(other.bounds) } &&
+                entrancePaths.none(bounds::intersects)
+            if (clear) placements += placement
+        }
     }
 
     private fun addBand(
@@ -256,4 +352,17 @@ object CityDecorationLayout {
         val widthRatio: Float,
         val paths: List<String>
     )
+
+    private data class SidewalkFixture(
+        val path: String,
+        val edge: Edge,
+        val position: Float
+    )
+
+    private enum class Edge {
+        TOP,
+        BOTTOM,
+        LEFT,
+        RIGHT
+    }
 }

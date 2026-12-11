@@ -2,11 +2,16 @@
 
 ## Phase 4.3 — Final Gameplay QA
 
-- APK identity: `android/build/outputs/apk/debug/android-debug.apk` exists, is 14,503,236 bytes, and matches the expected SHA-256 `DE6FB0B85559EC60790826A04D91FEA68459C75C0DC6D30A20554B253AA5D0D8`.
-- Device availability: ADB listed no connected devices during this QA attempt. The preceding attempt had installed/launched the same-hash APK and captured Home, but the transport disappeared after Play; no Gameplay screenshot was obtained. No ADB-server restart or reconnect was attempted.
-- Physical verification: No Phase 4.3 gameplay controls, board, roads/exits, city/footpaths, pedestrians, traffic, zoom/pan, collision, cinematic, Pause/Resume, Undo, Hint, Restart, or Victory behavior could be verified because the M12 was unavailable.
-- Visual review: A gameplay/reference comparison and visual fixes are blocked until a clear Gameplay screenshot can be captured from the phone. No unverified visual or interaction changes were made.
-- Regression: `.\gradlew.bat :core:test :core:build :android:assembleDebug` succeeded (68 tests, zero failures/errors; tasks reported up-to-date).
+- Status: The city-environment redesign and fixed-camera simplification are implemented, tested, and verified on the Galaxy M12. Zoom, pinch, and zoom-only pan were removed, so pinch verification is no longer applicable.
+- Root causes and fixes: City props had been placed in generic bands away from pedestrian space, while building access used separate facade-spanning paved strips. Buildings now have one direct paved entrance to the continuous sidewalk; benches, bins, signs, streetlights, and barriers are positioned at sidewalk edges and rejected when they conflict with roads, exits, board, HUD, or entrances. Buildings and landscaping are distributed across the blocks around the rectangular board. Pedestrian routes avoid the board, roads, exits, decorations, and gameplay controls, are filtered for spacing, and return no walkers when no clear path exists.
+- Camera and controls: Removed `BoardCameraController`, zoom buttons, pinch/pan state and handlers, and zoom HUD drawing. The fixed `ScreenViewport` remains; the complete 8×12 board and surrounding roads/sidewalks fit in portrait and landscape layouts. Direct vehicle dragging and Undo, Hint, Restart, Pause/Resume, and Settings remain available.
+- Regression coverage: 67 core tests pass, including 8×12 portrait/landscape board and city bounds, direct building-to-sidewalk connectivity, infrastructure clearance, pedestrian spacing/road/exit/board restrictions and no-path behavior, fixed-camera cell hit testing, and gameplay control bounds.
+- Automated validation: `.\gradlew.bat :core:test :core:build :android:assembleDebug` succeeded (67 tests, zero failures/errors). Gradle emitted SDK XML compatibility and native-configuration performance warnings; the build completed successfully.
+- APK: `android/build/outputs/apk/debug/android-debug.apk`, 14,503,236 bytes; SHA-256 `FCBE477048D2D6EBD5D6EDFE16AA1412F48E50E6747F12F831AB56D1F753D3AC`. Package `com.traffic.escape.compat`, version 1.0.
+- Device: Samsung Galaxy M12 (`SM-M127G`, Android 13 / API 33, 720×1600, 280 override density; 7.6 GB available). Installed APK SHA-256 matches the local build. The full fixed-camera city/gameplay view, vehicle drag, Undo, Hint, Settings, and Pause/Resume were checked on-device; the app remained active. Logcat had no fatal exception, fatal signal, GL-invalid, or missing-asset matches. No audio playback claim is made.
+- Screenshot evidence: final-build captures `docs/qa/phase-4.3/city-fixed-camera.png`, `m12-final-vehicle-drag.png`, `m12-final-undo.png`, `m12-final-hint.png`, and `m12-final-settings.png` decode as 720×1600 PNGs. Earlier Phase 4.3 exit/Victory captures remain preserved.
+- Remaining verification: landscape has automated layout coverage but was not captured on-device. No Phase 5 work was started.
+- Worktree: generated Gradle/build outputs changed during validation and were preserved. No Phase 5 work was started.
 
 ## Phase 4.2 — Gameplay World Redesign
 

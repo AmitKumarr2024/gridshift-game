@@ -35,7 +35,6 @@ import com.traffic.escape.compat.ui.GameHud
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.GameUiLayout
-import com.traffic.escape.compat.ui.BoardCameraController
 import com.traffic.escape.compat.solver.BfsSolver
 import com.traffic.escape.compat.solver.SolverResult
 import com.traffic.escape.compat.ui.PedestrianFrameSet
@@ -66,7 +65,6 @@ class GameScreen(
     private val viewport = ScreenViewport(worldCamera)
     private val uiViewport = ScreenViewport(uiCamera)
     private val pointerWorld = Vector3()
-    private val pointers = Array(20) { Pointer() }
     private val history = ArrayDeque<Snapshot>()
     private lateinit var batch: SpriteBatch
     private lateinit var shapes: ShapeRenderer
@@ -81,7 +79,6 @@ class GameScreen(
     private lateinit var layout: GameLayout
     private lateinit var uiLayout: GameUiLayout
     private lateinit var controls: GameControlsLayout
-    private var cameraController: BoardCameraController? = null
 
     private var state: BoardState = engine.initialState
     private var animation: Animation? = null
@@ -91,11 +88,6 @@ class GameScreen(
     private var winVisible = false
     private var drag: Drag? = null
     private var screenPaused = false
-    private var panning = false
-    private var pinching = false
-    private var pinchDistance = 0f
-    private var pinchCenterX = 0f
-    private var pinchCenterY = 0f
     private var hintText: String? = null
     private var hintTimer = 0f
     private var victoryNotificationPending = false
@@ -118,13 +110,12 @@ class GameScreen(
             effectsRenderer = VisualEffectsRenderer(batch, effectTextures)
             pedestrianRenderer = PedestrianRenderer(batch, pedestrianFrames)
             trafficRenderer = AmbientTrafficRenderer(batch, carTextures)
-            cityDecorationRenderer = CityDecorationRenderer(batch, environmentTextures)
+            cityDecorationRenderer = CityDecorationRenderer(batch, environmentTextures, shapes)
             boardRenderer = BoardRenderer(shapes, batch, carTextures)
             hud = GameHud(batch, shapes, font, uiTextures)
             viewport.unitsPerPixel = 1f / Gdx.graphics.density.coerceAtLeast(1f)
             uiViewport.unitsPerPixel = viewport.unitsPerPixel
             resize(Gdx.graphics.width, Gdx.graphics.height)
-            cameraController = BoardCameraController(worldCamera, viewport)
         }
         Gdx.input.setCatchKey(Input.Keys.BACK, true)
         Gdx.input.inputProcessor = GameInput()
@@ -133,10 +124,9 @@ class GameScreen(
     override fun resize(width: Int, height: Int) {
         viewport.update(width, height, true)
         uiViewport.update(width, height, true)
-        cameraController?.recenter()
         layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight, level.board)
         uiLayout = GameUiLayout.create(layout, Gdx.graphics.density.coerceAtLeast(1f))
-        controls = GameControlsLayout.create(uiViewport.worldWidth, uiViewport.worldHeight, layout)
+        controls = GameControlsLayout.create(uiViewport.worldWidth, uiViewport.worldHeight)
         boardRenderer.projection = viewport.camera.combined
         roadRenderer.projection = viewport.camera.combined
         pedestrianRenderer.projection = viewport.camera.combined
@@ -399,7 +389,6 @@ class GameScreen(
         activeExit = null
         hintText = null
         hintTimer = 0f
-        cameraController?.reset()
         effectsRenderer.reset()
     }
 
@@ -440,29 +429,13 @@ class GameScreen(
 
     private inner class GameInput : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer !in pointers.indices || button != 0) return false
-            pointers[pointer].set(screenX.toFloat(), screenY.toFloat(), active = true)
-            if (activePointerCount() >= 2) {
-                drag = null
-                panning = true
-                pinching = true
-                val pair = activePointerPair()
-                pinchDistance = pair.first.distanceTo(pair.second).coerceAtLeast(1f)
-                pinchCenterX = (pair.first.x + pair.second.x) / 2f
-                pinchCenterY = (pair.first.y + pair.second.y) / 2f
-                return true
-            }
-            if (pointer != 0 || animation != null || (exitDrive != null && exitDrive?.isComplete == false)) {
+            if (pointer != 0 || button != 0) return false
+            if (animation != null || (exitDrive != null && exitDrive?.isComplete == false)) {
                 return true
             }
 
             val uiPoint = screenToUi(screenX, screenY)
-            if (handleControlTouch(uiPoint.x, uiPoint.y, screenX, screenY)) return true
-            if (cameraController?.isZoomed == true) {
-                panning = true
-                drag = null
-                return true
-            }
+            if (handleControlTouch(uiPoint.x, uiPoint.y)) return true
             val world = screenToWorld(screenX, screenY)
             if (winVisible) {
                 if (uiLayout.containsCompletionAction(world.x, world.y)) {
@@ -485,60 +458,21 @@ class GameScreen(
         }
 
         override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer !in pointers.indices) return false
-            pointers[pointer].active = false
-            if (pinching || panning) {
-                if (activePointerCount() < 2) {
-                    pinching = false
-                    panning = cameraController?.isZoomed == true && activePointerCount() > 0
-                    drag = null
-                }
-                return true
-            }
+            if (pointer != 0 || button != 0) return false
             val active = drag ?: return false
             drag = null
-            if (pointer != 0 || animation != null) return true
+            if (animation != null) return true
             commitDrag(active, screenX, screenY)
             return true
         }
 
         override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
-            if (pointer !in pointers.indices || !pointers[pointer].active) return false
-            val pointerState = pointers[pointer]
-            val deltaX = screenX - pointerState.x
-            val deltaY = screenY - pointerState.y
-            pointerState.x = screenX.toFloat()
-            pointerState.y = screenY.toFloat()
-            val controller = cameraController
-            if (activePointerCount() >= 2 && controller != null) {
-                val pair = activePointerPair()
-                val distance = pair.first.distanceTo(pair.second).coerceAtLeast(1f)
-                val centerX = (pair.first.x + pair.second.x) / 2f
-                val centerY = (pair.first.y + pair.second.y) / 2f
-                controller.zoomAt(centerX, centerY, distance / pinchDistance)
-                controller.panBy(centerX - pinchCenterX, centerY - pinchCenterY)
-                pinchDistance = distance
-                pinchCenterX = centerX
-                pinchCenterY = centerY
-                pinching = true
-                panning = true
-                drag = null
-                return true
-            }
-            if (panning || controller?.isZoomed == true) {
-                controller?.panBy(deltaX.toFloat(), deltaY.toFloat())
-                panning = true
-                drag = null
-                return true
-            }
-            return drag != null
+            return pointer == 0 && drag != null
         }
 
         override fun touchCancelled(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0) return false
             drag = null
-            if (pointer in pointers.indices) pointers[pointer].active = false
-            pinching = false
-            panning = false
             return true
         }
 
@@ -548,8 +482,7 @@ class GameScreen(
             return true
         }
 
-        private fun handleControlTouch(uiX: Float, uiY: Float, screenX: Int, screenY: Int): Boolean {
-            val controller = cameraController
+        private fun handleControlTouch(uiX: Float, uiY: Float): Boolean {
             when {
                 controls.pause.contains(uiX, uiY) -> {
                     audioManager.play(AudioCue.BUTTON_CLICK)
@@ -563,9 +496,6 @@ class GameScreen(
                     audioManager.play(AudioCue.BUTTON_CLICK)
                     requestHint()
                 }
-                controls.zoomOut.contains(uiX, uiY) -> controller?.zoomAt(screenX.toFloat(), screenY.toFloat(), 1f / ZOOM_STEP)
-                controls.zoomIn.contains(uiX, uiY) -> controller?.zoomAt(screenX.toFloat(), screenY.toFloat(), ZOOM_STEP)
-                controls.resetZoom.contains(uiX, uiY) -> controller?.reset()
                 layout.containsRestart(uiX, uiY) -> {
                     audioManager.play(AudioCue.BUTTON_CLICK)
                     resetLevel()
@@ -573,14 +503,6 @@ class GameScreen(
                 else -> return false
             }
             return true
-        }
-
-        private fun activePointerCount() = pointers.count(Pointer::active)
-
-        private fun activePointerPair(): Pair<Pointer, Pointer> {
-            val active = pointers.filter(Pointer::active)
-            check(active.size >= 2)
-            return active[0] to active[1]
         }
     }
 
@@ -601,25 +523,9 @@ class GameScreen(
 
     private data class Snapshot(val state: BoardState, val moves: Int)
 
-    private class Pointer(
-        var x: Float = 0f,
-        var y: Float = 0f,
-        var active: Boolean = false
-    ) {
-        fun distanceTo(other: Pointer): Float =
-            kotlin.math.hypot(x - other.x, y - other.y)
-
-        fun set(x: Float, y: Float, active: Boolean) {
-            this.x = x
-            this.y = y
-            this.active = active
-        }
-    }
-
     private companion object {
         const val SLIDE_ANIMATION_SECONDS = 0.15f
         const val DRIVE_SPEED_CELLS_PER_SECOND = 4f
         const val HINT_DISPLAY_SECONDS = 3f
-        const val ZOOM_STEP = 1.25f
     }
 }

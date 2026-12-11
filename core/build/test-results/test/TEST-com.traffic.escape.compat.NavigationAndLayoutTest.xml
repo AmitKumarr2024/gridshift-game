@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.NavigationAndLayoutTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:55:38.169Z" hostname="ASUS-TUF-AMIT" time="0.019">
+  <properties/>
+  <testcase name="fixed camera keeps the board road and sidewalk inside portrait and landscape screens()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.002"/>
+  <testcase name="navigation stack returns to the previous route and can reset home()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.005"/>
+  <testcase name="level completion preserves best stars and unlocks the following available level()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.005"/>
+  <testcase name="level grid swipes scroll in the finger direction and clamp to content()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.003"/>
+  <testcase name="fixed camera keeps board cells directly touchable in portrait and landscape()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="undo hint restart and pause controls remain inside the fixed gameplay viewport()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

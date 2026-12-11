@@ -6,8 +6,10 @@ import com.traffic.escape.compat.screens.levelSelectionScrollOffset
 import com.traffic.escape.compat.screens.ScreenNavigation
 import com.traffic.escape.compat.screens.ScreenRoute
 import com.traffic.escape.compat.model.BoardSize
+import com.traffic.escape.compat.model.LevelDefinition
+import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Position
-import com.traffic.escape.compat.ui.BoardCameraTransform
+import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
@@ -16,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class NavigationAndCameraTest {
+class NavigationAndLayoutTest {
     @Test
     fun `navigation stack returns to the previous route and can reset home`() {
         val navigation = ScreenNavigation()
@@ -54,81 +56,73 @@ class NavigationAndCameraTest {
     }
 
     @Test
-    fun `camera zoom preserves focal point and reset restores original framing`() {
-        val camera = BoardCameraTransform(400f, 300f, 800f, 600f, 800f, 600f)
-        val before = camera.worldPointAt(300f, 240f)
-
-        camera.zoomAt(300f, 240f, 1.8f)
-        val after = camera.worldPointAt(300f, 240f)
-        assertEquals(before.x, after.x, 0.001f)
-        assertEquals(before.y, after.y, 0.001f)
-        assertTrue(camera.isZoomed)
-        val beforePanX = camera.centerX
-        val beforePanY = camera.centerY
-        camera.panBy(100f, 50f)
-        assertTrue(camera.centerX < beforePanX)
-        assertTrue(camera.centerY > beforePanY)
-        camera.zoomAt(400f, 300f, 100f)
-        assertEquals(2.5f, camera.zoom)
-        assertTrue(camera.centerX in 300f..500f)
-        camera.reset()
-        assertEquals(1f, camera.zoom)
-        assertFalse(camera.isZoomed)
-        assertEquals(400f, camera.centerX, 0.001f)
-        assertEquals(300f, camera.centerY, 0.001f)
-    }
-
-    @Test
-    fun `rectangular board touch cell remains stable at the zoom focal point`() {
-        val layout = GameLayout.create(400f, 800f, BoardSize(12, 8))
-        val camera = BoardCameraTransform(200f, 400f, 400f, 800f, 400f, 800f)
-        val cell = Position(5, 3)
-        val center = layout.cellCenter(cell)
-        val screenX = center.x
-        val screenY = 800f - center.y
-
-        val beforeZoom = camera.worldPointAt(screenX, screenY)
-        camera.zoomAt(screenX, screenY, 1.8f)
-        val afterZoom = camera.worldPointAt(screenX, screenY)
-
-        assertEquals(beforeZoom.x, afterZoom.x, 0.001f)
-        assertEquals(beforeZoom.y, afterZoom.y, 0.001f)
-        assertEquals(cell, layout.boardPositionAt(beforeZoom.x, beforeZoom.y))
-        assertEquals(cell, layout.boardPositionAt(afterZoom.x, afterZoom.y))
-    }
-
-    @Test
-    fun `game controls remain within portrait and landscape screens`() {
+    fun `fixed camera keeps board cells directly touchable in portrait and landscape`() {
         listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(12, 8))
-            val controls = GameControlsLayout.create(width, height, layout)
-            listOf(
-                controls.pause,
-                controls.undo,
-                controls.hint,
-                controls.zoomOut,
-                controls.zoomIn,
-                controls.resetZoom
-            ).forEach { bounds ->
-                assertTrue(bounds.left >= 0f && bounds.bottom >= 0f)
-                assertTrue(bounds.right <= width && bounds.top <= height)
-            }
+            val cell = Position(5, 3)
+            val center = layout.cellCenter(cell)
+            val screenY = height - center.y
+            val worldY = height - screenY
+
+            assertEquals(cell, layout.boardPositionAt(center.x, center.y))
+            assertEquals(cell, layout.boardPositionAt(center.x, worldY))
+            assertTrue(layout.boardLeft >= 0f && layout.boardRight <= width)
+            assertTrue(layout.boardBottom >= 0f && layout.boardTop <= height)
         }
     }
 
     @Test
-    fun `game action buttons stay clear of footpaths with compact camera controls`() {
-            listOf(360f to 800f, 800f to 400f).forEach { (width, height) ->
-                val layout = GameLayout.create(width, height, BoardSize(12, 8))
-                val controls = GameControlsLayout.create(width, height, layout)
-                val footpath = RoadEnvironmentLayout.cityBounds(layout).sidewalk
-                assertTrue(controls.undo.right < controls.hint.left)
-                assertTrue(controls.hint.right < layout.restartLeft)
-                assertTrue(controls.zoomIn.bottom > controls.zoomOut.bottom)
-                assertTrue(controls.zoomOut.bottom > controls.resetZoom.bottom)
-                assertTrue(controls.zoomIn.right < footpath.left)
-                assertTrue(controls.zoomIn.width <= 22f)
+    fun `fixed camera keeps the board road and sidewalk inside portrait and landscape screens`() {
+        listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
+            val layout = GameLayout.create(width, height, BoardSize(12, 8))
+            val sidewalk = RoadEnvironmentLayout.cityBounds(layout).sidewalk
+            val roads = RoadEnvironmentLayout.create(
+                level = LevelDefinition(
+                    id = "fixed-camera-test",
+                    title = "Fixed Camera Test",
+                    board = BoardSize(12, 8),
+                    exits = emptyList(),
+                    targetVehicleId = "target",
+                    vehicles = listOf(Vehicle("target", Orientation.HORIZONTAL, 2, 0, 0))
+                ),
+                layout = layout
+            )
+            assertTrue(sidewalk.left >= 0f && sidewalk.right <= width)
+            assertTrue(sidewalk.bottom >= 0f && sidewalk.top <= height)
+            assertTrue(
+                roads.all {
+                    it.centerX - it.width / 2f >= 0f &&
+                        it.centerX + it.width / 2f <= width &&
+                        it.centerY - it.height / 2f >= 0f &&
+                        it.centerY + it.height / 2f <= height
+                }
+            )
+        }
+    }
+
+    @Test
+    fun `undo hint restart and pause controls remain inside the fixed gameplay viewport`() {
+        listOf(360f to 800f, 800f to 400f).forEach { (width, height) ->
+            val layout = GameLayout.create(width, height, BoardSize(12, 8))
+            val controls = GameControlsLayout.create(width, height)
+            val gameplayControls = listOf(
+                controls.pause,
+                controls.undo,
+                controls.hint,
+                com.traffic.escape.compat.ui.UiBounds(
+                    layout.restartLeft,
+                    layout.restartBottom,
+                    layout.restartWidth,
+                    layout.restartHeight
+                )
+            )
+            gameplayControls.forEach { bounds ->
+                assertTrue(bounds.left >= 0f && bounds.bottom >= 0f)
+                assertTrue(bounds.right <= width && bounds.top <= height)
             }
+            assertTrue(controls.undo.right < controls.hint.left)
+            assertTrue(controls.hint.right < layout.restartLeft)
+        }
     }
 
     @Test

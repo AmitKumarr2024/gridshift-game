@@ -13,6 +13,7 @@ import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import com.traffic.escape.compat.ui.RoadTileCatalog
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -85,6 +86,31 @@ class CityDecorationLayoutTest {
                             maxOf(path.departurePoint.second, path.destination.second) + halfRouteWidth
                         )
                     )
+                    val sidewalk = RoadEnvironmentLayout.cityBounds(layout).sidewalk
+                    val controls = com.traffic.escape.compat.ui.GameControlsLayout.create(width, height)
+                    val controlBounds = listOf(controls.pause, controls.undo, controls.hint).map {
+                        DecorationBounds(it.left, it.bottom, it.right, it.top)
+                    }
+                    val buildings = decorations.filter { it.path.startsWith("city/buildings/") }
+                    assertTrue(buildings.isNotEmpty(), "Expected buildings for $width x $height, $side.")
+                    assertTrue(buildings.all { it.entrancePaths.size == 1 }, "Buildings must have one direct paved entrance.")
+                    val sidewalkFixturePaths = setOf(
+                        "city/furniture/benches/bench-wooden.png",
+                        "city/furniture/trash-bins/trash-bin-green.png",
+                        "city/streetlights/streetlight-classic.png",
+                        "city/traffic-signs/sign-parking.png",
+                        "city/infrastructure/road-barriers/road-barriers/road-barrier-red-white.png"
+                    )
+                    val sidewalkFixtures = decorations.filter { it.path in sidewalkFixturePaths }
+                    assertTrue(sidewalkFixtures.isNotEmpty(), "Expected roadside or sidewalk infrastructure.")
+                    assertTrue(
+                        sidewalkFixtures.all { fixture ->
+                            fixture.anchorX in sidewalk.left..sidewalk.right &&
+                                fixture.anchorY in sidewalk.bottom..sidewalk.top &&
+                                fixture.bounds.intersects(sidewalk)
+                        },
+                        "Street furniture must be grounded at the sidewalk edge."
+                    )
 
                     decorations.forEach { decoration ->
                         val bounds = decoration.bounds
@@ -94,7 +120,11 @@ class CityDecorationLayoutTest {
                             "Decoration '${decoration.path}' must remain on-screen."
                         )
                         assertTrue(!bounds.intersects(boardBounds), "Decorations must not cover the board.")
+                        if (decoration.path !in sidewalkFixturePaths) {
+                            assertTrue(!bounds.intersects(sidewalk), "City-block landscaping must not cover sidewalks.")
+                        }
                         assertTrue(!bounds.intersects(topHudBounds), "Decorations must not cover the HUD.")
+                        assertTrue(controlBounds.none(bounds::intersects), "Decorations must not cover gameplay controls.")
                         assertTrue(!bounds.intersects(restartBounds), "Decorations must not cover restart.")
                         assertTrue(
                             roadTiles.none { tile ->
@@ -112,6 +142,40 @@ class CityDecorationLayoutTest {
                         assertTrue(
                             routeBounds.none(bounds::intersects),
                             "Decorations must not cover the $side exit route."
+                        )
+                        decoration.entrancePaths.forEach { entrance ->
+                            assertTrue(!entrance.intersects(boardBounds), "Entrance paths must stay off the board.")
+                            assertTrue(!entrance.intersects(topHudBounds), "Entrance paths must stay clear of the HUD.")
+                            assertTrue(
+                                roadTiles.none { tile ->
+                                    entrance.intersects(
+                                        DecorationBounds(
+                                            tile.centerX - tile.width / 2f,
+                                            tile.centerY - tile.height / 2f,
+                                            tile.centerX + tile.width / 2f,
+                                            tile.centerY + tile.height / 2f
+                                        )
+                                    )
+                                },
+                                "Entrance paths must not cover roads."
+                            )
+                            assertTrue(routeBounds.none(entrance::intersects), "Entrance paths must stay clear of exit routes.")
+                        }
+                        if (decoration.path.startsWith("city/buildings/")) {
+                            val entrance = decoration.entrancePaths.single()
+                            assertTrue(
+                                abs(entrance.bottom - sidewalk.top) < 0.001f ||
+                                    abs(entrance.top - sidewalk.bottom) < 0.001f,
+                                "Building entrance paths must reach the sidewalk."
+                            )
+                            assertTrue(
+                                abs(entrance.width - maxOf(8f, layout.cellSize * 0.24f)) < 0.001f
+                            )
+                            assertTrue(abs(entrance.left + entrance.width / 2f - decoration.anchorX) < 0.001f)
+                        }
+                        assertTrue(
+                            controlBounds.none { control -> decoration.entrancePaths.any(control::intersects) },
+                            "Entrances must stay clear of gameplay controls."
                         )
                     }
                     assertTrue(

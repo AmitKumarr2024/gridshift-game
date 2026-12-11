@@ -110,7 +110,7 @@ object RoadEnvironmentLayout {
             road = roadBounds,
             curb = curbBounds,
             sidewalk = curbBounds.expanded(road.sidewalkWidth),
-            pedestrianPath = roadBounds.expanded(road.curbWidth + road.sidewalkWidth * 0.75f)
+            pedestrianPath = roadBounds.expanded(road.curbWidth + road.sidewalkWidth * 0.5f)
         )
     }
 
