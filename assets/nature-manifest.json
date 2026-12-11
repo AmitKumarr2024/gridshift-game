@@ -1,0 +1,532 @@
+{
+  "source": "assets/source/nature-sprite-sheet.png",
+  "sourceDimensions": {
+    "width": 1152,
+    "height": 768
+  },
+  "sourceTransparency": "RGBA alpha channel verified; source alpha preserved without chroma-key removal.",
+  "assets": [
+    {
+      "name": "Green leafy tree",
+      "category": "trees",
+      "filename": "tree-green-leafy.png",
+      "relativePath": "assets/nature/trees/tree-green-leafy.png",
+      "originalCropCoordinates": {
+        "x": 10,
+        "y": 14,
+        "width": 148,
+        "height": 154
+      },
+      "imageWidth": 160,
+      "imageHeight": 166,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Pink flowering tree",
+      "category": "trees",
+      "filename": "tree-pink-flowering.png",
+      "relativePath": "assets/nature/trees/tree-pink-flowering.png",
+      "originalCropCoordinates": {
+        "x": 159,
+        "y": 21,
+        "width": 143,
+        "height": 144
+      },
+      "imageWidth": 160,
+      "imageHeight": 166,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Light green tree",
+      "category": "trees",
+      "filename": "tree-light-green.png",
+      "relativePath": "assets/nature/trees/tree-light-green.png",
+      "originalCropCoordinates": {
+        "x": 300,
+        "y": 16,
+        "width": 138,
+        "height": 151
+      },
+      "imageWidth": 160,
+      "imageHeight": 166,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Dark green tree",
+      "category": "trees",
+      "filename": "tree-dark-green.png",
+      "relativePath": "assets/nature/trees/tree-dark-green.png",
+      "originalCropCoordinates": {
+        "x": 436,
+        "y": 14,
+        "width": 144,
+        "height": 153
+      },
+      "imageWidth": 160,
+      "imageHeight": 166,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Yellow flowering tree",
+      "category": "trees",
+      "filename": "tree-yellow-flowering.png",
+      "relativePath": "assets/nature/trees/tree-yellow-flowering.png",
+      "originalCropCoordinates": {
+        "x": 578,
+        "y": 14,
+        "width": 147,
+        "height": 153
+      },
+      "imageWidth": 160,
+      "imageHeight": 166,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Purple flowering tree",
+      "category": "trees",
+      "filename": "tree-purple-flowering.png",
+      "relativePath": "assets/nature/trees/tree-purple-flowering.png",
+      "originalCropCoordinates": {
+        "x": 723,
+        "y": 16,
+        "width": 135,
+        "height": 151
+      },
+      "imageWidth": 160,
+      "imageHeight": 166,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Palm-style ornamental tree",
+      "category": "trees",
+      "filename": "tree-palm.png",
+      "relativePath": "assets/nature/trees/tree-palm.png",
+      "originalCropCoordinates": {
+        "x": 854,
+        "y": 14,
+        "width": 148,
+        "height": 153
+      },
+      "imageWidth": 160,
+      "imageHeight": 166,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Fruit-bearing decorative tree",
+      "category": "trees",
+      "filename": "tree-fruit-bearing.png",
+      "relativePath": "assets/nature/trees/tree-fruit-bearing.png",
+      "originalCropCoordinates": {
+        "x": 998,
+        "y": 15,
+        "width": 145,
+        "height": 152
+      },
+      "imageWidth": 160,
+      "imageHeight": 166,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Small green bush",
+      "category": "bushes",
+      "filename": "bush-green-small.png",
+      "relativePath": "assets/nature/bushes/bush-green-small.png",
+      "originalCropCoordinates": {
+        "x": 53,
+        "y": 189,
+        "width": 160,
+        "height": 117
+      },
+      "imageWidth": 172,
+      "imageHeight": 128,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Yellow-green bush",
+      "category": "bushes",
+      "filename": "bush-yellow-green.png",
+      "relativePath": "assets/nature/bushes/bush-yellow-green.png",
+      "originalCropCoordinates": {
+        "x": 232,
+        "y": 189,
+        "width": 152,
+        "height": 115
+      },
+      "imageWidth": 172,
+      "imageHeight": 128,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "White flowering bush",
+      "category": "bushes",
+      "filename": "bush-white-flowering.png",
+      "relativePath": "assets/nature/bushes/bush-white-flowering.png",
+      "originalCropCoordinates": {
+        "x": 402,
+        "y": 190,
+        "width": 163,
+        "height": 114
+      },
+      "imageWidth": 172,
+      "imageHeight": 128,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Pink flowering bush",
+      "category": "bushes",
+      "filename": "bush-pink-flowering.png",
+      "relativePath": "assets/nature/bushes/bush-pink-flowering.png",
+      "originalCropCoordinates": {
+        "x": 586,
+        "y": 191,
+        "width": 163,
+        "height": 111
+      },
+      "imageWidth": 172,
+      "imageHeight": 128,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Dense green bush",
+      "category": "bushes",
+      "filename": "bush-dense-green.png",
+      "relativePath": "assets/nature/bushes/bush-dense-green.png",
+      "originalCropCoordinates": {
+        "x": 770,
+        "y": 189,
+        "width": 155,
+        "height": 115
+      },
+      "imageWidth": 172,
+      "imageHeight": 128,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Yellow-green ornamental bush",
+      "category": "bushes",
+      "filename": "bush-yellow-green-ornamental.png",
+      "relativePath": "assets/nature/bushes/bush-yellow-green-ornamental.png",
+      "originalCropCoordinates": {
+        "x": 945,
+        "y": 188,
+        "width": 155,
+        "height": 114
+      },
+      "imageWidth": 172,
+      "imageHeight": 128,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Pink flower bed",
+      "category": "flower-beds",
+      "filename": "flower-bed-pink.png",
+      "relativePath": "assets/nature/flower-beds/flower-bed-pink.png",
+      "originalCropCoordinates": {
+        "x": 21,
+        "y": 325,
+        "width": 172,
+        "height": 106
+      },
+      "imageWidth": 188,
+      "imageHeight": 118,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Yellow flower bed",
+      "category": "flower-beds",
+      "filename": "flower-bed-yellow.png",
+      "relativePath": "assets/nature/flower-beds/flower-bed-yellow.png",
+      "originalCropCoordinates": {
+        "x": 205,
+        "y": 326,
+        "width": 176,
+        "height": 104
+      },
+      "imageWidth": 188,
+      "imageHeight": 118,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Red flower bed",
+      "category": "flower-beds",
+      "filename": "flower-bed-red.png",
+      "relativePath": "assets/nature/flower-beds/flower-bed-red.png",
+      "originalCropCoordinates": {
+        "x": 393,
+        "y": 325,
+        "width": 174,
+        "height": 107
+      },
+      "imageWidth": 188,
+      "imageHeight": 118,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "White flower bed",
+      "category": "flower-beds",
+      "filename": "flower-bed-white.png",
+      "relativePath": "assets/nature/flower-beds/flower-bed-white.png",
+      "originalCropCoordinates": {
+        "x": 581,
+        "y": 326,
+        "width": 177,
+        "height": 101
+      },
+      "imageWidth": 188,
+      "imageHeight": 118,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Purple flower bed",
+      "category": "flower-beds",
+      "filename": "flower-bed-purple.png",
+      "relativePath": "assets/nature/flower-beds/flower-bed-purple.png",
+      "originalCropCoordinates": {
+        "x": 770,
+        "y": 328,
+        "width": 173,
+        "height": 102
+      },
+      "imageWidth": 188,
+      "imageHeight": 118,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Mixed-color flower bed",
+      "category": "flower-beds",
+      "filename": "flower-bed-mixed-color.png",
+      "relativePath": "assets/nature/flower-beds/flower-bed-mixed-color.png",
+      "originalCropCoordinates": {
+        "x": 954,
+        "y": 326,
+        "width": 174,
+        "height": 105
+      },
+      "imageWidth": 188,
+      "imageHeight": 118,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Green pointed-leaf plant",
+      "category": "decorative-plants",
+      "filename": "plant-green-pointed-leaf.png",
+      "relativePath": "assets/nature/decorative-plants/plant-green-pointed-leaf.png",
+      "originalCropCoordinates": {
+        "x": 15,
+        "y": 443,
+        "width": 146,
+        "height": 141
+      },
+      "imageWidth": 158,
+      "imageHeight": 152,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Orange ornamental plant",
+      "category": "decorative-plants",
+      "filename": "plant-orange-ornamental.png",
+      "relativePath": "assets/nature/decorative-plants/plant-orange-ornamental.png",
+      "originalCropCoordinates": {
+        "x": 163,
+        "y": 445,
+        "width": 131,
+        "height": 131
+      },
+      "imageWidth": 158,
+      "imageHeight": 152,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Broad-leaf green plant",
+      "category": "decorative-plants",
+      "filename": "plant-broad-leaf-green.png",
+      "relativePath": "assets/nature/decorative-plants/plant-broad-leaf-green.png",
+      "originalCropCoordinates": {
+        "x": 297,
+        "y": 450,
+        "width": 142,
+        "height": 129
+      },
+      "imageWidth": 158,
+      "imageHeight": 152,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Red ornamental plant",
+      "category": "decorative-plants",
+      "filename": "plant-red-ornamental.png",
+      "relativePath": "assets/nature/decorative-plants/plant-red-ornamental.png",
+      "originalCropCoordinates": {
+        "x": 438,
+        "y": 448,
+        "width": 137,
+        "height": 129
+      },
+      "imageWidth": 158,
+      "imageHeight": 152,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Plain grass patch",
+      "category": "grass",
+      "filename": "grass-plain.png",
+      "relativePath": "assets/nature/grass/grass-plain.png",
+      "originalCropCoordinates": {
+        "x": 580,
+        "y": 466,
+        "width": 178,
+        "height": 99
+      },
+      "imageWidth": 200,
+      "imageHeight": 110,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Grass patch with rocks",
+      "category": "grass",
+      "filename": "grass-with-rocks.png",
+      "relativePath": "assets/nature/grass/grass-with-rocks.png",
+      "originalCropCoordinates": {
+        "x": 761,
+        "y": 468,
+        "width": 187,
+        "height": 98
+      },
+      "imageWidth": 200,
+      "imageHeight": 110,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Grass patch with small flowers",
+      "category": "grass",
+      "filename": "grass-with-small-flowers.png",
+      "relativePath": "assets/nature/grass/grass-with-small-flowers.png",
+      "originalCropCoordinates": {
+        "x": 954,
+        "y": 467,
+        "width": 181,
+        "height": 97
+      },
+      "imageWidth": 200,
+      "imageHeight": 110,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "independent"
+    },
+    {
+      "name": "Long rectangular landscaped garden",
+      "category": "gardens",
+      "filename": "garden-rectangular.png",
+      "relativePath": "assets/nature/gardens/garden-rectangular.png",
+      "originalCropCoordinates": {
+        "x": 47,
+        "y": 579,
+        "width": 457,
+        "height": 177
+      },
+      "imageWidth": 554,
+      "imageHeight": 200,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "complete-garden-section"
+    },
+    {
+      "name": "Curved landscaped garden",
+      "category": "gardens",
+      "filename": "garden-curved.png",
+      "relativePath": "assets/nature/gardens/garden-curved.png",
+      "originalCropCoordinates": {
+        "x": 553,
+        "y": 572,
+        "width": 539,
+        "height": 186
+      },
+      "imageWidth": 554,
+      "imageHeight": 200,
+      "transparency": "RGBA; original sprite alpha retained; canvas padding transparent",
+      "recommendedRenderingScale": 1.0,
+      "recommendedRenderingScaleNote": "Native source-pixel scale; reduce to fit scene placement, avoid upscaling.",
+      "placementType": "complete-garden-section"
+    }
+  ]
+}
