@@ -88,6 +88,12 @@ class GameAudioManager(
         }
     }
 
+    fun stopMusic() {
+        checkNotDisposed()
+        stopCurrentMusic()
+        requestedTrack = null
+    }
+
     fun play(cue: AudioCue) {
         checkNotDisposed()
         if (!settings.sfxEnabled || paused) return

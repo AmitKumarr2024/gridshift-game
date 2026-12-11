@@ -3,6 +3,7 @@ package com.traffic.escape.compat.ui
 import com.badlogic.gdx.math.Vector2
 import com.traffic.escape.compat.model.BoardSize
 import com.traffic.escape.compat.model.Position
+import kotlin.math.min
 
 data class GameLayout(
     val screenWidth: Float,
@@ -48,16 +49,20 @@ data class GameLayout(
         fun create(width: Float, height: Float, board: BoardSize = BoardSize()): GameLayout {
             require(board.rows > 0 && board.rows == board.columns) { "Board must be a positive square." }
             val boardSize = minOf(width * 0.72f, height * 0.44f)
-            val buttonWidth = minOf(width * 0.42f, 160f)
-            val buttonHeight = minOf(height * 0.075f, 48f)
+            val margin = min(12f, width * 0.035f)
+            val gap = min(8f, width * 0.02f)
+            val buttonWidth = min(110f, (width - margin * 2f - gap * 2f) / 3f)
+            val groupWidth = buttonWidth * 3f + gap * 2f
+            val groupLeft = (width - groupWidth) / 2f
+            val buttonHeight = min(50f, height * 0.07f)
             return GameLayout(
                 screenWidth = width,
                 screenHeight = height,
                 boardLeft = (width - boardSize) / 2f,
                 boardBottom = height * 0.47f - boardSize / 2f,
                 boardSize = boardSize,
-                restartLeft = (width - buttonWidth) / 2f,
-                restartBottom = height * 0.085f,
+                restartLeft = groupLeft + 2f * (buttonWidth + gap),
+                restartBottom = height * 0.035f,
                 restartWidth = buttonWidth,
                 restartHeight = buttonHeight,
                 board = board

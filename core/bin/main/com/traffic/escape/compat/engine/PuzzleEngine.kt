@@ -192,4 +192,9 @@ class MoveCounter {
     fun reset() {
         moves = 0
     }
+
+    fun restore(moves: Int) {
+        require(moves >= 0)
+        this.moves = moves
+    }
 }

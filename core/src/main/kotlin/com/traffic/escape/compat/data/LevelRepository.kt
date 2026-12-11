@@ -12,6 +12,12 @@ import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Vehicle
 
 class LevelRepository {
+    fun loadAll(directory: FileHandle): List<LevelDefinition> =
+        directory.list(".json")
+            .map(::load)
+            .sortedWith(compareBy<LevelDefinition> { it.id.substringAfterLast('-').toIntOrNull() ?: Int.MAX_VALUE }.thenBy { it.id })
+            .also { require(it.isNotEmpty()) { "No level JSON files were found in '${directory.path()}'." } }
+
     fun load(file: FileHandle): LevelDefinition = parse(file.readString("UTF-8"))
 
     fun parse(jsonText: String): LevelDefinition {

@@ -17,6 +17,7 @@ import com.traffic.escape.compat.ui.PedestrianDirection
 import com.traffic.escape.compat.ui.PedestrianLayout
 import com.traffic.escape.compat.ui.PedestrianSystem
 import com.traffic.escape.compat.ui.PedestrianWalker
+import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import com.traffic.escape.compat.ui.ExitDrivePath
 import kotlin.test.Test
@@ -114,6 +115,45 @@ class PedestrianAndTrafficTest {
                     )
                     val roadTiles = RoadEnvironmentLayout.create(level, layout)
                     val ui = GameUiLayout.create(layout, 1f)
+                    val controls = GameControlsLayout.create(width, height)
+                    val controlClearances = listOf(
+                        DecorationBounds(
+                            controls.pause.left,
+                            controls.pause.bottom,
+                            controls.pause.right,
+                            controls.pause.top
+                        ),
+                        DecorationBounds(
+                            controls.undo.left,
+                            controls.undo.bottom - 22f,
+                            controls.undo.right,
+                            controls.undo.top
+                        ),
+                        DecorationBounds(
+                            controls.hint.left,
+                            controls.hint.bottom - 22f,
+                            controls.hint.right,
+                            controls.hint.top
+                        ),
+                        DecorationBounds(
+                            controls.zoomOut.left,
+                            controls.zoomOut.bottom,
+                            controls.zoomOut.right,
+                            controls.zoomOut.top + 24f
+                        ),
+                        DecorationBounds(
+                            controls.zoomIn.left,
+                            controls.zoomIn.bottom,
+                            controls.zoomIn.right,
+                            controls.zoomIn.top + 24f
+                        ),
+                        DecorationBounds(
+                            controls.resetZoom.left,
+                            controls.resetZoom.bottom,
+                            controls.resetZoom.right,
+                            controls.resetZoom.top + 24f
+                        )
+                    )
 
                     routes.forEach { route ->
                         val bounds = route.bounds
@@ -152,6 +192,10 @@ class PedestrianAndTrafficTest {
                                     ui.restartButton.top
                                 )
                             )
+                        )
+                        assertTrue(
+                            controlClearances.none(bounds::intersects),
+                            "Pedestrian route overlaps a gameplay control or label."
                         )
 
                         val target = level.vehicles.first { it.id == level.targetVehicleId }

@@ -1,6 +1,8 @@
 package com.traffic.escape.compat
 
+import com.badlogic.gdx.files.FileHandle
 import com.traffic.escape.compat.data.LevelRepository
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -22,6 +24,22 @@ class LevelRepositoryTest {
         assertEquals(8, level.board.rows)
         assertEquals(listOf("LEFT", "RIGHT", "TOP", "BOTTOM"), level.exits.map { it.side.name })
         assertEquals(listOf(4, 4, 2, 6), level.exits.map { it.position })
+    }
+
+    @Test
+    fun `loads level files in numeric order and ignores non-json files`() {
+        val directory = Files.createTempDirectory("gridshift-levels").toFile()
+        try {
+            directory.resolve("level-10.json").writeText(LEVEL_V2_JSON.replace("four-exits", "level-10"))
+            directory.resolve("level-2.json").writeText(LEVEL_JSON.replace("level-1", "level-2"))
+            directory.resolve("notes.txt").writeText("not a level")
+
+            val levels = LevelRepository().loadAll(FileHandle(directory))
+
+            assertEquals(listOf("level-2", "level-10"), levels.map { it.id })
+        } finally {
+            directory.deleteRecursively()
+        }
     }
 
     @Test

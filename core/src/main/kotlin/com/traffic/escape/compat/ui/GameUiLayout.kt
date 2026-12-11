@@ -51,16 +51,15 @@ data class GameUiLayout(
                 height = restartHeight
             )
 
-            val panelSprite = UiAssetCatalog.sprite("level-complete-panel")
             val panelScale = min(
                 1f / density,
                 min(
-                    screen.screenWidth * 0.86f / panelSprite.width,
-                    screen.screenHeight * 0.58f / panelSprite.height
+                    screen.screenWidth * 0.86f / PANEL_DESIGN_WIDTH,
+                    screen.screenHeight * 0.58f / PANEL_DESIGN_HEIGHT
                 )
             )
-            val panelWidth = panelSprite.width * panelScale
-            val panelHeight = panelSprite.height * panelScale
+            val panelWidth = PANEL_DESIGN_WIDTH * panelScale
+            val panelHeight = PANEL_DESIGN_HEIGHT * panelScale
             val panel = UiBounds(
                 left = (screen.screenWidth - panelWidth) / 2f,
                 bottom = screen.screenHeight * 0.4f - panelHeight / 2f,
@@ -68,16 +67,15 @@ data class GameUiLayout(
                 height = panelHeight
             )
 
-            val badgeSprite = UiAssetCatalog.sprite("victory-badge")
             val badgeScale = min(
                 1f / density,
                 min(
-                    panel.width * 0.26f / badgeSprite.width,
-                    panel.height * 0.24f / badgeSprite.height
+                    panel.width * 0.26f / BADGE_DESIGN_WIDTH,
+                    panel.height * 0.24f / BADGE_DESIGN_HEIGHT
                 )
             )
-            val badgeWidth = badgeSprite.width * badgeScale
-            val badgeHeight = badgeSprite.height * badgeScale
+            val badgeWidth = BADGE_DESIGN_WIDTH * badgeScale
+            val badgeHeight = BADGE_DESIGN_HEIGHT * badgeScale
             val badge = UiBounds(
                 left = (screen.screenWidth - badgeWidth) / 2f,
                 bottom = panel.top + max(4f, screen.cellSize * 0.08f),
@@ -106,5 +104,10 @@ data class GameUiLayout(
                 moveTextMaxWidth = panel.width * 0.4f
             )
         }
+
+        private const val PANEL_DESIGN_WIDTH = 430f
+        private const val PANEL_DESIGN_HEIGHT = 488f
+        private const val BADGE_DESIGN_WIDTH = 225f
+        private const val BADGE_DESIGN_HEIGHT = 230f
     }
 }

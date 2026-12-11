@@ -14,8 +14,21 @@ data class UiSprite(
 object UiAssetCatalog {
     val sprites = listOf(
         UiSprite("restart-button", "ui/buttons/restart-button.png", 126, 132),
-        UiSprite("level-complete-panel", "ui/panels/level-complete-panel.png", 430, 488),
-        UiSprite("victory-badge", "ui/badges/victory-badge.png", 225, 230)
+        UiSprite("hint-button", "ui/buttons/hint-button.png", 127, 133),
+        UiSprite("pause-button", "ui/buttons/pause-button.png", 118, 133),
+        UiSprite("resume-button", "ui/buttons/resume-button.png", 120, 131),
+        UiSprite("home-button", "ui/buttons/home-button.png", 113, 124),
+        UiSprite("back-button", "ui/buttons/back-button.png", 112, 119),
+        UiSprite("settings-icon", "ui/icons/settings-icon.png", 119, 129),
+        UiSprite("coin-icon", "ui/icons/coin-icon.png", 112, 112),
+        UiSprite("star-gold", "ui/icons/star-gold.png", 96, 94),
+        UiSprite("star-silver", "ui/icons/star-silver.png", 91, 90),
+        UiSprite("star-outline", "ui/icons/star-outline.png", 89, 89),
+        UiSprite("lock-icon", "ui/icons/lock-icon.png", 90, 108),
+        UiSprite("sound-on-icon", "ui/icons/sound-on-icon.png", 92, 98),
+        UiSprite("sound-off-icon", "ui/icons/sound-off-icon.png", 94, 97),
+        UiSprite("music-on-icon", "ui/icons/music-on-icon.png", 92, 98),
+        UiSprite("music-off-icon", "ui/icons/music-off-icon.png", 92, 97)
     )
     val assetPaths = sprites.map(UiSprite::path)
 

@@ -15,7 +15,7 @@ val nativeConfigurations = mapOf(
 val packagedCarAssets = layout.buildDirectory.dir("generated/carAssets")
 val packagedRoadAssets = layout.buildDirectory.dir("generated/roadAssets")
 val packagedEnvironmentAssets = layout.buildDirectory.dir("generated/environmentAssets")
-val packagedUiAssets = layout.buildDirectory.dir("generated/uiAssets")
+val packagedUiAssets = layout.buildDirectory.dir("generated/uiAssetsRedesign")
 val packagedEffectAssets = layout.buildDirectory.dir("generated/effectAssets")
 val packagedPedestrianAssets = layout.buildDirectory.dir("generated/pedestrianAssets")
 val packagedAudioAssets = layout.buildDirectory.dir("generated/audioAssets")
@@ -62,8 +62,21 @@ val copyUiAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets")) {
         include(
             "ui/buttons/restart-button.png",
-            "ui/panels/level-complete-panel.png",
-            "ui/badges/victory-badge.png"
+            "ui/buttons/hint-button.png",
+            "ui/buttons/pause-button.png",
+            "ui/buttons/resume-button.png",
+            "ui/buttons/home-button.png",
+            "ui/buttons/back-button.png",
+            "ui/icons/settings-icon.png",
+            "ui/icons/coin-icon.png",
+            "ui/icons/star-gold.png",
+            "ui/icons/star-silver.png",
+            "ui/icons/star-outline.png",
+            "ui/icons/lock-icon.png",
+            "ui/icons/sound-on-icon.png",
+            "ui/icons/sound-off-icon.png",
+            "ui/icons/music-on-icon.png",
+            "ui/icons/music-off-icon.png"
         )
     }
     into(packagedUiAssets)

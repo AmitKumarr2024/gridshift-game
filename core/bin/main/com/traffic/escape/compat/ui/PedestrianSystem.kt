@@ -165,9 +165,16 @@ object PedestrianLayout {
         val gap = max(3f, layout.cellSize * 0.05f)
         val roadTiles = RoadEnvironmentLayout.create(level, layout)
         val roadBounds = roadTiles.bounds()
+        val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
         val obstacles = buildList {
             addAll(roadTiles.map { it.bounds() })
             addAll(decorations.map { it.bounds })
+            add(controls.pause.toDecorationBounds())
+            add(controls.undo.toDecorationBounds(paddingBottom = 22f))
+            add(controls.hint.toDecorationBounds(paddingBottom = 22f))
+            add(controls.zoomOut.toDecorationBounds(paddingTop = 24f))
+            add(controls.zoomIn.toDecorationBounds(paddingTop = 24f))
+            add(controls.resetZoom.toDecorationBounds(paddingTop = 24f))
             add(
                 DecorationBounds(
                     layout.boardLeft,
@@ -356,8 +363,10 @@ object PedestrianLayout {
         maxOf { it.centerY + it.height / 2f }
     )
 
-    private fun UiBounds.toDecorationBounds() =
-        DecorationBounds(left, bottom, right, top)
+    private fun UiBounds.toDecorationBounds(
+        paddingBottom: Float = 0f,
+        paddingTop: Float = 0f
+    ) = DecorationBounds(left, bottom - paddingBottom, right, top + paddingTop)
 }
 
 class PedestrianRenderer(

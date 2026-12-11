@@ -17,8 +17,6 @@ class GameUiLayoutTest {
                     val screen = GameLayout.create(width, height, BoardSize(boardSize, boardSize))
                     val ui = GameUiLayout.create(screen, density)
                     val restartSprite = UiAssetCatalog.sprite("restart-button")
-                    val panelSprite = UiAssetCatalog.sprite("level-complete-panel")
-                    val badgeSprite = UiAssetCatalog.sprite("victory-badge")
 
                     assertEquals(
                         restartSprite.width.toFloat() / restartSprite.height,
@@ -26,12 +24,12 @@ class GameUiLayoutTest {
                         0.0001f
                     )
                     assertEquals(
-                        panelSprite.width.toFloat() / panelSprite.height,
+                        430f / 488f,
                         ui.completionPanel.width / ui.completionPanel.height,
                         0.0001f
                     )
                     assertEquals(
-                        badgeSprite.width.toFloat() / badgeSprite.height,
+                        225f / 230f,
                         ui.victoryBadge.width / ui.victoryBadge.height,
                         0.0001f
                     )
