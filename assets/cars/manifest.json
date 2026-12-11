@@ -1,0 +1,346 @@
+﻿{
+    "manifestVersion":  1,
+    "sourceImage":  "Pasted Image.png",
+    "sourceDimensions":  {
+                             "height":  768,
+                             "width":  1152
+                         },
+    "outputCanvas":  {
+                         "height":  288,
+                         "width":  192
+                     },
+    "background":  "Original transparent alpha preserved; no color-key removal applied.",
+    "spriteCount":  15,
+    "sprites":  [
+                    {
+                        "name":  "Red Sedan",
+                        "filename":  "red-sedan.png",
+                        "category":  "sedan",
+                        "vehicleType":  "sedan",
+                        "color":  "red",
+                        "path":  "sedan/red-sedan.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  1,
+                                           "row":  1
+                                       },
+                        "sourceBounds":  {
+                                             "y":  14,
+                                             "width":  152,
+                                             "height":  242,
+                                             "x":  35
+                                         }
+                    },
+                    {
+                        "name":  "Blue Sedan",
+                        "filename":  "blue-sedan.png",
+                        "category":  "sedan",
+                        "vehicleType":  "sedan",
+                        "color":  "blue",
+                        "path":  "sedan/blue-sedan.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  2,
+                                           "row":  1
+                                       },
+                        "sourceBounds":  {
+                                             "y":  13,
+                                             "width":  158,
+                                             "height":  243,
+                                             "x":  262
+                                         }
+                    },
+                    {
+                        "name":  "Yellow Taxi",
+                        "filename":  "yellow-taxi.png",
+                        "category":  "taxi",
+                        "vehicleType":  "taxi",
+                        "color":  "yellow",
+                        "path":  "taxi/yellow-taxi.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  3,
+                                           "row":  1
+                                       },
+                        "sourceBounds":  {
+                                             "y":  8,
+                                             "width":  161,
+                                             "height":  248,
+                                             "x":  491
+                                         }
+                    },
+                    {
+                        "name":  "Green Sedan",
+                        "filename":  "green-sedan.png",
+                        "category":  "sedan",
+                        "vehicleType":  "sedan",
+                        "color":  "green",
+                        "path":  "sedan/green-sedan.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  4,
+                                           "row":  1
+                                       },
+                        "sourceBounds":  {
+                                             "y":  14,
+                                             "width":  160,
+                                             "height":  242,
+                                             "x":  731
+                                         }
+                    },
+                    {
+                        "name":  "Orange Striped Sports Car",
+                        "filename":  "orange-striped-sports.png",
+                        "category":  "sports",
+                        "vehicleType":  "sports",
+                        "color":  "orange",
+                        "path":  "sports/orange-striped-sports.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  5,
+                                           "row":  1
+                                       },
+                        "sourceBounds":  {
+                                             "y":  11,
+                                             "width":  152,
+                                             "height":  245,
+                                             "x":  956
+                                         }
+                    },
+                    {
+                        "name":  "Purple Sports Car",
+                        "filename":  "purple-sports.png",
+                        "category":  "sports",
+                        "vehicleType":  "sports",
+                        "color":  "purple",
+                        "path":  "sports/purple-sports.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  1,
+                                           "row":  2
+                                       },
+                        "sourceBounds":  {
+                                             "y":  287,
+                                             "width":  156,
+                                             "height":  225,
+                                             "x":  37
+                                         }
+                    },
+                    {
+                        "name":  "White SUV",
+                        "filename":  "white-suv.png",
+                        "category":  "suv",
+                        "vehicleType":  "suv",
+                        "color":  "white",
+                        "path":  "suv/white-suv.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  2,
+                                           "row":  2
+                                       },
+                        "sourceBounds":  {
+                                             "y":  277,
+                                             "width":  161,
+                                             "height":  235,
+                                             "x":  260
+                                         }
+                    },
+                    {
+                        "name":  "Black Sedan",
+                        "filename":  "black-sedan.png",
+                        "category":  "sedan",
+                        "vehicleType":  "sedan",
+                        "color":  "black",
+                        "path":  "sedan/black-sedan.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  3,
+                                           "row":  2
+                                       },
+                        "sourceBounds":  {
+                                             "y":  284,
+                                             "width":  154,
+                                             "height":  228,
+                                             "x":  496
+                                         }
+                    },
+                    {
+                        "name":  "Cyan Compact",
+                        "filename":  "cyan-compact.png",
+                        "category":  "compact",
+                        "vehicleType":  "compact",
+                        "color":  "cyan",
+                        "path":  "compact/cyan-compact.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  4,
+                                           "row":  2
+                                       },
+                        "sourceBounds":  {
+                                             "y":  286,
+                                             "width":  155,
+                                             "height":  226,
+                                             "x":  731
+                                         }
+                    },
+                    {
+                        "name":  "Pink Hatchback",
+                        "filename":  "pink-hatchback.png",
+                        "category":  "hatchback",
+                        "vehicleType":  "hatchback",
+                        "color":  "pink",
+                        "path":  "hatchback/pink-hatchback.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  5,
+                                           "row":  2
+                                       },
+                        "sourceBounds":  {
+                                             "y":  292,
+                                             "width":  154,
+                                             "height":  216,
+                                             "x":  959
+                                         }
+                    },
+                    {
+                        "name":  "Yellow Delivery Van",
+                        "filename":  "yellow-van.png",
+                        "category":  "van",
+                        "vehicleType":  "van",
+                        "color":  "yellow",
+                        "path":  "van/yellow-van.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  1,
+                                           "row":  3
+                                       },
+                        "sourceBounds":  {
+                                             "y":  512,
+                                             "width":  158,
+                                             "height":  247,
+                                             "x":  35
+                                         }
+                    },
+                    {
+                        "name":  "Blue Pickup",
+                        "filename":  "blue-pickup.png",
+                        "category":  "suv",
+                        "vehicleType":  "pickup",
+                        "color":  "blue",
+                        "path":  "suv/blue-pickup.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  2,
+                                           "row":  3
+                                       },
+                        "sourceBounds":  {
+                                             "y":  524,
+                                             "width":  161,
+                                             "height":  236,
+                                             "x":  260
+                                         }
+                    },
+                    {
+                        "name":  "Lime Green Sports Car",
+                        "filename":  "lime-sports.png",
+                        "category":  "sports",
+                        "vehicleType":  "sports",
+                        "color":  "lime",
+                        "path":  "sports/lime-sports.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  3,
+                                           "row":  3
+                                       },
+                        "sourceBounds":  {
+                                             "y":  512,
+                                             "width":  160,
+                                             "height":  248,
+                                             "x":  491
+                                         }
+                    },
+                    {
+                        "name":  "White Van",
+                        "filename":  "white-van.png",
+                        "category":  "van",
+                        "vehicleType":  "van",
+                        "color":  "white",
+                        "path":  "van/white-van.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  4,
+                                           "row":  3
+                                       },
+                        "sourceBounds":  {
+                                             "y":  512,
+                                             "width":  161,
+                                             "height":  245,
+                                             "x":  727
+                                         }
+                    },
+                    {
+                        "name":  "Orange Hatchback",
+                        "filename":  "orange-hatchback.png",
+                        "category":  "hatchback",
+                        "vehicleType":  "hatchback",
+                        "color":  "orange",
+                        "path":  "hatchback/orange-hatchback.png",
+                        "canvas":  {
+                                       "height":  288,
+                                       "width":  192
+                                   },
+                        "sourceCell":  {
+                                           "column":  5,
+                                           "row":  3
+                                       },
+                        "sourceBounds":  {
+                                             "y":  528,
+                                             "width":  149,
+                                             "height":  229,
+                                             "x":  959
+                                         }
+                    }
+                ]
+}
