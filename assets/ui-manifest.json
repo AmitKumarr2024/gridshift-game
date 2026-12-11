@@ -1,0 +1,645 @@
+{
+  "schemaVersion": 1,
+  "sourcePath": "assets/source/ui-sprite-sheet.png",
+  "sourceDimensions": {
+    "width": 1152,
+    "height": 768
+  },
+  "sourceAlpha": "Verified non-opaque RGBA alpha; the source contains genuine transparent pixels. No background removal was performed.",
+  "sourceSHA256": "8fdc9e81efde4fd56ba14602e41817c818d5f18d6685e52ea67dc863e4fed652",
+  "assetCount": 27,
+  "assets": [
+    {
+      "assetId": "play-button",
+      "assetName": "Play button",
+      "relativePath": "assets/ui/buttons/play-button.png",
+      "category": "buttons",
+      "width": 297,
+      "height": 140,
+      "originalSourceCoordinates": {
+        "x": 7,
+        "y": 22,
+        "width": 297,
+        "height": 140
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 2.1214,
+      "suggestedUsage": "Primary menu/start action.",
+      "nineSliceRecommendation": "No; icon is baked into the button.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "restart-button",
+      "assetName": "Restart button",
+      "relativePath": "assets/ui/buttons/restart-button.png",
+      "category": "buttons",
+      "width": 126,
+      "height": 132,
+      "originalSourceCoordinates": {
+        "x": 304,
+        "y": 23,
+        "width": 126,
+        "height": 132
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9545,
+      "suggestedUsage": "Restart/reset action.",
+      "nineSliceRecommendation": "No; icon is baked into the button.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "hint-button",
+      "assetName": "Hint button",
+      "relativePath": "assets/ui/buttons/hint-button.png",
+      "category": "buttons",
+      "width": 127,
+      "height": 133,
+      "originalSourceCoordinates": {
+        "x": 433,
+        "y": 22,
+        "width": 127,
+        "height": 133
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9549,
+      "suggestedUsage": "Request a puzzle hint.",
+      "nineSliceRecommendation": "No; icon and button are a single asset.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "pause-button",
+      "assetName": "Pause button",
+      "relativePath": "assets/ui/buttons/pause-button.png",
+      "category": "buttons",
+      "width": 118,
+      "height": 133,
+      "originalSourceCoordinates": {
+        "x": 562,
+        "y": 22,
+        "width": 118,
+        "height": 133
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.8872,
+      "suggestedUsage": "Pause gameplay.",
+      "nineSliceRecommendation": "No; icon is baked into the button.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "resume-button",
+      "assetName": "Resume button",
+      "relativePath": "assets/ui/buttons/resume-button.png",
+      "category": "buttons",
+      "width": 120,
+      "height": 131,
+      "originalSourceCoordinates": {
+        "x": 680,
+        "y": 23,
+        "width": 120,
+        "height": 131
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.916,
+      "suggestedUsage": "Resume gameplay.",
+      "nineSliceRecommendation": "No; icon is baked into the button.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "home-button",
+      "assetName": "Home button",
+      "relativePath": "assets/ui/buttons/home-button.png",
+      "category": "buttons",
+      "width": 113,
+      "height": 124,
+      "originalSourceCoordinates": {
+        "x": 919,
+        "y": 26,
+        "width": 113,
+        "height": 124
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9113,
+      "suggestedUsage": "Return to the main menu.",
+      "nineSliceRecommendation": "No; icon is baked into the button.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "back-button",
+      "assetName": "Back button",
+      "relativePath": "assets/ui/buttons/back-button.png",
+      "category": "buttons",
+      "width": 112,
+      "height": 119,
+      "originalSourceCoordinates": {
+        "x": 1032,
+        "y": 30,
+        "width": 112,
+        "height": 119
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9412,
+      "suggestedUsage": "Navigate to the previous screen.",
+      "nineSliceRecommendation": "No; icon is baked into the button.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "settings-icon",
+      "assetName": "Settings gear button tile",
+      "relativePath": "assets/ui/icons/settings-icon.png",
+      "category": "icons",
+      "width": 119,
+      "height": 129,
+      "originalSourceCoordinates": {
+        "x": 800,
+        "y": 24,
+        "width": 119,
+        "height": 129
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9225,
+      "suggestedUsage": "Open settings; the source includes the navy button tile around the gear.",
+      "nineSliceRecommendation": "No; button tile is inseparable in the source.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "coin-icon",
+      "assetName": "Coin icon",
+      "relativePath": "assets/ui/icons/coin-icon.png",
+      "category": "icons",
+      "width": 112,
+      "height": 112,
+      "originalSourceCoordinates": {
+        "x": 13,
+        "y": 168,
+        "width": 112,
+        "height": 112
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 1.0,
+      "suggestedUsage": "Currency symbol for HUD and rewards.",
+      "nineSliceRecommendation": "Not applicable.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "star-gold",
+      "assetName": "Gold star icon",
+      "relativePath": "assets/ui/icons/star-gold.png",
+      "category": "icons",
+      "width": 96,
+      "height": 94,
+      "originalSourceCoordinates": {
+        "x": 135,
+        "y": 176,
+        "width": 96,
+        "height": 94
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 1.0213,
+      "suggestedUsage": "Earned-star indicator; one of the repeated matching source stars.",
+      "nineSliceRecommendation": "Not applicable.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "star-silver",
+      "assetName": "Silver star icon",
+      "relativePath": "assets/ui/icons/star-silver.png",
+      "category": "icons",
+      "width": 91,
+      "height": 90,
+      "originalSourceCoordinates": {
+        "x": 326,
+        "y": 177,
+        "width": 91,
+        "height": 90
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 1.0111,
+      "suggestedUsage": "Alternate/silver earned-star indicator.",
+      "nineSliceRecommendation": "Not applicable.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "star-outline",
+      "assetName": "Gold outline star icon",
+      "relativePath": "assets/ui/icons/star-outline.png",
+      "category": "icons",
+      "width": 89,
+      "height": 89,
+      "originalSourceCoordinates": {
+        "x": 418,
+        "y": 179,
+        "width": 89,
+        "height": 89
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 1.0,
+      "suggestedUsage": "Unfilled-star indicator.",
+      "nineSliceRecommendation": "Not applicable.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "trophy-icon",
+      "assetName": "Trophy icon",
+      "relativePath": "assets/ui/icons/trophy-icon.png",
+      "category": "icons",
+      "width": 159,
+      "height": 118,
+      "originalSourceCoordinates": {
+        "x": 507,
+        "y": 162,
+        "width": 159,
+        "height": 118
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 1.3475,
+      "suggestedUsage": "Trophy/reward indicator.",
+      "nineSliceRecommendation": "Not applicable.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "lock-icon",
+      "assetName": "Lock icon",
+      "relativePath": "assets/ui/icons/lock-icon.png",
+      "category": "icons",
+      "width": 90,
+      "height": 108,
+      "originalSourceCoordinates": {
+        "x": 669,
+        "y": 168,
+        "width": 90,
+        "height": 108
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.8333,
+      "suggestedUsage": "Locked-level indicator.",
+      "nineSliceRecommendation": "Not applicable.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "sound-on-icon",
+      "assetName": "Sound on icon",
+      "relativePath": "assets/ui/icons/sound-on-icon.png",
+      "category": "icons",
+      "width": 92,
+      "height": 98,
+      "originalSourceCoordinates": {
+        "x": 774,
+        "y": 175,
+        "width": 92,
+        "height": 98
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9388,
+      "suggestedUsage": "Sound enabled state; includes its original square navy tile.",
+      "nineSliceRecommendation": "No; tile is included.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "sound-off-icon",
+      "assetName": "Sound off icon",
+      "relativePath": "assets/ui/icons/sound-off-icon.png",
+      "category": "icons",
+      "width": 94,
+      "height": 97,
+      "originalSourceCoordinates": {
+        "x": 866,
+        "y": 176,
+        "width": 94,
+        "height": 97
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9691,
+      "suggestedUsage": "Sound muted state; includes its original square navy tile.",
+      "nineSliceRecommendation": "No; tile is included.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "music-on-icon",
+      "assetName": "Music on icon",
+      "relativePath": "assets/ui/icons/music-on-icon.png",
+      "category": "icons",
+      "width": 92,
+      "height": 98,
+      "originalSourceCoordinates": {
+        "x": 960,
+        "y": 175,
+        "width": 92,
+        "height": 98
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9388,
+      "suggestedUsage": "Music enabled state; includes its original square navy tile.",
+      "nineSliceRecommendation": "No; tile is included.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "music-off-icon",
+      "assetName": "Music off icon",
+      "relativePath": "assets/ui/icons/music-off-icon.png",
+      "category": "icons",
+      "width": 92,
+      "height": 97,
+      "originalSourceCoordinates": {
+        "x": 1052,
+        "y": 175,
+        "width": 92,
+        "height": 97
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9485,
+      "suggestedUsage": "Music muted state; includes its original square navy tile.",
+      "nineSliceRecommendation": "No; tile is included.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "level-complete-panel",
+      "assetName": "Level complete panel",
+      "relativePath": "assets/ui/panels/level-complete-panel.png",
+      "category": "panels",
+      "width": 430,
+      "height": 488,
+      "originalSourceCoordinates": {
+        "x": 8,
+        "y": 280,
+        "width": 430,
+        "height": 488
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.8811,
+      "suggestedUsage": "Victory overlay with stars, banner, reward area and embedded actions.",
+      "nineSliceRecommendation": "Not recommended as-is; artwork and content are baked together.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "victory-badge",
+      "assetName": "Victory badge",
+      "relativePath": "assets/ui/badges/victory-badge.png",
+      "category": "badges",
+      "width": 225,
+      "height": 230,
+      "originalSourceCoordinates": {
+        "x": 438,
+        "y": 282,
+        "width": 225,
+        "height": 230
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.9783,
+      "suggestedUsage": "Level or milestone victory emblem.",
+      "nineSliceRecommendation": "No; ornate badge artwork is baked together.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "level-card-unlocked-01",
+      "assetName": "Unlocked level card 1",
+      "relativePath": "assets/ui/level-cards/level-card-unlocked-01.png",
+      "category": "level-cards",
+      "width": 158,
+      "height": 202,
+      "originalSourceCoordinates": {
+        "x": 670,
+        "y": 294,
+        "width": 158,
+        "height": 202
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.7822,
+      "suggestedUsage": "Unlocked level-selection card with its original number and three gold stars.",
+      "nineSliceRecommendation": "Not recommended as-is; number and stars are baked into the card.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "level-card-unlocked-02",
+      "assetName": "Unlocked level card 2",
+      "relativePath": "assets/ui/level-cards/level-card-unlocked-02.png",
+      "category": "level-cards",
+      "width": 158,
+      "height": 202,
+      "originalSourceCoordinates": {
+        "x": 828,
+        "y": 294,
+        "width": 158,
+        "height": 202
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.7822,
+      "suggestedUsage": "Unlocked level-selection card with its original number and two gold stars plus one silver star.",
+      "nineSliceRecommendation": "Not recommended as-is; number and stars are baked into the card.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "level-card-locked",
+      "assetName": "Locked level card",
+      "relativePath": "assets/ui/level-cards/level-card-locked.png",
+      "category": "level-cards",
+      "width": 160,
+      "height": 202,
+      "originalSourceCoordinates": {
+        "x": 986,
+        "y": 294,
+        "width": 160,
+        "height": 202
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 0.7921,
+      "suggestedUsage": "Locked level-selection card with lock and star placeholders.",
+      "nineSliceRecommendation": "Not recommended as-is; lock and card artwork are baked together.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "hud-counter-bar",
+      "assetName": "Combined HUD counter bar",
+      "relativePath": "assets/ui/hud/counter-bar.png",
+      "category": "hud",
+      "width": 681,
+      "height": 97,
+      "originalSourceCoordinates": {
+        "x": 450,
+        "y": 513,
+        "width": 681,
+        "height": 97
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 7.0206,
+      "suggestedUsage": "Complete source bar containing coin, star and trophy values. Best used intact.",
+      "nineSliceRecommendation": "No; all counters and decorative borders are baked in.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved.",
+      "limitations": "Coin, star and trophy values are integrated into one continuous HUD bar; no individual counter files are provided because separating them would cut shared artwork."
+    },
+    {
+      "assetId": "settings-panel",
+      "assetName": "Sound and music settings panel",
+      "relativePath": "assets/ui/settings/settings-panel.png",
+      "category": "settings",
+      "width": 400,
+      "height": 144,
+      "originalSourceCoordinates": {
+        "x": 576,
+        "y": 611,
+        "width": 400,
+        "height": 144
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 2.7778,
+      "suggestedUsage": "Complete two-row settings panel with labels and enabled switches.",
+      "nineSliceRecommendation": "Not recommended as-is; text and controls are baked together.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved."
+    },
+    {
+      "assetId": "sound-settings-row",
+      "assetName": "Sound settings row",
+      "relativePath": "assets/ui/settings/sound-settings-row.png",
+      "category": "settings",
+      "width": 394,
+      "height": 66,
+      "originalSourceCoordinates": {
+        "x": 579,
+        "y": 618,
+        "width": 394,
+        "height": 66
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 5.9697,
+      "suggestedUsage": "Sound label, speaker icon and enabled switch from the settings panel.",
+      "nineSliceRecommendation": "Not recommended as-is; label and switch are baked into the row.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved.",
+      "intentionalSourceOverlapWith": [
+        "settings-panel"
+      ]
+    },
+    {
+      "assetId": "music-settings-row",
+      "assetName": "Music settings row",
+      "relativePath": "assets/ui/settings/music-settings-row.png",
+      "category": "settings",
+      "width": 394,
+      "height": 67,
+      "originalSourceCoordinates": {
+        "x": 579,
+        "y": 684,
+        "width": 394,
+        "height": 67
+      },
+      "originalSourceDimensions": {
+        "width": 1152,
+        "height": 768
+      },
+      "transparencyInformation": "RGBA PNG; source alpha retained byte-for-byte in the crop; no chroma-keying or recoloring.",
+      "aspectRatio": 5.8806,
+      "suggestedUsage": "Music label, music icon and enabled switch from the settings panel.",
+      "nineSliceRecommendation": "Not recommended as-is; label and switch are baked into the row.",
+      "extractionMethod": "Native-resolution rectangular crop with transparent source pixels and padding preserved.",
+      "intentionalSourceOverlapWith": [
+        "settings-panel"
+      ]
+    }
+  ],
+  "sourceLimitations": [
+    "The coin, star and trophy values are embedded in one continuous counter bar and cannot be cleanly separated without cutting the shared panel artwork.",
+    "The home, restart and play variants shown inside the level-complete panel are baked into that composite; only the distinct standalone buttons from the top row are exported separately."
+  ]
+}
