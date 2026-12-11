@@ -1,0 +1,69 @@
+package com.traffic.escape.compat.engine
+
+import com.traffic.escape.compat.model.ExitSide
+import com.traffic.escape.compat.model.LevelDefinition
+import com.traffic.escape.compat.model.Orientation
+import com.traffic.escape.compat.model.Position
+
+data class ValidationResult(val errors: List<String>) {
+    val isValid: Boolean
+        get() = errors.isEmpty()
+}
+
+object BoardValidator {
+    fun validate(level: LevelDefinition): ValidationResult {
+        val errors = mutableListOf<String>()
+        val board = level.board
+
+        if (board.rows != 6 || board.columns != 6) {
+            errors += "Board must be exactly 6 rows by 6 columns."
+        }
+        if (board.rows <= 0 || board.columns <= 0) {
+            errors += "Board dimensions must be positive."
+        }
+        if (level.id.isBlank()) errors += "Level ID must not be blank."
+        if (level.title.isBlank()) errors += "Level title must not be blank."
+        if (level.exit.side != ExitSide.RIGHT) errors += "Only a right-side exit is supported."
+        if (level.exit.index !in 0 until board.rows) errors += "Exit index is outside the board."
+        if (level.vehicles.isEmpty()) errors += "Level must contain at least one vehicle."
+
+        val duplicateIds = level.vehicles.groupBy { it.id }.filterValues { it.size > 1 }.keys
+        if (duplicateIds.isNotEmpty()) {
+            errors += "Vehicle IDs must be unique: ${duplicateIds.sorted().joinToString()}."
+        }
+        level.vehicles.forEach { vehicle ->
+            if (vehicle.id.isBlank()) errors += "Vehicle ID must not be blank."
+            if (vehicle.length !in 2..3) errors += "Vehicle '${vehicle.id}' length must be 2 or 3."
+
+            val endRow = vehicle.row + if (vehicle.orientation == Orientation.VERTICAL) vehicle.length else 1
+            val endColumn = vehicle.column + if (vehicle.orientation == Orientation.HORIZONTAL) vehicle.length else 1
+            if (vehicle.row < 0 || vehicle.column < 0 || endRow > board.rows || endColumn > board.columns) {
+                errors += "Vehicle '${vehicle.id}' is outside the board."
+            }
+        }
+
+        val target = level.vehicles.singleOrNull { it.id == level.targetVehicleId }
+        if (target == null) {
+            errors += "Target vehicle '${level.targetVehicleId}' must exist exactly once."
+        } else {
+            if (target.orientation != Orientation.HORIZONTAL) errors += "Target vehicle must be horizontal."
+            if (target.row != level.exit.index) errors += "Target vehicle must align with the exit row."
+        }
+
+        val occupied = mutableMapOf<Position, String>()
+        level.vehicles.forEach { vehicle ->
+            if (vehicle.length !in 1..3 || vehicle.row < 0 || vehicle.column < 0) return@forEach
+            repeat(vehicle.length) { offset ->
+                val cell = when (vehicle.orientation) {
+                    Orientation.HORIZONTAL -> Position(vehicle.row, vehicle.column + offset)
+                    Orientation.VERTICAL -> Position(vehicle.row + offset, vehicle.column)
+                }
+                if (cell.row !in 0 until board.rows || cell.column !in 0 until board.columns) return@repeat
+                val previous = occupied.putIfAbsent(cell, vehicle.id)
+                if (previous != null) errors += "Vehicles '$previous' and '${vehicle.id}' overlap."
+            }
+        }
+
+        return ValidationResult(errors.distinct())
+    }
+}

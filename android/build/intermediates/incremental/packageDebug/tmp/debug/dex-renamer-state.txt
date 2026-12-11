@@ -1,0 +1,13 @@
+#Thu Dec 10 23:16:41 IST 2026
+path.3=9/classes.dex
+path.2=0/classes.dex
+path.1=0/classes.dex
+path.0=classes.dex
+base.3=D\:\\Amit\\A Developer\\Android\\game\\project traffic puzzle\\android\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\9\\classes.dex
+base.2=D\:\\Amit\\A Developer\\Android\\game\\project traffic puzzle\\android\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
+base.1=D\:\\Amit\\A Developer\\Android\\game\\project traffic puzzle\\android\\build\\intermediates\\dex\\debug\\mergeLibDexDebug\\0\\classes.dex
+base.0=D\:\\Amit\\A Developer\\Android\\game\\project traffic puzzle\\android\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
+renamed.3=classes4.dex
+renamed.2=classes3.dex
+renamed.1=classes2.dex
+renamed.0=classes.dex

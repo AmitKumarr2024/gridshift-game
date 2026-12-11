@@ -1,0 +1,116 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.traffic.escape.compat"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="23"
+9        android:targetSdkVersion="36" />
+10
+11    <uses-feature
+11-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:2:5-4:35
+12        android:glEsVersion="0x00020000"
+12-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:3:9-41
+13        android:required="true" />
+13-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:4:9-32
+14
+15    <permission
+15-->[androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:22:5-24:47
+16        android:name="com.traffic.escape.compat.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+16-->[androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:23:9-81
+17        android:protectionLevel="signature" />
+17-->[androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:24:9-44
+18
+19    <uses-permission android:name="com.traffic.escape.compat.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+19-->[androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:26:5-97
+19-->[androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:26:22-94
+20
+21    <application
+21-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:6:5-19:19
+22        android:allowBackup="false"
+22-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:7:9-36
+23        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+23-->[androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:28:18-86
+24        android:debuggable="true"
+25        android:extractNativeLibs="false"
+26        android:label="Traffic Escape - Compatibility Test"
+26-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:8:9-60
+27        android:theme="@android:style/Theme.Material.Light.NoActionBar" >
+27-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:9:9-72
+28        <activity
+28-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:10:9-18:20
+29            android:name="com.traffic.escape.compat.AndroidLauncher"
+29-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:11:13-44
+30            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+30-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:12:13-83
+31            android:exported="true" >
+31-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:13:13-36
+32            <intent-filter>
+32-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:14:13-17:29
+33                <action android:name="android.intent.action.MAIN" />
+33-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:15:17-69
+33-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:15:25-66
+34
+35                <category android:name="android.intent.category.LAUNCHER" />
+35-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:16:17-77
+35-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:16:27-74
+36            </intent-filter>
+37        </activity>
+38
+39        <provider
+39-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:24:9-32:20
+40            android:name="androidx.startup.InitializationProvider"
+40-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:25:13-67
+41            android:authorities="com.traffic.escape.compat.androidx-startup"
+41-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:26:13-68
+42            android:exported="false" >
+42-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:27:13-37
+43            <meta-data
+43-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:29:13-31:52
+44                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+44-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:30:17-85
+45                android:value="androidx.startup" />
+45-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:31:17-49
+46        </provider>
+47
+48        <receiver
+48-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:34:9-52:20
+49            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+49-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:35:13-76
+50            android:directBootAware="false"
+50-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:36:13-44
+51            android:enabled="true"
+51-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:37:13-35
+52            android:exported="true"
+52-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:38:13-36
+53            android:permission="android.permission.DUMP" >
+53-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:39:13-57
+54            <intent-filter>
+54-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:40:13-42:29
+55                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+55-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:17-91
+55-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:25-88
+56            </intent-filter>
+57            <intent-filter>
+57-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:43:13-45:29
+58                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+58-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:17-85
+58-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:25-82
+59            </intent-filter>
+60            <intent-filter>
+60-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:46:13-48:29
+61                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+61-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:17-88
+61-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:25-85
+62            </intent-filter>
+63            <intent-filter>
+63-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:49:13-51:29
+64                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+64-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:17-95
+64-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\amitc\.gradle\caches\8.13\transforms\4838d6e06475cc5350f4e82a7813a36f\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:25-92
+65            </intent-filter>
+66        </receiver>
+67    </application>
+68
+69</manifest>
