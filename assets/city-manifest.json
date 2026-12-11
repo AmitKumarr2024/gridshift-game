@@ -1,0 +1,1298 @@
+{
+  "schemaVersion": 1,
+  "source": "assets/source/city-environment-sprite-sheet.png",
+  "sourceDimensions": {
+    "width": 1536,
+    "height": 1024
+  },
+  "backgroundProcessing": "Source alpha inspected. Low-alpha background removed with a 5% alpha-level cutoff; higher-alpha artwork and shadows retained. No RGB chroma key was applied.",
+  "assets": [
+    {
+      "assetId": "cafe-building",
+      "displayName": "Small cafe building",
+      "category": "buildings/cafe",
+      "filename": "cafe-building.png",
+      "relativePath": "assets/city/buildings/cafe/cafe-building.png",
+      "originalCropCoordinates": {
+        "x": 26,
+        "y": 6,
+        "width": 359,
+        "height": 343
+      },
+      "sourceComponentBounds": {
+        "x": 30,
+        "y": 10,
+        "width": 351,
+        "height": 335
+      },
+      "imageWidth": 359,
+      "imageHeight": 343,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.5,
+      "placementType": "building",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "convenience-store",
+      "displayName": "Convenience store",
+      "category": "buildings/convenience-store",
+      "filename": "convenience-store.png",
+      "relativePath": "assets/city/buildings/convenience-store/convenience-store.png",
+      "originalCropCoordinates": {
+        "x": 405,
+        "y": 17,
+        "width": 345,
+        "height": 332
+      },
+      "sourceComponentBounds": {
+        "x": 409,
+        "y": 21,
+        "width": 337,
+        "height": 324
+      },
+      "imageWidth": 345,
+      "imageHeight": 332,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.5,
+      "placementType": "building",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "apartment-building",
+      "displayName": "Apartment building",
+      "category": "buildings/apartment",
+      "filename": "apartment-building.png",
+      "relativePath": "assets/city/buildings/apartment/apartment-building.png",
+      "originalCropCoordinates": {
+        "x": 764,
+        "y": 13,
+        "width": 389,
+        "height": 336
+      },
+      "sourceComponentBounds": {
+        "x": 768,
+        "y": 17,
+        "width": 381,
+        "height": 328
+      },
+      "imageWidth": 389,
+      "imageHeight": 336,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.5,
+      "placementType": "building",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "office-building",
+      "displayName": "Office building",
+      "category": "buildings/office",
+      "filename": "office-building.png",
+      "relativePath": "assets/city/buildings/office/office-building.png",
+      "originalCropCoordinates": {
+        "x": 1162,
+        "y": 12,
+        "width": 360,
+        "height": 338
+      },
+      "sourceComponentBounds": {
+        "x": 1166,
+        "y": 16,
+        "width": 352,
+        "height": 330
+      },
+      "imageWidth": 360,
+      "imageHeight": 338,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.5,
+      "placementType": "building",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "streetlight-single-arm",
+      "displayName": "Single-arm curved streetlight",
+      "category": "streetlights",
+      "filename": "streetlight-single-arm.png",
+      "relativePath": "assets/city/streetlights/streetlight-single-arm.png",
+      "originalCropCoordinates": {
+        "x": 20,
+        "y": 364,
+        "width": 151,
+        "height": 220
+      },
+      "sourceComponentBounds": {
+        "x": 28,
+        "y": 372,
+        "width": 135,
+        "height": 204
+      },
+      "imageWidth": 151,
+      "imageHeight": 220,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.7,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "streetlight-double-arm",
+      "displayName": "Double-arm curved streetlight",
+      "category": "streetlights",
+      "filename": "streetlight-double-arm.png",
+      "relativePath": "assets/city/streetlights/streetlight-double-arm.png",
+      "originalCropCoordinates": {
+        "x": 154,
+        "y": 370,
+        "width": 172,
+        "height": 214
+      },
+      "sourceComponentBounds": {
+        "x": 162,
+        "y": 378,
+        "width": 156,
+        "height": 198
+      },
+      "imageWidth": 172,
+      "imageHeight": 214,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.7,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "streetlight-classic",
+      "displayName": "Classic single-lantern streetlight",
+      "category": "streetlights",
+      "filename": "streetlight-classic.png",
+      "relativePath": "assets/city/streetlights/streetlight-classic.png",
+      "originalCropCoordinates": {
+        "x": 335,
+        "y": 367,
+        "width": 68,
+        "height": 213
+      },
+      "sourceComponentBounds": {
+        "x": 339,
+        "y": 371,
+        "width": 60,
+        "height": 205
+      },
+      "imageWidth": 68,
+      "imageHeight": 213,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.7,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "streetlight-triple-globe",
+      "displayName": "Three-globe streetlight",
+      "category": "streetlights",
+      "filename": "streetlight-triple-globe.png",
+      "relativePath": "assets/city/streetlights/streetlight-triple-globe.png",
+      "originalCropCoordinates": {
+        "x": 439,
+        "y": 368,
+        "width": 113,
+        "height": 212
+      },
+      "sourceComponentBounds": {
+        "x": 443,
+        "y": 372,
+        "width": 105,
+        "height": 204
+      },
+      "imageWidth": 113,
+      "imageHeight": 212,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.7,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "streetlight-solar",
+      "displayName": "Solar-panel streetlight",
+      "category": "streetlights",
+      "filename": "streetlight-solar.png",
+      "relativePath": "assets/city/streetlights/streetlight-solar.png",
+      "originalCropCoordinates": {
+        "x": 582,
+        "y": 367,
+        "width": 125,
+        "height": 213
+      },
+      "sourceComponentBounds": {
+        "x": 586,
+        "y": 371,
+        "width": 117,
+        "height": 205
+      },
+      "imageWidth": 125,
+      "imageHeight": 213,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.7,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "bench-wooden",
+      "displayName": "Wooden park bench",
+      "category": "furniture/benches",
+      "filename": "bench-wooden.png",
+      "relativePath": "assets/city/furniture/benches/bench-wooden.png",
+      "originalCropCoordinates": {
+        "x": 715,
+        "y": 452,
+        "width": 170,
+        "height": 112
+      },
+      "sourceComponentBounds": {
+        "x": 719,
+        "y": 456,
+        "width": 162,
+        "height": 104
+      },
+      "imageWidth": 170,
+      "imageHeight": 112,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.7,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "bench-with-planters",
+      "displayName": "Wooden bench with side planters",
+      "category": "furniture/benches",
+      "filename": "bench-with-planters.png",
+      "relativePath": "assets/city/furniture/benches/bench-with-planters.png",
+      "originalCropCoordinates": {
+        "x": 921,
+        "y": 453,
+        "width": 251,
+        "height": 113
+      },
+      "sourceComponentBounds": {
+        "x": 925,
+        "y": 457,
+        "width": 243,
+        "height": 105
+      },
+      "imageWidth": 251,
+      "imageHeight": 113,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.7,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "bus-stop-shelter",
+      "displayName": "Bus stop shelter",
+      "category": "furniture/bus-stop",
+      "filename": "bus-stop-shelter.png",
+      "relativePath": "assets/city/furniture/bus-stop/bus-stop-shelter.png",
+      "originalCropCoordinates": {
+        "x": 1189,
+        "y": 373,
+        "width": 318,
+        "height": 209
+      },
+      "sourceComponentBounds": {
+        "x": 1193,
+        "y": 377,
+        "width": 310,
+        "height": 201
+      },
+      "imageWidth": 318,
+      "imageHeight": 209,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.65,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "trash-bin-green",
+      "displayName": "Green trash bin",
+      "category": "furniture/trash-bins",
+      "filename": "trash-bin-green.png",
+      "relativePath": "assets/city/furniture/trash-bins/trash-bin-green.png",
+      "originalCropCoordinates": {
+        "x": 47,
+        "y": 618,
+        "width": 96,
+        "height": 135
+      },
+      "sourceComponentBounds": {
+        "x": 51,
+        "y": 622,
+        "width": 88,
+        "height": 127
+      },
+      "imageWidth": 96,
+      "imageHeight": 135,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "trash-bin-blue",
+      "displayName": "Blue trash bin",
+      "category": "furniture/trash-bins",
+      "filename": "trash-bin-blue.png",
+      "relativePath": "assets/city/furniture/trash-bins/trash-bin-blue.png",
+      "originalCropCoordinates": {
+        "x": 165,
+        "y": 618,
+        "width": 95,
+        "height": 135
+      },
+      "sourceComponentBounds": {
+        "x": 169,
+        "y": 622,
+        "width": 87,
+        "height": 127
+      },
+      "imageWidth": 95,
+      "imageHeight": 135,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "trash-bin-yellow",
+      "displayName": "Yellow trash bin",
+      "category": "furniture/trash-bins",
+      "filename": "trash-bin-yellow.png",
+      "relativePath": "assets/city/furniture/trash-bins/trash-bin-yellow.png",
+      "originalCropCoordinates": {
+        "x": 281,
+        "y": 618,
+        "width": 94,
+        "height": 135
+      },
+      "sourceComponentBounds": {
+        "x": 285,
+        "y": 622,
+        "width": 86,
+        "height": 127
+      },
+      "imageWidth": 94,
+      "imageHeight": 135,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "trash-bin-red",
+      "displayName": "Red trash bin",
+      "category": "furniture/trash-bins",
+      "filename": "trash-bin-red.png",
+      "relativePath": "assets/city/furniture/trash-bins/trash-bin-red.png",
+      "originalCropCoordinates": {
+        "x": 389,
+        "y": 618,
+        "width": 95,
+        "height": 135
+      },
+      "sourceComponentBounds": {
+        "x": 393,
+        "y": 622,
+        "width": 87,
+        "height": 127
+      },
+      "imageWidth": 95,
+      "imageHeight": 135,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "sign-stop",
+      "displayName": "Stop sign",
+      "category": "traffic-signs",
+      "filename": "sign-stop.png",
+      "relativePath": "assets/city/traffic-signs/sign-stop.png",
+      "originalCropCoordinates": {
+        "x": 530,
+        "y": 602,
+        "width": 94,
+        "height": 162
+      },
+      "sourceComponentBounds": {
+        "x": 534,
+        "y": 606,
+        "width": 86,
+        "height": 154
+      },
+      "imageWidth": 94,
+      "imageHeight": 162,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "sign-give-way",
+      "displayName": "Give-way sign",
+      "category": "traffic-signs",
+      "filename": "sign-give-way.png",
+      "relativePath": "assets/city/traffic-signs/sign-give-way.png",
+      "originalCropCoordinates": {
+        "x": 646,
+        "y": 604,
+        "width": 101,
+        "height": 160
+      },
+      "sourceComponentBounds": {
+        "x": 650,
+        "y": 608,
+        "width": 93,
+        "height": 152
+      },
+      "imageWidth": 101,
+      "imageHeight": 160,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "sign-no-entry",
+      "displayName": "No-entry sign",
+      "category": "traffic-signs",
+      "filename": "sign-no-entry.png",
+      "relativePath": "assets/city/traffic-signs/sign-no-entry.png",
+      "originalCropCoordinates": {
+        "x": 768,
+        "y": 602,
+        "width": 96,
+        "height": 162
+      },
+      "sourceComponentBounds": {
+        "x": 772,
+        "y": 606,
+        "width": 88,
+        "height": 154
+      },
+      "imageWidth": 96,
+      "imageHeight": 162,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "sign-parking",
+      "displayName": "Parking sign",
+      "category": "traffic-signs",
+      "filename": "sign-parking.png",
+      "relativePath": "assets/city/traffic-signs/sign-parking.png",
+      "originalCropCoordinates": {
+        "x": 890,
+        "y": 605,
+        "width": 90,
+        "height": 160
+      },
+      "sourceComponentBounds": {
+        "x": 894,
+        "y": 609,
+        "width": 82,
+        "height": 152
+      },
+      "imageWidth": 90,
+      "imageHeight": 160,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "sign-pedestrian-crossing",
+      "displayName": "Pedestrian crossing sign",
+      "category": "traffic-signs",
+      "filename": "sign-pedestrian-crossing.png",
+      "relativePath": "assets/city/traffic-signs/sign-pedestrian-crossing.png",
+      "originalCropCoordinates": {
+        "x": 1006,
+        "y": 605,
+        "width": 92,
+        "height": 160
+      },
+      "sourceComponentBounds": {
+        "x": 1010,
+        "y": 609,
+        "width": 84,
+        "height": 152
+      },
+      "imageWidth": 92,
+      "imageHeight": 160,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "sign-turn-right",
+      "displayName": "Right-turn direction sign",
+      "category": "traffic-signs",
+      "filename": "sign-turn-right.png",
+      "relativePath": "assets/city/traffic-signs/sign-turn-right.png",
+      "originalCropCoordinates": {
+        "x": 1120,
+        "y": 597,
+        "width": 103,
+        "height": 168
+      },
+      "sourceComponentBounds": {
+        "x": 1124,
+        "y": 601,
+        "width": 95,
+        "height": 160
+      },
+      "imageWidth": 103,
+      "imageHeight": 168,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "sign-school-crossing",
+      "displayName": "School crossing sign",
+      "category": "traffic-signs",
+      "filename": "sign-school-crossing.png",
+      "relativePath": "assets/city/traffic-signs/sign-school-crossing.png",
+      "originalCropCoordinates": {
+        "x": 1255,
+        "y": 597,
+        "width": 106,
+        "height": 168
+      },
+      "sourceComponentBounds": {
+        "x": 1259,
+        "y": 601,
+        "width": 98,
+        "height": 160
+      },
+      "imageWidth": 106,
+      "imageHeight": 168,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "sign-red-ring",
+      "displayName": "Blank red-ring traffic sign",
+      "category": "traffic-signs",
+      "filename": "sign-red-ring.png",
+      "relativePath": "assets/city/traffic-signs/sign-red-ring.png",
+      "originalCropCoordinates": {
+        "x": 1386,
+        "y": 601,
+        "width": 95,
+        "height": 165
+      },
+      "sourceComponentBounds": {
+        "x": 1390,
+        "y": 605,
+        "width": 87,
+        "height": 157
+      },
+      "imageWidth": 95,
+      "imageHeight": 165,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "street-furniture",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "fence-metal",
+      "displayName": "Decorative metal fence",
+      "category": "infrastructure/fences",
+      "filename": "fences/fence-metal.png",
+      "relativePath": "assets/city/infrastructure/fences/fences/fence-metal.png",
+      "originalCropCoordinates": {
+        "x": 11,
+        "y": 787,
+        "width": 255,
+        "height": 97
+      },
+      "sourceComponentBounds": {
+        "x": 15,
+        "y": 791,
+        "width": 247,
+        "height": 89
+      },
+      "imageWidth": 255,
+      "imageHeight": 97,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "fence-stone",
+      "displayName": "Stone fence with metal rails",
+      "category": "infrastructure/fences",
+      "filename": "fences/fence-stone.png",
+      "relativePath": "assets/city/infrastructure/fences/fences/fence-stone.png",
+      "originalCropCoordinates": {
+        "x": 281,
+        "y": 786,
+        "width": 262,
+        "height": 99
+      },
+      "sourceComponentBounds": {
+        "x": 285,
+        "y": 790,
+        "width": 254,
+        "height": 91
+      },
+      "imageWidth": 262,
+      "imageHeight": 99,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "fence-wooden",
+      "displayName": "Wooden fence",
+      "category": "infrastructure/fences",
+      "filename": "fences/fence-wooden.png",
+      "relativePath": "assets/city/infrastructure/fences/fences/fence-wooden.png",
+      "originalCropCoordinates": {
+        "x": 566,
+        "y": 787,
+        "width": 238,
+        "height": 98
+      },
+      "sourceComponentBounds": {
+        "x": 570,
+        "y": 791,
+        "width": 230,
+        "height": 90
+      },
+      "imageWidth": 238,
+      "imageHeight": 98,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "hedge-roadside",
+      "displayName": "Roadside hedge",
+      "category": "infrastructure/hedges",
+      "filename": "hedge-roadside.png",
+      "relativePath": "assets/city/infrastructure/hedges/hedge-roadside.png",
+      "originalCropCoordinates": {
+        "x": 818,
+        "y": 786,
+        "width": 268,
+        "height": 100
+      },
+      "sourceComponentBounds": {
+        "x": 822,
+        "y": 790,
+        "width": 260,
+        "height": 92
+      },
+      "imageWidth": 268,
+      "imageHeight": 100,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "road-barrier-red-white",
+      "displayName": "Red-and-white striped road barrier",
+      "category": "infrastructure/road-barriers",
+      "filename": "road-barriers/road-barrier-red-white.png",
+      "relativePath": "assets/city/infrastructure/road-barriers/road-barriers/road-barrier-red-white.png",
+      "originalCropCoordinates": {
+        "x": 1106,
+        "y": 804,
+        "width": 123,
+        "height": 80
+      },
+      "sourceComponentBounds": {
+        "x": 1110,
+        "y": 808,
+        "width": 115,
+        "height": 72
+      },
+      "imageWidth": 123,
+      "imageHeight": 80,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "road-barrier-yellow-black",
+      "displayName": "Yellow-and-black striped road barrier",
+      "category": "infrastructure/road-barriers",
+      "filename": "road-barriers/road-barrier-yellow-black.png",
+      "relativePath": "assets/city/infrastructure/road-barriers/road-barriers/road-barrier-yellow-black.png",
+      "originalCropCoordinates": {
+        "x": 1246,
+        "y": 804,
+        "width": 124,
+        "height": 81
+      },
+      "sourceComponentBounds": {
+        "x": 1250,
+        "y": 808,
+        "width": 116,
+        "height": 73
+      },
+      "imageWidth": 124,
+      "imageHeight": 81,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "road-barrier-concrete-striped",
+      "displayName": "Concrete striped road barrier",
+      "category": "infrastructure/road-barriers",
+      "filename": "road-barriers/road-barrier-concrete-striped.png",
+      "relativePath": "assets/city/infrastructure/road-barriers/road-barriers/road-barrier-concrete-striped.png",
+      "originalCropCoordinates": {
+        "x": 1385,
+        "y": 805,
+        "width": 140,
+        "height": 80
+      },
+      "sourceComponentBounds": {
+        "x": 1389,
+        "y": 809,
+        "width": 132,
+        "height": 72
+      },
+      "imageWidth": 140,
+      "imageHeight": 80,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "construction-barrier-red",
+      "displayName": "Red construction barrier",
+      "category": "infrastructure/road-barriers",
+      "filename": "road-barriers/construction-barrier-red.png",
+      "relativePath": "assets/city/infrastructure/road-barriers/road-barriers/construction-barrier-red.png",
+      "originalCropCoordinates": {
+        "x": 32,
+        "y": 916,
+        "width": 164,
+        "height": 90
+      },
+      "sourceComponentBounds": {
+        "x": 36,
+        "y": 920,
+        "width": 156,
+        "height": 82
+      },
+      "imageWidth": 164,
+      "imageHeight": 90,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "construction-barrier-concrete",
+      "displayName": "Concrete construction barrier",
+      "category": "infrastructure/road-barriers",
+      "filename": "road-barriers/construction-barrier-concrete.png",
+      "relativePath": "assets/city/infrastructure/road-barriers/road-barriers/construction-barrier-concrete.png",
+      "originalCropCoordinates": {
+        "x": 221,
+        "y": 916,
+        "width": 167,
+        "height": 89
+      },
+      "sourceComponentBounds": {
+        "x": 225,
+        "y": 920,
+        "width": 159,
+        "height": 81
+      },
+      "imageWidth": 167,
+      "imageHeight": 89,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "infrastructure",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "flower-planter-pink",
+      "displayName": "Pink rectangular flower planter",
+      "category": "decorations/flower-planters",
+      "filename": "flower-planter-pink.png",
+      "relativePath": "assets/city/decorations/flower-planters/flower-planter-pink.png",
+      "originalCropCoordinates": {
+        "x": 436,
+        "y": 908,
+        "width": 158,
+        "height": 105
+      },
+      "sourceComponentBounds": {
+        "x": 440,
+        "y": 912,
+        "width": 150,
+        "height": 97
+      },
+      "imageWidth": 158,
+      "imageHeight": 105,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "decoration",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "flower-planter-yellow",
+      "displayName": "Yellow rectangular flower planter",
+      "category": "decorations/flower-planters",
+      "filename": "flower-planter-yellow.png",
+      "relativePath": "assets/city/decorations/flower-planters/flower-planter-yellow.png",
+      "originalCropCoordinates": {
+        "x": 619,
+        "y": 907,
+        "width": 155,
+        "height": 106
+      },
+      "sourceComponentBounds": {
+        "x": 623,
+        "y": 911,
+        "width": 147,
+        "height": 98
+      },
+      "imageWidth": 155,
+      "imageHeight": 106,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "decoration",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "flower-planter-purple",
+      "displayName": "Purple rectangular flower planter",
+      "category": "decorations/flower-planters",
+      "filename": "flower-planter-purple.png",
+      "relativePath": "assets/city/decorations/flower-planters/flower-planter-purple.png",
+      "originalCropCoordinates": {
+        "x": 799,
+        "y": 907,
+        "width": 157,
+        "height": 106
+      },
+      "sourceComponentBounds": {
+        "x": 803,
+        "y": 911,
+        "width": 149,
+        "height": 98
+      },
+      "imageWidth": 157,
+      "imageHeight": 106,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "decoration",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "flower-pot-pink",
+      "displayName": "Pink round flower pot",
+      "category": "decorations/flower-pots",
+      "filename": "flower-pot-pink.png",
+      "relativePath": "assets/city/decorations/flower-pots/flower-pot-pink.png",
+      "originalCropCoordinates": {
+        "x": 1005,
+        "y": 896,
+        "width": 117,
+        "height": 125
+      },
+      "sourceComponentBounds": {
+        "x": 1009,
+        "y": 900,
+        "width": 109,
+        "height": 117
+      },
+      "imageWidth": 117,
+      "imageHeight": 125,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "decoration",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "flower-pot-yellow",
+      "displayName": "Yellow round flower pot",
+      "category": "decorations/flower-pots",
+      "filename": "flower-pot-yellow.png",
+      "relativePath": "assets/city/decorations/flower-pots/flower-pot-yellow.png",
+      "originalCropCoordinates": {
+        "x": 1178,
+        "y": 895,
+        "width": 120,
+        "height": 126
+      },
+      "sourceComponentBounds": {
+        "x": 1182,
+        "y": 899,
+        "width": 112,
+        "height": 118
+      },
+      "imageWidth": 120,
+      "imageHeight": 126,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "decoration",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    },
+    {
+      "assetId": "flower-pot-purple",
+      "displayName": "Purple round flower pot",
+      "category": "decorations/flower-pots",
+      "filename": "flower-pot-purple.png",
+      "relativePath": "assets/city/decorations/flower-pots/flower-pot-purple.png",
+      "originalCropCoordinates": {
+        "x": 1353,
+        "y": 892,
+        "width": 124,
+        "height": 129
+      },
+      "sourceComponentBounds": {
+        "x": 1357,
+        "y": 896,
+        "width": 116,
+        "height": 121
+      },
+      "imageWidth": 124,
+      "imageHeight": 129,
+      "transparencyStatus": "RGBA; source alpha retained after low-alpha background cleanup; transparent padding included",
+      "recommendedRenderingScale": 0.75,
+      "placementType": "decoration",
+      "anchor": {
+        "type": "bottom-center",
+        "normalized": {
+          "x": 0.5,
+          "y": 0.98
+        },
+        "origin": "top-left",
+        "semantic": "ground-contact/base"
+      }
+    }
+  ]
+}
