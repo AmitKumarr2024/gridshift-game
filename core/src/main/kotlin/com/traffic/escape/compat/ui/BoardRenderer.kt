@@ -1,12 +1,19 @@
 package com.traffic.escape.compat.ui
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 
-class BoardRenderer(private val shapes: ShapeRenderer) {
-    private val vehicleRenderer = VehicleRenderer(shapes)
+class BoardRenderer(
+    private val shapes: ShapeRenderer,
+    private val batch: SpriteBatch,
+    carTextures: Map<String, Texture>,
+    private val renderVehiclesAsSprites: Boolean = true
+) {
+    private val vehicleRenderer = VehicleRenderer(shapes, batch, carTextures)
 
     fun draw(
         level: LevelDefinition,
@@ -45,12 +52,29 @@ class BoardRenderer(private val shapes: ShapeRenderer) {
         drawOuterBoundary(level, left, bottom, cell)
         shapes.end()
 
-        shapes.begin(ShapeRenderer.ShapeType.Filled)
-        level.vehicles.forEach { vehicle ->
-            val position = positions.getValue(vehicle.id)
-            vehicleRenderer.draw(vehicle, position, cell, left, bottom + size)
+        if (renderVehiclesAsSprites) {
+            batch.projectionMatrix = projection
+            batch.begin()
+            level.vehicles.forEach { vehicle ->
+                val position = positions.getValue(vehicle.id)
+                vehicleRenderer.drawSprite(
+                    vehicle,
+                    level.targetVehicleId,
+                    position,
+                    cell,
+                    left,
+                    bottom + size
+                )
+            }
+            batch.end()
+        } else {
+            shapes.begin(ShapeRenderer.ShapeType.Filled)
+            level.vehicles.forEach { vehicle ->
+                val position = positions.getValue(vehicle.id)
+                vehicleRenderer.drawFallback(vehicle, position, cell, left, bottom + size)
+            }
+            shapes.end()
         }
-        shapes.end()
     }
 
     var projection: com.badlogic.gdx.math.Matrix4 = com.badlogic.gdx.math.Matrix4()

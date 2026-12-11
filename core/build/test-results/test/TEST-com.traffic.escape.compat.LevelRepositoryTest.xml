@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.LevelRepositoryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:08:39.745Z" hostname="ASUS-TUF-AMIT" time="0.073">
+<testsuite name="com.traffic.escape.compat.LevelRepositoryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T08:10:40.999Z" hostname="ASUS-TUF-AMIT" time="0.087">
   <properties/>
-  <testcase name="rejects invalid level data with validation details()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.058"/>
-  <testcase name="rejects schema version two exit positions outside the board()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
-  <testcase name="rejects unsupported level schema versions()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.004"/>
-  <testcase name="parses and validates json level definition()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
+  <testcase name="rejects invalid level data with validation details()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.07"/>
+  <testcase name="rejects schema version two exit positions outside the board()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
+  <testcase name="rejects unsupported level schema versions()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.007"/>
+  <testcase name="parses and validates json level definition()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.003"/>
   <testcase name="parses schema version two exits from board configuration()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

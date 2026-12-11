@@ -12,6 +12,15 @@ val nativeConfigurations = mapOf(
     "x86" to configurations.create("nativesX86"),
     "x86_64" to configurations.create("nativesX8664")
 )
+val packagedCarAssets = layout.buildDirectory.dir("generated/carAssets")
+
+val copyCarAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets/cars")) {
+        include("**/*.png")
+        exclude("preview.png")
+    }
+    into(packagedCarAssets)
+}
 
 android {
     namespace = "com.traffic.escape.compat"
@@ -31,7 +40,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
+    sourceSets.getByName("main").apply {
+        assets.srcDir(packagedCarAssets)
+        jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
+    }
 }
 
 kotlin {
@@ -63,4 +75,8 @@ tasks.configureEach {
     if (name.startsWith("merge") && name.endsWith("JniLibFolders")) {
         dependsOn(copyAndroidNatives)
     }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(copyCarAssets)
 }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.InputAdapter
 import com.badlogic.gdx.ScreenAdapter
 import com.badlogic.gdx.graphics.GL20
+import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
@@ -25,7 +26,10 @@ import com.traffic.escape.compat.ui.RenderPosition
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-class GameScreen(private val level: LevelDefinition) : ScreenAdapter() {
+class GameScreen(
+    private val level: LevelDefinition,
+    private val carTextures: Map<String, Texture>
+) : ScreenAdapter() {
     private val engine = PuzzleEngine(level)
     private val moveCounter = MoveCounter()
     private val viewport = ScreenViewport()
@@ -50,7 +54,7 @@ class GameScreen(private val level: LevelDefinition) : ScreenAdapter() {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
         font = BitmapFont()
         font.data.setScale(0.92f)
-        boardRenderer = BoardRenderer(shapes)
+        boardRenderer = BoardRenderer(shapes, batch, carTextures)
         hud = GameHud(batch, shapes, font)
         viewport.unitsPerPixel = 1f / Gdx.graphics.density.coerceAtLeast(1f)
         resize(Gdx.graphics.width, Gdx.graphics.height)

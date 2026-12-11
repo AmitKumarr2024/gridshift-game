@@ -1,5 +1,15 @@
 # Development Status
 
+## Phase 3 - Step 2: Car Sprite Rendering
+
+- Status: Renderer integration and Android asset packaging are implemented; the step is not marked complete because the Samsung Galaxy M12 disconnected before the new APK could be installed and visually tested.
+- Packaging: Gradle stages only the 15 PNGs from the canonical `assets/cars/` source into generated Android assets. The car manifest and preview are excluded; source sprites remain unchanged.
+- Rendering: All 15 textures are queued once with `AssetManager` during game creation, checked after loading, and owned/disposed by `TrafficEscapeGame`. Linear filtering and clamp-to-edge wrapping are configured.
+- Vehicles: `VehicleRenderer` draws the selected sprite inside the existing inset footprint without changing its aspect ratio; horizontal cars are rotated. The target uses the red sedan and the current blocker uses the blue sedan. Other vehicle IDs select deterministically from the remaining catalog. Procedural shape rendering remains as a fallback.
+- Draw order: Board/background and grid/exit shapes finish before the vehicle `SpriteBatch` pass; HUD and overlays render afterward. Puzzle engine, solver, level data, and drag/move logic were not changed.
+- Automated checks: `.\gradlew.bat :core:test` passed, including new sprite catalog and fit-geometry tests; `.\gradlew.bat :core:build` and `.\gradlew.bat :android:assembleDebug` passed. APK inspection confirmed exactly 15 car PNGs and no car preview or manifest.
+- Device verification pending: ADB detected `SM_M127G` before installation, but `adb install` then reported no devices and a subsequent `adb devices -l` showed none. Actual sprite rendering, touch interaction, animation, restart/replay, and disposal still require testing after reconnecting the phone.
+
 ## Phase 3 — Step 3: Configurable Parking Board
 
 - Status: Implemented; 34 core tests pass, core and Android debug builds pass, and the updated APK was installed and launched on the connected Samsung Galaxy M12 (Android 13).

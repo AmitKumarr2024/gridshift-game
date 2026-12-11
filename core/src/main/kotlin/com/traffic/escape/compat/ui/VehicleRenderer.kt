@@ -1,12 +1,101 @@
 package com.traffic.escape.compat.ui
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Vehicle
 
-class VehicleRenderer(private val shapes: ShapeRenderer) {
-    fun draw(vehicle: Vehicle, position: RenderPosition, cellSize: Float, left: Float, top: Float) {
+internal data class SpriteFit(
+    val width: Float,
+    val height: Float,
+    val scale: Float,
+    val rotationDegrees: Float
+)
+
+internal object VehicleSpriteLayout {
+    fun fit(
+        textureWidth: Int,
+        textureHeight: Int,
+        horizontal: Boolean,
+        bodyWidth: Float,
+        bodyHeight: Float
+    ): SpriteFit {
+        require(textureWidth > 0 && textureHeight > 0)
+        require(bodyWidth > 0f && bodyHeight > 0f)
+        val rotatedWidth = if (horizontal) textureHeight.toFloat() else textureWidth.toFloat()
+        val rotatedHeight = if (horizontal) textureWidth.toFloat() else textureHeight.toFloat()
+        val scale = minOf(bodyWidth / rotatedWidth, bodyHeight / rotatedHeight)
+        return SpriteFit(
+            width = rotatedWidth * scale,
+            height = rotatedHeight * scale,
+            scale = scale,
+            rotationDegrees = if (horizontal) 90f else 0f
+        )
+    }
+}
+
+class VehicleRenderer(
+    private val shapes: ShapeRenderer,
+    private val batch: SpriteBatch,
+    private val carTextures: Map<String, Texture>
+) {
+    fun drawSprite(
+        vehicle: Vehicle,
+        targetVehicleId: String,
+        position: RenderPosition,
+        cellSize: Float,
+        left: Float,
+        top: Float
+    ) {
+        val horizontal = vehicle.orientation == Orientation.HORIZONTAL
+        val footprintWidth = if (horizontal) vehicle.length * cellSize else cellSize
+        val footprintHeight = if (horizontal) cellSize else vehicle.length * cellSize
+        val x = left + position.column * cellSize + cellSize * VEHICLE_INSET
+        val y = top - (position.row + if (horizontal) 1 else vehicle.length) * cellSize +
+            cellSize * VEHICLE_INSET
+        val bodyWidth = footprintWidth - cellSize * VEHICLE_INSET * 2f
+        val bodyHeight = footprintHeight - cellSize * VEHICLE_INSET * 2f
+        val texture = carTextures[CarSpriteCatalog.pathFor(vehicle.id, targetVehicleId)]
+            ?: error("No loaded car texture is mapped to vehicle '${vehicle.id}'.")
+        val fit = VehicleSpriteLayout.fit(texture.width, texture.height, horizontal, bodyWidth, bodyHeight)
+        val centerX = x + bodyWidth / 2f
+        val centerY = y + bodyHeight / 2f
+
+        if (horizontal) {
+            val sourceWidth = texture.width * fit.scale
+            val sourceHeight = texture.height * fit.scale
+            batch.draw(
+                texture,
+                centerX - sourceWidth / 2f,
+                centerY - sourceHeight / 2f,
+                sourceWidth / 2f,
+                sourceHeight / 2f,
+                sourceWidth,
+                sourceHeight,
+                1f,
+                1f,
+                fit.rotationDegrees,
+                0,
+                0,
+                texture.width,
+                texture.height,
+                false,
+                false
+            )
+        } else {
+            batch.draw(
+                texture,
+                centerX - fit.width / 2f,
+                centerY - fit.height / 2f,
+                fit.width,
+                fit.height
+            )
+        }
+    }
+
+    fun drawFallback(vehicle: Vehicle, position: RenderPosition, cellSize: Float, left: Float, top: Float) {
         val horizontal = vehicle.orientation == Orientation.HORIZONTAL
         val width = if (horizontal) vehicle.length * cellSize else cellSize
         val height = if (horizontal) cellSize else vehicle.length * cellSize
