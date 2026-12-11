@@ -13,6 +13,7 @@ val nativeConfigurations = mapOf(
     "x86_64" to configurations.create("nativesX8664")
 )
 val packagedCarAssets = layout.buildDirectory.dir("generated/carAssets")
+val packagedRoadAssets = layout.buildDirectory.dir("generated/roadAssets")
 
 val copyCarAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets/cars")) {
@@ -20,6 +21,12 @@ val copyCarAssets by tasks.registering(Copy::class) {
         exclude("preview.png")
     }
     into(packagedCarAssets)
+}
+val copyRoadAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets")) {
+        include("roads/**/*.png")
+    }
+    into(packagedRoadAssets)
 }
 
 android {
@@ -42,6 +49,7 @@ android {
 
     sourceSets.getByName("main").apply {
         assets.srcDir(packagedCarAssets)
+        assets.srcDir(packagedRoadAssets)
         jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
     }
 }
@@ -79,4 +87,5 @@ tasks.configureEach {
 
 tasks.named("preBuild").configure {
     dependsOn(copyCarAssets)
+    dependsOn(copyRoadAssets)
 }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
+import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Vehicle
 
@@ -47,7 +48,8 @@ class VehicleRenderer(
         position: RenderPosition,
         cellSize: Float,
         left: Float,
-        top: Float
+        top: Float,
+        targetFacingExit: ExitSide? = null
     ) {
         val horizontal = vehicle.orientation == Orientation.HORIZONTAL
         val footprintWidth = if (horizontal) vehicle.length * cellSize else cellSize
@@ -62,37 +64,67 @@ class VehicleRenderer(
         val fit = VehicleSpriteLayout.fit(texture.width, texture.height, horizontal, bodyWidth, bodyHeight)
         val centerX = x + bodyWidth / 2f
         val centerY = y + bodyHeight / 2f
-
-        if (horizontal) {
-            val sourceWidth = texture.width * fit.scale
-            val sourceHeight = texture.height * fit.scale
-            batch.draw(
-                texture,
-                centerX - sourceWidth / 2f,
-                centerY - sourceHeight / 2f,
-                sourceWidth / 2f,
-                sourceHeight / 2f,
-                sourceWidth,
-                sourceHeight,
-                1f,
-                1f,
-                fit.rotationDegrees,
-                0,
-                0,
-                texture.width,
-                texture.height,
-                false,
-                false
-            )
+        val rotation = if (vehicle.id == targetVehicleId && targetFacingExit != null) {
+            rotationForExit(targetFacingExit)
         } else {
-            batch.draw(
-                texture,
-                centerX - fit.width / 2f,
-                centerY - fit.height / 2f,
-                fit.width,
-                fit.height
-            )
+            fit.rotationDegrees
         }
+        drawTextureAtCenter(texture, centerX, centerY, fit.scale, rotation)
+    }
+
+    fun drawAnimatedSprite(
+        vehicle: Vehicle,
+        targetVehicleId: String,
+        centerX: Float,
+        centerY: Float,
+        cellSize: Float,
+        rotationDegrees: Float
+    ) {
+        val horizontal = vehicle.orientation == Orientation.HORIZONTAL
+        val bodyWidth = (if (horizontal) vehicle.length else 1) * cellSize -
+            cellSize * VEHICLE_INSET * 2f
+        val bodyHeight = (if (horizontal) 1 else vehicle.length) * cellSize -
+            cellSize * VEHICLE_INSET * 2f
+        val texture = carTextures[CarSpriteCatalog.pathFor(vehicle.id, targetVehicleId)]
+            ?: error("No loaded car texture is mapped to vehicle '${vehicle.id}'.")
+        val fit = VehicleSpriteLayout.fit(texture.width, texture.height, horizontal, bodyWidth, bodyHeight)
+        drawTextureAtCenter(texture, centerX, centerY, fit.scale, rotationDegrees)
+    }
+
+    private fun drawTextureAtCenter(
+        texture: Texture,
+        centerX: Float,
+        centerY: Float,
+        scale: Float,
+        rotationDegrees: Float
+    ) {
+        val sourceWidth = texture.width * scale
+        val sourceHeight = texture.height * scale
+        batch.draw(
+            texture,
+            centerX - sourceWidth / 2f,
+            centerY - sourceHeight / 2f,
+            sourceWidth / 2f,
+            sourceHeight / 2f,
+            sourceWidth,
+            sourceHeight,
+            1f,
+            1f,
+            rotationDegrees,
+            0,
+            0,
+            texture.width,
+            texture.height,
+            false,
+            false
+        )
+    }
+
+    private fun rotationForExit(exit: ExitSide): Float = when (exit) {
+        ExitSide.RIGHT -> -90f
+        ExitSide.LEFT -> 90f
+        ExitSide.TOP -> 0f
+        ExitSide.BOTTOM -> -180f
     }
 
     fun drawFallback(vehicle: Vehicle, position: RenderPosition, cellSize: Float, left: Float, top: Float) {

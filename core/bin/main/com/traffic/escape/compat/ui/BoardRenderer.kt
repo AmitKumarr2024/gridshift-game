@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
+import com.traffic.escape.compat.model.Orientation
 
 class BoardRenderer(
     private val shapes: ShapeRenderer,
@@ -19,7 +20,8 @@ class BoardRenderer(
         level: LevelDefinition,
         layout: GameLayout,
         positions: Map<String, RenderPosition>,
-        blockedPulse: Float
+        blockedPulse: Float,
+        hiddenVehicleIds: Set<String> = emptySet()
     ) {
         val offset = if (blockedPulse > 0f) kotlin.math.sin(blockedPulse * 55f) * blockedPulse * 3f else 0f
         val left = layout.boardLeft + offset
@@ -52,10 +54,21 @@ class BoardRenderer(
         drawOuterBoundary(level, left, bottom, cell)
         shapes.end()
 
+        val targetFacingExit = level.exits.firstOrNull { exit ->
+            when (exit.side) {
+                ExitSide.LEFT, ExitSide.RIGHT -> level.vehicles
+                    .first { it.id == level.targetVehicleId }
+                    .orientation == Orientation.HORIZONTAL
+                ExitSide.TOP, ExitSide.BOTTOM -> level.vehicles
+                    .first { it.id == level.targetVehicleId }
+                    .orientation == Orientation.VERTICAL
+            }
+        }?.side
+        val visibleVehicles = level.vehicles.filterNot { it.id in hiddenVehicleIds }
         if (renderVehiclesAsSprites) {
             batch.projectionMatrix = projection
             batch.begin()
-            level.vehicles.forEach { vehicle ->
+            visibleVehicles.forEach { vehicle ->
                 val position = positions.getValue(vehicle.id)
                 vehicleRenderer.drawSprite(
                     vehicle,
@@ -63,18 +76,34 @@ class BoardRenderer(
                     position,
                     cell,
                     left,
-                    bottom + size
+                    bottom + size,
+                    targetFacingExit
                 )
             }
             batch.end()
         } else {
             shapes.begin(ShapeRenderer.ShapeType.Filled)
-            level.vehicles.forEach { vehicle ->
+            visibleVehicles.forEach { vehicle ->
                 val position = positions.getValue(vehicle.id)
                 vehicleRenderer.drawFallback(vehicle, position, cell, left, bottom + size)
             }
             shapes.end()
         }
+    }
+
+    fun drawEscapingTarget(level: LevelDefinition, cellSize: Float, pose: DrivePose) {
+        val target = level.vehicles.first { it.id == level.targetVehicleId }
+        batch.projectionMatrix = projection
+        batch.begin()
+        vehicleRenderer.drawAnimatedSprite(
+            target,
+            level.targetVehicleId,
+            pose.x,
+            pose.y,
+            cellSize,
+            pose.rotationDegrees
+        )
+        batch.end()
     }
 
     var projection: com.badlogic.gdx.math.Matrix4 = com.badlogic.gdx.math.Matrix4()

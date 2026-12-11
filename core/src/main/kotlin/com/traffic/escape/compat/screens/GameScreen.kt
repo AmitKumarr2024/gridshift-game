@@ -20,15 +20,19 @@ import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.ui.BoardRenderer
+import com.traffic.escape.compat.ui.ExitDrivePath
+import com.traffic.escape.compat.ui.ExitDriveSequence
 import com.traffic.escape.compat.ui.GameHud
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.RenderPosition
+import com.traffic.escape.compat.ui.RoadRenderer
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class GameScreen(
     private val level: LevelDefinition,
-    private val carTextures: Map<String, Texture>
+    private val carTextures: Map<String, Texture>,
+    private val roadTextures: Map<String, Texture>
 ) : ScreenAdapter() {
     private val engine = PuzzleEngine(level)
     private val moveCounter = MoveCounter()
@@ -38,11 +42,13 @@ class GameScreen(
     private lateinit var shapes: ShapeRenderer
     private lateinit var font: BitmapFont
     private lateinit var boardRenderer: BoardRenderer
+    private lateinit var roadRenderer: RoadRenderer
     private lateinit var hud: GameHud
     private lateinit var layout: GameLayout
 
     private var state: BoardState = engine.initialState
     private var animation: Animation? = null
+    private var exitDrive: ExitDriveSequence? = null
     private var blockedTimer = 0f
     private var winVisible = false
     private var drag: Drag? = null
@@ -54,6 +60,7 @@ class GameScreen(
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
         font = BitmapFont()
         font.data.setScale(0.92f)
+        roadRenderer = RoadRenderer(shapes, batch, roadTextures)
         boardRenderer = BoardRenderer(shapes, batch, carTextures)
         hud = GameHud(batch, shapes, font)
         viewport.unitsPerPixel = 1f / Gdx.graphics.density.coerceAtLeast(1f)
@@ -65,8 +72,10 @@ class GameScreen(
         viewport.update(width, height, true)
         layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight, level.board)
         boardRenderer.projection = viewport.camera.combined
+        roadRenderer.projection = viewport.camera.combined
         shapes.projectionMatrix = viewport.camera.combined
         batch.projectionMatrix = viewport.camera.combined
+        if (::roadRenderer.isInitialized) roadRenderer.resize(level, layout)
     }
 
     override fun render(delta: Float) {
@@ -78,7 +87,19 @@ class GameScreen(
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
 
         val positions = renderedPositions()
-        boardRenderer.draw(level, layout, positions, blockedTimer)
+        roadRenderer.draw()
+        exitDrive?.takeUnless { it.isComplete }?.let {
+            roadRenderer.drawExitRoad(it.path)
+        }
+        val hiddenVehicleIds = if (exitDrive != null) {
+            setOf(level.targetVehicleId)
+        } else {
+            emptySet()
+        }
+        boardRenderer.draw(level, layout, positions, blockedTimer, hiddenVehicleIds)
+        exitDrive?.takeUnless { it.isComplete }?.let {
+            boardRenderer.drawEscapingTarget(level, layout.cellSize, it.pose)
+        }
         hud.draw(level.title, moveCounter.moves, layout)
         if (winVisible) hud.drawWinOverlay(moveCounter.moves, layout)
     }
@@ -95,11 +116,15 @@ class GameScreen(
     }
 
     private fun updateAnimation(delta: Float) {
-        val active = animation ?: return
-        active.elapsed += delta
-        if (active.elapsed >= active.duration) {
-            animation = null
-            if (active.escaping) winVisible = true
+        val active = animation
+        if (active != null) {
+            active.elapsed += delta
+            if (active.elapsed >= active.duration) animation = null
+        }
+        val drive = exitDrive ?: return
+        drive.advance(delta)
+        if (drive.isComplete) {
+            winVisible = true
         }
     }
 
@@ -173,16 +198,38 @@ class GameScreen(
                 val end = result.state.positions[nextIndex]
                 state = result.state
                 moveCounter.record(result)
-                animation = Animation(
-                    vehicleId = vehicle.id,
-                    from = RenderPosition(old.row.toFloat(), old.column.toFloat()),
-                    to = RenderPosition(end.row.toFloat(), end.column.toFloat()),
-                    duration = if (move.escapes) ESCAPE_ANIMATION_SECONDS else SLIDE_ANIMATION_SECONDS,
-                    escaping = move.escapes
-                )
+                if (move.escapes) {
+                    val exit = exitForMove(vehicle, move)
+                    val path = ExitDrivePath.create(level, layout, exit, vehicle, old)
+                    exitDrive = ExitDriveSequence(
+                        path = path,
+                        speed = layout.cellSize * DRIVE_SPEED_CELLS_PER_SECOND
+                    )
+                    animation = null
+                } else {
+                    animation = Animation(
+                        vehicleId = vehicle.id,
+                        from = RenderPosition(old.row.toFloat(), old.column.toFloat()),
+                        to = RenderPosition(end.row.toFloat(), end.column.toFloat()),
+                        duration = SLIDE_ANIMATION_SECONDS
+                    )
+                }
             }
         }
     }
+
+    private fun exitForMove(vehicle: com.traffic.escape.compat.model.Vehicle, move: Move) =
+        when (vehicle.orientation) {
+            Orientation.HORIZONTAL -> if (move.deltaCells > 0) ExitSide.RIGHT else ExitSide.LEFT
+            Orientation.VERTICAL -> if (move.deltaCells > 0) ExitSide.BOTTOM else ExitSide.TOP
+        }.let { side ->
+            val position = when (side) {
+                ExitSide.LEFT, ExitSide.RIGHT -> vehicle.row
+                ExitSide.TOP, ExitSide.BOTTOM -> vehicle.column
+            }
+            level.exits.singleOrNull { it.side == side && it.position == position }
+                ?: error("No matching $side exit exists for the escaped target.")
+        }
 
     private fun screenToWorld(screenX: Int, screenY: Int): Vector3 {
         pointerWorld.set(screenX.toFloat(), screenY.toFloat(), 0f)
@@ -196,11 +243,14 @@ class GameScreen(
         blockedTimer = 0f
         winVisible = false
         drag = null
+        exitDrive = null
     }
 
     private inner class GameInput : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer != 0 || button != 0 || animation != null) return false
+            if (pointer != 0 || button != 0 || animation != null ||
+                (exitDrive != null && exitDrive?.isComplete == false)
+            ) return false
             val world = screenToWorld(screenX, screenY)
             if (layout.containsRestart(world.x, world.y) ||
                 (winVisible && layout.containsWinRestart(world.x, world.y))
@@ -242,12 +292,11 @@ class GameScreen(
         val from: RenderPosition,
         val to: RenderPosition,
         val duration: Float,
-        val escaping: Boolean,
         var elapsed: Float = 0f
     )
 
     private companion object {
         const val SLIDE_ANIMATION_SECONDS = 0.15f
-        const val ESCAPE_ANIMATION_SECONDS = 0.48f
+        const val DRIVE_SPEED_CELLS_PER_SECOND = 4f
     }
 }

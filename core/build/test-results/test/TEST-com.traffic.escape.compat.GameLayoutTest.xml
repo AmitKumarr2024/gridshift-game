@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.GameLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T08:10:40.962Z" hostname="ASUS-TUF-AMIT" time="0.03">
+<testsuite name="com.traffic.escape.compat.GameLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T10:30:13.058Z" hostname="ASUS-TUF-AMIT" time="0.009">
   <properties/>
-  <testcase name="configured board sizes retain square cells in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.019"/>
-  <testcase name="restart button bounds are usable in both orientations()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.003"/>
-  <testcase name="board stays square and centered in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.005"/>
+  <testcase name="configured board sizes retain square cells in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.001"/>
+  <testcase name="restart button bounds are usable in both orientations()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.002"/>
+  <testcase name="board stays square and centered in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

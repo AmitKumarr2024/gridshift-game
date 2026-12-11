@@ -6,6 +6,7 @@ import com.badlogic.gdx.assets.AssetManager
 import com.traffic.escape.compat.data.LevelRepository
 import com.traffic.escape.compat.screens.GameScreen
 import com.traffic.escape.compat.ui.CarSpriteCatalog
+import com.traffic.escape.compat.ui.RoadTileCatalog
 
 class TrafficEscapeGame : Game() {
     private lateinit var assetManager: AssetManager
@@ -13,10 +14,12 @@ class TrafficEscapeGame : Game() {
     override fun create() {
         assetManager = AssetManager()
         CarSpriteCatalog.queue(assetManager)
+        RoadTileCatalog.queue(assetManager)
         assetManager.finishLoading()
         val carTextures = CarSpriteCatalog.loadedTextures(assetManager)
+        val roadTextures = RoadTileCatalog.loadedTextures(assetManager)
         val level = LevelRepository().load(Gdx.files.internal("levels/level-1.json"))
-        setScreen(GameScreen(level, carTextures))
+        setScreen(GameScreen(level, carTextures, roadTextures))
     }
 
     override fun dispose() {

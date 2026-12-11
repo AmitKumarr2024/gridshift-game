@@ -47,14 +47,14 @@ data class GameLayout(
     companion object {
         fun create(width: Float, height: Float, board: BoardSize = BoardSize()): GameLayout {
             require(board.rows > 0 && board.rows == board.columns) { "Board must be a positive square." }
-            val boardSize = minOf(width * 0.84f, height * 0.54f)
+            val boardSize = minOf(width * 0.72f, height * 0.44f)
             val buttonWidth = minOf(width * 0.42f, 160f)
             val buttonHeight = minOf(height * 0.075f, 48f)
             return GameLayout(
                 screenWidth = width,
                 screenHeight = height,
                 boardLeft = (width - boardSize) / 2f,
-                boardBottom = height * 0.5f - boardSize / 2f,
+                boardBottom = height * 0.47f - boardSize / 2f,
                 boardSize = boardSize,
                 restartLeft = (width - buttonWidth) / 2f,
                 restartBottom = height * 0.085f,

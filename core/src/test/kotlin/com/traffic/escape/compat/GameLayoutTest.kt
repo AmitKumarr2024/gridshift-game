@@ -13,9 +13,9 @@ class GameLayoutTest {
     fun `board stays square and centered in portrait and landscape`() {
         listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height)
-            assertEquals(minOf(width * 0.84f, height * 0.54f), layout.boardSize)
+            assertEquals(minOf(width * 0.72f, height * 0.44f), layout.boardSize)
             assertEquals(width / 2f, layout.boardLeft + layout.boardSize / 2f)
-            assertEquals(height / 2f, layout.boardBottom + layout.boardSize / 2f)
+            assertEquals(height * 0.47f, layout.boardBottom + layout.boardSize / 2f)
 
             val center = layout.cellCenter(Position(2, 3))
             assertEquals(Position(2, 3), layout.boardPositionAt(center.x, center.y))

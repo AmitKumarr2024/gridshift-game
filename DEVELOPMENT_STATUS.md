@@ -1,5 +1,24 @@
 # Development Status
 
+## Phase 3 — Exit-to-Road Cinematic
+
+- Status: Implemented and verified on a Samsung Galaxy M12 (`SM_M127G`, Android 13) using ADB-driven gameplay gestures.
+- Flow: Puzzle solved → brief solved pause → target drives through its matching parking gate, follows 95% of the connected road loop, then continues straight along the connected road extension and fully off-screen. The level-complete overlay appears only after departure. PuzzleEngine and BFS behavior are unchanged.
+- Rendering: The escaped target is hidden from the board pass and drawn above the road with tangent-based rotation. A matching straight road tile is repeated from the 95% loop exit point to the screen edge; the target keeps its orientation-aligned fit.
+- Route geometry: The path samples the shared loop geometry and branches at 95% of the loop distance. The straight extension preserves tile aspect ratio and aligns with the exit tangent. Tests cover all four exits, 95% completion, straight heading/continuity, full off-screen departure, phase timing, and 6x6–12x12 portrait/landscape layouts.
+- Validation: `.\gradlew.bat :core:test :core:build :android:assembleDebug` passed (44 core tests). The debug APK is `android/build/outputs/apk/debug/android-debug.apk` (6,650,114 bytes). Gradle emitted its existing native-configuration performance warnings.
+- Device verification: On 2026-12-11, installed and launched the updated APK on the Galaxy M12 (Android 13). ADB-driven drags moved the blocker and escaped the target in 2 moves. A screenshot captured the car driving straight down the connected road near the screen edge; a later screenshot showed `LEVEL COMPLETE!` / `Solved in 2 moves`. The latest 95% behavior has screenshots saved as session evidence, but no video: ADB reset when screen recording was attempted, then reconnected for the gameplay retest. No fatal exception or GL error was found in the checked logcat window.
+
+## Phase 3 - Step 3: Road Environment Integration
+
+- Status: Road renderer, AssetManager loading, and Android packaging are implemented and verified on the Samsung Galaxy M12 (SM_M127G). The visible tile-join seams were fixed and confirmed in an updated on-device screenshot; the configured level's blocker move and two-move target escape also completed successfully.
+- Packaging: Gradle stages the 34 PNGs under the canonical root `assets/roads/` directory into generated Android assets. Road previews, loop-test composites, and the original source sheet are excluded; source files and `assets/manifest.json` are unchanged.
+- Rendering: Added `RoadRenderer` and a connection-aware tile catalog/layout. The environment uses aspect-preserving straights, curves, crosswalks, directional arrows, and exit-aligned junctions behind the existing board and car rendering. Road tiles include their sidewalks, curbs, and planting artwork.
+- Layout: Road placement scales from the configured board cell size and adapts to portrait/landscape dimensions. The board remains over the road layer, preserving its grid, exits, vehicles, and input hit areas.
+- Automated checks: `.\gradlew.bat :core:test` passed (40 tests), including road connection alignment, four exit directions, supported board sizes, and portrait/landscape screen bounds. `.\gradlew.bat :core:build` and `.\gradlew.bat :android:assembleDebug` passed. APK inspection found exactly 34 road PNGs and no road preview or source sheet.
+- Device verification: On 2026-12-11, installed and launched the updated debug APK on `SM_M127G` (Android 13). The portrait screenshot confirms that road joins render continuously around the unobstructed board and car sprites. Physical touch moved the blocker and escaped the target; the completion overlay reported 2 moves. No fatal, missing-road-texture, or GL errors appeared in the checked logcat window. Four-exit layouts, landscape, and shutdown/disposal remain covered by layout tests or prior lifecycle checks rather than this device run.
+- Seam root cause and fix: The manifest's 25%-alpha artwork bounds show 6 px transparent insets on the road tile edges. Placement previously aligned full image bounds and spread residual chain length across joins, leaving the visible artwork disconnected. Tile connections now use inset-adjusted rotated port coordinates and a small source-pixel overlap. Texture dimensions, uniform scale, and linear filtering are preserved; tests cover all four sides, supported board sizes, and portrait/landscape.
+
 ## Phase 3 - Step 2: Car Sprite Rendering
 
 - Status: Implemented and verified on a Samsung Galaxy M12 (SM_M127G, Android 13). Device verification covered the configured Level 1, which contains two-cell vehicles; three-cell fit remains covered by automated geometry tests only.
