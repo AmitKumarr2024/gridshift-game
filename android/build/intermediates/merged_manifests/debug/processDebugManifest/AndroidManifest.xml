@@ -23,7 +23,7 @@
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
         android:debuggable="true"
         android:extractNativeLibs="false"
-        android:label="Traffic Escape - Compatibility Test"
+        android:label="Traffic Escape - Prototype"
         android:theme="@android:style/Theme.Material.Light.NoActionBar" >
         <activity
             android:name="com.traffic.escape.compat.AndroidLauncher"

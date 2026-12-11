@@ -1,7 +1,6 @@
 package com.traffic.escape.compat.ui
 
 import com.badlogic.gdx.math.Vector2
-import com.traffic.escape.compat.model.BoardSize
 import com.traffic.escape.compat.model.Position
 
 data class GameLayout(
@@ -21,7 +20,7 @@ data class GameLayout(
     val boardTop: Float
         get() = boardBottom + boardSize
 
-    fun cellCenter(position: Position, board: BoardSize): Vector2 =
+    fun cellCenter(position: Position): Vector2 =
         Vector2(
             boardLeft + (position.column + 0.5f) * cellSize,
             boardTop - (position.row + 0.5f) * cellSize
@@ -37,6 +36,10 @@ data class GameLayout(
     fun containsRestart(x: Float, y: Float): Boolean =
         x in restartLeft..(restartLeft + restartWidth) &&
             y in restartBottom..(restartBottom + restartHeight)
+
+    fun containsWinRestart(x: Float, y: Float): Boolean =
+        x in screenWidth * 0.3f..(screenWidth * 0.7f) &&
+            y in screenHeight * 0.36f..(screenHeight * 0.42f)
 
     companion object {
         fun create(width: Float, height: Float): GameLayout {

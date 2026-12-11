@@ -2,16 +2,13 @@ package com.traffic.escape.compat.ui
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
-import com.traffic.escape.compat.model.BoardState
 import com.traffic.escape.compat.model.LevelDefinition
-import com.traffic.escape.compat.model.Position
 
 class BoardRenderer(private val shapes: ShapeRenderer) {
     private val vehicleRenderer = VehicleRenderer(shapes)
 
     fun draw(
         level: LevelDefinition,
-        state: BoardState,
         layout: GameLayout,
         positions: Map<String, RenderPosition>,
         blockedPulse: Float
@@ -55,9 +52,7 @@ class BoardRenderer(private val shapes: ShapeRenderer) {
 
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         level.vehicles.forEach { vehicle ->
-            val index = level.vehicles.sortedBy { it.id }.indexOfFirst { it.id == vehicle.id }
-            val position = positions[vehicle.id]
-                ?: state.positions[index].let { RenderPosition(it.row.toFloat(), it.column.toFloat()) }
+            val position = positions.getValue(vehicle.id)
             vehicleRenderer.draw(vehicle, position, cell, left, bottom + size)
         }
         shapes.end()

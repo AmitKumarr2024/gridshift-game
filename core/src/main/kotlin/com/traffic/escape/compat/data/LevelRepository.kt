@@ -16,6 +16,10 @@ class LevelRepository {
 
     fun parse(jsonText: String): LevelDefinition {
         val root = JsonReader().parse(jsonText)
+        val schemaVersion = root.requiredInt("schemaVersion")
+        require(schemaVersion == SUPPORTED_SCHEMA_VERSION) {
+            "Unsupported level schema version $schemaVersion."
+        }
         val level = LevelDefinition(
             id = root.requiredString("levelId"),
             title = root.requiredString("title"),
@@ -40,7 +44,8 @@ class LevelRepository {
                     row = item.requiredInt("row"),
                     column = item.requiredInt("column")
                 )
-            }
+            },
+            schemaVersion = schemaVersion
         )
         val validation = BoardValidator.validate(level)
         require(validation.isValid) {
@@ -65,4 +70,8 @@ class LevelRepository {
     private fun JsonValue.requiredInt(name: String): Int =
         get(name)?.takeIf { it.isNumber }?.asInt()
             ?: throw IllegalArgumentException("Missing or invalid integer '$name'.")
+
+    private companion object {
+        const val SUPPORTED_SCHEMA_VERSION = 1
+    }
 }

@@ -45,6 +45,8 @@ class GameScreen(private val level: LevelDefinition) : ScreenAdapter() {
     override fun show() {
         batch = SpriteBatch()
         shapes = ShapeRenderer()
+        Gdx.gl.glEnable(GL20.GL_BLEND)
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
         font = BitmapFont()
         font.data.setScale(0.92f)
         boardRenderer = BoardRenderer(shapes)
@@ -71,7 +73,7 @@ class GameScreen(private val level: LevelDefinition) : ScreenAdapter() {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
 
         val positions = renderedPositions()
-        boardRenderer.draw(level, state, layout, positions, blockedTimer)
+        boardRenderer.draw(level, layout, positions, blockedTimer)
         hud.draw(level.title, moveCounter.moves, layout)
         if (winVisible) hud.drawWinOverlay(moveCounter.moves, layout)
     }
@@ -136,7 +138,7 @@ class GameScreen(private val level: LevelDefinition) : ScreenAdapter() {
                 blockedTimer = 0.22f
                 return
             }
-            if (requestedEscape && distance < abs(rawDelta)) blockedTimer = 0.22f
+            if (distance < abs(rawDelta)) blockedTimer = 0.22f
             Move(vehicle.id, direction * distance)
         }
 
@@ -177,7 +179,9 @@ class GameScreen(private val level: LevelDefinition) : ScreenAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
             if (pointer != 0 || button != 0 || animation != null) return false
             val world = screenToWorld(screenX, screenY)
-            if (layout.containsRestart(world.x, world.y)) {
+            if (layout.containsRestart(world.x, world.y) ||
+                (winVisible && layout.containsWinRestart(world.x, world.y))
+            ) {
                 resetLevel()
                 return true
             }

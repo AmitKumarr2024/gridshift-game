@@ -184,7 +184,10 @@ class PuzzleEngineTest {
             )
         )
         assertIs<SolverResult.Unsolvable>(BfsSolver().solve(blockedLevel))
-        assertIs<SolverResult.SearchLimitExceeded>(BfsSolver(maxStates = 1).solve(initialLevel()))
+        val limited = assertIs<SolverResult.SearchLimitExceeded>(
+            BfsSolver(maxStates = 1).solve(initialLevel())
+        )
+        assertEquals(1, limited.exploredStates)
     }
 
     @Test

@@ -31,7 +31,8 @@ data class LevelDefinition(
     val board: BoardSize,
     val exit: Exit,
     val targetVehicleId: String,
-    val vehicles: List<Vehicle>
+    val vehicles: List<Vehicle>,
+    val schemaVersion: Int = 1
 )
 
 data class BoardState(

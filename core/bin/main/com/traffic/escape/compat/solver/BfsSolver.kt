@@ -76,15 +76,14 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
                 if (applied !is MoveResult.Success) continue
                 val next = applied.state
                 if (next in predecessors) continue
+                if (predecessors.size >= maxStates) {
+                    return SolverResult.SearchLimitExceeded(predecessors.size, expanded, generated, maxStates)
+                }
                 predecessors[next] = state to move
-
                 if (next.targetEscaped) {
                     val solution = reconstruct(start, next, predecessors)
                     verifySolution(engine, start, solution)
                     return SolverResult.Solved(solution, predecessors.size, expanded, generated)
-                }
-                if (predecessors.size >= maxStates) {
-                    return SolverResult.SearchLimitExceeded(predecessors.size, expanded, generated, maxStates)
                 }
                 queue.addLast(next)
             }

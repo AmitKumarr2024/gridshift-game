@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.GameLayoutTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-11T04:43:46.312Z" hostname="ASUS-TUF-AMIT" time="0.055">
+  <properties/>
+  <testcase name="restart button bounds are usable in both orientations()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.046"/>
+  <testcase name="board stays square and centered in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

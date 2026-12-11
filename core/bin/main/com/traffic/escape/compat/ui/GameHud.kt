@@ -45,7 +45,18 @@ class GameHud(
         shapes.end()
         drawText("LEVEL COMPLETE!", screen.screenWidth / 2f, screen.screenHeight * 0.59f, WIN_COLOR)
         drawText("Solved in $moves moves", screen.screenWidth / 2f, screen.screenHeight * 0.51f, TEXT_COLOR)
-        drawText("Tap RESTART to play again", screen.screenWidth / 2f, screen.screenHeight * 0.43f, TEXT_COLOR)
+        drawText("Great escape!", screen.screenWidth / 2f, screen.screenHeight * 0.455f, TEXT_COLOR)
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = BUTTON_COLOR
+        roundedRect(
+            screen.screenWidth * 0.3f,
+            screen.screenHeight * 0.36f,
+            screen.screenWidth * 0.4f,
+            screen.screenHeight * 0.06f,
+            screen.screenHeight * 0.018f
+        )
+        shapes.end()
+        drawText("PLAY AGAIN", screen.screenWidth / 2f, screen.screenHeight * 0.383f, TEXT_COLOR)
     }
 
     private fun drawText(text: String, centerX: Float, baselineY: Float, color: Color) {

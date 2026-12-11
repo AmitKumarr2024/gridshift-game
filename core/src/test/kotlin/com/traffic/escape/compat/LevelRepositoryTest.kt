@@ -22,9 +22,19 @@ class LevelRepositoryTest {
         assertEquals(true, error.message?.contains("overlap"))
     }
 
+    @Test
+    fun `rejects unsupported level schema versions`() {
+        val unsupported = LEVEL_JSON.replace("\"schemaVersion\": 1", "\"schemaVersion\": 2")
+        val error = assertFailsWith<IllegalArgumentException> {
+            LevelRepository().parse(unsupported)
+        }
+        assertEquals(true, error.message?.contains("Unsupported level schema version"))
+    }
+
     private companion object {
         const val LEVEL_JSON = """
             {
+              "schemaVersion": 1,
               "levelId": "level-1",
               "title": "Level 1",
               "board": {"rows": 6, "columns": 6},

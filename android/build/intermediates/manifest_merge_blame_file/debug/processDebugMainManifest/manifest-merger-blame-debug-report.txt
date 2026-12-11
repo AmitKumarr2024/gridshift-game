@@ -34,8 +34,8 @@
 23-->[androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:28:18-86
 24        android:debuggable="true"
 25        android:extractNativeLibs="false"
-26        android:label="Traffic Escape - Compatibility Test"
-26-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:8:9-60
+26        android:label="Traffic Escape - Prototype"
+26-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:8:9-51
 27        android:theme="@android:style/Theme.Material.Light.NoActionBar" >
 27-->D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:9:9-72
 28        <activity
