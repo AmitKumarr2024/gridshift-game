@@ -14,6 +14,7 @@ val nativeConfigurations = mapOf(
 )
 val packagedCarAssets = layout.buildDirectory.dir("generated/carAssets")
 val packagedRoadAssets = layout.buildDirectory.dir("generated/roadAssets")
+val packagedEnvironmentAssets = layout.buildDirectory.dir("generated/environmentAssets")
 
 val copyCarAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets/cars")) {
@@ -27,6 +28,31 @@ val copyRoadAssets by tasks.registering(Copy::class) {
         include("roads/**/*.png")
     }
     into(packagedRoadAssets)
+}
+val copyEnvironmentAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets")) {
+        include(
+            "city/buildings/cafe/cafe-building.png",
+            "city/buildings/convenience-store/convenience-store.png",
+            "city/buildings/apartment/apartment-building.png",
+            "city/buildings/office/office-building.png",
+            "city/streetlights/streetlight-classic.png",
+            "city/furniture/benches/bench-wooden.png",
+            "city/furniture/trash-bins/trash-bin-green.png",
+            "city/traffic-signs/sign-parking.png",
+            "city/infrastructure/fences/fences/fence-metal.png",
+            "city/infrastructure/road-barriers/road-barriers/road-barrier-red-white.png",
+            "city/decorations/flower-planters/flower-planter-pink.png",
+            "nature/trees/tree-green-leafy.png",
+            "nature/trees/tree-pink-flowering.png",
+            "nature/bushes/bush-yellow-green.png",
+            "nature/flower-beds/flower-bed-purple.png",
+            "nature/gardens/garden-rectangular.png",
+            "nature/gardens/garden-curved.png",
+            "nature/decorative-plants/plant-broad-leaf-green.png"
+        )
+    }
+    into(packagedEnvironmentAssets)
 }
 
 android {
@@ -50,6 +76,7 @@ android {
     sourceSets.getByName("main").apply {
         assets.srcDir(packagedCarAssets)
         assets.srcDir(packagedRoadAssets)
+        assets.srcDir(packagedEnvironmentAssets)
         jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
     }
 }
@@ -88,4 +115,5 @@ tasks.configureEach {
 tasks.named("preBuild").configure {
     dependsOn(copyCarAssets)
     dependsOn(copyRoadAssets)
+    dependsOn(copyEnvironmentAssets)
 }

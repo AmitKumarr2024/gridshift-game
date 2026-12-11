@@ -20,6 +20,7 @@ import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.ui.BoardRenderer
+import com.traffic.escape.compat.ui.CityDecorationRenderer
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.ExitDriveSequence
 import com.traffic.escape.compat.ui.GameHud
@@ -32,7 +33,8 @@ import kotlin.math.roundToInt
 class GameScreen(
     private val level: LevelDefinition,
     private val carTextures: Map<String, Texture>,
-    private val roadTextures: Map<String, Texture>
+    private val roadTextures: Map<String, Texture>,
+    private val environmentTextures: Map<String, Texture>
 ) : ScreenAdapter() {
     private val engine = PuzzleEngine(level)
     private val moveCounter = MoveCounter()
@@ -43,6 +45,7 @@ class GameScreen(
     private lateinit var font: BitmapFont
     private lateinit var boardRenderer: BoardRenderer
     private lateinit var roadRenderer: RoadRenderer
+    private lateinit var cityDecorationRenderer: CityDecorationRenderer
     private lateinit var hud: GameHud
     private lateinit var layout: GameLayout
 
@@ -61,6 +64,7 @@ class GameScreen(
         font = BitmapFont()
         font.data.setScale(0.92f)
         roadRenderer = RoadRenderer(shapes, batch, roadTextures)
+        cityDecorationRenderer = CityDecorationRenderer(batch, environmentTextures)
         boardRenderer = BoardRenderer(shapes, batch, carTextures)
         hud = GameHud(batch, shapes, font)
         viewport.unitsPerPixel = 1f / Gdx.graphics.density.coerceAtLeast(1f)
@@ -73,9 +77,11 @@ class GameScreen(
         layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight, level.board)
         boardRenderer.projection = viewport.camera.combined
         roadRenderer.projection = viewport.camera.combined
+        cityDecorationRenderer.projection = viewport.camera.combined
         shapes.projectionMatrix = viewport.camera.combined
         batch.projectionMatrix = viewport.camera.combined
         if (::roadRenderer.isInitialized) roadRenderer.resize(level, layout)
+        if (::cityDecorationRenderer.isInitialized) cityDecorationRenderer.resize(level, layout)
     }
 
     override fun render(delta: Float) {
@@ -91,6 +97,7 @@ class GameScreen(
         exitDrive?.takeUnless { it.isComplete }?.let {
             roadRenderer.drawExitRoad(it.path)
         }
+        cityDecorationRenderer.draw()
         val hiddenVehicleIds = if (exitDrive != null) {
             setOf(level.targetVehicleId)
         } else {

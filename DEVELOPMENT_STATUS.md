@@ -1,5 +1,14 @@
 # Development Status
 
+## Phase 3 — Step 4: City Environment Decorations
+
+- Status: Implemented and visually verified on a Samsung Galaxy M12 (`SM_M127G`, Android 13); automated tests and builds pass.
+- Assets and packaging: Added 18 selected city/nature PNGs from the canonical `assets/` tree: cafes, convenience/apartment/office buildings, trees, bushes, flower beds and planters, garden sections, streetlights, benches, bins, signs, fences, and barriers. Gradle stages only those runtime assets; previews, manifests, sprite sheets, and unselected source sprites remain excluded and unchanged.
+- Rendering: Added `CityDecorationRenderer` and responsive `CityDecorationLayout`. Textures use the shared `AssetManager` lifecycle. Sprites retain their source aspect ratio, transparent padding, and manifest ground-contact anchors; decoration passes draw after the road environment and before the board, vehicles, and HUD.
+- Placement safety: Layout reserves the road-tile footprint, board, HUD/restart controls, and the 95%-loop exit/departure route. Decorations remain inside the screen and are omitted where a safe outer band is unavailable. Tests cover 6x6, 8x8, and 12x12 boards, portrait/landscape layouts, all four exit directions, and decoration/road/board/HUD/exit-path overlap.
+- Validation: `.\gradlew.bat :core:test :core:build :android:assembleDebug` passed (45 core tests). APK inspection confirmed 18 environment PNGs with no previews or manifests. The debug APK is 8,169,742 bytes. Gradle emitted its existing native-configuration performance warnings.
+- Device verification: Updated APK launched on the authorized M12. A gameplay screenshot confirms city/nature sprites render around the road and do not cover the board, vehicles, exits, or HUD. ADB gestures moved the blocker and escaped the target; the level-complete overlay reported 2 moves. No fatal exception, missing environment texture, or GL error appeared in the checked logcat window. Screenshots of the decorated board and completed level are saved as session evidence.
+
 ## Phase 3 — Exit-to-Road Cinematic
 
 - Status: Implemented and verified on a Samsung Galaxy M12 (`SM_M127G`, Android 13) using ADB-driven gameplay gestures.

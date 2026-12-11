@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.RoadEnvironmentLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T10:30:13.291Z" hostname="ASUS-TUF-AMIT" time="0.037">
+<testsuite name="com.traffic.escape.compat.RoadEnvironmentLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T10:41:50.142Z" hostname="ASUS-TUF-AMIT" time="0.028">
   <properties/>
   <testcase name="catalog includes each road asset and declared connections()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.002"/>
-  <testcase name="road loop connections meet at corners and straight tile boundaries()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.019"/>
+  <testcase name="road loop connections meet at corners and straight tile boundaries()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.009"/>
   <testcase name="all exit directions receive a connected junction and arrow within screen bounds()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.015"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
