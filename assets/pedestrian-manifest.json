@@ -1,0 +1,549 @@
+{
+  "schemaVersion": 1,
+  "source": "assets/source/pedestrian-sprite-sheet.png",
+  "sourceGrid": {
+    "columns": 16,
+    "rows": 8,
+    "cellWidth": 96,
+    "cellHeight": 128,
+    "directionColumnOrder": [
+      "UP",
+      "DOWN",
+      "LEFT",
+      "RIGHT"
+    ],
+    "framesPerDirection": 4,
+    "sourceFrameOrder": "left-to-right within each direction group"
+  },
+  "alphaProcessing": "Source RGBA alpha inspected. Low-alpha textured background at or below 5% was removed by remapping the alpha channel; higher alpha and source RGB artwork were preserved.",
+  "characters": [
+    {
+      "characterId": "blue-shirt-man",
+      "displayName": "Man wearing a blue shirt",
+      "spriteSheetPath": "assets/characters/pedestrians/blue-shirt-man/spritesheet.png",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "frameCountPerDirection": 4,
+      "frameDurationRecommendationSeconds": 0.12,
+      "transparencyStatus": "RGBA; source alpha retained above low-alpha background matte cutoff; frame padding transparent",
+      "animationOrder": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT"
+      ],
+      "directions": {
+        "UP": {
+          "rowIndex": 0,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/blue-shirt-man/up/frame-01.png",
+            "assets/characters/pedestrians/blue-shirt-man/up/frame-02.png",
+            "assets/characters/pedestrians/blue-shirt-man/up/frame-03.png",
+            "assets/characters/pedestrians/blue-shirt-man/up/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "DOWN": {
+          "rowIndex": 1,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/blue-shirt-man/down/frame-01.png",
+            "assets/characters/pedestrians/blue-shirt-man/down/frame-02.png",
+            "assets/characters/pedestrians/blue-shirt-man/down/frame-03.png",
+            "assets/characters/pedestrians/blue-shirt-man/down/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "LEFT": {
+          "rowIndex": 2,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/blue-shirt-man/left/frame-01.png",
+            "assets/characters/pedestrians/blue-shirt-man/left/frame-02.png",
+            "assets/characters/pedestrians/blue-shirt-man/left/frame-03.png",
+            "assets/characters/pedestrians/blue-shirt-man/left/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "RIGHT": {
+          "rowIndex": 3,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/blue-shirt-man/right/frame-01.png",
+            "assets/characters/pedestrians/blue-shirt-man/right/frame-02.png",
+            "assets/characters/pedestrians/blue-shirt-man/right/frame-03.png",
+            "assets/characters/pedestrians/blue-shirt-man/right/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        }
+      }
+    },
+    {
+      "characterId": "pink-outfit-woman",
+      "displayName": "Woman wearing a pink outfit",
+      "spriteSheetPath": "assets/characters/pedestrians/pink-outfit-woman/spritesheet.png",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "frameCountPerDirection": 4,
+      "frameDurationRecommendationSeconds": 0.12,
+      "transparencyStatus": "RGBA; source alpha retained above low-alpha background matte cutoff; frame padding transparent",
+      "animationOrder": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT"
+      ],
+      "directions": {
+        "UP": {
+          "rowIndex": 0,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/pink-outfit-woman/up/frame-01.png",
+            "assets/characters/pedestrians/pink-outfit-woman/up/frame-02.png",
+            "assets/characters/pedestrians/pink-outfit-woman/up/frame-03.png",
+            "assets/characters/pedestrians/pink-outfit-woman/up/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "DOWN": {
+          "rowIndex": 1,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/pink-outfit-woman/down/frame-01.png",
+            "assets/characters/pedestrians/pink-outfit-woman/down/frame-02.png",
+            "assets/characters/pedestrians/pink-outfit-woman/down/frame-03.png",
+            "assets/characters/pedestrians/pink-outfit-woman/down/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "LEFT": {
+          "rowIndex": 2,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/pink-outfit-woman/left/frame-01.png",
+            "assets/characters/pedestrians/pink-outfit-woman/left/frame-02.png",
+            "assets/characters/pedestrians/pink-outfit-woman/left/frame-03.png",
+            "assets/characters/pedestrians/pink-outfit-woman/left/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "RIGHT": {
+          "rowIndex": 3,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/pink-outfit-woman/right/frame-01.png",
+            "assets/characters/pedestrians/pink-outfit-woman/right/frame-02.png",
+            "assets/characters/pedestrians/pink-outfit-woman/right/frame-03.png",
+            "assets/characters/pedestrians/pink-outfit-woman/right/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        }
+      }
+    },
+    {
+      "characterId": "yellow-jacket-person",
+      "displayName": "Person wearing a yellow jacket",
+      "spriteSheetPath": "assets/characters/pedestrians/yellow-jacket-person/spritesheet.png",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "frameCountPerDirection": 4,
+      "frameDurationRecommendationSeconds": 0.12,
+      "transparencyStatus": "RGBA; source alpha retained above low-alpha background matte cutoff; frame padding transparent",
+      "animationOrder": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT"
+      ],
+      "directions": {
+        "UP": {
+          "rowIndex": 0,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/yellow-jacket-person/up/frame-01.png",
+            "assets/characters/pedestrians/yellow-jacket-person/up/frame-02.png",
+            "assets/characters/pedestrians/yellow-jacket-person/up/frame-03.png",
+            "assets/characters/pedestrians/yellow-jacket-person/up/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "DOWN": {
+          "rowIndex": 1,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/yellow-jacket-person/down/frame-01.png",
+            "assets/characters/pedestrians/yellow-jacket-person/down/frame-02.png",
+            "assets/characters/pedestrians/yellow-jacket-person/down/frame-03.png",
+            "assets/characters/pedestrians/yellow-jacket-person/down/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "LEFT": {
+          "rowIndex": 2,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/yellow-jacket-person/left/frame-01.png",
+            "assets/characters/pedestrians/yellow-jacket-person/left/frame-02.png",
+            "assets/characters/pedestrians/yellow-jacket-person/left/frame-03.png",
+            "assets/characters/pedestrians/yellow-jacket-person/left/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "RIGHT": {
+          "rowIndex": 3,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/yellow-jacket-person/right/frame-01.png",
+            "assets/characters/pedestrians/yellow-jacket-person/right/frame-02.png",
+            "assets/characters/pedestrians/yellow-jacket-person/right/frame-03.png",
+            "assets/characters/pedestrians/yellow-jacket-person/right/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        }
+      }
+    },
+    {
+      "characterId": "green-shirt-man",
+      "displayName": "Man wearing a green shirt",
+      "spriteSheetPath": "assets/characters/pedestrians/green-shirt-man/spritesheet.png",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "frameCountPerDirection": 4,
+      "frameDurationRecommendationSeconds": 0.12,
+      "transparencyStatus": "RGBA; source alpha retained above low-alpha background matte cutoff; frame padding transparent",
+      "animationOrder": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT"
+      ],
+      "directions": {
+        "UP": {
+          "rowIndex": 0,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/green-shirt-man/up/frame-01.png",
+            "assets/characters/pedestrians/green-shirt-man/up/frame-02.png",
+            "assets/characters/pedestrians/green-shirt-man/up/frame-03.png",
+            "assets/characters/pedestrians/green-shirt-man/up/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "DOWN": {
+          "rowIndex": 1,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/green-shirt-man/down/frame-01.png",
+            "assets/characters/pedestrians/green-shirt-man/down/frame-02.png",
+            "assets/characters/pedestrians/green-shirt-man/down/frame-03.png",
+            "assets/characters/pedestrians/green-shirt-man/down/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "LEFT": {
+          "rowIndex": 2,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/green-shirt-man/left/frame-01.png",
+            "assets/characters/pedestrians/green-shirt-man/left/frame-02.png",
+            "assets/characters/pedestrians/green-shirt-man/left/frame-03.png",
+            "assets/characters/pedestrians/green-shirt-man/left/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "RIGHT": {
+          "rowIndex": 3,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/green-shirt-man/right/frame-01.png",
+            "assets/characters/pedestrians/green-shirt-man/right/frame-02.png",
+            "assets/characters/pedestrians/green-shirt-man/right/frame-03.png",
+            "assets/characters/pedestrians/green-shirt-man/right/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        }
+      }
+    },
+    {
+      "characterId": "handbag-woman",
+      "displayName": "Woman carrying a handbag",
+      "spriteSheetPath": "assets/characters/pedestrians/handbag-woman/spritesheet.png",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "frameCountPerDirection": 4,
+      "frameDurationRecommendationSeconds": 0.12,
+      "transparencyStatus": "RGBA; source alpha retained above low-alpha background matte cutoff; frame padding transparent",
+      "animationOrder": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT"
+      ],
+      "directions": {
+        "UP": {
+          "rowIndex": 0,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/handbag-woman/up/frame-01.png",
+            "assets/characters/pedestrians/handbag-woman/up/frame-02.png",
+            "assets/characters/pedestrians/handbag-woman/up/frame-03.png",
+            "assets/characters/pedestrians/handbag-woman/up/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "DOWN": {
+          "rowIndex": 1,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/handbag-woman/down/frame-01.png",
+            "assets/characters/pedestrians/handbag-woman/down/frame-02.png",
+            "assets/characters/pedestrians/handbag-woman/down/frame-03.png",
+            "assets/characters/pedestrians/handbag-woman/down/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "LEFT": {
+          "rowIndex": 2,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/handbag-woman/left/frame-01.png",
+            "assets/characters/pedestrians/handbag-woman/left/frame-02.png",
+            "assets/characters/pedestrians/handbag-woman/left/frame-03.png",
+            "assets/characters/pedestrians/handbag-woman/left/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "RIGHT": {
+          "rowIndex": 3,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/handbag-woman/right/frame-01.png",
+            "assets/characters/pedestrians/handbag-woman/right/frame-02.png",
+            "assets/characters/pedestrians/handbag-woman/right/frame-03.png",
+            "assets/characters/pedestrians/handbag-woman/right/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        }
+      }
+    },
+    {
+      "characterId": "elderly-pedestrian",
+      "displayName": "Elderly pedestrian with cane",
+      "spriteSheetPath": "assets/characters/pedestrians/elderly-pedestrian/spritesheet.png",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "frameCountPerDirection": 4,
+      "frameDurationRecommendationSeconds": 0.12,
+      "transparencyStatus": "RGBA; source alpha retained above low-alpha background matte cutoff; frame padding transparent",
+      "animationOrder": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT"
+      ],
+      "directions": {
+        "UP": {
+          "rowIndex": 0,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/elderly-pedestrian/up/frame-01.png",
+            "assets/characters/pedestrians/elderly-pedestrian/up/frame-02.png",
+            "assets/characters/pedestrians/elderly-pedestrian/up/frame-03.png",
+            "assets/characters/pedestrians/elderly-pedestrian/up/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "DOWN": {
+          "rowIndex": 1,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/elderly-pedestrian/down/frame-01.png",
+            "assets/characters/pedestrians/elderly-pedestrian/down/frame-02.png",
+            "assets/characters/pedestrians/elderly-pedestrian/down/frame-03.png",
+            "assets/characters/pedestrians/elderly-pedestrian/down/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "LEFT": {
+          "rowIndex": 2,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/elderly-pedestrian/left/frame-01.png",
+            "assets/characters/pedestrians/elderly-pedestrian/left/frame-02.png",
+            "assets/characters/pedestrians/elderly-pedestrian/left/frame-03.png",
+            "assets/characters/pedestrians/elderly-pedestrian/left/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "RIGHT": {
+          "rowIndex": 3,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/elderly-pedestrian/right/frame-01.png",
+            "assets/characters/pedestrians/elderly-pedestrian/right/frame-02.png",
+            "assets/characters/pedestrians/elderly-pedestrian/right/frame-03.png",
+            "assets/characters/pedestrians/elderly-pedestrian/right/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        }
+      }
+    },
+    {
+      "characterId": "office-person",
+      "displayName": "Person wearing casual office clothes",
+      "spriteSheetPath": "assets/characters/pedestrians/office-person/spritesheet.png",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "frameCountPerDirection": 4,
+      "frameDurationRecommendationSeconds": 0.12,
+      "transparencyStatus": "RGBA; source alpha retained above low-alpha background matte cutoff; frame padding transparent",
+      "animationOrder": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT"
+      ],
+      "directions": {
+        "UP": {
+          "rowIndex": 0,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/office-person/up/frame-01.png",
+            "assets/characters/pedestrians/office-person/up/frame-02.png",
+            "assets/characters/pedestrians/office-person/up/frame-03.png",
+            "assets/characters/pedestrians/office-person/up/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "DOWN": {
+          "rowIndex": 1,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/office-person/down/frame-01.png",
+            "assets/characters/pedestrians/office-person/down/frame-02.png",
+            "assets/characters/pedestrians/office-person/down/frame-03.png",
+            "assets/characters/pedestrians/office-person/down/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "LEFT": {
+          "rowIndex": 2,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/office-person/left/frame-01.png",
+            "assets/characters/pedestrians/office-person/left/frame-02.png",
+            "assets/characters/pedestrians/office-person/left/frame-03.png",
+            "assets/characters/pedestrians/office-person/left/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "RIGHT": {
+          "rowIndex": 3,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/office-person/right/frame-01.png",
+            "assets/characters/pedestrians/office-person/right/frame-02.png",
+            "assets/characters/pedestrians/office-person/right/frame-03.png",
+            "assets/characters/pedestrians/office-person/right/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        }
+      }
+    },
+    {
+      "characterId": "backpack-person",
+      "displayName": "Person walking with a backpack",
+      "spriteSheetPath": "assets/characters/pedestrians/backpack-person/spritesheet.png",
+      "frameWidth": 96,
+      "frameHeight": 128,
+      "frameCountPerDirection": 4,
+      "frameDurationRecommendationSeconds": 0.12,
+      "transparencyStatus": "RGBA; source alpha retained above low-alpha background matte cutoff; frame padding transparent",
+      "animationOrder": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT"
+      ],
+      "directions": {
+        "UP": {
+          "rowIndex": 0,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/backpack-person/up/frame-01.png",
+            "assets/characters/pedestrians/backpack-person/up/frame-02.png",
+            "assets/characters/pedestrians/backpack-person/up/frame-03.png",
+            "assets/characters/pedestrians/backpack-person/up/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "DOWN": {
+          "rowIndex": 1,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/backpack-person/down/frame-01.png",
+            "assets/characters/pedestrians/backpack-person/down/frame-02.png",
+            "assets/characters/pedestrians/backpack-person/down/frame-03.png",
+            "assets/characters/pedestrians/backpack-person/down/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "LEFT": {
+          "rowIndex": 2,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/backpack-person/left/frame-01.png",
+            "assets/characters/pedestrians/backpack-person/left/frame-02.png",
+            "assets/characters/pedestrians/backpack-person/left/frame-03.png",
+            "assets/characters/pedestrians/backpack-person/left/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        },
+        "RIGHT": {
+          "rowIndex": 3,
+          "frameCount": 4,
+          "framePaths": [
+            "assets/characters/pedestrians/backpack-person/right/frame-01.png",
+            "assets/characters/pedestrians/backpack-person/right/frame-02.png",
+            "assets/characters/pedestrians/backpack-person/right/frame-03.png",
+            "assets/characters/pedestrians/backpack-person/right/frame-04.png"
+          ],
+          "frameOrder": "left-to-right as in source",
+          "frameDurationSeconds": 0.12
+        }
+      }
+    }
+  ]
+}
