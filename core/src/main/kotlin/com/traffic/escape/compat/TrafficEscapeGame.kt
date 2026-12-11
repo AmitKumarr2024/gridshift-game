@@ -8,6 +8,7 @@ import com.traffic.escape.compat.screens.GameScreen
 import com.traffic.escape.compat.ui.CarSpriteCatalog
 import com.traffic.escape.compat.ui.EnvironmentSpriteCatalog
 import com.traffic.escape.compat.ui.RoadTileCatalog
+import com.traffic.escape.compat.ui.UiAssetCatalog
 
 class TrafficEscapeGame : Game() {
     private lateinit var assetManager: AssetManager
@@ -17,12 +18,14 @@ class TrafficEscapeGame : Game() {
         CarSpriteCatalog.queue(assetManager)
         RoadTileCatalog.queue(assetManager)
         EnvironmentSpriteCatalog.queue(assetManager)
+        UiAssetCatalog.queue(assetManager)
         assetManager.finishLoading()
         val carTextures = CarSpriteCatalog.loadedTextures(assetManager)
         val roadTextures = RoadTileCatalog.loadedTextures(assetManager)
         val environmentTextures = EnvironmentSpriteCatalog.loadedTextures(assetManager)
+        val uiTextures = UiAssetCatalog.loadedTextures(assetManager)
         val level = LevelRepository().load(Gdx.files.internal("levels/level-1.json"))
-        setScreen(GameScreen(level, carTextures, roadTextures, environmentTextures))
+        setScreen(GameScreen(level, carTextures, roadTextures, environmentTextures, uiTextures))
     }
 
     override fun dispose() {

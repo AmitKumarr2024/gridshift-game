@@ -57,8 +57,8 @@ class CityDecorationLayoutTest {
                         target,
                         target.initialPosition()
                     )
-                    val horizontal = kotlin.math.abs(path.loopExitDirection.first) >=
-                        kotlin.math.abs(path.loopExitDirection.second)
+                    val horizontal = kotlin.math.abs(path.departureDirection.first) >=
+                        kotlin.math.abs(path.departureDirection.second)
                     val roadTile = RoadTileCatalog.definition(
                         if (horizontal) {
                             "roads/straight/road-horizontal.png"
@@ -72,11 +72,19 @@ class CityDecorationLayoutTest {
                         layout.cellSize * 0.62f,
                         lateralWidth * roadScale / 2f
                     )
-                    val routeBounds = DecorationBounds(
-                        minOf(path.loopExitPoint.first, path.destination.first) - halfRouteWidth,
-                        minOf(path.loopExitPoint.second, path.destination.second) - halfRouteWidth,
-                        maxOf(path.loopExitPoint.first, path.destination.first) + halfRouteWidth,
-                        maxOf(path.loopExitPoint.second, path.destination.second) + halfRouteWidth
+                    val routeBounds = listOf(
+                        DecorationBounds(
+                            minOf(path.loopExitPoint.first, path.departurePoint.first) - halfRouteWidth,
+                            minOf(path.loopExitPoint.second, path.departurePoint.second) - halfRouteWidth,
+                            maxOf(path.loopExitPoint.first, path.departurePoint.first) + halfRouteWidth,
+                            maxOf(path.loopExitPoint.second, path.departurePoint.second) + halfRouteWidth
+                        ),
+                        DecorationBounds(
+                            minOf(path.departurePoint.first, path.destination.first) - halfRouteWidth,
+                            minOf(path.departurePoint.second, path.destination.second) - halfRouteWidth,
+                            maxOf(path.departurePoint.first, path.destination.first) + halfRouteWidth,
+                            maxOf(path.departurePoint.second, path.destination.second) + halfRouteWidth
+                        )
                     )
 
                     decorations.forEach { decoration ->
@@ -103,7 +111,7 @@ class CityDecorationLayoutTest {
                             "Decorations must not cover road tiles."
                         )
                         assertTrue(
-                            !bounds.intersects(routeBounds),
+                            routeBounds.none(bounds::intersects),
                             "Decorations must not cover the $side exit route."
                         )
                     }

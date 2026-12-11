@@ -56,24 +56,32 @@ class ExitDrivePathTest {
             assertTrue(path.fullLoopDistance > path.loopDistance)
 
             val exitHeading = path.poseAt(path.loopExitDistance).rotationDegrees
-            val straightHeading = path.poseAt(path.loopExitDistance + 0.1f).rotationDegrees
-            assertAngleEquals(exitHeading, straightHeading, "Exit road must continue straight for $side.")
+            val turnHeading = path.poseAt(path.loopExitDistance + 0.1f).rotationDegrees
+            assertAngleEquals(exitHeading, turnHeading, "Departure turn must preserve tangent continuity for $side.")
 
-            val routeX = path.destination.first - path.loopExitPoint.first
-            val routeY = path.destination.second - path.loopExitPoint.second
+            val expectedDeparture = when (side) {
+                ExitSide.LEFT -> -1f to 0f
+                ExitSide.RIGHT -> 1f to 0f
+                ExitSide.TOP -> 0f to 1f
+                ExitSide.BOTTOM -> 0f to -1f
+            }
+            assertPointEquals(expectedDeparture, path.departureDirection)
+            val routeX = path.destination.first - path.departurePoint.first
+            val routeY = path.destination.second - path.departurePoint.second
             assertTrue(
-                abs(routeX * path.loopExitDirection.second - routeY * path.loopExitDirection.first) < 0.1f,
-                "Exit route must be straight for $side: direction=${path.loopExitDirection}, " +
-                    "destination=${path.destination}, start=${path.loopExitPoint}."
+                abs(routeX * path.departureDirection.second - routeY * path.departureDirection.first) < 0.1f,
+                "Departure route must follow the selected exit for $side: " +
+                    "direction=${path.departureDirection}, destination=${path.destination}, " +
+                    "start=${path.departurePoint}."
             )
 
             val pose = path.poseAt(path.totalDistance)
             val fullDepartureDistance = vehicle.length * layout.cellSize * (1f - 0.075f * 2f) / 2f
             when (side) {
-                ExitSide.LEFT -> assertTrue(pose.y > layout.screenHeight + fullDepartureDistance)
-                ExitSide.RIGHT -> assertTrue(pose.y < -fullDepartureDistance)
-                ExitSide.TOP -> assertTrue(pose.x > layout.screenWidth + fullDepartureDistance)
-                ExitSide.BOTTOM -> assertTrue(pose.x < -fullDepartureDistance)
+                ExitSide.LEFT -> assertTrue(pose.x < -fullDepartureDistance)
+                ExitSide.RIGHT -> assertTrue(pose.x > layout.screenWidth + fullDepartureDistance)
+                ExitSide.TOP -> assertTrue(pose.y > layout.screenHeight + fullDepartureDistance)
+                ExitSide.BOTTOM -> assertTrue(pose.y < -fullDepartureDistance)
             }
         }
     }

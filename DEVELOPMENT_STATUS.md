@@ -1,5 +1,14 @@
 # Development Status
 
+## Phase 3 — Step 5: UI Asset Integration
+
+- Status: Gameplay HUD and victory UI assets are integrated and verified on a Samsung Galaxy M12 (`SM_M127G`, Android 13). Level-selection and settings assets are intentionally deferred because the current app has no menu/progression or audio-settings screens to connect them to.
+- Runtime assets: Gradle stages only three UI PNGs from the canonical `assets/ui/` tree: `restart-button.png`, `level-complete-panel.png`, and `victory-badge.png`. The shared `AssetManager` checks their manifest dimensions and owns their lifecycle. No UI preview, manifest, or unused sprite is packaged.
+- Rendering and interaction: The restart sprite is aspect-preserving inside the existing restart hit target. The win overlay uses the complete panel composite, including its baked stars, coin artwork, and buttons, plus the separate victory badge and dynamic solved-move text. Embedded panel actions reset/replay the only available level; puzzle, movement, collision, exit animation, and completion timing are unchanged.
+- Asset exclusions: The HUD counter bar has baked sample counts (1,250 coins, 36 stars, 5 trophies), and the game has no corresponding economy/progress state. Level cards bake level numbers and star ratings, but only Level 1 exists and there is no selection/progress screen. Settings rows bake enabled switches, but there is no settings screen or audio subsystem. These would otherwise show inaccurate or nonfunctional controls. Standalone icons/buttons duplicated inside composites or without matching actions are also excluded.
+- Validation: `.\gradlew.bat :core:test :core:build :android:assembleDebug` passed (46 core tests). APK inspection confirmed three UI PNGs and no UI preview/manifest. Debug APK size: 8,575,995 bytes. Gradle emitted its existing native-configuration performance warnings.
+- Device verification: On the M12, screenshots confirmed the gameplay HUD/restart art and the level-complete panel/badge render crisply without blocking the board. ADB gestures moved the blocker, used Restart, escaped the target in 2 moves, and used the embedded replay action to return to the level. No fatal exception, missing UI texture, or GL error appeared in the checked logcat window. Portrait was physically tested; landscape remains automated-layout coverage only.
+
 ## Phase 3 — Step 4: City Environment Decorations
 
 - Status: Implemented and visually verified on a Samsung Galaxy M12 (`SM_M127G`, Android 13); automated tests and builds pass.
@@ -12,11 +21,11 @@
 ## Phase 3 — Exit-to-Road Cinematic
 
 - Status: Implemented and verified on a Samsung Galaxy M12 (`SM_M127G`, Android 13) using ADB-driven gameplay gestures.
-- Flow: Puzzle solved → brief solved pause → target drives through its matching parking gate, follows 95% of the connected road loop, then continues straight along the connected road extension and fully off-screen. The level-complete overlay appears only after departure. PuzzleEngine and BFS behavior are unchanged.
-- Rendering: The escaped target is hidden from the board pass and drawn above the road with tangent-based rotation. A matching straight road tile is repeated from the 95% loop exit point to the screen edge; the target keeps its orientation-aligned fit.
-- Route geometry: The path samples the shared loop geometry and branches at 95% of the loop distance. The straight extension preserves tile aspect ratio and aligns with the exit tangent. Tests cover all four exits, 95% completion, straight heading/continuity, full off-screen departure, phase timing, and 6x6–12x12 portrait/landscape layouts.
+- Flow: Puzzle solved → brief solved pause → target drives through its matching parking gate, follows 95% of the connected road loop, then smoothly turns and leaves the screen in the direction of that gate. No straight road extension is drawn beyond the existing loop. The level-complete overlay appears only after departure. PuzzleEngine and BFS behavior are unchanged.
+- Rendering: The escaped target is hidden from the board pass and drawn over the existing environment with tangent-based rotation; its orientation-aligned fit is preserved.
+- Route geometry: The path samples the shared loop geometry, branches at 95% of the loop distance, smoothly turns toward the selected exit side, and continues straight off-screen without added road artwork. Tests cover all four exit directions, 95% completion, turn continuity, full off-screen departure, phase timing, and 6x6–12x12 portrait/landscape layouts.
 - Validation: `.\gradlew.bat :core:test :core:build :android:assembleDebug` passed (44 core tests). The debug APK is `android/build/outputs/apk/debug/android-debug.apk` (6,650,114 bytes). Gradle emitted its existing native-configuration performance warnings.
-- Device verification: On 2026-12-11, installed and launched the updated APK on the Galaxy M12 (Android 13). ADB-driven drags moved the blocker and escaped the target in 2 moves. A screenshot captured the car driving straight down the connected road near the screen edge; a later screenshot showed `LEVEL COMPLETE!` / `Solved in 2 moves`. The latest 95% behavior has screenshots saved as session evidence, but no video: ADB reset when screen recording was attempted, then reconnected for the gameplay retest. No fatal exception or GL error was found in the checked logcat window.
+- Device verification: The initial 95%-exit implementation was tested on the Galaxy M12 on 2026-12-11. The later change removing the visible road extension still requires device retest. No fatal exception or GL error was found in the earlier checked logcat window.
 
 ## Phase 3 - Step 3: Road Environment Integration
 

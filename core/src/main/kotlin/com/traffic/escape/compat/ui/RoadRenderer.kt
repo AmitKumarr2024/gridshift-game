@@ -6,10 +6,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.Matrix4
 import com.traffic.escape.compat.model.LevelDefinition
-import kotlin.math.atan2
-import kotlin.math.ceil
-import kotlin.math.hypot
-import kotlin.math.abs
 
 class RoadRenderer(
     private val shapes: ShapeRenderer,
@@ -19,13 +15,11 @@ class RoadRenderer(
     var projection: Matrix4 = Matrix4()
     private var screenWidth = 0f
     private var screenHeight = 0f
-    private var tileScale = 1f
     private var placements: List<RoadTilePlacement> = emptyList()
 
     fun resize(level: LevelDefinition, layout: GameLayout) {
         screenWidth = layout.screenWidth
         screenHeight = layout.screenHeight
-        tileScale = RoadEnvironmentLayout.loopBounds(layout).tileScale
         placements = RoadEnvironmentLayout.create(level, layout)
     }
 
@@ -52,58 +46,6 @@ class RoadRenderer(
                 1f,
                 1f,
                 placement.rotationDegrees.toFloat(),
-                0,
-                0,
-                texture.width,
-                texture.height,
-                false,
-                false
-            )
-        }
-        batch.end()
-    }
-
-    fun drawExitRoad(path: ExitDrivePath) {
-        val (startX, startY) = path.loopExitPoint
-        val (directionX, directionY) = path.loopExitDirection
-        val horizontal = abs(directionX) >= abs(directionY)
-        val tilePath = if (horizontal) {
-            "roads/straight/road-horizontal.png"
-        } else {
-            "roads/straight/road-vertical.png"
-        }
-        val definition = RoadTileCatalog.definition(tilePath)
-        val texture = roadTextures[tilePath]
-            ?: error("No loaded road texture is mapped to '$tilePath'.")
-        val drawWidth = definition.width * tileScale
-        val drawHeight = definition.height * tileScale
-        val length = if (horizontal) drawWidth else drawHeight
-        val inset = definition.connectionInsetPixels * tileScale
-        val connectionSpan = length - inset * 2f
-        require(connectionSpan > 0f) { "Road tile '$tilePath' has no usable connection span." }
-
-        val (destinationX, destinationY) = path.destination
-        val extensionLength = hypot(destinationX - startX, destinationY - startY)
-        val tileCount = ceil(extensionLength / connectionSpan).toInt()
-        val angle = Math.toDegrees(atan2(directionY.toDouble(), directionX.toDouble())).toFloat()
-        val rotation = if (horizontal) angle else angle - 90f
-        batch.projectionMatrix = projection
-        batch.begin()
-        repeat(tileCount) { index ->
-            val centerDistance = length / 2f - inset + index * connectionSpan
-            val centerX = startX + directionX * centerDistance
-            val centerY = startY + directionY * centerDistance
-            batch.draw(
-                texture,
-                centerX - drawWidth / 2f,
-                centerY - drawHeight / 2f,
-                drawWidth / 2f,
-                drawHeight / 2f,
-                drawWidth,
-                drawHeight,
-                1f,
-                1f,
-                rotation,
                 0,
                 0,
                 texture.width,

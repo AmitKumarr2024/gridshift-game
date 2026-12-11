@@ -36,6 +36,8 @@ class ExitDrivePath private constructor(
     val entryPoint: Pair<Float, Float>,
     val loopExitPoint: Pair<Float, Float>,
     val loopExitDirection: Pair<Float, Float>,
+    val departurePoint: Pair<Float, Float>,
+    val departureDirection: Pair<Float, Float>,
     val destination: Pair<Float, Float>
 ) {
     val loopDistance: Float
@@ -84,6 +86,7 @@ class ExitDrivePath private constructor(
         private const val DESTINATION_MARGIN_CELLS = 0.2f
         private const val VEHICLE_INSET_RATIO = 0.075f
         private const val EXIT_AFTER_LOOP_FRACTION = 0.95f
+        private const val DEPARTURE_TURN_RADIUS_CELLS = 0.75f
         private const val DIRECTION_EPSILON = 0.0001f
 
         fun create(
@@ -125,7 +128,15 @@ class ExitDrivePath private constructor(
             builder.truncateAt(loopExitDistance)
             val loopExitPoint = builder.lastPoint()
             val loopExitDirection = builder.lastDirection()
-            val destination = offScreenDestination(layout, loopExitPoint, loopExitDirection, vehicle)
+            val departureDirection = normalX to normalY
+            val departurePoint = appendDepartureTurn(
+                builder,
+                loopExitPoint,
+                loopExitDirection,
+                departureDirection,
+                layout.cellSize
+            )
+            val destination = offScreenDestination(layout, departurePoint, departureDirection, vehicle)
             builder.lineTo(destination.first, destination.second)
 
             val (samples, totalDistance) = builder.build()
@@ -139,8 +150,36 @@ class ExitDrivePath private constructor(
                 entryPoint = loopEntry,
                 loopExitPoint = loopExitPoint,
                 loopExitDirection = loopExitDirection,
+                departurePoint = departurePoint,
+                departureDirection = departureDirection,
                 destination = destination
             )
+        }
+
+        private fun appendDepartureTurn(
+            builder: PathBuilder,
+            start: Pair<Float, Float>,
+            incomingDirection: Pair<Float, Float>,
+            departureDirection: Pair<Float, Float>,
+            cellSize: Float
+        ): Pair<Float, Float> {
+            val turnRadius = cellSize * DEPARTURE_TURN_RADIUS_CELLS
+            val endX = start.first +
+                incomingDirection.first * turnRadius +
+                departureDirection.first * turnRadius
+            val endY = start.second +
+                incomingDirection.second * turnRadius +
+                departureDirection.second * turnRadius
+            val controlDistance = turnRadius * BEZIER_CONTROL_RATIO
+            builder.cubicTo(
+                control1X = start.first + incomingDirection.first * controlDistance,
+                control1Y = start.second + incomingDirection.second * controlDistance,
+                control2X = endX - departureDirection.first * controlDistance,
+                control2Y = endY - departureDirection.second * controlDistance,
+                endX = endX,
+                endY = endY
+            )
+            return builder.lastPoint()
         }
 
         private fun appendOneCircuit(

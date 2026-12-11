@@ -15,6 +15,7 @@ val nativeConfigurations = mapOf(
 val packagedCarAssets = layout.buildDirectory.dir("generated/carAssets")
 val packagedRoadAssets = layout.buildDirectory.dir("generated/roadAssets")
 val packagedEnvironmentAssets = layout.buildDirectory.dir("generated/environmentAssets")
+val packagedUiAssets = layout.buildDirectory.dir("generated/uiAssets")
 
 val copyCarAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets/cars")) {
@@ -54,6 +55,16 @@ val copyEnvironmentAssets by tasks.registering(Copy::class) {
     }
     into(packagedEnvironmentAssets)
 }
+val copyUiAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets")) {
+        include(
+            "ui/buttons/restart-button.png",
+            "ui/panels/level-complete-panel.png",
+            "ui/badges/victory-badge.png"
+        )
+    }
+    into(packagedUiAssets)
+}
 
 android {
     namespace = "com.traffic.escape.compat"
@@ -77,6 +88,7 @@ android {
         assets.srcDir(packagedCarAssets)
         assets.srcDir(packagedRoadAssets)
         assets.srcDir(packagedEnvironmentAssets)
+        assets.srcDir(packagedUiAssets)
         jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
     }
 }
@@ -116,4 +128,5 @@ tasks.named("preBuild").configure {
     dependsOn(copyCarAssets)
     dependsOn(copyRoadAssets)
     dependsOn(copyEnvironmentAssets)
+    dependsOn(copyUiAssets)
 }

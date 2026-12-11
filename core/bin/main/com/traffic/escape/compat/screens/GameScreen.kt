@@ -25,6 +25,7 @@ import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.ExitDriveSequence
 import com.traffic.escape.compat.ui.GameHud
 import com.traffic.escape.compat.ui.GameLayout
+import com.traffic.escape.compat.ui.GameUiLayout
 import com.traffic.escape.compat.ui.RenderPosition
 import com.traffic.escape.compat.ui.RoadRenderer
 import kotlin.math.abs
@@ -34,7 +35,8 @@ class GameScreen(
     private val level: LevelDefinition,
     private val carTextures: Map<String, Texture>,
     private val roadTextures: Map<String, Texture>,
-    private val environmentTextures: Map<String, Texture>
+    private val environmentTextures: Map<String, Texture>,
+    private val uiTextures: Map<String, Texture>
 ) : ScreenAdapter() {
     private val engine = PuzzleEngine(level)
     private val moveCounter = MoveCounter()
@@ -48,6 +50,7 @@ class GameScreen(
     private lateinit var cityDecorationRenderer: CityDecorationRenderer
     private lateinit var hud: GameHud
     private lateinit var layout: GameLayout
+    private lateinit var uiLayout: GameUiLayout
 
     private var state: BoardState = engine.initialState
     private var animation: Animation? = null
@@ -66,7 +69,7 @@ class GameScreen(
         roadRenderer = RoadRenderer(shapes, batch, roadTextures)
         cityDecorationRenderer = CityDecorationRenderer(batch, environmentTextures)
         boardRenderer = BoardRenderer(shapes, batch, carTextures)
-        hud = GameHud(batch, shapes, font)
+        hud = GameHud(batch, shapes, font, uiTextures)
         viewport.unitsPerPixel = 1f / Gdx.graphics.density.coerceAtLeast(1f)
         resize(Gdx.graphics.width, Gdx.graphics.height)
         Gdx.input.inputProcessor = GameInput()
@@ -75,6 +78,7 @@ class GameScreen(
     override fun resize(width: Int, height: Int) {
         viewport.update(width, height, true)
         layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight, level.board)
+        uiLayout = GameUiLayout.create(layout, Gdx.graphics.density.coerceAtLeast(1f))
         boardRenderer.projection = viewport.camera.combined
         roadRenderer.projection = viewport.camera.combined
         cityDecorationRenderer.projection = viewport.camera.combined
@@ -94,9 +98,6 @@ class GameScreen(
 
         val positions = renderedPositions()
         roadRenderer.draw()
-        exitDrive?.takeUnless { it.isComplete }?.let {
-            roadRenderer.drawExitRoad(it.path)
-        }
         cityDecorationRenderer.draw()
         val hiddenVehicleIds = if (exitDrive != null) {
             setOf(level.targetVehicleId)
@@ -107,8 +108,8 @@ class GameScreen(
         exitDrive?.takeUnless { it.isComplete }?.let {
             boardRenderer.drawEscapingTarget(level, layout.cellSize, it.pose)
         }
-        hud.draw(level.title, moveCounter.moves, layout)
-        if (winVisible) hud.drawWinOverlay(moveCounter.moves, layout)
+        hud.draw(level.title, moveCounter.moves, layout, uiLayout)
+        if (winVisible) hud.drawWinOverlay(moveCounter.moves, layout, uiLayout)
     }
 
     override fun hide() {
@@ -259,13 +260,15 @@ class GameScreen(
                 (exitDrive != null && exitDrive?.isComplete == false)
             ) return false
             val world = screenToWorld(screenX, screenY)
-            if (layout.containsRestart(world.x, world.y) ||
-                (winVisible && layout.containsWinRestart(world.x, world.y))
-            ) {
+            if (winVisible) {
+                if (uiLayout.containsCompletionAction(world.x, world.y)) resetLevel()
+                return true
+            }
+            if (layout.containsRestart(world.x, world.y)) {
                 resetLevel()
                 return true
             }
-            if (winVisible || state.targetEscaped) return true
+            if (state.targetEscaped) return true
             val cell = layout.boardPositionAt(world.x, world.y) ?: return false
             val vehicleId = engine.occupiedCells(state)[cell] ?: return false
             val index = engine.vehicles.indexOfFirst { it.id == vehicleId }

@@ -194,13 +194,8 @@ object CityDecorationLayout {
                     bounds.left >= 0f && bounds.bottom >= 0f &&
                         bounds.right <= layout.screenWidth && bounds.top <= layout.screenHeight
                 ) { "Decoration '$path' extends outside the screen." }
-                val obstruction = protectedBounds.firstOrNull(bounds::intersects)
-                check(obstruction == null) {
-                    "Decoration '$path' at $bounds overlaps protected area $obstruction."
-                }
-                check(placements.none { bounds.intersects(it.bounds) }) {
-                    "Decoration '$path' overlaps another decoration."
-                }
+                if (protectedBounds.any(bounds::intersects)) return@forEach
+                if (placements.any { bounds.intersects(it.bounds) }) return@forEach
                 placements += candidate
             }
         }
@@ -221,8 +216,8 @@ object CityDecorationLayout {
             }
             .map { exit ->
                 val path = ExitDrivePath.create(level, layout, exit, target, target.initialPosition())
-                val horizontal = abs(path.loopExitDirection.first) >=
-                    abs(path.loopExitDirection.second)
+                val horizontal = abs(path.departureDirection.first) >=
+                    abs(path.departureDirection.second)
                 val roadTile = RoadTileCatalog.definition(
                     if (horizontal) {
                         "roads/straight/road-horizontal.png"
@@ -233,15 +228,25 @@ object CityDecorationLayout {
                 val roadScale = RoadEnvironmentLayout.loopBounds(layout).tileScale
                 val roadWidth = if (horizontal) roadTile.height else roadTile.width
                 val halfWidth = max(cellWidth(layout) * 0.62f, roadWidth * roadScale / 2f)
-                val (startX, startY) = path.loopExitPoint
-                val (endX, endY) = path.destination
-                DecorationBounds(
-                    left = min(startX, endX) - halfWidth,
-                    bottom = min(startY, endY) - halfWidth,
-                    right = max(startX, endX) + halfWidth,
-                    top = max(startY, endY) + halfWidth
+                val (turnStartX, turnStartY) = path.loopExitPoint
+                val (turnEndX, turnEndY) = path.departurePoint
+                val (destinationX, destinationY) = path.destination
+                listOf(
+                    DecorationBounds(
+                        left = min(turnStartX, turnEndX) - halfWidth,
+                        bottom = min(turnStartY, turnEndY) - halfWidth,
+                        right = max(turnStartX, turnEndX) + halfWidth,
+                        top = max(turnStartY, turnEndY) + halfWidth
+                    ),
+                    DecorationBounds(
+                        left = min(turnEndX, destinationX) - halfWidth,
+                        bottom = min(turnEndY, destinationY) - halfWidth,
+                        right = max(turnEndX, destinationX) + halfWidth,
+                        top = max(turnEndY, destinationY) + halfWidth
+                    )
                 )
             }
+            .flatten()
     }
 
     private fun cellWidth(layout: GameLayout) = layout.cellSize
