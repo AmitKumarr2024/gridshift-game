@@ -4,7 +4,7 @@
 
 - Added AssetManager-backed loading and SpriteBatch rendering for the 15 car sprites, with aspect-preserving orientation handling and the procedural vehicle renderer retained as a fallback.
 - Configured Android builds to stage only car PNGs from the root `assets/cars/` directory; confirmed the debug APK contains all 15 car textures and excludes the preview and manifest.
-- Added catalog and sprite-fit tests. Physical rendering verification remains pending because the connected Galaxy M12 disconnected before APK installation.
+- Added catalog and two-/three-cell sprite-fit tests. Installed and launched the APK on a Samsung Galaxy M12 (SM_M127G, Android 13); verified horizontal and vertical sprite rendering, vehicle dragging, target escape and the completion overlay, Play Again, and Restart. Completion reported 3 moves; both replay and restart reset the counter. No fatal, missing-texture, or GL errors appeared in the checked logcat window; shutdown/disposal was not explicitly exercised. The configured level contains only two-cell vehicles, so three-cell rendering remains unit-tested rather than device-tested.
 - Added dimension-driven square parking boards with dynamic cell sizing for configured level dimensions.
 - Added schema version 2 board exit arrays for left, right, top, and bottom exits; retained schema version 1 parsing.
 - Generalized target alignment, escape route collision checks, terminal escape moves, BFS moves, and difficulty analysis to all exit directions.

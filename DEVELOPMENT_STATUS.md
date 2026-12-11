@@ -2,13 +2,13 @@
 
 ## Phase 3 - Step 2: Car Sprite Rendering
 
-- Status: Renderer integration and Android asset packaging are implemented; the step is not marked complete because the Samsung Galaxy M12 disconnected before the new APK could be installed and visually tested.
+- Status: Implemented and verified on a Samsung Galaxy M12 (SM_M127G, Android 13). Device verification covered the configured Level 1, which contains two-cell vehicles; three-cell fit remains covered by automated geometry tests only.
 - Packaging: Gradle stages only the 15 PNGs from the canonical `assets/cars/` source into generated Android assets. The car manifest and preview are excluded; source sprites remain unchanged.
 - Rendering: All 15 textures are queued once with `AssetManager` during game creation, checked after loading, and owned/disposed by `TrafficEscapeGame`. Linear filtering and clamp-to-edge wrapping are configured.
 - Vehicles: `VehicleRenderer` draws the selected sprite inside the existing inset footprint without changing its aspect ratio; horizontal cars are rotated. The target uses the red sedan and the current blocker uses the blue sedan. Other vehicle IDs select deterministically from the remaining catalog. Procedural shape rendering remains as a fallback.
 - Draw order: Board/background and grid/exit shapes finish before the vehicle `SpriteBatch` pass; HUD and overlays render afterward. Puzzle engine, solver, level data, and drag/move logic were not changed.
 - Automated checks: `.\gradlew.bat :core:test` passed, including new sprite catalog and fit-geometry tests; `.\gradlew.bat :core:build` and `.\gradlew.bat :android:assembleDebug` passed. APK inspection confirmed exactly 15 car PNGs and no car preview or manifest.
-- Device verification pending: ADB detected `SM_M127G` before installation, but `adb install` then reported no devices and a subsequent `adb devices -l` showed none. Actual sprite rendering, touch interaction, animation, restart/replay, and disposal still require testing after reconnecting the phone.
+- Device verification: Installed and launched the debug APK on `SM_M127G`. Confirmed horizontal red target and vertical blue blocker sprites render; dragged the blocker and target, completed the escape with the overlay reporting 3 moves, used Play Again to reset to 0 moves, then moved a vehicle and used Restart to reset again. The app process remained alive and the checked logcat window contained no fatal, missing-texture, or GL errors. Shutdown/disposal was not explicitly exercised. The available level has no three-cell vehicle, so that case was not physically exercised.
 
 ## Phase 3 — Step 3: Configurable Parking Board
 
