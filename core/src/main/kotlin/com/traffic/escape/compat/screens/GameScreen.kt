@@ -10,6 +10,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.viewport.ScreenViewport
+import com.traffic.escape.compat.audio.AudioCue
+import com.traffic.escape.compat.audio.GameAudioManager
+import com.traffic.escape.compat.audio.MusicTrack
 import com.traffic.escape.compat.engine.MoveCounter
 import com.traffic.escape.compat.engine.MoveResult
 import com.traffic.escape.compat.engine.PuzzleEngine
@@ -41,6 +44,7 @@ class GameScreen(
     private val level: LevelDefinition,
     private val carTextures: Map<String, Texture>,
     private val effectTextures: Map<String, Texture>,
+    private val audioManager: GameAudioManager,
     private val pedestrianFrames: PedestrianFrameSet,
     private val roadTextures: Map<String, Texture>,
     private val environmentTextures: Map<String, Texture>,
@@ -74,6 +78,7 @@ class GameScreen(
 
     override fun show() {
         screenPaused = false
+        audioManager.playMusic(MusicTrack.GAMEPLAY)
         batch = SpriteBatch()
         shapes = ShapeRenderer()
         Gdx.gl.glEnable(GL20.GL_BLEND)
@@ -122,6 +127,7 @@ class GameScreen(
 
     override fun render(delta: Float) {
         val dt = delta.coerceAtMost(0.05f)
+        audioManager.update(dt)
         updateAnimation(dt)
         blockedTimer = (blockedTimer - dt).coerceAtLeast(0f)
 
@@ -196,6 +202,8 @@ class GameScreen(
         )
         if (drive?.isComplete == true && !winVisible) {
             winVisible = true
+            audioManager.play(AudioCue.LEVEL_COMPLETE)
+            audioManager.playMusic(MusicTrack.VICTORY)
         }
     }
 
@@ -255,14 +263,21 @@ class GameScreen(
             val distance = minOf(abs(rawDelta), available)
             if (distance == 0) {
                 blockedTimer = 0.22f
+                audioManager.play(AudioCue.INVALID_MOVE)
                 return
             }
-            if (distance < abs(rawDelta)) blockedTimer = 0.22f
+            if (distance < abs(rawDelta)) {
+                blockedTimer = 0.22f
+                audioManager.play(AudioCue.INVALID_MOVE)
+            }
             Move(vehicle.id, direction * distance)
         }
 
         when (val result = engine.applyMove(state, move)) {
-            is MoveResult.Failure -> blockedTimer = 0.22f
+        is MoveResult.Failure -> {
+            blockedTimer = 0.22f
+            audioManager.play(AudioCue.INVALID_MOVE)
+        }
             is MoveResult.Success -> {
                 val old = activeDrag.startPosition
                 val nextIndex = engine.vehicles.indexOfFirst { it.id == vehicle.id }
@@ -270,6 +285,7 @@ class GameScreen(
                 state = result.state
                 moveCounter.record(result)
                 if (move.escapes) {
+                    audioManager.play(AudioCue.TARGET_EXIT)
                     val exit = exitForMove(vehicle, move)
                     activeExit = exit
                     val path = ExitDrivePath.create(level, layout, exit, vehicle, old)
@@ -279,6 +295,7 @@ class GameScreen(
                     )
                     animation = null
                 } else {
+                    audioManager.play(AudioCue.VEHICLE_MOVED)
                     effectsRenderer.startSlide(vehicle, level.targetVehicleId, old, end, layout)
                     animation = Animation(
                         vehicleId = vehicle.id,
@@ -328,10 +345,14 @@ class GameScreen(
             ) return false
             val world = screenToWorld(screenX, screenY)
             if (winVisible) {
-                if (uiLayout.containsCompletionAction(world.x, world.y)) resetLevel()
+                if (uiLayout.containsCompletionAction(world.x, world.y)) {
+                    audioManager.play(AudioCue.BUTTON_CLICK)
+                    resetLevel()
+                }
                 return true
             }
             if (layout.containsRestart(world.x, world.y)) {
+                audioManager.play(AudioCue.BUTTON_CLICK)
                 resetLevel()
                 return true
             }

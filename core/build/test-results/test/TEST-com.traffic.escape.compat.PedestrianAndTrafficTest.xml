@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.PedestrianAndTrafficTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T11:37:45.763Z" hostname="ASUS-TUF-AMIT" time="0.084">
+<testsuite name="com.traffic.escape.compat.PedestrianAndTrafficTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T12:05:03.637Z" hostname="ASUS-TUF-AMIT" time="0.164">
   <properties/>
-  <testcase name="ambient cars remain inside the road loop with safe spacing and pause for exit()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.016"/>
+  <testcase name="ambient cars remain inside the road loop with safe spacing and pause for exit()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.013"/>
   <testcase name="walkers reverse deterministically cycle characters and respect pause()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.014"/>
-  <testcase name="pedestrian routes remain clear of the board road decorations HUD and exits()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.051"/>
-  <testcase name="pedestrian assets and animation support every manifest direction()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
+  <testcase name="pedestrian routes remain clear of the board road decorations HUD and exits()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.129"/>
+  <testcase name="pedestrian assets and animation support every manifest direction()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

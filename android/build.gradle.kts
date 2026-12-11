@@ -18,6 +18,7 @@ val packagedEnvironmentAssets = layout.buildDirectory.dir("generated/environment
 val packagedUiAssets = layout.buildDirectory.dir("generated/uiAssets")
 val packagedEffectAssets = layout.buildDirectory.dir("generated/effectAssets")
 val packagedPedestrianAssets = layout.buildDirectory.dir("generated/pedestrianAssets")
+val packagedAudioAssets = layout.buildDirectory.dir("generated/audioAssets")
 
 val copyCarAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets/cars")) {
@@ -94,6 +95,19 @@ val copyPedestrianAssets by tasks.registering(Copy::class) {
     }
     into(packagedPedestrianAssets)
 }
+val copyAudioAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets")) {
+        include(
+            "audio/music/Gameplay background music.mp3",
+            "audio/music/Victory music.mp3",
+            "audio/sfx/Button click.mp3",
+            "audio/sfx/Invalid move.mp3",
+            "audio/sfx/Car exit.mp3",
+            "audio/sfx/Level complete.mp3"
+        )
+    }
+    into(packagedAudioAssets)
+}
 
 android {
     namespace = "com.traffic.escape.compat"
@@ -120,6 +134,7 @@ android {
         assets.srcDir(packagedUiAssets)
         assets.srcDir(packagedEffectAssets)
         assets.srcDir(packagedPedestrianAssets)
+        assets.srcDir(packagedAudioAssets)
         jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
     }
 }
@@ -162,4 +177,5 @@ tasks.named("preBuild").configure {
     dependsOn(copyUiAssets)
     dependsOn(copyEffectAssets)
     dependsOn(copyPedestrianAssets)
+    dependsOn(copyAudioAssets)
 }
