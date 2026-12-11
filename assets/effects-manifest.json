@@ -1,0 +1,609 @@
+{
+  "schemaVersion": 1,
+  "source": "assets/source/game-effects-sprite-sheet.png",
+  "sourceDimensions": {
+    "width": 1536,
+    "height": 1024
+  },
+  "sourceTransparency": "RGBA alpha channel verified. Background is transparent; effect alpha is preserved. Component masks separate overlapping effects, with source alpha retained within each selected mask.",
+  "alphaConvention": "Straight (unpremultiplied) RGBA PNG. Use SpriteBatch alpha blending; Linear texture filtering is recommended for glows.",
+  "assets": [
+    {
+      "effectId": "exit-arrow-green",
+      "displayName": "Green glowing exit arrow",
+      "category": "exits",
+      "relativePath": "assets/effects/exits/exit-arrow-green.png",
+      "originalCropCoordinates": {
+        "x": 35,
+        "y": 41,
+        "width": 434,
+        "height": 280
+      },
+      "imageWidth": 434,
+      "imageHeight": 280,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 700,
+      "playbackMode": "CONTINUOUS",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Hold visible while the exit is available; optionally pulse opacity/scale in code.",
+      "suggestedUsage": "Exit availability indicator",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "exit-left",
+      "displayName": "Left direction exit indicator",
+      "category": "exits",
+      "relativePath": "assets/effects/exits/exit-left.png",
+      "originalCropCoordinates": {
+        "x": 476,
+        "y": 58,
+        "width": 230,
+        "height": 233
+      },
+      "imageWidth": 230,
+      "imageHeight": 233,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 700,
+      "playbackMode": "CONTINUOUS",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Keep visible while the matching exit is active; a gentle code-driven pulse is optional.",
+      "suggestedUsage": "Directional exit availability indicator",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "exit-right",
+      "displayName": "Right direction exit indicator",
+      "category": "exits",
+      "relativePath": "assets/effects/exits/exit-right.png",
+      "originalCropCoordinates": {
+        "x": 734,
+        "y": 57,
+        "width": 231,
+        "height": 234
+      },
+      "imageWidth": 231,
+      "imageHeight": 234,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 700,
+      "playbackMode": "CONTINUOUS",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Keep visible while the matching exit is active; a gentle code-driven pulse is optional.",
+      "suggestedUsage": "Directional exit availability indicator",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "exit-top",
+      "displayName": "Top direction exit indicator",
+      "category": "exits",
+      "relativePath": "assets/effects/exits/exit-top.png",
+      "originalCropCoordinates": {
+        "x": 984,
+        "y": 55,
+        "width": 233,
+        "height": 235
+      },
+      "imageWidth": 233,
+      "imageHeight": 235,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 700,
+      "playbackMode": "CONTINUOUS",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Keep visible while the matching exit is active; a gentle code-driven pulse is optional.",
+      "suggestedUsage": "Directional exit availability indicator",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "exit-bottom",
+      "displayName": "Bottom direction exit indicator",
+      "category": "exits",
+      "relativePath": "assets/effects/exits/exit-bottom.png",
+      "originalCropCoordinates": {
+        "x": 1240,
+        "y": 53,
+        "width": 233,
+        "height": 238
+      },
+      "imageWidth": 233,
+      "imageHeight": 238,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 700,
+      "playbackMode": "CONTINUOUS",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Keep visible while the matching exit is active; a gentle code-driven pulse is optional.",
+      "suggestedUsage": "Directional exit availability indicator",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "speed-trail-blue",
+      "displayName": "Blue speed motion trail",
+      "category": "motion/speed-trails",
+      "relativePath": "assets/effects/motion/speed-trails/speed-trail-blue.png",
+      "originalCropCoordinates": {
+        "x": 29,
+        "y": 337,
+        "width": 361,
+        "height": 143
+      },
+      "imageWidth": 361,
+      "imageHeight": 143,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 180,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.8,
+      "suggestedAnimationBehavior": "Brief fade-out after vehicle movement.",
+      "suggestedUsage": "Accent a fast vehicle slide",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "speed-trail-yellow",
+      "displayName": "Yellow speed motion trail",
+      "category": "motion/speed-trails",
+      "relativePath": "assets/effects/motion/speed-trails/speed-trail-yellow.png",
+      "originalCropCoordinates": {
+        "x": 381,
+        "y": 342,
+        "width": 336,
+        "height": 138
+      },
+      "imageWidth": 336,
+      "imageHeight": 138,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 180,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.8,
+      "suggestedAnimationBehavior": "Brief fade-out after vehicle movement.",
+      "suggestedUsage": "Accent a fast vehicle slide",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "speed-trail-red",
+      "displayName": "Red speed motion trail",
+      "category": "motion/speed-trails",
+      "relativePath": "assets/effects/motion/speed-trails/speed-trail-red.png",
+      "originalCropCoordinates": {
+        "x": 723,
+        "y": 340,
+        "width": 338,
+        "height": 136
+      },
+      "imageWidth": 338,
+      "imageHeight": 136,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 180,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.8,
+      "suggestedAnimationBehavior": "Brief fade-out after vehicle movement.",
+      "suggestedUsage": "Accent a fast vehicle slide",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "tire-skid-curve-01",
+      "displayName": "Curved tire skid mark, short",
+      "category": "motion/tire-skids",
+      "relativePath": "assets/effects/motion/tire-skids/tire-skid-curve-01.png",
+      "originalCropCoordinates": {
+        "x": 1077,
+        "y": 304,
+        "width": 184,
+        "height": 208
+      },
+      "imageWidth": 184,
+      "imageHeight": 208,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 420,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.8,
+      "suggestedAnimationBehavior": "Fade the static mark in after a turn; avoid looping it.",
+      "suggestedUsage": "Turn/braking feedback beneath a vehicle",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "tire-skid-curve-02",
+      "displayName": "Curved tire skid mark, medium",
+      "category": "motion/tire-skids",
+      "relativePath": "assets/effects/motion/tire-skids/tire-skid-curve-02.png",
+      "originalCropCoordinates": {
+        "x": 1167,
+        "y": 307,
+        "width": 152,
+        "height": 210
+      },
+      "imageWidth": 152,
+      "imageHeight": 210,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 420,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.8,
+      "suggestedAnimationBehavior": "Fade the static mark in after a turn; avoid looping it.",
+      "suggestedUsage": "Turn/braking feedback beneath a vehicle",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "tire-skid-curve-03",
+      "displayName": "Curved tire skid mark, long",
+      "category": "motion/tire-skids",
+      "relativePath": "assets/effects/motion/tire-skids/tire-skid-curve-03.png",
+      "originalCropCoordinates": {
+        "x": 1296,
+        "y": 310,
+        "width": 228,
+        "height": 220
+      },
+      "imageWidth": 228,
+      "imageHeight": 220,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 420,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.8,
+      "suggestedAnimationBehavior": "Fade the static mark in after a turn; avoid looping it.",
+      "suggestedUsage": "Turn/braking feedback beneath a vehicle",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "dust-cloud-small",
+      "displayName": "Small dust cloud cluster",
+      "category": "particles/dust",
+      "relativePath": "assets/effects/particles/dust/dust-cloud-small.png",
+      "originalCropCoordinates": {
+        "x": 31,
+        "y": 556,
+        "width": 143,
+        "height": 116
+      },
+      "imageWidth": 143,
+      "imageHeight": 116,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 330,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Expand slightly, then fade.",
+      "suggestedUsage": "Subtle tire-contact feedback for a short slide",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center",
+      "particleRecommendations": {
+        "spawnPosition": "At the rear tire contact point.",
+        "direction": "Opposite the vehicle movement, with a slight upward drift.",
+        "scaleVariation": [
+          0.7,
+          1.15
+        ],
+        "lifetimeMs": [
+          250,
+          450
+        ],
+        "opacityVariation": "Fade from 0.8 to 0."
+      }
+    },
+    {
+      "effectId": "dust-cloud-medium",
+      "displayName": "Medium dust cloud",
+      "category": "particles/dust",
+      "relativePath": "assets/effects/particles/dust/dust-cloud-medium.png",
+      "originalCropCoordinates": {
+        "x": 246,
+        "y": 538,
+        "width": 228,
+        "height": 141
+      },
+      "imageWidth": 228,
+      "imageHeight": 141,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 450,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Expand and fade over a short interval.",
+      "suggestedUsage": "Dust feedback for a longer slide",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center",
+      "particleRecommendations": {
+        "spawnPosition": "Behind the moving vehicle.",
+        "direction": "Opposite movement, dispersing outward.",
+        "scaleVariation": [
+          0.8,
+          1.25
+        ],
+        "lifetimeMs": [
+          350,
+          600
+        ],
+        "opacityVariation": "Fade from 0.85 to 0."
+      }
+    },
+    {
+      "effectId": "dust-cloud-large",
+      "displayName": "Large dust cloud",
+      "category": "particles/dust",
+      "relativePath": "assets/effects/particles/dust/dust-cloud-large.png",
+      "originalCropCoordinates": {
+        "x": 492,
+        "y": 510,
+        "width": 337,
+        "height": 195
+      },
+      "imageWidth": 337,
+      "imageHeight": 195,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 600,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Scale up slightly and fade.",
+      "suggestedUsage": "Emphasized vehicle stop or escape accent",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center",
+      "particleRecommendations": {
+        "spawnPosition": "At the vehicle rear/exit point.",
+        "direction": "Outward and upward.",
+        "scaleVariation": [
+          0.9,
+          1.35
+        ],
+        "lifetimeMs": [
+          450,
+          700
+        ],
+        "opacityVariation": "Fade from 0.9 to 0."
+      }
+    },
+    {
+      "effectId": "dust-particle-elements",
+      "displayName": "Individual dust particle elements",
+      "category": "particles/dust",
+      "relativePath": "assets/effects/particles/dust/dust-particles.png",
+      "originalCropCoordinates": {
+        "x": 82,
+        "y": 577,
+        "width": 145,
+        "height": 86
+      },
+      "imageWidth": 145,
+      "imageHeight": 86,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 500,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.7,
+      "suggestedAnimationBehavior": "Scatter a few small puffs and fade independently.",
+      "suggestedUsage": "Optional particle variations around tire dust",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center",
+      "particleRecommendations": {
+        "spawnPosition": "Near the vehicle tires.",
+        "direction": "Short radial drift away from the contact point.",
+        "scaleVariation": [
+          0.5,
+          1.2
+        ],
+        "lifetimeMs": [
+          250,
+          550
+        ],
+        "opacityVariation": "Random initial opacity, fading to 0."
+      }
+    },
+    {
+      "effectId": "green-exit-energy-gate",
+      "displayName": "Green exit energy gate (beam, ground glow and sparkles)",
+      "category": "exit-glow",
+      "relativePath": "assets/effects/exit-glow/green-exit-energy-gate.png",
+      "originalCropCoordinates": {
+        "x": 823,
+        "y": 488,
+        "width": 446,
+        "height": 244
+      },
+      "imageWidth": 446,
+      "imageHeight": 244,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 800,
+      "playbackMode": "CONTINUOUS",
+      "recommendedRenderingScale": 0.65,
+      "suggestedAnimationBehavior": "Show while escape is active; any beam pulse must be code-driven because this is one static image.",
+      "suggestedUsage": "Composite portal/exit effect; beam, ground ring and glints are not separate source layers.",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "confetti-burst",
+      "displayName": "Colorful confetti burst",
+      "category": "celebration",
+      "relativePath": "assets/effects/celebration/confetti-burst.png",
+      "originalCropCoordinates": {
+        "x": 20,
+        "y": 730,
+        "width": 590,
+        "height": 290
+      },
+      "imageWidth": 590,
+      "imageHeight": 290,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 1100,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Use as a full burst overlay and fade out; it is a static composite, not an animation sheet.",
+      "suggestedUsage": "Level-completion celebration overlay",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center",
+      "particleRecommendations": {
+        "spawnPosition": "Above and around the board center.",
+        "direction": "Scatter upward/outward, then fall under code-driven gravity.",
+        "scaleVariation": [
+          0.65,
+          1.3
+        ],
+        "lifetimeMs": [
+          900,
+          1600
+        ],
+        "opacityVariation": "Vary initial opacity; fade to 0."
+      }
+    },
+    {
+      "effectId": "confetti-pieces",
+      "displayName": "Colorful confetti piece atlas",
+      "category": "particles/confetti",
+      "relativePath": "assets/effects/particles/confetti/confetti-pieces.png",
+      "originalCropCoordinates": {
+        "x": 20,
+        "y": 730,
+        "width": 590,
+        "height": 290
+      },
+      "imageWidth": 590,
+      "imageHeight": 290,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 1000,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.7,
+      "suggestedAnimationBehavior": "Select individual pieces from the transparent atlas and animate in code.",
+      "suggestedUsage": "Reusable small confetti particles",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center",
+      "particleRecommendations": {
+        "spawnPosition": "Above the board.",
+        "direction": "Random outward velocity with gravity.",
+        "scaleVariation": [
+          0.6,
+          1.3
+        ],
+        "lifetimeMs": [
+          900,
+          1600
+        ],
+        "opacityVariation": "Fade each particle to 0."
+      }
+    },
+    {
+      "effectId": "curved-ribbon-particles",
+      "displayName": "Curved ribbon particle atlas",
+      "category": "particles/confetti",
+      "relativePath": "assets/effects/particles/confetti/curved-ribbon-particles.png",
+      "originalCropCoordinates": {
+        "x": 20,
+        "y": 730,
+        "width": 590,
+        "height": 290
+      },
+      "imageWidth": 590,
+      "imageHeight": 290,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 1000,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.7,
+      "suggestedAnimationBehavior": "Choose ribbon pieces from the atlas; rotate/fade in code without fabricating frames.",
+      "suggestedUsage": "Ribbon accents for completion celebration",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center",
+      "particleRecommendations": {
+        "spawnPosition": "Around the board center.",
+        "direction": "Slow outward drift with gentle rotation.",
+        "scaleVariation": [
+          0.7,
+          1.25
+        ],
+        "lifetimeMs": [
+          900,
+          1700
+        ],
+        "opacityVariation": "Fade to 0."
+      }
+    },
+    {
+      "effectId": "golden-star-cluster",
+      "displayName": "Small and large golden stars with glow",
+      "category": "particles/stars",
+      "relativePath": "assets/effects/particles/stars/golden-star-cluster.png",
+      "originalCropCoordinates": {
+        "x": 599,
+        "y": 726,
+        "width": 267,
+        "height": 244
+      },
+      "imageWidth": 267,
+      "imageHeight": 244,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 850,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Fade and optionally pulse as a single composite.",
+      "suggestedUsage": "Award/reward feedback; small and large stars remain grouped in the source.",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "golden-star-trail",
+      "displayName": "Golden curved star trail",
+      "category": "celebration",
+      "relativePath": "assets/effects/celebration/golden-star-trail.png",
+      "originalCropCoordinates": {
+        "x": 897,
+        "y": 743,
+        "width": 318,
+        "height": 235
+      },
+      "imageWidth": 318,
+      "imageHeight": 235,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 1100,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Sweep/rotate the static trail subtly, then fade.",
+      "suggestedUsage": "Level-completion flourish",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    },
+    {
+      "effectId": "golden-celebration-burst",
+      "displayName": "Golden celebration burst",
+      "category": "celebration",
+      "relativePath": "assets/effects/celebration/golden-celebration-burst.png",
+      "originalCropCoordinates": {
+        "x": 1219,
+        "y": 708,
+        "width": 310,
+        "height": 280
+      },
+      "imageWidth": 310,
+      "imageHeight": 280,
+      "transparencyStatus": "RGBA; source alpha preserved; transparent padding included",
+      "recommendedDurationMs": 900,
+      "playbackMode": "ONE_SHOT",
+      "recommendedRenderingScale": 0.75,
+      "suggestedAnimationBehavior": "Scale outward and fade; no extra frames are implied.",
+      "suggestedUsage": "Level-completion impact accent",
+      "frameCount": 1,
+      "animatedSpriteSheet": false,
+      "suggestedOrigin": "center"
+    }
+  ]
+}
