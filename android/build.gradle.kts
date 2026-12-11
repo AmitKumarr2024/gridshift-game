@@ -16,6 +16,8 @@ val packagedCarAssets = layout.buildDirectory.dir("generated/carAssets")
 val packagedRoadAssets = layout.buildDirectory.dir("generated/roadAssets")
 val packagedEnvironmentAssets = layout.buildDirectory.dir("generated/environmentAssets")
 val packagedUiAssets = layout.buildDirectory.dir("generated/uiAssets")
+val packagedEffectAssets = layout.buildDirectory.dir("generated/effectAssets")
+val packagedPedestrianAssets = layout.buildDirectory.dir("generated/pedestrianAssets")
 
 val copyCarAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets/cars")) {
@@ -65,6 +67,33 @@ val copyUiAssets by tasks.registering(Copy::class) {
     }
     into(packagedUiAssets)
 }
+val copyEffectAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets")) {
+        include(
+            "effects/exits/exit-left.png",
+            "effects/exits/exit-right.png",
+            "effects/exits/exit-top.png",
+            "effects/exits/exit-bottom.png",
+            "effects/motion/speed-trails/speed-trail-red.png",
+            "effects/motion/speed-trails/speed-trail-blue.png",
+            "effects/motion/tire-skids/tire-skid-curve-01.png",
+            "effects/particles/dust/dust-cloud-small.png",
+            "effects/exit-glow/green-exit-energy-gate.png",
+            "effects/celebration/confetti-burst.png",
+            "effects/particles/confetti/curved-ribbon-particles.png",
+            "effects/particles/stars/golden-star-cluster.png",
+            "effects/celebration/golden-star-trail.png",
+            "effects/celebration/golden-celebration-burst.png"
+        )
+    }
+    into(packagedEffectAssets)
+}
+val copyPedestrianAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets")) {
+        include("characters/pedestrians/*/spritesheet.png")
+    }
+    into(packagedPedestrianAssets)
+}
 
 android {
     namespace = "com.traffic.escape.compat"
@@ -89,6 +118,8 @@ android {
         assets.srcDir(packagedRoadAssets)
         assets.srcDir(packagedEnvironmentAssets)
         assets.srcDir(packagedUiAssets)
+        assets.srcDir(packagedEffectAssets)
+        assets.srcDir(packagedPedestrianAssets)
         jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
     }
 }
@@ -129,4 +160,6 @@ tasks.named("preBuild").configure {
     dependsOn(copyRoadAssets)
     dependsOn(copyEnvironmentAssets)
     dependsOn(copyUiAssets)
+    dependsOn(copyEffectAssets)
+    dependsOn(copyPedestrianAssets)
 }

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CarSpriteCatalogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T11:07:40.953Z" hostname="ASUS-TUF-AMIT" time="0.011">
+<testsuite name="com.traffic.escape.compat.CarSpriteCatalogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T11:37:45.410Z" hostname="ASUS-TUF-AMIT" time="0.046">
   <properties/>
-  <testcase name="sprite fit preserves aspect ratio and stays inside two and three cell footprints()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.005"/>
-  <testcase name="target and blocker use identifiable deterministic sprites()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.002"/>
+  <testcase name="sprite fit preserves aspect ratio and stays inside two and three cell footprints()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.025"/>
+  <testcase name="target and blocker use identifiable deterministic sprites()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.018"/>
   <testcase name="catalog contains all fifteen distinct car textures()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

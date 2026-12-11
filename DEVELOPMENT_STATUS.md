@@ -1,5 +1,26 @@
 # Development Status
 
+## Phase 3 — Step 7: Pedestrians & Ambient Traffic
+
+- Status: Implemented, automated tests/builds passed, and the final APK was visually verified on a Samsung Galaxy M12 (`SM_M127G`, Android 13).
+- Pedestrians: The manifest and all 128 extracted 96×128 frames were checked against the eight 384×512 sheets. The shared `AssetManager` loads only those eight sheets. Walking supports UP, DOWN, LEFT, and RIGHT at the manifest-recommended 0.12-second frame interval. Responsive routes are placed only in clear outer-screen areas after excluding roads, board, exit/departure corridors, decorations, HUD, and restart controls. Routes adapt to portrait/landscape clearance; walkers pause with the screen lifecycle and cycle deterministically through all eight character types.
+- Ambient traffic: Two separate, low-scale traffic cars reuse the existing red and blue sedan textures. They follow a clockwise rounded loop in the road’s marked direction, with fixed same-lane spacing. Traffic is paused and hidden for the full target exit cinematic; it resumes on restart. The traffic system is independent of puzzle vehicles and puzzle rules.
+- Resource behavior: Pedestrian sheets and existing car textures are owned by the shared `AssetManager`; renderers own no textures. Frame regions and traffic path geometry are prepared outside the render loop.
+- Validation: `.\gradlew.bat :core:test :core:build :android:assembleDebug` passed (54 core tests). Tests cover four-direction frame progression/timing, deterministic walking and pause/resume, portrait/landscape placement and clearance for 6×6–12×12 boards and all exits, traffic lane bounds/direction/spacing, and pause/resume behavior.
+- APK: `android/build/outputs/apk/debug/android-debug.apk` is 12,435,498 bytes. Inspection found 92 PNGs total, including exactly eight pedestrian sprite sheets (2,344,577 uncompressed bytes) and no individual pedestrian frame PNGs. The existing 15 car sprites remain packaged for puzzle gameplay; ambient traffic reuses two of them. No duplicate traffic assets were added.
+- Device verification: The installed APK SHA-256 matched the final build. Screenshots confirmed pedestrians and both traffic cars in the gameplay scene, with no overlap of the board; a second screenshot confirmed both systems moved over time. ADB-driven input moved the blocker, escaped the target, and displayed “Solved in 2 moves.” Traffic was hidden during the exit cinematic, then returned after replay. Backgrounding and resuming the app kept the same process alive and restored the ambient scene. The phone remained connected throughout these checks; the checked log window contained no fatal exception, GL error, or missing-texture message.
+- Limitations: Pedestrians walk only along dynamically selected clear outer-area paths; a layout with no safe segment intentionally shows none. Ambient traffic is a two-car, single-direction loop without pedestrian interaction. Landscape was covered by automated layout tests but not physically exercised.
+
+## Phase 3 — Step 6: Visual Effects Integration
+
+- Status: Integrated the selected movement, exit, and victory effects using the existing shared `AssetManager`.
+- Runtime assets: Gradle stages 14 selected PNGs from `assets/effects/`: directional exit markers, red/blue speed trails, a tire-skid mark, subtle dust, the green exit-gate composite, and confetti/ribbon/star celebration art. Texture dimensions are validated against the effects manifest. Unused effects and the manifest are not packaged.
+- Rendering and timing: Exit markers match the configured gate side. Slide trails and dust follow vehicle motion; skid marks appear along turns in the exit drive. The green gate appears during the target escape. Celebration effects start only after the exit sequence reports full off-screen departure; they render in screen bands clear of the completion panel. Effects use delta-time animation.
+- Resource behavior: Effects use shared `AssetManager` textures; the renderer owns no textures or other disposable resources. Fixed-size effect slots avoid render-loop particle allocations.
+- Validation: `.\gradlew.bat :core:test :core:build :android:assembleDebug` passed (50 core tests). APK inspection confirmed 14 selected effect PNGs (1,230,867 uncompressed bytes); final debug APK size: 9,937,402 bytes.
+- Device verification: The final APK hash was confirmed on the Samsung Galaxy M12. Screenshots visually confirm the directional exit marker, movement trail, green gate, and target traversing the road loop; the level-complete screen also appeared after full departure. ADB transport reset during capture attempts, so the brief confetti/ribbon/star celebration was not captured and its appearance remains unverified on-device.
+- Limitations: Source effects are static composites, not animated sprite sheets; animation is produced with code-driven fades, scale, and rotation. Pedestrians, traffic, and audio remain out of scope.
+
 ## Phase 3 — Step 5: UI Asset Integration
 
 - Status: Gameplay HUD and victory UI assets are integrated and verified on a Samsung Galaxy M12 (`SM_M127G`, Android 13). Level-selection and settings assets are intentionally deferred because the current app has no menu/progression or audio-settings screens to connect them to.

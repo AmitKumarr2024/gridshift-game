@@ -14,26 +14,34 @@ import com.traffic.escape.compat.engine.MoveCounter
 import com.traffic.escape.compat.engine.MoveResult
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.model.BoardState
+import com.traffic.escape.compat.model.Exit
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.ui.BoardRenderer
+import com.traffic.escape.compat.ui.AmbientTrafficRenderer
 import com.traffic.escape.compat.ui.CityDecorationRenderer
+import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.ExitDriveSequence
 import com.traffic.escape.compat.ui.GameHud
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameUiLayout
+import com.traffic.escape.compat.ui.PedestrianFrameSet
+import com.traffic.escape.compat.ui.PedestrianRenderer
 import com.traffic.escape.compat.ui.RenderPosition
 import com.traffic.escape.compat.ui.RoadRenderer
+import com.traffic.escape.compat.ui.VisualEffectsRenderer
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class GameScreen(
     private val level: LevelDefinition,
     private val carTextures: Map<String, Texture>,
+    private val effectTextures: Map<String, Texture>,
+    private val pedestrianFrames: PedestrianFrameSet,
     private val roadTextures: Map<String, Texture>,
     private val environmentTextures: Map<String, Texture>,
     private val uiTextures: Map<String, Texture>
@@ -46,6 +54,9 @@ class GameScreen(
     private lateinit var shapes: ShapeRenderer
     private lateinit var font: BitmapFont
     private lateinit var boardRenderer: BoardRenderer
+    private lateinit var effectsRenderer: VisualEffectsRenderer
+    private lateinit var pedestrianRenderer: PedestrianRenderer
+    private lateinit var trafficRenderer: AmbientTrafficRenderer
     private lateinit var roadRenderer: RoadRenderer
     private lateinit var cityDecorationRenderer: CityDecorationRenderer
     private lateinit var hud: GameHud
@@ -55,11 +66,14 @@ class GameScreen(
     private var state: BoardState = engine.initialState
     private var animation: Animation? = null
     private var exitDrive: ExitDriveSequence? = null
+    private var activeExit: Exit? = null
     private var blockedTimer = 0f
     private var winVisible = false
     private var drag: Drag? = null
+    private var screenPaused = false
 
     override fun show() {
+        screenPaused = false
         batch = SpriteBatch()
         shapes = ShapeRenderer()
         Gdx.gl.glEnable(GL20.GL_BLEND)
@@ -67,6 +81,9 @@ class GameScreen(
         font = BitmapFont()
         font.data.setScale(0.92f)
         roadRenderer = RoadRenderer(shapes, batch, roadTextures)
+        effectsRenderer = VisualEffectsRenderer(batch, effectTextures)
+        pedestrianRenderer = PedestrianRenderer(batch, pedestrianFrames)
+        trafficRenderer = AmbientTrafficRenderer(batch, carTextures)
         cityDecorationRenderer = CityDecorationRenderer(batch, environmentTextures)
         boardRenderer = BoardRenderer(shapes, batch, carTextures)
         hud = GameHud(batch, shapes, font, uiTextures)
@@ -81,11 +98,26 @@ class GameScreen(
         uiLayout = GameUiLayout.create(layout, Gdx.graphics.density.coerceAtLeast(1f))
         boardRenderer.projection = viewport.camera.combined
         roadRenderer.projection = viewport.camera.combined
+        pedestrianRenderer.projection = viewport.camera.combined
+        trafficRenderer.projection = viewport.camera.combined
+        if (::effectsRenderer.isInitialized) {
+            effectsRenderer.projection = viewport.camera.combined
+            effectsRenderer.resize(level, layout)
+        }
         cityDecorationRenderer.projection = viewport.camera.combined
         shapes.projectionMatrix = viewport.camera.combined
         batch.projectionMatrix = viewport.camera.combined
         if (::roadRenderer.isInitialized) roadRenderer.resize(level, layout)
-        if (::cityDecorationRenderer.isInitialized) cityDecorationRenderer.resize(level, layout)
+        if (::trafficRenderer.isInitialized) trafficRenderer.resize(layout)
+        if (::cityDecorationRenderer.isInitialized) {
+            cityDecorationRenderer.resize(level, layout)
+            pedestrianRenderer.resize(
+                level,
+                layout,
+                uiLayout,
+                CityDecorationLayout.create(level, layout)
+            )
+        }
     }
 
     override fun render(delta: Float) {
@@ -98,23 +130,46 @@ class GameScreen(
 
         val positions = renderedPositions()
         roadRenderer.draw()
+        trafficRenderer.draw(visible = !screenPaused && exitDrive == null && !winVisible)
         cityDecorationRenderer.draw()
+        pedestrianRenderer.draw(visible = !screenPaused && !winVisible)
         val hiddenVehicleIds = if (exitDrive != null) {
             setOf(level.targetVehicleId)
         } else {
             emptySet()
         }
         boardRenderer.draw(level, layout, positions, blockedTimer, hiddenVehicleIds)
-        exitDrive?.takeUnless { it.isComplete }?.let {
+        val activeDrive = exitDrive?.takeUnless { it.isComplete }
+        effectsRenderer.draw(
+            layout = layout,
+            activeExit = activeExit.takeIf { activeDrive != null },
+            drivePose = activeDrive?.pose,
+            targetVehicle = activeDrive?.let { level.vehicles.first { it.id == level.targetVehicleId } }
+        )
+        activeDrive?.let {
             boardRenderer.drawEscapingTarget(level, layout.cellSize, it.pose)
         }
         hud.draw(level.title, moveCounter.moves, layout, uiLayout)
-        if (winVisible) hud.drawWinOverlay(moveCounter.moves, layout, uiLayout)
+        if (winVisible) {
+            hud.drawWinOverlay(moveCounter.moves, layout, uiLayout)
+            effectsRenderer.drawVictoryCelebration(uiLayout)
+        }
     }
 
     override fun hide() {
+        screenPaused = true
+        if (::trafficRenderer.isInitialized) trafficRenderer.update(0f, paused = true)
+        if (::pedestrianRenderer.isInitialized) pedestrianRenderer.update(0f, paused = true)
         if (Gdx.input.inputProcessor is GameInput) Gdx.input.inputProcessor = null
         drag = null
+    }
+
+    override fun pause() {
+        screenPaused = true
+    }
+
+    override fun resume() {
+        screenPaused = false
     }
 
     override fun dispose() {
@@ -124,14 +179,22 @@ class GameScreen(
     }
 
     private fun updateAnimation(delta: Float) {
+        val cinematicActive = exitDrive != null
+        trafficRenderer.update(delta, paused = screenPaused || cinematicActive)
+        pedestrianRenderer.update(delta, paused = screenPaused || winVisible)
         val active = animation
         if (active != null) {
             active.elapsed += delta
             if (active.elapsed >= active.duration) animation = null
         }
-        val drive = exitDrive ?: return
-        drive.advance(delta)
-        if (drive.isComplete) {
+        val drive = exitDrive
+        drive?.advance(delta)
+        effectsRenderer.update(
+            delta,
+            drive?.takeUnless { it.isComplete }?.pose,
+            drive?.isComplete == true
+        )
+        if (drive?.isComplete == true && !winVisible) {
             winVisible = true
         }
     }
@@ -208,6 +271,7 @@ class GameScreen(
                 moveCounter.record(result)
                 if (move.escapes) {
                     val exit = exitForMove(vehicle, move)
+                    activeExit = exit
                     val path = ExitDrivePath.create(level, layout, exit, vehicle, old)
                     exitDrive = ExitDriveSequence(
                         path = path,
@@ -215,6 +279,7 @@ class GameScreen(
                     )
                     animation = null
                 } else {
+                    effectsRenderer.startSlide(vehicle, level.targetVehicleId, old, end, layout)
                     animation = Animation(
                         vehicleId = vehicle.id,
                         from = RenderPosition(old.row.toFloat(), old.column.toFloat()),
@@ -252,6 +317,8 @@ class GameScreen(
         winVisible = false
         drag = null
         exitDrive = null
+        activeExit = null
+        effectsRenderer.reset()
     }
 
     private inner class GameInput : InputAdapter() {
