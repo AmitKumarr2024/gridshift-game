@@ -8,6 +8,7 @@ kotlin {
 
 dependencies {
     api("com.badlogicgames.gdx:gdx:1.14.2")
+    api("com.badlogicgames.gdx:gdx-freetype:1.14.2")
     testImplementation(kotlin("test-junit5"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
 }

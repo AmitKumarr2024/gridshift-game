@@ -3,9 +3,7 @@ package com.traffic.escape.compat.ui
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.math.Matrix4
-import com.traffic.escape.compat.model.Exit
 import com.traffic.escape.compat.model.ExitSide
-import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.model.Vehicle
@@ -109,7 +107,6 @@ class VisualEffectsRenderer(
     private val motionEffects = Array(MAX_MOTION_EFFECTS) { MotionEffect() }
     private val skidEffects = Array(MAX_SKID_EFFECTS) { SkidEffect() }
     private val victoryTimeline = VictoryEffectTimeline()
-    private var exitMarkers: Array<ExitMarker> = emptyArray()
     private var screenWidth = 0f
     private var screenHeight = 0f
     private var boardSize = 0f
@@ -119,22 +116,11 @@ class VisualEffectsRenderer(
     private var turnAccumulator = 0f
     private var skidCooldown = 0f
 
-    fun resize(level: LevelDefinition, layout: GameLayout) {
+    fun resize(layout: GameLayout) {
         screenWidth = layout.screenWidth
         screenHeight = layout.screenHeight
         boardSize = min(layout.boardWidth, layout.boardHeight)
         cellSize = layout.cellSize
-        exitMarkers = Array(level.exits.size) { index ->
-            val exit = level.exits[index]
-            val center = EffectGeometry.exitIndicatorCenter(layout, exit.side, exit.position)
-            ExitMarker(
-                side = exit.side,
-                position = exit.position,
-                centerX = center.x,
-                centerY = center.y,
-                indicatorPath = EffectAssetCatalog.exitIndicator(exit.side).path
-            )
-        }
     }
 
     fun startSlide(
@@ -202,14 +188,12 @@ class VisualEffectsRenderer(
 
     fun draw(
         layout: GameLayout,
-        activeExit: Exit?,
         drivePose: DrivePose?,
         targetVehicle: Vehicle?
     ) {
         batch.projectionMatrix = projection
         batch.begin()
         drawSkids()
-        drawExitMarkers(activeExit)
         drawMovementEffects()
         if (drivePose != null && targetVehicle != null) {
             drawEscapeMotion(drivePose, targetVehicle, layout.cellSize)
@@ -234,42 +218,6 @@ class VisualEffectsRenderer(
         turnAccumulator = 0f
         skidCooldown = 0f
         victoryTimeline.reset()
-    }
-
-    private fun drawExitMarkers(activeExit: Exit?) {
-        val pulse = 0.92f + 0.08f * sin(elapsed * EXIT_PULSE_SPEED)
-        exitMarkers.forEach { marker ->
-            if (activeExit?.side == marker.side && activeExit.position == marker.position) {
-                val gate = texture(GREEN_GATE_PATH)
-                val horizontalExit = marker.side == ExitSide.LEFT || marker.side == ExitSide.RIGHT
-                val gateWidth = if (horizontalExit) cellSize * GATE_DEPTH_CELLS else cellSize * GATE_SPAN_CELLS
-                val gateHeight = if (horizontalExit) cellSize * GATE_SPAN_CELLS else cellSize * GATE_DEPTH_CELLS
-                drawCentered(
-                    gate,
-                    marker.centerX,
-                    marker.centerY,
-                    gateWidth,
-                    gateHeight,
-                    if (horizontalExit) 90f else 0f,
-                    0.72f * pulse
-                )
-            }
-            val indicator = texture(marker.indicatorPath)
-            val size = cellSize * EXIT_INDICATOR_SIZE_CELLS
-            drawCentered(
-                indicator,
-                marker.centerX,
-                marker.centerY,
-                size,
-                size,
-                0f,
-                if (activeExit?.side == marker.side && activeExit.position == marker.position) {
-                    0.9f
-                } else {
-                    0.56f * pulse
-                }
-            )
-        }
     }
 
     private fun drawMovementEffects() {
@@ -490,14 +438,6 @@ class VisualEffectsRenderer(
     private fun shortestAngleDelta(first: Float, second: Float): Float =
         ((second - first + 540f) % 360f) - 180f
 
-    private class ExitMarker(
-        val side: ExitSide,
-        val position: Int,
-        val centerX: Float,
-        val centerY: Float,
-        val indicatorPath: String
-    )
-
     private class MotionEffect {
         var active = false
         var elapsed = 0f
@@ -528,10 +468,6 @@ class VisualEffectsRenderer(
         const val SKID_LIFETIME = 0.42f
         const val SKID_COOLDOWN = 0.14f
         const val SKID_TURN_THRESHOLD = 12f
-        const val EXIT_PULSE_SPEED = 2.7f
-        const val EXIT_INDICATOR_SIZE_CELLS = 0.72f
-        const val GATE_DEPTH_CELLS = 1.25f
-        const val GATE_SPAN_CELLS = 0.72f
         const val TRAIL_REAR_OFFSET = 0.48f
         const val TRAIL_LENGTH_RATIO = 1.35f
         const val TRAIL_THICKNESS_RATIO = 0.74f
@@ -574,7 +510,6 @@ class VisualEffectsRenderer(
         const val BLUE_TRAIL_PATH = "effects/motion/speed-trails/speed-trail-blue.png"
         const val SKID_PATH = "effects/motion/tire-skids/tire-skid-curve-01.png"
         const val DUST_PATH = "effects/particles/dust/dust-cloud-small.png"
-        const val GREEN_GATE_PATH = "effects/exit-glow/green-exit-energy-gate.png"
         const val CONFETTI_PATH = "effects/celebration/confetti-burst.png"
         const val RIBBON_PATH = "effects/particles/confetti/curved-ribbon-particles.png"
         const val STAR_CLUSTER_PATH = "effects/particles/stars/golden-star-cluster.png"

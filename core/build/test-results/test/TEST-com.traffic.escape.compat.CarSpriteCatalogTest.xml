@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CarSpriteCatalogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:55:37.632Z" hostname="ASUS-TUF-AMIT" time="0.013">
+<testsuite name="com.traffic.escape.compat.CarSpriteCatalogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T18:44:34.258Z" hostname="ASUS-TUF-AMIT" time="0.01">
   <properties/>
-  <testcase name="sprite fit preserves aspect ratio and stays inside two and three cell footprints()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.005"/>
-  <testcase name="target and blocker use identifiable deterministic sprites()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.004"/>
-  <testcase name="catalog contains all fifteen distinct car textures()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.002"/>
+  <testcase name="target and blocker use identifiable deterministic sprites()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.002"/>
+  <testcase name="sprite fit fills two and three cell footprints in either orientation()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.005"/>
+  <testcase name="catalog contains all fifteen distinct car textures()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

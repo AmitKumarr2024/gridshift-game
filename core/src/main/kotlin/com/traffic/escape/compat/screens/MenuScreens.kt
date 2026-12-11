@@ -10,7 +10,9 @@ import com.badlogic.gdx.graphics.Texture
 import com.traffic.escape.compat.audio.GameAudioManager
 import com.traffic.escape.compat.data.LevelProgressRepository
 import com.traffic.escape.compat.model.LevelDefinition
+import com.traffic.escape.compat.model.LevelCompletionStats
 import com.traffic.escape.compat.ui.ScreenUi
+import com.traffic.escape.compat.ui.GameHud
 import com.traffic.escape.compat.ui.UiBounds
 import com.traffic.escape.compat.ui.UiBackdrop
 import com.traffic.escape.compat.ui.UiButtonStyle
@@ -315,7 +317,8 @@ class VictoryScreen(
     environmentTextures: Map<String, Texture>,
     carTextures: Map<String, Texture>,
     private val level: LevelDefinition,
-    private val moves: Int,
+    private val completion: LevelCompletionStats,
+    private val bestTimeMillis: Long,
     private val stars: Int,
     private val nextAvailable: Boolean,
     private val onReplay: () -> Unit,
@@ -362,15 +365,29 @@ class VictoryScreen(
         )
         ui.drawText(level.title, width / 2f, height * 0.61f, GOLD, 0.95f, width * 0.75f)
         ui.drawPaperPanel(UiBounds(width * 0.16f, height * 0.43f, width * 0.68f, height * 0.16f))
-        ui.drawText("SOLVED IN $moves MOVES", width / 2f, height * 0.535f, WHITE, 0.95f, width * 0.6f)
-        ui.drawFittedSprite(
-            ScreenUi.COIN_ICON_PATH,
-            UiBounds(width * 0.34f, height * 0.45f, height * 0.075f, height * 0.075f)
+        ui.drawText(
+            "TIME ${GameHud.formatElapsedTime(completion.elapsedTimeMillis)}  BEST ${GameHud.formatElapsedTime(bestTimeMillis)}",
+            width / 2f,
+            height * 0.56f,
+            WHITE,
+            0.78f,
+            width * 0.62f
         )
-        ui.drawText("+10", width * 0.55f, height * 0.47f, GOLD, 1.05f)
-        ui.drawCarSprite(
-            "sedan/red-sedan.png",
-            UiBounds(width * 0.35f, height * 0.25f, width * 0.3f, height * 0.17f)
+        ui.drawText(
+            "CARS ${completion.carsCleared}  COLLISIONS ${completion.collisions}",
+            width / 2f,
+            height * 0.515f,
+            WHITE,
+            0.78f,
+            width * 0.62f
+        )
+        ui.drawText(
+            "LIVES ${completion.livesRemaining}  MOVES ${completion.moves}",
+            width / 2f,
+            height * 0.47f,
+            WHITE,
+            0.78f,
+            width * 0.62f
         )
         ui.drawPillButton(buttons[0], "HOME", UiButtonStyle.BLUE, iconPath = "ui/buttons/home-button.png")
         ui.drawPillButton(buttons[1], "REPLAY", UiButtonStyle.BLUE, iconPath = "ui/buttons/restart-button.png")

@@ -3,7 +3,6 @@ package com.traffic.escape.compat
 import com.traffic.escape.compat.ui.CarSpriteCatalog
 import com.traffic.escape.compat.ui.VehicleSpriteLayout
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CarSpriteCatalogTest {
@@ -30,30 +29,24 @@ class CarSpriteCatalogTest {
     }
 
     @Test
-    fun `sprite fit preserves aspect ratio and stays inside two and three cell footprints`() {
+    fun `sprite fit fills two and three cell footprints in either orientation`() {
         for (length in 2..3) {
             val vertical = VehicleSpriteLayout.fit(
-                textureWidth = 192,
-                textureHeight = 288,
                 horizontal = false,
                 bodyWidth = 85f,
                 bodyHeight = length * 100f - 15f
             )
-            assertTrue(vertical.width <= 85f)
-            assertTrue(vertical.height <= length * 100f - 15f)
-            assertEquals(192f / 288f, vertical.width / vertical.height, 0.0001f)
+            assertEquals(85f, vertical.width)
+            assertEquals(length * 100f - 15f, vertical.height)
             assertEquals(0f, vertical.rotationDegrees)
 
             val horizontal = VehicleSpriteLayout.fit(
-                textureWidth = 192,
-                textureHeight = 288,
                 horizontal = true,
                 bodyWidth = length * 100f - 15f,
                 bodyHeight = 85f
             )
-            assertTrue(horizontal.width <= length * 100f - 15f)
-            assertTrue(horizontal.height <= 85f)
-            assertEquals(288f / 192f, horizontal.width / horizontal.height, 0.0001f)
+            assertEquals(85f, horizontal.width)
+            assertEquals(length * 100f - 15f, horizontal.height)
             assertEquals(90f, horizontal.rotationDegrees)
         }
     }

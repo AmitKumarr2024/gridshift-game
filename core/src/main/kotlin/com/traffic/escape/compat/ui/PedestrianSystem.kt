@@ -257,48 +257,95 @@ object PedestrianLayout {
         spriteWidth: Float,
         spriteHeight: Float
     ): List<PedestrianRoute> {
+        val width = path.width
+        val height = path.height
+        val perimeter = (width + height) * 2f
         val sides = listOf(
-            Side(horizontal = true, fixed = path.bottom, start = path.left, end = path.right),
-            Side(horizontal = false, fixed = path.right, start = path.bottom, end = path.top),
-            Side(horizontal = true, fixed = path.top, start = path.left, end = path.right),
-            Side(horizontal = false, fixed = path.left, start = path.bottom, end = path.top)
+            PerimeterSide(0f, width, horizontal = true, fixed = path.bottom, start = path.left, direction = 1f),
+            PerimeterSide(width, height, horizontal = false, fixed = path.right, start = path.bottom, direction = 1f),
+            PerimeterSide(width + height, width, horizontal = true, fixed = path.top, start = path.right, direction = -1f),
+            PerimeterSide(width * 2f + height, height, horizontal = false, fixed = path.left, start = path.top, direction = -1f)
         )
-        return sides.flatMap { side ->
+        val blockedIntervals = mutableListOf<BlockedInterval>()
+        sides.forEach { side ->
             val halfAlong = if (side.horizontal) spriteWidth / 2f else spriteHeight / 2f
             val halfAcross = if (side.horizontal) spriteHeight / 2f else spriteWidth / 2f
-            val intervals = restricted.mapNotNull { blockedBounds ->
+            restricted.forEach { blockedBounds ->
                 val bounds = blockedBounds.expanded(ROUTE_CLEARANCE)
                 val crossesSide = if (side.horizontal) {
                     bounds.bottom <= side.fixed + halfAcross && bounds.top >= side.fixed - halfAcross
                 } else {
                     bounds.left <= side.fixed + halfAcross && bounds.right >= side.fixed - halfAcross
                 }
-                if (!crossesSide) return@mapNotNull null
-                val start = (if (side.horizontal) bounds.left else bounds.bottom) - halfAlong
-                val end = (if (side.horizontal) bounds.right else bounds.top) + halfAlong
-                BlockedInterval(start.coerceAtLeast(side.start), end.coerceAtMost(side.end))
-            }.filter { it.start < it.end }.sortedBy { it.start }
-
-            val segments = mutableListOf<Pair<Float, Float>>()
-            var cursor = side.start
-            intervals.forEach { interval ->
-                if (interval.start > cursor) segments += cursor to interval.start
-                cursor = max(cursor, interval.end)
-            }
-            if (cursor < side.end) segments += cursor to side.end
-            segments.filter { it.second - it.first >= max(spriteWidth, spriteHeight) * 1.5f }
-                .map { (start, end) ->
-                    val startPoint = if (side.horizontal) start to side.fixed else side.fixed to start
-                    val endPoint = if (side.horizontal) end to side.fixed else side.fixed to end
-                    PedestrianRoute(
-                        startX = startPoint.first,
-                        startY = startPoint.second,
-                        endX = endPoint.first,
-                        endY = endPoint.second,
-                        spriteWidth = spriteWidth,
-                        spriteHeight = spriteHeight
+                if (!crossesSide) return@forEach
+                val axisStart = (if (side.horizontal) bounds.left else bounds.bottom) - halfAlong
+                val axisEnd = (if (side.horizontal) bounds.right else bounds.top) + halfAlong
+                val first = (axisStart - side.start) / side.direction
+                val second = (axisEnd - side.start) / side.direction
+                val localStart = min(first, second).coerceIn(0f, side.length)
+                val localEnd = max(first, second).coerceIn(0f, side.length)
+                if (localStart < localEnd) {
+                    blockedIntervals += BlockedInterval(
+                        side.startDistance + localStart,
+                        side.startDistance + localEnd
                     )
                 }
+            }
+        }
+
+        val mergedIntervals = mutableListOf<BlockedInterval>()
+        blockedIntervals.sortedBy { it.start }.forEach { interval ->
+            val previous = mergedIntervals.lastOrNull()
+            if (previous != null && interval.start <= previous.end) {
+                mergedIntervals[mergedIntervals.lastIndex] = previous.copy(end = max(previous.end, interval.end))
+            } else {
+                mergedIntervals += interval
+            }
+        }
+
+        fun pointAt(distance: Float): Pair<Float, Float> {
+            val normalized = ((distance % perimeter) + perimeter) % perimeter
+            val side = sides.first { normalized <= it.startDistance + it.length }
+            val along = (normalized - side.startDistance).coerceIn(0f, side.length)
+            val coordinate = (side.start + side.direction * along).coerceIn(
+                if (side.horizontal) path.left else path.bottom,
+                if (side.horizontal) path.right else path.top
+            )
+            return if (side.horizontal) coordinate to side.fixed else side.fixed to coordinate
+        }
+
+        fun createRoute(start: Float, end: Float, loops: Boolean): PedestrianRoute? {
+            if (end - start < max(spriteWidth, spriteHeight) * 1.5f) return null
+            val points = mutableListOf(pointAt(start))
+            var cycle = floor(start / perimeter).toInt()
+            while (cycle * perimeter < end) {
+                listOf(0f, width, width + height, width * 2f + height).forEach { corner ->
+                    val distance = cycle * perimeter + corner
+                    if (distance > start && distance < end) points += pointAt(distance)
+                }
+                cycle++
+            }
+            points += pointAt(end)
+            return PedestrianRoute(
+                startX = points.first().first,
+                startY = points.first().second,
+                endX = points.last().first,
+                endY = points.last().second,
+                spriteWidth = spriteWidth,
+                spriteHeight = spriteHeight,
+                waypoints = points,
+                loops = loops
+            )
+        }
+
+        if (mergedIntervals.isEmpty()) {
+            return listOfNotNull(createRoute(0f, perimeter, loops = true))
+        }
+        return mergedIntervals.indices.mapNotNull { index ->
+            val interval = mergedIntervals[index]
+            val next = mergedIntervals.getOrNull(index + 1)
+            val end = next?.start ?: mergedIntervals.first().start + perimeter
+            createRoute(interval.end, end, loops = false)
         }
     }
 
@@ -339,11 +386,13 @@ object PedestrianLayout {
         max(start.second, end.second) + halfWidth
     )
 
-    private data class Side(
+    private data class PerimeterSide(
+        val startDistance: Float,
+        val length: Float,
         val horizontal: Boolean,
         val fixed: Float,
         val start: Float,
-        val end: Float
+        val direction: Float
     )
 
     private data class BlockedInterval(val start: Float, val end: Float)

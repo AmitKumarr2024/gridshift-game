@@ -50,9 +50,10 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
 
         val engine = PuzzleEngine(level)
         val start = initialState ?: engine.initialState
-        if (start.targetEscaped) {
+        if (engine.isLevelComplete(start)) {
             return SolverResult.Solved(emptyList(), 1, 0, 0)
         }
+        if (level.schemaVersion >= 3) return solveTapOnly(engine, start)
         if (maxStates < 1) {
             return SolverResult.SearchLimitExceeded(0, 0, 0, maxStates)
         }
@@ -79,7 +80,7 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
                     return SolverResult.SearchLimitExceeded(predecessors.size, expanded, generated, maxStates)
                 }
                 predecessors[next] = state to move
-                if (next.targetEscaped) {
+                if (engine.isLevelComplete(next)) {
                     val solution = reconstruct(start, next, predecessors)
                     verifySolution(engine, start, solution)
                     return SolverResult.Solved(solution, predecessors.size, expanded, generated)
@@ -88,6 +89,27 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
             }
         }
         return SolverResult.Unsolvable(predecessors.size, expanded, generated)
+    }
+
+    private fun solveTapOnly(engine: PuzzleEngine, start: BoardState): SolverResult {
+        var state = start
+        val solution = mutableListOf<Move>()
+        var generated = 0
+        while (!engine.isLevelComplete(state)) {
+            val candidates = engine.exitMoves(state)
+            generated += candidates.size
+            val move = candidates.firstOrNull()
+                ?: return SolverResult.Unsolvable(solution.size + 1, solution.size, generated)
+            if (solution.size + 1 >= maxStates) {
+                return SolverResult.SearchLimitExceeded(solution.size + 1, solution.size, generated, maxStates)
+            }
+            val result = engine.applyMove(state, move)
+            check(result is MoveResult.Success) { "Engine rejected an eligible tap-to-exit move." }
+            solution += move
+            state = result.state
+        }
+        verifySolution(engine, start, solution)
+        return SolverResult.Solved(solution, solution.size + 1, solution.size, generated)
     }
 
     private fun availableMoves(engine: PuzzleEngine, state: BoardState): List<Move> {
@@ -99,8 +121,8 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
                     result += Move(vehicle.id, direction * distance)
                 }
             }
-            if (vehicle.id == engine.level.targetVehicleId) result += engine.targetEscapeMoves(state)
         }
+        result += engine.exitMoves(state)
         return result
     }
 
@@ -128,7 +150,7 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
             }
             state = result.state
         }
-        check(state.targetEscaped) { "Solver solution did not escape the target." }
+        check(engine.isLevelComplete(state)) { "Solver solution did not clear every required vehicle." }
     }
 
     private companion object {

@@ -51,17 +51,19 @@ data class CityDecorationPlacement(
 }
 
 object CityDecorationLayout {
-    private val topLeftPrimary = listOf(
+    private val buildingPaths = listOf(
         "city/buildings/apartment/apartment-building.png",
+        "city/buildings/convenience-store/convenience-store.png",
+        "city/buildings/cafe/cafe-building.png",
         "city/buildings/office/office-building.png"
     )
+    private val topLeftPrimary = emptyList<String>()
     private val topLeftSecondary = listOf(
         "nature/trees/tree-green-leafy.png",
         "nature/flower-beds/flower-bed-purple.png",
         "city/decorations/flower-planters/flower-planter-pink.png"
     )
     private val topRightSecondary = listOf(
-        "city/buildings/convenience-store/convenience-store.png",
         "nature/bushes/bush-yellow-green.png",
         "city/decorations/flower-planters/flower-planter-pink.png"
     )
@@ -73,7 +75,7 @@ object CityDecorationLayout {
     private val bottomLeft = listOf(
         "nature/gardens/garden-rectangular.png",
         "nature/flower-beds/flower-bed-purple.png",
-        "city/buildings/cafe/cafe-building.png"
+        "nature/bushes/bush-yellow-green.png"
     )
     private val bottomRight = listOf(
         "nature/gardens/garden-curved.png",
@@ -145,6 +147,7 @@ object CityDecorationLayout {
         }
 
         val placements = mutableListOf<CityDecorationPlacement>()
+        addNearRoadBuildings(layout, sidewalkBounds, protectedBounds, placements)
         addBand(
             topBand,
             layout,
@@ -179,7 +182,8 @@ object CityDecorationLayout {
         protectedBounds: List<DecorationBounds>,
         layout: GameLayout
     ): List<CityDecorationPlacement> {
-        val entranceWidth = max(8f, layout.cellSize * 0.24f)
+        val entranceWidth = max(8f, layout.cellSize * 0.32f)
+        val sidewalkOverlap = layout.cellSize * 0.03f
         return placements.mapNotNull { placement ->
             if (!placement.path.startsWith("city/buildings/")) return@mapNotNull placement
             val bounds = placement.bounds
@@ -188,15 +192,56 @@ object CityDecorationLayout {
             val sidewalkY = if (fromTop) sidewalk.top else sidewalk.bottom
             val entrance = DecorationBounds(
                 left = placement.anchorX - entranceWidth / 2f,
-                bottom = min(sidewalkY, facadeY),
+                bottom = min(sidewalkY, facadeY) - if (fromTop) sidewalkOverlap else 0f,
                 right = placement.anchorX + entranceWidth / 2f,
-                top = max(sidewalkY, facadeY)
+                top = max(sidewalkY, facadeY) + if (!fromTop) sidewalkOverlap else 0f
             )
             val clear = entrance.left >= 0f && entrance.bottom >= 0f &&
                 entrance.right <= layout.screenWidth && entrance.top <= layout.screenHeight &&
                 protectedBounds.none(entrance::intersects) &&
                 placements.none { other -> other !== placement && entrance.intersects(other.bounds) }
             if (clear) placement.copy(entrancePaths = listOf(entrance)) else null
+        }
+    }
+
+    private fun addNearRoadBuildings(
+        layout: GameLayout,
+        sidewalk: DecorationBounds,
+        protectedBounds: List<DecorationBounds>,
+        placements: MutableList<CityDecorationPlacement>
+    ) {
+        val setback = max(2f, layout.cellSize * 0.1f)
+        buildingPaths.forEachIndexed { index, path ->
+            val sprite = EnvironmentSpriteCatalog.sprite(path)
+            val scale = min(
+                1f,
+                min(layout.cellSize * 1.25f / sprite.width, layout.cellSize * 1.25f / sprite.height)
+            )
+            val width = sprite.width * scale
+            val height = sprite.height * scale
+            val topSide = index < 2
+            val centerRatio = if (index % 2 == 0) 0.22f else 0.78f
+            val anchorY = if (topSide) {
+                sidewalk.top + setback + height * sprite.anchorY
+            } else {
+                sidewalk.bottom - setback - height * (1f - sprite.anchorY)
+            }
+            val candidate = CityDecorationPlacement(
+                path = path,
+                anchorX = layout.screenWidth * centerRatio,
+                anchorY = anchorY,
+                width = width,
+                height = height,
+                anchorRatioX = sprite.anchorX,
+                anchorRatioY = sprite.anchorY
+            )
+            val bounds = candidate.bounds
+            val clear = bounds.left >= 0f && bounds.bottom >= 0f &&
+                bounds.right <= layout.screenWidth && bounds.top <= layout.screenHeight &&
+                !bounds.intersects(sidewalk) &&
+                protectedBounds.none(bounds::intersects) &&
+                placements.none { bounds.intersects(it.bounds) }
+            if (clear) placements += candidate
         }
     }
 

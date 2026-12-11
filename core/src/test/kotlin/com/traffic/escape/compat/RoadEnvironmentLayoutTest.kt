@@ -35,7 +35,7 @@ class RoadEnvironmentLayoutTest {
     fun `road loop connections meet at corners and straight tile boundaries`() {
         val layout = GameLayout.create(400f, 800f, BoardSize(12, 8))
         val placements = RoadEnvironmentLayout.create(level(BoardSize(12, 8)), layout)
-        val topY = layout.boardTop + layout.cellSize * 0.42f
+        val topY = layout.boardTop + layout.cellSize * 0.7f
         val topChain = placements
             .filter {
                 kotlin.math.abs(it.centerY - topY) < 0.01f &&
@@ -46,7 +46,7 @@ class RoadEnvironmentLayoutTest {
         topChain.zipWithNext().forEach { (first, second) ->
             assertConnected(first, RoadPort.EAST, second, RoadPort.WEST)
         }
-        val bottomY = layout.boardBottom - layout.cellSize * 0.42f
+        val bottomY = layout.boardBottom - layout.cellSize * 0.7f
         val bottomChain = placements
             .filter {
                 kotlin.math.abs(it.centerY - bottomY) < 0.01f &&
@@ -58,7 +58,7 @@ class RoadEnvironmentLayoutTest {
             assertConnected(first, RoadPort.EAST, second, RoadPort.WEST)
         }
 
-        val leftX = layout.boardLeft - layout.cellSize * 0.42f
+        val leftX = layout.boardLeft - layout.cellSize * 0.7f
         val leftChain = placements
             .filter {
                 kotlin.math.abs(it.centerX - leftX) < 0.01f &&
@@ -70,7 +70,7 @@ class RoadEnvironmentLayoutTest {
             assertConnected(first, RoadPort.NORTH, second, RoadPort.SOUTH)
         }
 
-        val rightX = layout.boardRight + layout.cellSize * 0.42f
+        val rightX = layout.boardRight + layout.cellSize * 0.7f
         val rightChain = placements
             .filter {
                 kotlin.math.abs(it.centerX - rightX) < 0.01f &&
@@ -84,7 +84,7 @@ class RoadEnvironmentLayoutTest {
     }
 
     @Test
-    fun `all exit directions receive a connected junction and arrow within screen bounds`() {
+    fun `all configured exits connect straight from the parking edge to the loop road`() {
         val exits = ExitSide.entries.mapIndexed { index, side -> Exit(side, index) }
         listOf(
             400f to 800f,
@@ -92,83 +92,44 @@ class RoadEnvironmentLayoutTest {
         ).forEach { (width, height) ->
             listOf(BoardSize(6, 6), BoardSize(8, 8), BoardSize(12, 12), BoardSize(12, 8)).forEach { board ->
                 val layout = GameLayout.create(width, height, board)
-                val placements = RoadEnvironmentLayout.create(
-                    level(board, exits),
-                    layout
-                )
-                val junctions = placements.filter {
-                    it.path == "roads/intersections/four-way-crosswalk.png"
-                }
-                assertEquals(4, junctions.size)
-                val arrows = placements.filter { it.path.startsWith("roads/arrows/") }
-                assertEquals(8, arrows.size)
+                val connectors = RoadEnvironmentLayout.exitRoadConnectors(level(board, exits), layout)
+                assertEquals(4, connectors.size)
+                val loop = RoadEnvironmentLayout.loopBounds(layout)
+                val halfRoadWidth = loop.roadWidth / 2f
                 exits.forEach { exit ->
-                    val junction = junctions.minBy { tile ->
-                        val (exitX, exitY) = exitCenter(layout, exit.side, exit.position)
-                        kotlin.math.abs(tile.centerX - exitX) + kotlin.math.abs(tile.centerY - exitY)
-                    }
-                    val junctionPort: RoadPort
-                    val arrowPath: String
-                    val arrowRotation: Int
-                    val arrowPort: RoadPort
+                    val connector = connectors.single { it.side == exit.side }
+                    val connectorCenterX = (connector.bounds.left + connector.bounds.right) / 2f
+                    val connectorCenterY = (connector.bounds.bottom + connector.bounds.top) / 2f
+                    assertTrue(connector.bounds.width > 0f && connector.bounds.height > 0f)
                     when (exit.side) {
                         ExitSide.TOP -> {
-                            junctionPort = RoadPort.SOUTH
-                            arrowPath = "roads/arrows/arrow-up.png"
-                            arrowRotation = 0
-                            arrowPort = RoadPort.NORTH
+                            assertEquals(layout.boardTop, connector.bounds.bottom, 0.01f)
+                            assertEquals(loop.top - halfRoadWidth, connector.bounds.top, 0.01f)
+                            assertEquals(layout.boardLeft + (exit.position + 0.5f) * layout.cellSize, connectorCenterX, 0.01f)
                         }
                         ExitSide.BOTTOM -> {
-                            junctionPort = RoadPort.NORTH
-                            arrowPath = "roads/arrows/arrow-down.png"
-                            arrowRotation = 0
-                            arrowPort = RoadPort.SOUTH
+                            assertEquals(loop.bottom + halfRoadWidth, connector.bounds.bottom, 0.01f)
+                            assertEquals(layout.boardBottom, connector.bounds.top, 0.01f)
+                            assertEquals(layout.boardLeft + (exit.position + 0.5f) * layout.cellSize, connectorCenterX, 0.01f)
                         }
                         ExitSide.LEFT -> {
-                            junctionPort = RoadPort.EAST
-                            arrowPath = "roads/arrows/arrow-up.png"
-                            arrowRotation = 90
-                            arrowPort = RoadPort.WEST
+                            assertEquals(loop.left + halfRoadWidth, connector.bounds.left, 0.01f)
+                            assertEquals(layout.boardLeft, connector.bounds.right, 0.01f)
+                            assertEquals(layout.boardTop - (exit.position + 0.5f) * layout.cellSize, connectorCenterY, 0.01f)
                         }
                         ExitSide.RIGHT -> {
-                            junctionPort = RoadPort.WEST
-                            arrowPath = "roads/arrows/arrow-up.png"
-                            arrowRotation = 270
-                            arrowPort = RoadPort.EAST
+                            assertEquals(layout.boardRight, connector.bounds.left, 0.01f)
+                            assertEquals(loop.right - halfRoadWidth, connector.bounds.right, 0.01f)
+                            assertEquals(layout.boardTop - (exit.position + 0.5f) * layout.cellSize, connectorCenterY, 0.01f)
                         }
                     }
-                    val arrow = arrows
-                        .filter { it.path == arrowPath && it.rotationDegrees == arrowRotation }
-                        .minBy { tile ->
-                            val (junctionX, junctionY) = junction.connectionPoint(junctionPort)
-                            val (arrowX, arrowY) = tile.connectionPoint(arrowPort)
-                            kotlin.math.abs(tile.centerX - junctionX) +
-                                kotlin.math.abs(tile.centerY - junctionY) +
-                                kotlin.math.abs(arrowX - junctionX) +
-                                kotlin.math.abs(arrowY - junctionY)
-                        }
-                    assertTrue(
-                        junctionPort in RoadTileCatalog.rotatedConnections(
-                            junction.path,
-                            junction.rotationDegrees
-                        )
-                    )
-                    assertTrue(
-                        arrowPort in RoadTileCatalog.rotatedConnections(
-                            arrow.path,
-                            arrow.rotationDegrees
-                        )
-                    )
-                    assertConnected(junction, junctionPort, arrow, arrowPort)
                 }
                 assertTrue(
-                    placements.all {
-                        it.centerX - it.width / 2f >= 0f &&
-                            it.centerX + it.width / 2f <= width &&
-                            it.centerY - it.height / 2f >= 0f &&
-                            it.centerY + it.height / 2f <= height
-                    },
-                    "Road tiles must remain on-screen for ${width}x$height and ${board.columns}x${board.rows}."
+                    loop.left - halfRoadWidth >= 0f &&
+                        loop.right + halfRoadWidth <= width &&
+                        loop.bottom - halfRoadWidth >= 0f &&
+                        loop.top + halfRoadWidth <= height,
+                    "Loop road must remain on-screen for ${width}x$height and ${board.columns}x${board.rows}."
                 )
             }
         }
@@ -199,22 +160,6 @@ class RoadEnvironmentLayoutTest {
             "Connection overlap must remain within the transparent edge padding."
         )
     }
-
-    private fun exitCenter(layout: GameLayout, side: ExitSide, position: Int): Pair<Float, Float> =
-        when (side) {
-            ExitSide.TOP ->
-                (layout.boardLeft + (position + 0.5f) * layout.cellSize) to
-                    (layout.boardTop + layout.cellSize * 0.42f)
-            ExitSide.BOTTOM ->
-                (layout.boardLeft + (position + 0.5f) * layout.cellSize) to
-                    (layout.boardBottom - layout.cellSize * 0.42f)
-            ExitSide.LEFT ->
-                (layout.boardLeft - layout.cellSize * 0.42f) to
-                (layout.boardTop - (position + 0.5f) * layout.cellSize)
-            ExitSide.RIGHT ->
-                (layout.boardRight + layout.cellSize * 0.42f) to
-                (layout.boardTop - (position + 0.5f) * layout.cellSize)
-        }
 
     private fun level(
         board: BoardSize,

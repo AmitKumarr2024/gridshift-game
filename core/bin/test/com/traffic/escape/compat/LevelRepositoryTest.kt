@@ -34,7 +34,10 @@ class LevelRepositoryTest {
         assertEquals(configurations.size, configurations.distinct().size, "Duplicate level configurations were found.")
         levels.forEach { level ->
             val result = BfsSolver().solve(level)
-            assertIs<SolverResult.Solved>(result, "Level '${level.id}' must be solvable.")
+            val solved = assertIs<SolverResult.Solved>(result, "Level '${level.id}' must be solvable.")
+            level.optimalMoveCount?.let { expected ->
+                assertEquals(expected, solved.solution.size, "Level '${level.id}' optimal count must be verified.")
+            }
         }
     }
 
@@ -45,6 +48,18 @@ class LevelRepositoryTest {
         assertEquals(8, level.board.rows)
         assertEquals(listOf("LEFT", "RIGHT", "TOP", "BOTTOM"), level.exits.map { it.side.name })
         assertEquals(listOf(4, 4, 2, 6), level.exits.map { it.position })
+    }
+
+    @Test
+    fun `parses explicit front sides in schema version three`() {
+        val json = LEVEL_V2_JSON
+            .replace("\"schemaVersion\": 2", "\"schemaVersion\": 3")
+            .replace("\"title\": \"Four Exits\",", "\"title\": \"Four Exits\",\n              \"optimalMoves\": 1,")
+            .replace("\"row\": 4, \"column\": 2", "\"row\": 4, \"column\": 2, \"frontSide\": \"RIGHT\"")
+        val level = LevelRepository().parse(json)
+        assertEquals(3, level.schemaVersion)
+        assertEquals(1, level.optimalMoveCount)
+        assertEquals("RIGHT", level.vehicles.single().frontSide.name)
     }
 
     @Test
@@ -74,7 +89,7 @@ class LevelRepositoryTest {
 
     @Test
     fun `rejects unsupported level schema versions`() {
-        val unsupported = LEVEL_JSON.replace("\"schemaVersion\": 1", "\"schemaVersion\": 3")
+        val unsupported = LEVEL_JSON.replace("\"schemaVersion\": 1", "\"schemaVersion\": 4")
         val error = assertFailsWith<IllegalArgumentException> {
             LevelRepository().parse(unsupported)
         }

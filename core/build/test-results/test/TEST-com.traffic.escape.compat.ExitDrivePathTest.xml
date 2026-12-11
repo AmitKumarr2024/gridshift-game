@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.ExitDrivePathTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:55:37.821Z" hostname="ASUS-TUF-AMIT" time="0.133">
+<testsuite name="com.traffic.escape.compat.ExitDrivePathTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T18:44:34.390Z" hostname="ASUS-TUF-AMIT" time="0.016">
   <properties/>
-  <testcase name="loop supports configured boards in portrait and landscape()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.087"/>
-  <testcase name="car rotation follows the road tangent smoothly()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.02"/>
-  <testcase name="all four exits connect to the road loop and leave the screen()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.015"/>
-  <testcase name="drive sequence completes only after one loop and full departure()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.005"/>
+  <testcase name="straight exit animation remains finite for portrait and landscape boards()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.007"/>
+  <testcase name="cars leave straight through each edge and disappear beyond the board boundary()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.004"/>
+  <testcase name="exit sequence begins immediately and finishes at the road boundary()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

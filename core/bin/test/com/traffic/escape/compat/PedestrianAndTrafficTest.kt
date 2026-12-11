@@ -6,7 +6,6 @@ import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Vehicle
-import com.traffic.escape.compat.ui.AmbientTrafficController
 import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.CityDecorationPlacement
 import com.traffic.escape.compat.ui.DecorationBounds
@@ -190,9 +189,17 @@ class PedestrianAndTrafficTest {
 
                     routes.forEach { route ->
                         assertTrue(route.length > 0f)
-                        assertTrue(!route.loops)
                         assertTrue(route.points.size >= 2)
+                        assertEquals(route.startX to route.startY, route.points.first())
+                        assertEquals(route.endX to route.endY, route.points.last())
                         assertTrue(route.points.zipWithNext().all { (start, end) -> start != end })
+                        assertTrue(
+                            route.points.zipWithNext().all { (start, end) ->
+                                kotlin.math.abs(start.first - end.first) < 0.01f ||
+                                    kotlin.math.abs(start.second - end.second) < 0.01f
+                            },
+                            "Pedestrian waypoints must follow connected straight sidewalk segments: ${route.points}"
+                        )
                         val footpath = RoadEnvironmentLayout.cityBounds(layout).pedestrianPath
                         val sidewalk = RoadEnvironmentLayout.cityBounds(layout).sidewalk
                         assertTrue(route.bounds.left >= 0f && route.bounds.bottom >= 0f)
@@ -205,7 +212,10 @@ class PedestrianAndTrafficTest {
                             "Pedestrian sprites must remain on the sidewalk."
                         )
                         route.points.forEach { (x, y) ->
-                            assertTrue(x in footpath.left..footpath.right && y in footpath.bottom..footpath.top)
+                            assertTrue(
+                                x in footpath.left..footpath.right && y in footpath.bottom..footpath.top,
+                                "Pedestrian waypoint $x,$y is outside the sidewalk path $footpath."
+                            )
                         }
                         route.points.zipWithNext().forEach { (start, end) ->
                             val segmentBounds = segmentBounds(start, end, route.spriteWidth, route.spriteHeight)
@@ -285,36 +295,6 @@ class PedestrianAndTrafficTest {
             assertTrue(routes.isEmpty())
             assertEquals(0, PedestrianSystem(emptyList()).size)
         }
-    }
-
-    @Test
-    fun `ambient cars remain inside the road loop with safe spacing and pause for exit`() {
-        val screen = GameLayout.create(400f, 800f, BoardSize(12, 8))
-        val controller = AmbientTrafficController()
-        controller.resize(screen)
-        val road = controller.loopPath.roadBounds
-        val lane = controller.loopPath.laneBounds
-        val initialPositions = (0..1).map { controller.pose(it).x to controller.pose(it).y }
-        assertEquals(-90f, controller.pose(0).rotationDegrees, 0.01f)
-        assertTrue(controller.loopPath.laneOffset > 0f)
-
-        for (sample in 0..100) {
-            val pose = com.traffic.escape.compat.ui.TrafficPose()
-            controller.loopPath.poseAt(controller.loopPath.length * sample / 100f, pose)
-            assertTrue(pose.x >= road.left && pose.x <= road.right)
-            assertTrue(pose.y >= road.bottom && pose.y <= road.top)
-            assertTrue(pose.x >= lane.left && pose.x <= lane.right)
-            assertTrue(pose.y >= lane.bottom && pose.y <= lane.top)
-        }
-        assertTrue(controller.pathDistanceBetweenCars() >= controller.requiredClearance())
-
-        controller.setPaused(true)
-        controller.update(2f)
-        assertEquals(initialPositions, (0..1).map { controller.pose(it).x to controller.pose(it).y })
-        controller.setPaused(false)
-        controller.update(0.2f)
-        assertTrue(initialPositions != (0..1).map { controller.pose(it).x to controller.pose(it).y })
-        assertTrue(controller.pathDistanceBetweenCars() >= controller.requiredClearance())
     }
 
     private fun levelFor(board: BoardSize, side: ExitSide): LevelDefinition {

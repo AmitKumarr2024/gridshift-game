@@ -24,12 +24,15 @@ data class GameUiLayout(
     val completionPanel: UiBounds,
     val victoryBadge: UiBounds,
     val completionActions: List<UiBounds>,
+    val retryAction: UiBounds,
     val moveTextCenterX: Float,
     val moveTextBaselineY: Float,
     val moveTextMaxWidth: Float
 ) {
     fun containsCompletionAction(x: Float, y: Float): Boolean =
         completionActions.any { it.contains(x, y) }
+
+    fun containsRetryAction(x: Float, y: Float): Boolean = retryAction.contains(x, y)
 
     companion object {
         fun create(screen: GameLayout, density: Float): GameUiLayout {
@@ -99,6 +102,7 @@ data class GameUiLayout(
                     panelAction(0.34f, 0.055f, 0.22f, 0.19f),
                     panelAction(0.59f, 0.055f, 0.34f, 0.19f)
                 ),
+                retryAction = panelAction(0.25f, 0.2f, 0.5f, 0.18f),
                 moveTextCenterX = panel.left + panel.width * 0.68f,
                 moveTextBaselineY = panel.bottom + panel.height * 0.35f,
                 moveTextMaxWidth = panel.width * 0.4f

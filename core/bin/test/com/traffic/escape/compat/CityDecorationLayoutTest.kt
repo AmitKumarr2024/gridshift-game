@@ -86,7 +86,17 @@ class CityDecorationLayoutTest {
                             maxOf(path.departurePoint.second, path.destination.second) + halfRouteWidth
                         )
                     )
-                    val sidewalk = RoadEnvironmentLayout.cityBounds(layout).sidewalk
+                    val city = RoadEnvironmentLayout.cityBounds(layout)
+                    val sidewalk = city.sidewalk
+                    val roadGeometry = RoadEnvironmentLayout.loopBounds(layout)
+                    assertTrue(
+                        abs(city.curb.right - city.road.right - roadGeometry.curbWidth) < 0.01f,
+                        "The curb must directly continue from the loop-road edge."
+                    )
+                    assertTrue(
+                        abs(city.sidewalk.right - city.curb.right - roadGeometry.sidewalkWidth) < 0.01f,
+                        "The sidewalk must directly continue from the curb."
+                    )
                     val controls = com.traffic.escape.compat.ui.GameControlsLayout.create(width, height)
                     val controlBounds = listOf(controls.pause, controls.undo, controls.hint).map {
                         DecorationBounds(it.left, it.bottom, it.right, it.top)
@@ -164,14 +174,20 @@ class CityDecorationLayoutTest {
                         if (decoration.path.startsWith("city/buildings/")) {
                             val entrance = decoration.entrancePaths.single()
                             assertTrue(
-                                abs(entrance.bottom - sidewalk.top) < 0.001f ||
-                                    abs(entrance.top - sidewalk.bottom) < 0.001f,
-                                "Building entrance paths must reach the sidewalk."
+                                entrance.bottom <= sidewalk.top && entrance.top >= sidewalk.top ||
+                                    entrance.bottom <= sidewalk.bottom && entrance.top >= sidewalk.bottom,
+                                "Building entrance paths must overlap the sidewalk edge."
                             )
                             assertTrue(
-                                abs(entrance.width - maxOf(8f, layout.cellSize * 0.24f)) < 0.001f
+                                abs(entrance.width - maxOf(8f, layout.cellSize * 0.32f)) < 0.001f
                             )
                             assertTrue(abs(entrance.left + entrance.width / 2f - decoration.anchorX) < 0.001f)
+                            assertTrue(entrance.height <= layout.cellSize * 0.15f)
+                            if (decoration.bounds.bottom >= sidewalk.top) {
+                                assertTrue(abs(entrance.top - decoration.bounds.bottom) < 0.001f)
+                            } else {
+                                assertTrue(abs(entrance.bottom - decoration.bounds.top) < 0.001f)
+                            }
                         }
                         assertTrue(
                             controlBounds.none { control -> decoration.entrancePaths.any(control::intersects) },

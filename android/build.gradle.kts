@@ -19,6 +19,7 @@ val packagedUiAssets = layout.buildDirectory.dir("generated/uiAssetsRedesign")
 val packagedEffectAssets = layout.buildDirectory.dir("generated/effectAssets")
 val packagedPedestrianAssets = layout.buildDirectory.dir("generated/pedestrianAssets")
 val packagedAudioAssets = layout.buildDirectory.dir("generated/audioAssets")
+val packagedFontAssets = layout.buildDirectory.dir("generated/fontAssets")
 
 val copyCarAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets/cars")) {
@@ -121,6 +122,13 @@ val copyAudioAssets by tasks.registering(Copy::class) {
     }
     into(packagedAudioAssets)
 }
+val copyFontAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets/fonts")) {
+        include("NotoSans-VF.ttf", "OFL.txt")
+        into("fonts")
+    }
+    into(packagedFontAssets)
+}
 
 android {
     namespace = "com.traffic.escape.compat"
@@ -148,6 +156,7 @@ android {
         assets.srcDir(packagedEffectAssets)
         assets.srcDir(packagedPedestrianAssets)
         assets.srcDir(packagedAudioAssets)
+        assets.srcDir(packagedFontAssets)
         jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
     }
 }
@@ -164,6 +173,7 @@ dependencies {
 
     nativeConfigurations.forEach { (abi, configuration) ->
         add(configuration.name, "com.badlogicgames.gdx:gdx-platform:1.14.2:natives-$abi")
+        add(configuration.name, "com.badlogicgames.gdx:gdx-freetype-platform:1.14.2:natives-$abi")
     }
 }
 
@@ -191,4 +201,5 @@ tasks.named("preBuild").configure {
     dependsOn(copyEffectAssets)
     dependsOn(copyPedestrianAssets)
     dependsOn(copyAudioAssets)
+    dependsOn(copyFontAssets)
 }

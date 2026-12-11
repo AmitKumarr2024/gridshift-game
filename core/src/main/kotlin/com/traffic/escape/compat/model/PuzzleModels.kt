@@ -19,7 +19,11 @@ data class Vehicle(
     val orientation: Orientation,
     val length: Int,
     val row: Int,
-    val column: Int
+    val column: Int,
+    val frontSide: ExitSide = when (orientation) {
+        Orientation.HORIZONTAL -> ExitSide.RIGHT
+        Orientation.VERTICAL -> ExitSide.TOP
+    }
 ) {
     fun initialPosition() = Position(row, column)
 }
@@ -38,7 +42,8 @@ data class LevelDefinition(
     val exits: List<Exit>,
     val targetVehicleId: String,
     val vehicles: List<Vehicle>,
-    val schemaVersion: Int = 2
+    val schemaVersion: Int = 2,
+    val optimalMoveCount: Int? = null
 ) {
     val exit: Exit
         get() = exits.first()
@@ -56,11 +61,20 @@ data class LevelDefinition(
 
 data class BoardState(
     val positions: List<Position>,
-    val targetEscaped: Boolean = false
+    val targetEscaped: Boolean = false,
+    val clearedVehicleIds: Set<String> = emptySet()
 )
 
 data class Move(
     val vehicleId: String,
     val deltaCells: Int,
     val escapes: Boolean = false
+)
+
+data class LevelCompletionStats(
+    val moves: Int,
+    val elapsedTimeMillis: Long,
+    val carsCleared: Int,
+    val collisions: Int,
+    val livesRemaining: Int
 )

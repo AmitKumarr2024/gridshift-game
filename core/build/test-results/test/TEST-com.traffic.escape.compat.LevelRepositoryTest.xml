@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.LevelRepositoryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-11T16:55:37.990Z" hostname="ASUS-TUF-AMIT" time="0.176">
+<testsuite name="com.traffic.escape.compat.LevelRepositoryTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-11T18:44:34.443Z" hostname="ASUS-TUF-AMIT" time="0.141">
   <properties/>
-  <testcase name="rejects invalid level data with validation details()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.035"/>
-  <testcase name="rejects schema version two exit positions outside the board()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
-  <testcase name="rejects unsupported level schema versions()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.006"/>
-  <testcase name="parses and validates json level definition()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
-  <testcase name="parses schema version two exits from board configuration()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
-  <testcase name="loads level files in numeric order and ignores non-json files()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.061"/>
-  <testcase name="every packaged source level has valid unique placement and a BFS solution()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.061"/>
+  <testcase name="rejects invalid level data with validation details()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.017"/>
+  <testcase name="rejects schema version two exit positions outside the board()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
+  <testcase name="rejects unsupported level schema versions()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.003"/>
+  <testcase name="parses and validates json level definition()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
+  <testcase name="parses schema version two exits from board configuration()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
+  <testcase name="parses explicit front sides in schema version three()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
+  <testcase name="loads level files in numeric order and ignores non-json files()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.042"/>
+  <testcase name="every packaged source level has valid unique placement and a BFS solution()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.069"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

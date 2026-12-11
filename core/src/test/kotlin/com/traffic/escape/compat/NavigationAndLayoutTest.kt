@@ -12,6 +12,7 @@ import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
+import com.traffic.escape.compat.ui.GameUiLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -47,8 +48,11 @@ class NavigationAndLayoutTest {
         assertFalse(progress.isUnlocked(listOf("level-1", "level-2"), 1))
         progress.recordCompletion("level-1", 2)
         progress.recordCompletion("level-1", 1)
+        assertEquals(24_000L, progress.recordBestTime("level-1", 24_000L))
+        assertEquals(24_000L, progress.recordBestTime("level-1", 31_000L))
 
         assertEquals(2, progress.stars("level-1"))
+        assertEquals(24_000L, progress.bestTimeMillis("level-1"))
         assertTrue(progress.isUnlocked(listOf("level-1", "level-2"), 1))
         assertEquals(3, LevelProgressRepository.starsForMoves(4, 4))
         assertEquals(2, LevelProgressRepository.starsForMoves(6, 4))
@@ -120,6 +124,9 @@ class NavigationAndLayoutTest {
                 assertTrue(bounds.left >= 0f && bounds.bottom >= 0f)
                 assertTrue(bounds.right <= width && bounds.top <= height)
             }
+            val retry = GameUiLayout.create(layout, density = 1f).retryAction
+            assertTrue(retry.left >= 0f && retry.bottom >= 0f)
+            assertTrue(retry.right <= width && retry.top <= height)
             assertTrue(controls.undo.right < controls.hint.left)
             assertTrue(controls.hint.right < layout.restartLeft)
         }
@@ -134,12 +141,19 @@ class NavigationAndLayoutTest {
 
     private class MemoryLevelProgressStore : LevelProgressStore {
         private val savedStars = mutableMapOf<String, Int>()
+        private val savedBestTimes = mutableMapOf<String, Long>()
         private var selectedLevel: String? = null
 
         override fun stars(levelId: String): Int = savedStars[levelId] ?: 0
 
         override fun saveStars(levelId: String, stars: Int) {
             savedStars[levelId] = stars
+        }
+
+        override fun bestTimeMillis(levelId: String): Long = savedBestTimes[levelId] ?: 0L
+
+        override fun saveBestTimeMillis(levelId: String, timeMillis: Long) {
+            savedBestTimes[levelId] = timeMillis
         }
 
         override fun currentLevelId(): String? = selectedLevel

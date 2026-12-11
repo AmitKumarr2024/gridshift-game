@@ -6,6 +6,8 @@ import com.badlogic.gdx.Preferences
 interface LevelProgressStore {
     fun stars(levelId: String): Int
     fun saveStars(levelId: String, stars: Int)
+    fun bestTimeMillis(levelId: String): Long
+    fun saveBestTimeMillis(levelId: String, timeMillis: Long)
     fun currentLevelId(): String?
     fun saveCurrentLevelId(levelId: String)
 }
@@ -22,6 +24,15 @@ class PreferencesLevelProgressStore(
         preferences.flush()
     }
 
+    override fun bestTimeMillis(levelId: String): Long =
+        preferences.getLong(bestTimeKey(levelId), 0L).coerceAtLeast(0L)
+
+    override fun saveBestTimeMillis(levelId: String, timeMillis: Long) {
+        require(timeMillis > 0L)
+        preferences.putLong(bestTimeKey(levelId), timeMillis)
+        preferences.flush()
+    }
+
     override fun currentLevelId(): String? =
         preferences.getString(CURRENT_LEVEL_KEY).takeIf(String::isNotBlank)
 
@@ -32,6 +43,7 @@ class PreferencesLevelProgressStore(
     }
 
     private fun starsKey(levelId: String) = "stars.$levelId"
+    private fun bestTimeKey(levelId: String) = "best-time.$levelId"
 
     private companion object {
         const val PREFERENCES_NAME = "gridshift-progress"
@@ -42,11 +54,21 @@ class PreferencesLevelProgressStore(
 
 class LevelProgressRepository(private val store: LevelProgressStore) {
     fun stars(levelId: String): Int = store.stars(levelId).coerceIn(0, MAX_STARS)
+    fun bestTimeMillis(levelId: String): Long = store.bestTimeMillis(levelId)
 
     fun recordCompletion(levelId: String, stars: Int) {
         require(levelId.isNotBlank())
         require(stars in 1..MAX_STARS)
         store.saveStars(levelId, maxOf(stars, store.stars(levelId)))
+    }
+
+    fun recordBestTime(levelId: String, timeMillis: Long): Long {
+        require(levelId.isNotBlank())
+        require(timeMillis > 0L)
+        val previous = store.bestTimeMillis(levelId)
+        val best = if (previous == 0L) timeMillis else minOf(previous, timeMillis)
+        store.saveBestTimeMillis(levelId, best)
+        return best
     }
 
     fun isUnlocked(levelIds: List<String>, index: Int): Boolean =

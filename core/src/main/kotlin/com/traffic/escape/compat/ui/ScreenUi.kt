@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.Texture
-import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.GlyphLayout
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
@@ -43,7 +42,7 @@ class ScreenUi(
     val viewport = ScreenViewport()
     private val batch = SpriteBatch()
     private val shapes = ShapeRenderer()
-    private val font = BitmapFont()
+    private val font = GameFont.create()
     private val glyphs = GlyphLayout()
     private val pointer = Vector3()
     private val scale: Float
@@ -317,19 +316,18 @@ class ScreenUi(
     ) {
         val oldX = font.data.scaleX
         val oldY = font.data.scaleY
-        font.data.setScale(fontScale)
+        font.data.setScale(GameFont.atlasScale(fontScale))
         glyphs.setText(font, text)
         val fit = if (glyphs.width > maxWidth) maxWidth / glyphs.width else 1f
         if (fit < 1f) {
-            font.data.setScale(fontScale * fit)
+            font.data.setScale(GameFont.atlasScale(fontScale * fit))
             glyphs.setText(font, text)
         }
         batch.begin()
-        val x = centerX - glyphs.width / 2f
-        font.color = TEXT_SHADOW
-        font.draw(batch, text, x, baselineY - 2f)
+        val x = GameFont.snapToPixel(centerX - glyphs.width / 2f, viewport.unitsPerPixel)
+        val y = GameFont.snapToPixel(baselineY, viewport.unitsPerPixel)
         font.color = color
-        font.draw(batch, text, x, baselineY)
+        font.draw(batch, text, x, y)
         batch.end()
         font.data.setScale(oldX, oldY)
     }
@@ -569,7 +567,6 @@ class ScreenUi(
         private val CARD_LOCK_TEXT = Color(0.86f, 0.91f, 0.96f, 1f)
         private val PAPER_BORDER = Color(0.48f, 0.28f, 0.12f, 1f)
         private val PAPER_FACE = Color(0.98f, 0.9f, 0.71f, 1f)
-        private val TEXT_SHADOW = Color(0.015f, 0.07f, 0.14f, 1f)
         private val GOLD = Color(1f, 0.72f, 0.08f, 1f)
         private val TITLE = Color(1f, 0.82f, 0.18f, 1f)
         private val MUTED = Color(0.63f, 0.72f, 0.83f, 1f)

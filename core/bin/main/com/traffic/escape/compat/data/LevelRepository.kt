@@ -62,10 +62,19 @@ class LevelRepository {
                     orientation = enumValueOf<Orientation>(item.requiredString("orientation")),
                     length = item.requiredInt("length"),
                     row = item.requiredInt("row"),
-                    column = item.requiredInt("column")
+                    column = item.requiredInt("column"),
+                    frontSide = if (schemaVersion >= 3) {
+                        enumValueOf<ExitSide>(item.requiredString("frontSide"))
+                    } else {
+                        when (enumValueOf<Orientation>(item.requiredString("orientation"))) {
+                            Orientation.HORIZONTAL -> ExitSide.RIGHT
+                            Orientation.VERTICAL -> ExitSide.TOP
+                        }
+                    }
                 )
             },
-            schemaVersion = schemaVersion
+            schemaVersion = schemaVersion,
+            optimalMoveCount = if (schemaVersion >= 3) root.requiredInt("optimalMoves") else null
         )
         val validation = BoardValidator.validate(level)
         require(validation.isValid) {
@@ -93,6 +102,6 @@ class LevelRepository {
 
     private companion object {
         const val MIN_SUPPORTED_SCHEMA_VERSION = 1
-        const val SUPPORTED_SCHEMA_VERSION = 2
+        const val SUPPORTED_SCHEMA_VERSION = 3
     }
 }

@@ -23,16 +23,12 @@ import com.traffic.escape.compat.solver.SolverResult
 import com.traffic.escape.compat.ui.CarSpriteCatalog
 import com.traffic.escape.compat.ui.EffectAssetCatalog
 import com.traffic.escape.compat.ui.EnvironmentSpriteCatalog
-import com.traffic.escape.compat.ui.PedestrianAssetCatalog
-import com.traffic.escape.compat.ui.RoadTileCatalog
 import com.traffic.escape.compat.ui.UiAssetCatalog
 
 class TrafficEscapeGame : Game() {
     private lateinit var assetManager: AssetManager
     private lateinit var carTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var effectTextures: Map<String, com.badlogic.gdx.graphics.Texture>
-    private lateinit var pedestrianFrames: com.traffic.escape.compat.ui.PedestrianFrameSet
-    private lateinit var roadTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var environmentTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var uiTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var levels: List<LevelDefinition>
@@ -47,17 +43,12 @@ class TrafficEscapeGame : Game() {
         AudioAssetCatalog.queue(assetManager)
         CarSpriteCatalog.queue(assetManager)
         EffectAssetCatalog.queue(assetManager)
-        PedestrianAssetCatalog.queue(assetManager)
-        RoadTileCatalog.queue(assetManager)
         EnvironmentSpriteCatalog.queue(assetManager)
         UiAssetCatalog.queue(assetManager)
         assetManager.finishLoading()
         audioManager = GameAudioManager(assetManager, PreferencesAudioSettingsStore())
         carTextures = CarSpriteCatalog.loadedTextures(assetManager)
         effectTextures = EffectAssetCatalog.loadedTextures(assetManager)
-        val pedestrianTextures = PedestrianAssetCatalog.loadedTextures(assetManager)
-        pedestrianFrames = PedestrianAssetCatalog.frameRegions(pedestrianTextures)
-        roadTextures = RoadTileCatalog.loadedTextures(assetManager)
         environmentTextures = EnvironmentSpriteCatalog.loadedTextures(assetManager)
         uiTextures = UiAssetCatalog.loadedTextures(assetManager)
         levels = LevelRepository().loadAll(Gdx.files.internal("levels"))
@@ -172,7 +163,7 @@ class TrafficEscapeGame : Game() {
 
     private fun startLevel(level: LevelDefinition) {
         progress.selectLevel(level.id)
-        val optimalMoves = when (val result = BfsSolver().solve(level)) {
+        val optimalMoves = level.optimalMoveCount ?: when (val result = BfsSolver().solve(level)) {
             is SolverResult.Solved -> result.solution.size
             else -> error("Level '${level.id}' has no verified solution: $result")
         }
@@ -182,21 +173,23 @@ class TrafficEscapeGame : Game() {
             carTextures = carTextures,
             effectTextures = effectTextures,
             audioManager = audioManager,
-            pedestrianFrames = pedestrianFrames,
-            roadTextures = roadTextures,
-            environmentTextures = environmentTextures,
             uiTextures = uiTextures,
             optimalMoveCount = optimalMoves,
             onPauseRequest = { showPause() },
-            onVictory = { moves -> showVictory(level, moves, optimalMoves) }
+            onVictory = { completion -> showVictory(level, completion, optimalMoves) }
         )
         gameplayScreen = game
         showScreen(ScreenRoute.GAMEPLAY, game, push = navigation.current != ScreenRoute.VICTORY)
     }
 
-    private fun showVictory(level: LevelDefinition, moves: Int, optimalMoves: Int) {
-        val stars = LevelProgressRepository.starsForMoves(moves, optimalMoves)
+    private fun showVictory(
+        level: LevelDefinition,
+        completion: com.traffic.escape.compat.model.LevelCompletionStats,
+        optimalMoves: Int
+    ) {
+        val stars = LevelProgressRepository.starsForMoves(completion.moves, optimalMoves)
         progress.recordCompletion(level.id, stars)
+        val bestTimeMillis = progress.recordBestTime(level.id, completion.elapsedTimeMillis)
         val currentIndex = levels.indexOfFirst { it.id == level.id }
         val next = levels.getOrNull(currentIndex + 1)?.takeIf {
             progress.isUnlocked(levels.map { candidate -> candidate.id }, currentIndex + 1)
@@ -210,7 +203,8 @@ class TrafficEscapeGame : Game() {
                 environmentTextures,
                 carTextures,
                 level,
-                moves,
+                completion,
+                bestTimeMillis,
                 stars,
                 nextAvailable = next != null,
                 onReplay = { startLevel(level) },

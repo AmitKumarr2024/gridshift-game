@@ -80,7 +80,7 @@ data class GameLayout(
             )
         }
 
-        private const val CITY_ENVELOPE_CELLS = 1.75f
+        private const val CITY_ENVELOPE_CELLS = 1.95f
         private const val BOARD_ENVELOPE_WIDTH_RATIO = 0.92f
         private const val BOARD_ENVELOPE_HEIGHT_RATIO = 0.72f
     }

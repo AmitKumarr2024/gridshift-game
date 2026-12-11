@@ -1,65 +1,67 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "levelId": "level-1",
   "title": "Level 1",
+  "optimalMoves": 33,
   "board": {
     "rows": 12,
     "columns": 8,
     "exits": [
-      {
-        "side": "LEFT",
-        "position": 0
-      },
-      {
-        "side": "RIGHT",
-        "position": 5
-      },
-      {
-        "side": "TOP",
-        "position": 3
-      },
-      {
-        "side": "BOTTOM",
-        "position": 3
-      }
+      { "side": "RIGHT", "position": 0 },
+      { "side": "LEFT", "position": 4 },
+      { "side": "RIGHT", "position": 8 },
+      { "side": "TOP", "position": 0 },
+      { "side": "TOP", "position": 1 },
+      { "side": "TOP", "position": 2 },
+      { "side": "TOP", "position": 3 },
+      { "side": "TOP", "position": 4 },
+      { "side": "TOP", "position": 5 },
+      { "side": "TOP", "position": 6 },
+      { "side": "TOP", "position": 7 },
+      { "side": "BOTTOM", "position": 0 },
+      { "side": "BOTTOM", "position": 1 },
+      { "side": "BOTTOM", "position": 2 },
+      { "side": "BOTTOM", "position": 3 },
+      { "side": "BOTTOM", "position": 4 },
+      { "side": "BOTTOM", "position": 5 },
+      { "side": "BOTTOM", "position": 6 },
+      { "side": "BOTTOM", "position": 7 }
     ]
   },
   "targetVehicleId": "target",
   "vehicles": [
-    {
-      "id": "target",
-      "orientation": "HORIZONTAL",
-      "length": 2,
-      "row": 5,
-      "column": 0
-    },
-    {
-      "id": "blocker",
-      "orientation": "VERTICAL",
-      "length": 3,
-      "row": 4,
-      "column": 3
-    },
-    {
-      "id": "car-a",
-      "orientation": "HORIZONTAL",
-      "length": 3,
-      "row": 0,
-      "column": 0
-    },
-    {
-      "id": "car-b",
-      "orientation": "VERTICAL",
-      "length": 2,
-      "row": 0,
-      "column": 5
-    },
-    {
-      "id": "car-c",
-      "orientation": "HORIZONTAL",
-      "length": 2,
-      "row": 8,
-      "column": 1
-    }
+    { "id": "h-0-left", "orientation": "HORIZONTAL", "length": 3, "row": 0, "column": 0, "frontSide": "RIGHT" },
+    { "id": "h-0-middle", "orientation": "HORIZONTAL", "length": 3, "row": 0, "column": 3, "frontSide": "RIGHT" },
+    { "id": "target", "orientation": "HORIZONTAL", "length": 2, "row": 0, "column": 6, "frontSide": "RIGHT" },
+    { "id": "h-4-left", "orientation": "HORIZONTAL", "length": 3, "row": 4, "column": 0, "frontSide": "LEFT" },
+    { "id": "h-4-middle", "orientation": "HORIZONTAL", "length": 3, "row": 4, "column": 3, "frontSide": "LEFT" },
+    { "id": "h-4-right", "orientation": "HORIZONTAL", "length": 2, "row": 4, "column": 6, "frontSide": "LEFT" },
+    { "id": "h-8-left", "orientation": "HORIZONTAL", "length": 3, "row": 8, "column": 0, "frontSide": "RIGHT" },
+    { "id": "h-8-middle", "orientation": "HORIZONTAL", "length": 3, "row": 8, "column": 3, "frontSide": "RIGHT" },
+    { "id": "h-8-right", "orientation": "HORIZONTAL", "length": 2, "row": 8, "column": 6, "frontSide": "RIGHT" },
+    { "id": "v-1-0", "orientation": "VERTICAL", "length": 3, "row": 1, "column": 0, "frontSide": "TOP" },
+    { "id": "v-1-1", "orientation": "VERTICAL", "length": 3, "row": 1, "column": 1, "frontSide": "TOP" },
+    { "id": "v-1-2", "orientation": "VERTICAL", "length": 3, "row": 1, "column": 2, "frontSide": "TOP" },
+    { "id": "v-1-3", "orientation": "VERTICAL", "length": 3, "row": 1, "column": 3, "frontSide": "TOP" },
+    { "id": "v-1-4", "orientation": "VERTICAL", "length": 3, "row": 1, "column": 4, "frontSide": "TOP" },
+    { "id": "v-1-5", "orientation": "VERTICAL", "length": 3, "row": 1, "column": 5, "frontSide": "TOP" },
+    { "id": "v-1-6", "orientation": "VERTICAL", "length": 3, "row": 1, "column": 6, "frontSide": "TOP" },
+    { "id": "v-1-7", "orientation": "VERTICAL", "length": 3, "row": 1, "column": 7, "frontSide": "TOP" },
+    { "id": "v-5-0", "orientation": "VERTICAL", "length": 3, "row": 5, "column": 0, "frontSide": "BOTTOM" },
+    { "id": "v-5-1", "orientation": "VERTICAL", "length": 3, "row": 5, "column": 1, "frontSide": "BOTTOM" },
+    { "id": "v-5-2", "orientation": "VERTICAL", "length": 3, "row": 5, "column": 2, "frontSide": "BOTTOM" },
+    { "id": "v-5-3", "orientation": "VERTICAL", "length": 3, "row": 5, "column": 3, "frontSide": "BOTTOM" },
+    { "id": "v-5-4", "orientation": "VERTICAL", "length": 3, "row": 5, "column": 4, "frontSide": "BOTTOM" },
+    { "id": "v-5-5", "orientation": "VERTICAL", "length": 3, "row": 5, "column": 5, "frontSide": "BOTTOM" },
+    { "id": "v-5-6", "orientation": "VERTICAL", "length": 3, "row": 5, "column": 6, "frontSide": "BOTTOM" },
+    { "id": "v-5-7", "orientation": "VERTICAL", "length": 3, "row": 5, "column": 7, "frontSide": "BOTTOM" },
+    { "id": "v-9-0", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 0, "frontSide": "BOTTOM" },
+    { "id": "v-9-1", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 1, "frontSide": "BOTTOM" },
+    { "id": "v-9-2", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 2, "frontSide": "BOTTOM" },
+    { "id": "v-9-3", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 3, "frontSide": "BOTTOM" },
+    { "id": "v-9-4", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 4, "frontSide": "BOTTOM" },
+    { "id": "v-9-5", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 5, "frontSide": "BOTTOM" },
+    { "id": "v-9-6", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 6, "frontSide": "BOTTOM" },
+    { "id": "v-9-7", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 7, "frontSide": "BOTTOM" }
   ]
 }

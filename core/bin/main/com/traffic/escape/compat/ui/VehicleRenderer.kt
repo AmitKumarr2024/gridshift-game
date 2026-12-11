@@ -11,27 +11,19 @@ import com.traffic.escape.compat.model.Vehicle
 internal data class SpriteFit(
     val width: Float,
     val height: Float,
-    val scale: Float,
     val rotationDegrees: Float
 )
 
 internal object VehicleSpriteLayout {
     fun fit(
-        textureWidth: Int,
-        textureHeight: Int,
         horizontal: Boolean,
         bodyWidth: Float,
         bodyHeight: Float
     ): SpriteFit {
-        require(textureWidth > 0 && textureHeight > 0)
         require(bodyWidth > 0f && bodyHeight > 0f)
-        val rotatedWidth = if (horizontal) textureHeight.toFloat() else textureWidth.toFloat()
-        val rotatedHeight = if (horizontal) textureWidth.toFloat() else textureHeight.toFloat()
-        val scale = minOf(bodyWidth / rotatedWidth, bodyHeight / rotatedHeight)
         return SpriteFit(
-            width = rotatedWidth * scale,
-            height = rotatedHeight * scale,
-            scale = scale,
+            width = if (horizontal) bodyHeight else bodyWidth,
+            height = if (horizontal) bodyWidth else bodyHeight,
             rotationDegrees = if (horizontal) 90f else 0f
         )
     }
@@ -61,15 +53,15 @@ class VehicleRenderer(
         val bodyHeight = footprintHeight - cellSize * VEHICLE_INSET * 2f
         val texture = carTextures[CarSpriteCatalog.pathFor(vehicle.id, targetVehicleId)]
             ?: error("No loaded car texture is mapped to vehicle '${vehicle.id}'.")
-        val fit = VehicleSpriteLayout.fit(texture.width, texture.height, horizontal, bodyWidth, bodyHeight)
+        val fit = VehicleSpriteLayout.fit(horizontal, bodyWidth, bodyHeight)
         val centerX = x + bodyWidth / 2f
         val centerY = y + bodyHeight / 2f
-        val rotation = if (vehicle.id == targetVehicleId && targetFacingExit != null) {
-            rotationForExit(targetFacingExit)
-        } else {
-            fit.rotationDegrees
+        val rotation = when {
+            vehicle.id == targetVehicleId && targetFacingExit != null ->
+                rotationForExit(targetFacingExit)
+            else -> rotationForExit(vehicle.frontSide)
         }
-        drawTextureAtCenter(texture, centerX, centerY, fit.scale, rotation)
+        drawTextureAtCenter(texture, centerX, centerY, fit.width, fit.height, rotation)
     }
 
     fun drawAnimatedSprite(
@@ -87,27 +79,26 @@ class VehicleRenderer(
             cellSize * VEHICLE_INSET * 2f
         val texture = carTextures[CarSpriteCatalog.pathFor(vehicle.id, targetVehicleId)]
             ?: error("No loaded car texture is mapped to vehicle '${vehicle.id}'.")
-        val fit = VehicleSpriteLayout.fit(texture.width, texture.height, horizontal, bodyWidth, bodyHeight)
-        drawTextureAtCenter(texture, centerX, centerY, fit.scale, rotationDegrees)
+        val fit = VehicleSpriteLayout.fit(horizontal, bodyWidth, bodyHeight)
+        drawTextureAtCenter(texture, centerX, centerY, fit.width, fit.height, rotationDegrees)
     }
 
     private fun drawTextureAtCenter(
         texture: Texture,
         centerX: Float,
         centerY: Float,
-        scale: Float,
+        width: Float,
+        height: Float,
         rotationDegrees: Float
     ) {
-        val sourceWidth = texture.width * scale
-        val sourceHeight = texture.height * scale
         batch.draw(
             texture,
-            centerX - sourceWidth / 2f,
-            centerY - sourceHeight / 2f,
-            sourceWidth / 2f,
-            sourceHeight / 2f,
-            sourceWidth,
-            sourceHeight,
+            centerX - width / 2f,
+            centerY - height / 2f,
+            width / 2f,
+            height / 2f,
+            width,
+            height,
             1f,
             1f,
             rotationDegrees,

@@ -20,6 +20,12 @@ object BoardValidator {
         }
         if (level.id.isBlank()) errors += "Level ID must not be blank."
         if (level.title.isBlank()) errors += "Level title must not be blank."
+        if (level.schemaVersion >= 3 && level.optimalMoveCount == null) {
+            errors += "Open parking levels must declare their verified optimal move count."
+        }
+        if (level.optimalMoveCount != null && level.optimalMoveCount <= 0) {
+            errors += "Optimal move count must be positive."
+        }
         if (level.exits.isEmpty()) errors += "Level must contain at least one exit."
         val duplicateExits = level.exits.groupBy { it.side to it.position }
             .filterValues { it.size > 1 }.keys
@@ -44,6 +50,25 @@ object BoardValidator {
         level.vehicles.forEach { vehicle ->
             if (vehicle.id.isBlank()) errors += "Vehicle ID must not be blank."
             if (vehicle.length !in 2..3) errors += "Vehicle '${vehicle.id}' length must be 2 or 3."
+
+            if (level.schemaVersion >= 3) {
+                val frontMatchesOrientation = when (vehicle.orientation) {
+                    Orientation.HORIZONTAL -> vehicle.frontSide == ExitSide.LEFT || vehicle.frontSide == ExitSide.RIGHT
+                    Orientation.VERTICAL -> vehicle.frontSide == ExitSide.TOP || vehicle.frontSide == ExitSide.BOTTOM
+                }
+                if (!frontMatchesOrientation) {
+                    errors += "Vehicle '${vehicle.id}' front side must match its orientation."
+                }
+                val hasFrontExit = level.exits.any { exit ->
+                    exit.side == vehicle.frontSide && when (exit.side) {
+                        ExitSide.LEFT, ExitSide.RIGHT -> exit.position == vehicle.row
+                        ExitSide.TOP, ExitSide.BOTTOM -> exit.position == vehicle.column
+                    }
+                }
+                if (!hasFrontExit) {
+                    errors += "Vehicle '${vehicle.id}' must align with an exit on its front side."
+                }
+            }
 
             val endRow = vehicle.row + if (vehicle.orientation == Orientation.VERTICAL) vehicle.length else 1
             val endColumn = vehicle.column + if (vehicle.orientation == Orientation.HORIZONTAL) vehicle.length else 1

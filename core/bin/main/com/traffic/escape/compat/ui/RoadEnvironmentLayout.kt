@@ -65,12 +65,16 @@ data class CityBlockBounds(
     val pedestrianPath: DecorationBounds
 )
 
+data class ExitRoadConnector(
+    val side: ExitSide,
+    val bounds: DecorationBounds
+)
+
 object RoadEnvironmentLayout {
-    private const val ROAD_OFFSET_CELL_RATIO = 0.42f
+    private const val ROAD_OFFSET_CELL_RATIO = 1.05f
     private const val ROAD_WIDTH_CELL_RATIO = 0.72f
     private const val CURB_WIDTH_CELL_RATIO = 0.08f
     private const val SIDEWALK_WIDTH_CELL_RATIO = 0.75f
-    private const val CONNECTION_OVERLAP_PIXELS = 6f
 
     fun loopBounds(layout: GameLayout): RoadLoopBounds {
         val offset = layout.cellSize * ROAD_OFFSET_CELL_RATIO
@@ -114,9 +118,63 @@ object RoadEnvironmentLayout {
         )
     }
 
+    fun exitRoadConnectors(level: LevelDefinition, layout: GameLayout): List<ExitRoadConnector> {
+        val connectorLength = (
+            layout.cellSize * ROAD_OFFSET_CELL_RATIO - loopBounds(layout).roadWidth / 2f
+        ).coerceAtLeast(0f)
+        return level.exits.map { exit ->
+            val centerX: Float
+            val centerY: Float
+            when (exit.side) {
+                ExitSide.TOP -> {
+                    centerX = layout.boardLeft + (exit.position + 0.5f) * layout.cellSize
+                    centerY = layout.boardTop + connectorLength / 2f
+                }
+                ExitSide.BOTTOM -> {
+                    centerX = layout.boardLeft + (exit.position + 0.5f) * layout.cellSize
+                    centerY = layout.boardBottom - connectorLength / 2f
+                }
+                ExitSide.LEFT -> {
+                    centerX = layout.boardLeft - connectorLength / 2f
+                    centerY = layout.boardTop - (exit.position + 0.5f) * layout.cellSize
+                }
+                ExitSide.RIGHT -> {
+                    centerX = layout.boardRight + connectorLength / 2f
+                    centerY = layout.boardTop - (exit.position + 0.5f) * layout.cellSize
+                }
+            }
+            val halfRoadWidth = loopBounds(layout).roadWidth / 2f
+            val bounds = when (exit.side) {
+                ExitSide.TOP -> DecorationBounds(
+                    centerX - halfRoadWidth,
+                    layout.boardTop,
+                    centerX + halfRoadWidth,
+                    layout.boardTop + connectorLength
+                )
+                ExitSide.BOTTOM -> DecorationBounds(
+                    centerX - halfRoadWidth,
+                    layout.boardBottom - connectorLength,
+                    centerX + halfRoadWidth,
+                    layout.boardBottom
+                )
+                ExitSide.LEFT -> DecorationBounds(
+                    layout.boardLeft - connectorLength,
+                    centerY - halfRoadWidth,
+                    layout.boardLeft,
+                    centerY + halfRoadWidth
+                )
+                ExitSide.RIGHT -> DecorationBounds(
+                    layout.boardRight,
+                    centerY - halfRoadWidth,
+                    layout.boardRight + connectorLength,
+                    centerY + halfRoadWidth
+                )
+            }
+            ExitRoadConnector(exit.side, bounds)
+        }
+    }
+
     fun create(level: LevelDefinition, layout: GameLayout): List<RoadTilePlacement> {
-        val cell = layout.cellSize
-        val offset = cell * ROAD_OFFSET_CELL_RATIO
         val bounds = loopBounds(layout)
         val scale = bounds.tileScale
         val left = bounds.left
@@ -196,78 +254,38 @@ object RoadEnvironmentLayout {
         )
 
         level.exits.forEach { exit ->
-            val boardCell = cell
             val x: Float
             val y: Float
             val rotation: Int
-            val arrowPath: String
-            val arrowRotation: Int
-            val junctionPort: RoadPort
-            val arrowPort: RoadPort
-            val outwardX: Float
-            val outwardY: Float
             when (exit.side) {
                 ExitSide.TOP -> {
-                    x = layout.boardLeft + (exit.position + 0.5f) * boardCell
-                    y = layout.boardTop + offset
+                    x = layout.boardLeft + (exit.position + 0.5f) * layout.cellSize
+                    y = layout.boardTop + layout.cellSize * ROAD_OFFSET_CELL_RATIO
                     rotation = 0
-                    arrowPath = "roads/arrows/arrow-up.png"
-                    arrowRotation = 0
-                    junctionPort = RoadPort.SOUTH
-                    arrowPort = RoadPort.NORTH
-                    outwardX = 0f
-                    outwardY = -1f
                 }
                 ExitSide.BOTTOM -> {
-                    x = layout.boardLeft + (exit.position + 0.5f) * boardCell
-                    y = layout.boardBottom - offset
+                    x = layout.boardLeft + (exit.position + 0.5f) * layout.cellSize
+                    y = layout.boardBottom - layout.cellSize * ROAD_OFFSET_CELL_RATIO
                     rotation = 180
-                    arrowPath = "roads/arrows/arrow-down.png"
-                    arrowRotation = 0
-                    junctionPort = RoadPort.NORTH
-                    arrowPort = RoadPort.SOUTH
-                    outwardX = 0f
-                    outwardY = 1f
                 }
                 ExitSide.LEFT -> {
-                    x = layout.boardLeft - offset
-                    y = layout.boardTop - (exit.position + 0.5f) * boardCell
+                    x = layout.boardLeft - layout.cellSize * ROAD_OFFSET_CELL_RATIO
+                    y = layout.boardTop - (exit.position + 0.5f) * layout.cellSize
                     rotation = 270
-                    arrowPath = "roads/arrows/arrow-up.png"
-                    arrowRotation = 90
-                    junctionPort = RoadPort.EAST
-                    arrowPort = RoadPort.WEST
-                    outwardX = 1f
-                    outwardY = 0f
                 }
                 ExitSide.RIGHT -> {
-                    x = layout.boardRight + offset
-                    y = layout.boardTop - (exit.position + 0.5f) * boardCell
+                    x = layout.boardRight + layout.cellSize * ROAD_OFFSET_CELL_RATIO
+                    y = layout.boardTop - (exit.position + 0.5f) * layout.cellSize
                     rotation = 90
-                    arrowPath = "roads/arrows/arrow-up.png"
-                    arrowRotation = 270
-                    junctionPort = RoadPort.WEST
-                    arrowPort = RoadPort.EAST
-                    outwardX = -1f
-                    outwardY = 0f
                 }
             }
 
-            val junction = placement(
+            placements += placement(
                 "roads/intersections/four-way-crosswalk.png",
                 x,
                 y,
                 scale,
                 rotation
-            )
-            placements += junction
-            val junctionPoint = junction.connectionPoint(junctionPort)
-            val arrowTemplate = placement(arrowPath, 0f, 0f, scale, arrowRotation)
-            val arrowOffset = arrowTemplate.connectionPoint(arrowPort)
-            val overlap = CONNECTION_OVERLAP_PIXELS * scale
-            placements += arrowTemplate.copy(
-                centerX = junctionPoint.first - arrowOffset.first - outwardX * overlap,
-                centerY = junctionPoint.second - arrowOffset.second - outwardY * overlap
             )
         }
 
