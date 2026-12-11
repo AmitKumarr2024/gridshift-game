@@ -15,16 +15,29 @@ object BoardValidator {
         val errors = mutableListOf<String>()
         val board = level.board
 
-        if (board.rows != 6 || board.columns != 6) {
-            errors += "Board must be exactly 6 rows by 6 columns."
-        }
         if (board.rows <= 0 || board.columns <= 0) {
             errors += "Board dimensions must be positive."
         }
+        if (board.rows > 0 && board.columns > 0 && board.rows != board.columns) {
+            errors += "Board must be square."
+        }
         if (level.id.isBlank()) errors += "Level ID must not be blank."
         if (level.title.isBlank()) errors += "Level title must not be blank."
-        if (level.exit.side != ExitSide.RIGHT) errors += "Only a right-side exit is supported."
-        if (level.exit.index !in 0 until board.rows) errors += "Exit index is outside the board."
+        if (level.exits.isEmpty()) errors += "Level must contain at least one exit."
+        val duplicateExits = level.exits.groupBy { it.side to it.position }
+            .filterValues { it.size > 1 }.keys
+        if (duplicateExits.isNotEmpty()) {
+            errors += "Exit positions must be unique."
+        }
+        level.exits.forEach { exit ->
+            val limit = when (exit.side) {
+                ExitSide.LEFT, ExitSide.RIGHT -> board.rows
+                ExitSide.TOP, ExitSide.BOTTOM -> board.columns
+            }
+            if (exit.position !in 0 until limit) {
+                errors += "${exit.side.name.lowercase().replaceFirstChar(Char::uppercase)} exit position is outside the board."
+            }
+        }
         if (level.vehicles.isEmpty()) errors += "Level must contain at least one vehicle."
 
         val duplicateIds = level.vehicles.groupBy { it.id }.filterValues { it.size > 1 }.keys
@@ -46,8 +59,17 @@ object BoardValidator {
         if (target == null) {
             errors += "Target vehicle '${level.targetVehicleId}' must exist exactly once."
         } else {
-            if (target.orientation != Orientation.HORIZONTAL) errors += "Target vehicle must be horizontal."
-            if (target.row != level.exit.index) errors += "Target vehicle must align with the exit row."
+            val hasAlignedExit = level.exits.any { exit ->
+                when (exit.side) {
+                    ExitSide.LEFT, ExitSide.RIGHT ->
+                        target.orientation == Orientation.HORIZONTAL && target.row == exit.position
+                    ExitSide.TOP, ExitSide.BOTTOM ->
+                        target.orientation == Orientation.VERTICAL && target.column == exit.position
+                }
+            }
+            if (!hasAlignedExit) {
+                errors += "Target vehicle must align with an exit matching its orientation."
+            }
         }
 
         val occupied = mutableMapOf<Position, String>()

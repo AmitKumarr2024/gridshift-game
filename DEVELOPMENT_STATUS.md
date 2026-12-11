@@ -1,5 +1,18 @@
 # Development Status
 
+## Phase 3 — Step 3: Configurable Parking Board
+
+- Status: Implemented; 34 core tests pass, core and Android debug builds pass, and the updated APK was installed and launched on the connected Samsung Galaxy M12 (Android 13).
+- Grid: Board rows and columns come from level configuration. Square boards of 6x6, 8x8, 10x10, and 12x12 are covered by tests; there is no hardcoded maximum size. Portrait and landscape layouts derive cell size from the configured board dimensions.
+- Exits: Left, right, top, and bottom exits are validated by side and edge position. Only the target vehicle may escape; horizontal targets use left/right exits and vertical targets use top/bottom exits. Escape routes are collision-checked, and BFS/difficulty analysis use the same engine rules.
+- Level data: Schema version 2 stores an `exits` array in `board`, using `position`. Schema version 1 remains supported with the legacy root-level `exit.index` object. The included level is now schema version 2 with its original single right-side exit.
+- Rendering: Board/grid lines are drawn from configured dimensions, with a charcoal surface, white cell lines, yellow/black perimeter markings, and road openings for configured exits. No fixed-size background texture was introduced.
+- Tests: `.\gradlew.bat :core:test` passed (34 tests), including board sizes, all four exit directions, obstruction, invalid exit positions, solver, JSON compatibility, and portrait/landscape cell mapping.
+- Build: `.\gradlew.bat :core:build` passed; `.\gradlew.bat :android:assembleDebug` passed. APK: `android/build/outputs/apk/debug/android-debug.apk` (4,386,828 bytes).
+- Device: ADB detected authorized `SM_M127G` (`RZ8R30MA6AW`). `.\gradlew.bat :android:installDebug` installed successfully. The fresh 6x6 board rendered on-device; physical touch testing moved the blocker and escaped the target, showing “LEVEL COMPLETE!” / “Solved in 2 moves.” Larger boards and non-right exits were verified by automated tests, not by changing the shipped level for device testing.
+- Reference: The supplied board image was absent from `assets/source`; its attached copy is preserved at `assets/source/parking-board-reference.png`.
+- Remaining limitations: The visible app level remains 6×6. Larger board sizes and exit directions are supported by the model/engine and tests but need dedicated authored levels and additional hands-on device playtesting. Large boards may reach the BFS safety limit.
+
 ## Phase 2 — Step 2: Playable Prototype
 
 - Status: Implemented, tests/builds passing, installed and exercised on a physical Android phone.

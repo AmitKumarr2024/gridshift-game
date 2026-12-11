@@ -1,6 +1,7 @@
 package com.traffic.escape.compat.ui
 
 import com.badlogic.gdx.math.Vector2
+import com.traffic.escape.compat.model.BoardSize
 import com.traffic.escape.compat.model.Position
 
 data class GameLayout(
@@ -12,10 +13,11 @@ data class GameLayout(
     val restartLeft: Float,
     val restartBottom: Float,
     val restartWidth: Float,
-    val restartHeight: Float
+    val restartHeight: Float,
+    val board: BoardSize = BoardSize()
 ) {
     val cellSize: Float
-        get() = boardSize / 6f
+        get() = boardSize / board.rows
 
     val boardTop: Float
         get() = boardBottom + boardSize
@@ -30,6 +32,7 @@ data class GameLayout(
         if (x < boardLeft || x >= boardLeft + boardSize || y < boardBottom || y >= boardTop) return null
         val column = ((x - boardLeft) / cellSize).toInt()
         val row = ((boardTop - y) / cellSize).toInt()
+        if (row !in 0 until board.rows || column !in 0 until board.columns) return null
         return Position(row, column)
     }
 
@@ -42,7 +45,8 @@ data class GameLayout(
             y in screenHeight * 0.36f..(screenHeight * 0.42f)
 
     companion object {
-        fun create(width: Float, height: Float): GameLayout {
+        fun create(width: Float, height: Float, board: BoardSize = BoardSize()): GameLayout {
+            require(board.rows > 0 && board.rows == board.columns) { "Board must be a positive square." }
             val boardSize = minOf(width * 0.84f, height * 0.54f)
             val buttonWidth = minOf(width * 0.42f, 160f)
             val buttonHeight = minOf(height * 0.075f, 48f)
@@ -55,7 +59,8 @@ data class GameLayout(
                 restartLeft = (width - buttonWidth) / 2f,
                 restartBottom = height * 0.085f,
                 restartWidth = buttonWidth,
-                restartHeight = buttonHeight
+                restartHeight = buttonHeight,
+                board = board
             )
         }
     }

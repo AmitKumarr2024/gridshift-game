@@ -6,7 +6,6 @@ import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.model.BoardState
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Move
-import com.traffic.escape.compat.model.Orientation
 
 sealed interface SolverResult {
     val exploredStates: Int
@@ -93,17 +92,14 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
 
     private fun availableMoves(engine: PuzzleEngine, state: BoardState): List<Move> {
         val result = mutableListOf<Move>()
-        engine.vehicles.forEachIndexed { index, vehicle ->
-            val anchor = state.positions[index]
+        engine.vehicles.forEach { vehicle ->
             listOf(1, -1).forEach { direction ->
                 val max = engine.maxMovementDistance(state, vehicle.id, direction)
                 for (distance in max downTo 1) {
                     result += Move(vehicle.id, direction * distance)
                 }
             }
-            if (vehicle.id == engine.level.targetVehicleId && engine.canTargetEscape(state)) {
-                result += Move(vehicle.id, engine.level.board.columns - anchor.column, escapes = true)
-            }
+            if (vehicle.id == engine.level.targetVehicleId) result += engine.targetEscapeMoves(state)
         }
         return result
     }

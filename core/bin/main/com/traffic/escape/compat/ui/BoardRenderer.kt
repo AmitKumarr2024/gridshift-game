@@ -2,6 +2,7 @@ package com.traffic.escape.compat.ui
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
+import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 
 class BoardRenderer(private val shapes: ShapeRenderer) {
@@ -18,36 +19,30 @@ class BoardRenderer(private val shapes: ShapeRenderer) {
         val bottom = layout.boardBottom
         val size = layout.boardSize
         val cell = layout.cellSize
+        val stripeWidth = (cell * PERIMETER_STRIPE_RATIO).coerceAtLeast(MIN_STRIPE_WIDTH)
 
         shapes.projectionMatrix = projection
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color = SHADOW
-        roundedBoard(left + 3f, bottom - 5f, size, size, cell * 0.12f)
+        shapes.rect(left + 3f, bottom - 5f, size, size)
         shapes.color = BOARD
-        roundedBoard(left, bottom, size, size, cell * 0.12f)
-
-        val exitBottom = bottom + (level.board.rows - level.exit.index - 1) * cell + cell * 0.23f
-        shapes.color = EXIT_COLOR
-        shapes.rect(left + size - 1f, exitBottom, cell * 0.16f, cell * 0.54f)
+        shapes.rect(left, bottom, size, size)
+        drawExitRoads(level, left, bottom, cell)
+        drawPerimeterMarkings(level, left, bottom, cell, stripeWidth)
         shapes.end()
 
         shapes.begin(ShapeRenderer.ShapeType.Line)
         shapes.color = GRID_COLOR
-        for (index in 1 until 6) {
-            val x = left + index * cell
-            shapes.line(x, bottom, x, bottom + size)
-            val y = bottom + index * cell
-            shapes.line(left, y, left + size, y)
+        for (column in 1 until level.board.columns) {
+            val x = left + column * cell
+            shapes.line(x, bottom + stripeWidth, x, bottom + size - stripeWidth)
+        }
+        for (row in 1 until level.board.rows) {
+            val y = bottom + row * cell
+            shapes.line(left + stripeWidth, y, left + size - stripeWidth, y)
         }
         shapes.color = BORDER_COLOR
-        shapes.line(left, bottom, left + size, bottom)
-        shapes.line(left, bottom + size, left + size, bottom + size)
-        shapes.line(left, bottom, left, bottom + size)
-        val exitRowBottom = bottom + (level.board.rows - level.exit.index - 1) * cell
-        shapes.line(left + size, bottom, left + size, exitRowBottom)
-        shapes.line(left + size, exitRowBottom + cell, left + size, bottom + size)
-        shapes.color = EXIT_COLOR
-        shapes.line(left + size, exitRowBottom, left + size, exitRowBottom + cell)
+        drawOuterBoundary(level, left, bottom, cell)
         shapes.end()
 
         shapes.begin(ShapeRenderer.ShapeType.Filled)
@@ -60,20 +55,107 @@ class BoardRenderer(private val shapes: ShapeRenderer) {
 
     var projection: com.badlogic.gdx.math.Matrix4 = com.badlogic.gdx.math.Matrix4()
 
-    private fun roundedBoard(x: Float, y: Float, width: Float, height: Float, radius: Float) {
-        shapes.rect(x + radius, y, width - radius * 2f, height)
-        shapes.rect(x, y + radius, width, height - radius * 2f)
-        shapes.circle(x + radius, y + radius, radius, 18)
-        shapes.circle(x + width - radius, y + radius, radius, 18)
-        shapes.circle(x + radius, y + height - radius, radius, 18)
-        shapes.circle(x + width - radius, y + height - radius, radius, 18)
+    private fun drawExitRoads(level: LevelDefinition, left: Float, bottom: Float, cell: Float) {
+        shapes.color = ROAD_COLOR
+        val extension = cell * ROAD_EXTENSION_RATIO
+        level.exits.forEach { exit ->
+            when (exit.side) {
+                ExitSide.LEFT, ExitSide.RIGHT -> {
+                    val rowBottom = bottom + (level.board.rows - exit.position - 1) * cell
+                    val roadLeft = if (exit.side == ExitSide.LEFT) {
+                        left - extension
+                    } else {
+                        left + level.board.columns * cell
+                    }
+                    shapes.rect(roadLeft, rowBottom, extension, cell)
+                }
+                ExitSide.TOP, ExitSide.BOTTOM -> {
+                    val columnLeft = left + exit.position * cell
+                    val roadBottom = if (exit.side == ExitSide.BOTTOM) {
+                        bottom - extension
+                    } else {
+                        bottom + level.board.rows * cell
+                    }
+                    shapes.rect(columnLeft, roadBottom, cell, extension)
+                }
+            }
+        }
+    }
+
+    private fun drawPerimeterMarkings(
+        level: LevelDefinition,
+        left: Float,
+        bottom: Float,
+        cell: Float,
+        thickness: Float
+    ) {
+        for (column in 0 until level.board.columns) {
+            if (level.exits.none { it.side == ExitSide.TOP && it.position == column }) {
+                drawHorizontalHazard(left + column * cell, bottom + level.board.rows * cell - thickness, cell, thickness, column)
+            }
+            if (level.exits.none { it.side == ExitSide.BOTTOM && it.position == column }) {
+                drawHorizontalHazard(left + column * cell, bottom, cell, thickness, column)
+            }
+        }
+        for (row in 0 until level.board.rows) {
+            val rowBottom = bottom + (level.board.rows - row - 1) * cell
+            if (level.exits.none { it.side == ExitSide.LEFT && it.position == row }) {
+                drawVerticalHazard(left, rowBottom, cell, thickness, row)
+            }
+            if (level.exits.none { it.side == ExitSide.RIGHT && it.position == row }) {
+                drawVerticalHazard(left + level.board.columns * cell - thickness, rowBottom, cell, thickness, row)
+            }
+        }
+    }
+
+    private fun drawHorizontalHazard(x: Float, y: Float, length: Float, thickness: Float, index: Int) {
+        val segment = length / 2f
+        repeat(2) { part ->
+            shapes.color = if ((index * 2 + part) % 2 == 0) HAZARD_YELLOW else HAZARD_BLACK
+            shapes.rect(x + part * segment, y, segment, thickness)
+        }
+    }
+
+    private fun drawVerticalHazard(x: Float, y: Float, length: Float, thickness: Float, index: Int) {
+        val segment = length / 2f
+        repeat(2) { part ->
+            shapes.color = if ((index * 2 + part) % 2 == 0) HAZARD_YELLOW else HAZARD_BLACK
+            shapes.rect(x, y + part * segment, thickness, segment)
+        }
+    }
+
+    private fun drawOuterBoundary(level: LevelDefinition, left: Float, bottom: Float, cell: Float) {
+        for (column in 0 until level.board.columns) {
+            if (level.exits.none { it.side == ExitSide.BOTTOM && it.position == column }) {
+                shapes.line(left + column * cell, bottom, left + (column + 1) * cell, bottom)
+            }
+            if (level.exits.none { it.side == ExitSide.TOP && it.position == column }) {
+                val top = bottom + level.board.rows * cell
+                shapes.line(left + column * cell, top, left + (column + 1) * cell, top)
+            }
+        }
+        for (row in 0 until level.board.rows) {
+            val rowBottom = bottom + (level.board.rows - row - 1) * cell
+            if (level.exits.none { it.side == ExitSide.LEFT && it.position == row }) {
+                shapes.line(left, rowBottom, left, rowBottom + cell)
+            }
+            if (level.exits.none { it.side == ExitSide.RIGHT && it.position == row }) {
+                val right = left + level.board.columns * cell
+                shapes.line(right, rowBottom, right, rowBottom + cell)
+            }
+        }
     }
 
     private companion object {
-        val BOARD = Color(0.09f, 0.15f, 0.24f, 1f)
+        const val PERIMETER_STRIPE_RATIO = 0.12f
+        const val MIN_STRIPE_WIDTH = 2f
+        const val ROAD_EXTENSION_RATIO = 0.35f
+        val BOARD = Color(0.13f, 0.14f, 0.16f, 1f)
+        val ROAD_COLOR = Color(0.17f, 0.18f, 0.19f, 1f)
         val SHADOW = Color(0.015f, 0.025f, 0.045f, 0.75f)
-        val GRID_COLOR = Color(0.28f, 0.37f, 0.49f, 0.48f)
-        val BORDER_COLOR = Color(0.39f, 0.5f, 0.63f, 1f)
-        val EXIT_COLOR = Color(0.3f, 0.88f, 0.67f, 1f)
+        val GRID_COLOR = Color(0.92f, 0.94f, 0.96f, 0.9f)
+        val BORDER_COLOR = Color(0.92f, 0.94f, 0.96f, 1f)
+        val HAZARD_YELLOW = Color(0.98f, 0.72f, 0.08f, 1f)
+        val HAZARD_BLACK = Color(0.055f, 0.06f, 0.065f, 1f)
     }
 }

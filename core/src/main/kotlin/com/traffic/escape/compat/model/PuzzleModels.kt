@@ -6,7 +6,10 @@ enum class Orientation {
 }
 
 enum class ExitSide {
-    RIGHT
+    LEFT,
+    RIGHT,
+    TOP,
+    BOTTOM
 }
 
 data class Position(val row: Int, val column: Int)
@@ -23,17 +26,33 @@ data class Vehicle(
 
 data class BoardSize(val rows: Int = 6, val columns: Int = 6)
 
-data class Exit(val side: ExitSide, val index: Int)
+data class Exit(val side: ExitSide, val index: Int) {
+    val position: Int
+        get() = index
+}
 
 data class LevelDefinition(
     val id: String,
     val title: String,
     val board: BoardSize,
-    val exit: Exit,
+    val exits: List<Exit>,
     val targetVehicleId: String,
     val vehicles: List<Vehicle>,
-    val schemaVersion: Int = 1
-)
+    val schemaVersion: Int = 2
+) {
+    val exit: Exit
+        get() = exits.first()
+
+    constructor(
+        id: String,
+        title: String,
+        board: BoardSize,
+        exit: Exit,
+        targetVehicleId: String,
+        vehicles: List<Vehicle>,
+        schemaVersion: Int = 1
+    ) : this(id, title, board, listOf(exit), targetVehicleId, vehicles, schemaVersion)
+}
 
 data class BoardState(
     val positions: List<Position>,

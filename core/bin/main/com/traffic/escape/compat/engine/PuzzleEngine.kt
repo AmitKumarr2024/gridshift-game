@@ -1,6 +1,8 @@
 package com.traffic.escape.compat.engine
 
 import com.traffic.escape.compat.model.BoardState
+import com.traffic.escape.compat.model.Exit
+import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.model.Orientation
@@ -74,14 +76,43 @@ class PuzzleEngine(val level: LevelDefinition) {
     }
 
     fun canTargetEscape(state: BoardState): Boolean {
-        if (state.targetEscaped) return false
+        return level.exits.any { canTargetEscape(state, it) }
+    }
+
+    fun canTargetEscape(state: BoardState, exit: Exit): Boolean {
+        if (state.targetEscaped || exit !in level.exits) return false
         val target = vehicles[targetIndex]
-        if (target.orientation != Orientation.HORIZONTAL) return false
         val anchor = state.positions[targetIndex]
-        if (anchor.row != level.exit.index) return false
+        val aligned = when (exit.side) {
+            ExitSide.LEFT, ExitSide.RIGHT ->
+                target.orientation == Orientation.HORIZONTAL && anchor.row == exit.position
+            ExitSide.TOP, ExitSide.BOTTOM ->
+                target.orientation == Orientation.VERTICAL && anchor.column == exit.position
+        }
+        if (!aligned) return false
         val occupancy = occupiedCells(state)
-        return (anchor.column + target.length until level.board.columns)
-            .all { column -> occupancy[Position(anchor.row, column)] == null }
+        return when (exit.side) {
+            ExitSide.RIGHT ->
+                (anchor.column + target.length until level.board.columns)
+                    .all { column -> occupancy[Position(anchor.row, column)] == null }
+            ExitSide.LEFT ->
+                (0 until anchor.column).all { column -> occupancy[Position(anchor.row, column)] == null }
+            ExitSide.TOP ->
+                (0 until anchor.row).all { row -> occupancy[Position(row, anchor.column)] == null }
+            ExitSide.BOTTOM ->
+                (anchor.row + target.length until level.board.rows)
+                    .all { row -> occupancy[Position(row, anchor.column)] == null }
+        }
+    }
+
+    fun targetEscapeMoves(state: BoardState): List<Move> {
+        if (state.targetEscaped) return emptyList()
+        val target = vehicles[targetIndex]
+        val anchor = state.positions[targetIndex]
+        return level.exits.mapNotNull { exit ->
+            if (!canTargetEscape(state, exit)) return@mapNotNull null
+            Move(target.id, targetEscapeDelta(target, anchor, exit), escapes = true)
+        }
     }
 
     fun applyMove(state: BoardState, move: Move): MoveResult {
@@ -93,16 +124,20 @@ class PuzzleEngine(val level: LevelDefinition) {
         val vehicle = vehicles[index]
         val anchor = state.positions[index]
         if (move.escapes) {
-            if (index != targetIndex || move.deltaCells < 0) {
-                return MoveResult.Failure("Only the target can escape through the right exit.")
+            if (index != targetIndex) return MoveResult.Failure("Only the target vehicle can escape.")
+            val exit = matchingExit(state, move)
+                ?: return MoveResult.Failure("The target is not aligned with a matching exit.")
+            if (!canTargetEscape(state, exit)) {
+                return MoveResult.Failure("The target's route to the ${exit.side.name.lowercase()} exit is blocked.")
             }
-            if (!canTargetEscape(state)) return MoveResult.Failure("The target's exit route is blocked.")
-            val distanceToClearBoard = level.board.columns - anchor.column
-            if (move.deltaCells != distanceToClearBoard) {
+            if (move.deltaCells != targetEscapeDelta(vehicle, anchor, exit)) {
                 return MoveResult.Failure("Escape move must drag the target completely off the board.")
             }
             val positions = state.positions.toMutableList()
-            positions[index] = anchor.copy(column = level.board.columns)
+            positions[index] = when (vehicle.orientation) {
+                Orientation.HORIZONTAL -> anchor.copy(column = anchor.column + move.deltaCells)
+                Orientation.VERTICAL -> anchor.copy(row = anchor.row + move.deltaCells)
+            }
             return MoveResult.Success(BoardState(positions.toList(), targetEscaped = true), move)
         }
 
@@ -119,6 +154,30 @@ class PuzzleEngine(val level: LevelDefinition) {
         positions[index] = destination
         return MoveResult.Success(BoardState(positions.toList()), move)
     }
+
+    private fun matchingExit(state: BoardState, move: Move): Exit? {
+        if (move.deltaCells == 0) return null
+        val target = vehicles[targetIndex]
+        val anchor = state.positions[targetIndex]
+        val side = when (target.orientation) {
+            Orientation.HORIZONTAL -> if (move.deltaCells > 0) ExitSide.RIGHT else ExitSide.LEFT
+            Orientation.VERTICAL -> if (move.deltaCells > 0) ExitSide.BOTTOM else ExitSide.TOP
+        }
+        return level.exits.firstOrNull { exit ->
+            exit.side == side && when (side) {
+                ExitSide.LEFT, ExitSide.RIGHT -> anchor.row == exit.position
+                ExitSide.TOP, ExitSide.BOTTOM -> anchor.column == exit.position
+            }
+        }
+    }
+
+    private fun targetEscapeDelta(vehicle: Vehicle, anchor: Position, exit: Exit): Int =
+        when (exit.side) {
+            ExitSide.RIGHT -> level.board.columns - anchor.column
+            ExitSide.LEFT -> -anchor.column - vehicle.length
+            ExitSide.TOP -> -anchor.row - vehicle.length
+            ExitSide.BOTTOM -> level.board.rows - anchor.row
+        }
 }
 
 class MoveCounter {

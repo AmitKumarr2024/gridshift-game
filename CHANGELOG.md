@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added dimension-driven square parking boards with dynamic cell sizing for configured level dimensions.
+- Added schema version 2 board exit arrays for left, right, top, and bottom exits; retained schema version 1 parsing.
+- Generalized target alignment, escape route collision checks, terminal escape moves, BFS moves, and difficulty analysis to all exit directions.
+- Updated board rendering for charcoal asphalt, dynamically drawn crisp grid lines, yellow/black perimeter markings, and configured road openings.
+- Added tests for 6×6, 8×8, 10×10, and 12×12 boards, all exit directions, blocked/invalid exits, solver behavior, JSON compatibility, and responsive cell mapping.
+- Installed and launched the debug APK on a Samsung Galaxy M12 running Android 13.
+- Verified the on-device two-move solution by touch: moved the blocker, escaped the target, and confirmed the completion overlay reported 2 moves.
 - Added the initial Kotlin/libGDX Android compatibility smoke-test project structure.
 - Replaced the compatibility screen with a playable 6×6 parking puzzle and schema-versioned JSON level data.
 - Added immutable puzzle models, board validation, collision-safe movement, move counting, target escape, BFS solver, and provisional difficulty analysis.

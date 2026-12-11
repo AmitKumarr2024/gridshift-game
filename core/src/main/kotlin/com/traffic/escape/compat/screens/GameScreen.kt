@@ -13,6 +13,7 @@ import com.traffic.escape.compat.engine.MoveCounter
 import com.traffic.escape.compat.engine.MoveResult
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.model.BoardState
+import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.model.Orientation
@@ -58,7 +59,7 @@ class GameScreen(private val level: LevelDefinition) : ScreenAdapter() {
 
     override fun resize(width: Int, height: Int) {
         viewport.update(width, height, true)
-        layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight)
+        layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight, level.board)
         boardRenderer.projection = viewport.camera.combined
         shapes.projectionMatrix = viewport.camera.combined
         batch.projectionMatrix = viewport.camera.combined
@@ -124,14 +125,32 @@ class GameScreen(private val level: LevelDefinition) : ScreenAdapter() {
 
         val direction = rawDelta.compareTo(0)
         val anchor = activeDrag.startPosition
-        val requestedEscape = vehicle.id == level.targetVehicleId &&
-            vehicle.orientation == Orientation.HORIZONTAL &&
-            direction > 0 &&
-            anchor.column + rawDelta >= level.board.columns
-
-        val move = if (requestedEscape && engine.canTargetEscape(state)) {
-            Move(vehicle.id, level.board.columns - anchor.column, escapes = true)
+        val requestedExit = if (vehicle.id != level.targetVehicleId) {
+            null
         } else {
+            when (vehicle.orientation) {
+                Orientation.HORIZONTAL -> when {
+                    direction > 0 && anchor.column + rawDelta >= level.board.columns -> ExitSide.RIGHT
+                    direction < 0 && anchor.column + rawDelta <= -vehicle.length -> ExitSide.LEFT
+                    else -> null
+                }
+                Orientation.VERTICAL -> when {
+                    direction > 0 && anchor.row + rawDelta >= level.board.rows -> ExitSide.BOTTOM
+                    direction < 0 && anchor.row + rawDelta <= -vehicle.length -> ExitSide.TOP
+                    else -> null
+                }
+            }
+        }
+        val escapeMove = requestedExit?.let { side ->
+            engine.targetEscapeMoves(state).firstOrNull { move ->
+                when (side) {
+                    ExitSide.LEFT, ExitSide.TOP -> move.deltaCells < 0
+                    ExitSide.RIGHT, ExitSide.BOTTOM -> move.deltaCells > 0
+                }
+            }
+        }
+
+        val move = escapeMove ?: run {
             val available = engine.maxMovementDistance(state, vehicle.id, direction)
             val distance = minOf(abs(rawDelta), available)
             if (distance == 0) {

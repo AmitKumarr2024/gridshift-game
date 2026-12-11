@@ -1,14 +1,16 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "levelId": "level-1",
   "title": "Level 1",
   "board": {
     "rows": 6,
-    "columns": 6
-  },
-  "exit": {
-    "side": "RIGHT",
-    "index": 2
+    "columns": 6,
+    "exits": [
+      {
+        "side": "RIGHT",
+        "position": 2
+      }
+    ]
   },
   "targetVehicleId": "target",
   "vehicles": [

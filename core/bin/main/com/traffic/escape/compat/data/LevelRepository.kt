@@ -17,24 +17,38 @@ class LevelRepository {
     fun parse(jsonText: String): LevelDefinition {
         val root = JsonReader().parse(jsonText)
         val schemaVersion = root.requiredInt("schemaVersion")
-        require(schemaVersion == SUPPORTED_SCHEMA_VERSION) {
+        require(schemaVersion in MIN_SUPPORTED_SCHEMA_VERSION..SUPPORTED_SCHEMA_VERSION) {
             "Unsupported level schema version $schemaVersion."
         }
+        val boardJson = root.requiredObject("board")
+        val exits = if (schemaVersion == 1) {
+            listOf(
+                root.requiredObject("exit").let {
+                    Exit(
+                        side = enumValueOf<ExitSide>(it.requiredString("side")),
+                        index = it.requiredInt("index")
+                    )
+                }
+            )
+        } else {
+            boardJson.requiredArray("exits").map { item ->
+                Exit(
+                    side = enumValueOf<ExitSide>(item.requiredString("side")),
+                    index = item.requiredInt("position")
+                )
+            }
+        }
+        require(exits.isNotEmpty()) { "Level must contain at least one exit." }
         val level = LevelDefinition(
             id = root.requiredString("levelId"),
             title = root.requiredString("title"),
-            board = root.requiredObject("board").let {
+            board = boardJson.let {
                 BoardSize(
                     rows = it.requiredInt("rows"),
                     columns = it.requiredInt("columns")
                 )
             },
-            exit = root.requiredObject("exit").let {
-                Exit(
-                    side = enumValueOf<ExitSide>(it.requiredString("side")),
-                    index = it.requiredInt("index")
-                )
-            },
+            exits = exits,
             targetVehicleId = root.requiredString("targetVehicleId"),
             vehicles = root.requiredArray("vehicles").map { item ->
                 Vehicle(
@@ -72,6 +86,7 @@ class LevelRepository {
             ?: throw IllegalArgumentException("Missing or invalid integer '$name'.")
 
     private companion object {
-        const val SUPPORTED_SCHEMA_VERSION = 1
+        const val MIN_SUPPORTED_SCHEMA_VERSION = 1
+        const val SUPPORTED_SCHEMA_VERSION = 2
     }
 }
