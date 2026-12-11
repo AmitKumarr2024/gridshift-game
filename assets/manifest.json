@@ -1,0 +1,973 @@
+{
+    "sourceDimensions":  {
+                             "height":  768,
+                             "width":  1152
+                         },
+    "assets":  [
+                   {
+                       "imageDimensions":  {
+                                               "height":  159,
+                                               "width":  211
+                                           },
+                       "filename":  "road-horizontal.png",
+                       "category":  "roads/straight",
+                       "sourceComponentId":  6,
+                       "cropCoordinates":  {
+                                               "y":  20,
+                                               "width":  211,
+                                               "height":  159,
+                                               "x":  19
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  26,
+                                                            "width":  199,
+                                                            "height":  147,
+                                                            "x":  25
+                                                        },
+                       "relativePath":  "roads/straight/road-horizontal.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "west",
+                                                "east"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  173,
+                                               "width":  165
+                                           },
+                       "filename":  "road-vertical.png",
+                       "category":  "roads/straight",
+                       "sourceComponentId":  3,
+                       "cropCoordinates":  {
+                                               "y":  5,
+                                               "width":  165,
+                                               "height":  173,
+                                               "x":  247
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  11,
+                                                            "width":  153,
+                                                            "height":  161,
+                                                            "x":  253
+                                                        },
+                       "relativePath":  "roads/straight/road-vertical.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  172,
+                                               "width":  177
+                                           },
+                       "filename":  "road-corner-east-south-01.png",
+                       "category":  "roads/curves",
+                       "sourceComponentId":  4,
+                       "cropCoordinates":  {
+                                               "y":  6,
+                                               "width":  177,
+                                               "height":  172,
+                                               "x":  429
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  12,
+                                                            "width":  165,
+                                                            "height":  160,
+                                                            "x":  435
+                                                        },
+                       "relativePath":  "roads/curves/road-corner-east-south-01.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "east",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  173,
+                                               "width":  177
+                                           },
+                       "filename":  "road-corner-west-south-01.png",
+                       "category":  "roads/curves",
+                       "sourceComponentId":  5,
+                       "cropCoordinates":  {
+                                               "y":  6,
+                                               "width":  177,
+                                               "height":  173,
+                                               "x":  619
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  12,
+                                                            "width":  165,
+                                                            "height":  161,
+                                                            "x":  625
+                                                        },
+                       "relativePath":  "roads/curves/road-corner-west-south-01.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "west",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  176,
+                                               "width":  159
+                                           },
+                       "filename":  "road-corner-east-south-02.png",
+                       "category":  "roads/curves",
+                       "sourceComponentId":  1,
+                       "cropCoordinates":  {
+                                               "y":  3,
+                                               "width":  159,
+                                               "height":  176,
+                                               "x":  802
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  9,
+                                                            "width":  147,
+                                                            "height":  164,
+                                                            "x":  808
+                                                        },
+                       "relativePath":  "roads/curves/road-corner-east-south-02.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "east",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  176,
+                                               "width":  159
+                                           },
+                       "filename":  "road-corner-west-south-02.png",
+                       "category":  "roads/curves",
+                       "sourceComponentId":  2,
+                       "cropCoordinates":  {
+                                               "y":  3,
+                                               "width":  159,
+                                               "height":  176,
+                                               "x":  973
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  9,
+                                                            "width":  147,
+                                                            "height":  164,
+                                                            "x":  979
+                                                        },
+                       "relativePath":  "roads/curves/road-corner-west-south-02.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "west",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  158,
+                                               "width":  180
+                                           },
+                       "filename":  "four-way-crosswalk.png",
+                       "category":  "roads/intersections",
+                       "sourceComponentId":  9,
+                       "cropCoordinates":  {
+                                               "y":  197,
+                                               "width":  180,
+                                               "height":  158,
+                                               "x":  14
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  203,
+                                                            "width":  168,
+                                                            "height":  146,
+                                                            "x":  20
+                                                        },
+                       "relativePath":  "roads/intersections/four-way-crosswalk.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "east",
+                                                "south",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  159,
+                                               "width":  186
+                                           },
+                       "filename":  "four-way.png",
+                       "category":  "roads/intersections",
+                       "sourceComponentId":  10,
+                       "cropCoordinates":  {
+                                               "y":  197,
+                                               "width":  186,
+                                               "height":  159,
+                                               "x":  219
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  203,
+                                                            "width":  174,
+                                                            "height":  147,
+                                                            "x":  225
+                                                        },
+                       "relativePath":  "roads/intersections/four-way.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "east",
+                                                "south",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  160,
+                                               "width":  195
+                                           },
+                       "filename":  "t-junction-south-01.png",
+                       "category":  "roads/intersections",
+                       "sourceComponentId":  7,
+                       "cropCoordinates":  {
+                                               "y":  195,
+                                               "width":  195,
+                                               "height":  160,
+                                               "x":  428
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  201,
+                                                            "width":  183,
+                                                            "height":  148,
+                                                            "x":  434
+                                                        },
+                       "relativePath":  "roads/intersections/t-junction-south-01.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "east",
+                                                "south",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  159,
+                                               "width":  216
+                                           },
+                       "filename":  "t-junction-south-02.png",
+                       "category":  "roads/intersections",
+                       "sourceComponentId":  8,
+                       "cropCoordinates":  {
+                                               "y":  196,
+                                               "width":  216,
+                                               "height":  159,
+                                               "x":  646
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  202,
+                                                            "width":  204,
+                                                            "height":  147,
+                                                            "x":  652
+                                                        },
+                       "relativePath":  "roads/intersections/t-junction-south-02.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "east",
+                                                "south",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  151,
+                                               "width":  246
+                                           },
+                       "filename":  "four-way-wide.png",
+                       "category":  "roads/intersections",
+                       "sourceComponentId":  11,
+                       "cropCoordinates":  {
+                                               "y":  199,
+                                               "width":  246,
+                                               "height":  151,
+                                               "x":  893
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  205,
+                                                            "width":  234,
+                                                            "height":  139,
+                                                            "x":  899
+                                                        },
+                       "relativePath":  "roads/intersections/four-way-wide.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "east",
+                                                "south",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  146,
+                                               "width":  168
+                                           },
+                       "filename":  "crosswalk-road-horizontal.png",
+                       "category":  "roads/markings",
+                       "sourceComponentId":  12,
+                       "cropCoordinates":  {
+                                               "y":  374,
+                                               "width":  168,
+                                               "height":  146,
+                                               "x":  17
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  380,
+                                                            "width":  156,
+                                                            "height":  134,
+                                                            "x":  23
+                                                        },
+                       "relativePath":  "roads/markings/crosswalk-road-horizontal.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "east",
+                                                "south",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  145,
+                                               "width":  169
+                                           },
+                       "filename":  "crosswalk-road-vertical.png",
+                       "category":  "roads/markings",
+                       "sourceComponentId":  13,
+                       "cropCoordinates":  {
+                                               "y":  374,
+                                               "width":  169,
+                                               "height":  145,
+                                               "x":  194
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  380,
+                                                            "width":  157,
+                                                            "height":  133,
+                                                            "x":  200
+                                                        },
+                       "relativePath":  "roads/markings/crosswalk-road-vertical.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "east",
+                                                "south",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  145,
+                                               "width":  174
+                                           },
+                       "filename":  "yellow-box-junction.png",
+                       "category":  "roads/markings",
+                       "sourceComponentId":  14,
+                       "cropCoordinates":  {
+                                               "y":  374,
+                                               "width":  174,
+                                               "height":  145,
+                                               "x":  371
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  380,
+                                                            "width":  162,
+                                                            "height":  133,
+                                                            "x":  377
+                                                        },
+                       "relativePath":  "roads/markings/yellow-box-junction.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "east",
+                                                "south",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  145,
+                                               "width":  170
+                                           },
+                       "filename":  "barrier-yellow-black.png",
+                       "category":  "roads/entrances-exits",
+                       "sourceComponentId":  15,
+                       "cropCoordinates":  {
+                                               "y":  374,
+                                               "width":  170,
+                                               "height":  145,
+                                               "x":  555
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  380,
+                                                            "width":  158,
+                                                            "height":  133,
+                                                            "x":  561
+                                                        },
+                       "relativePath":  "roads/entrances-exits/barrier-yellow-black.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  141,
+                                               "width":  199
+                                           },
+                       "filename":  "entrance-up.png",
+                       "category":  "roads/entrances-exits",
+                       "sourceComponentId":  16,
+                       "cropCoordinates":  {
+                                               "y":  375,
+                                               "width":  199,
+                                               "height":  141,
+                                               "x":  730
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  381,
+                                                            "width":  187,
+                                                            "height":  129,
+                                                            "x":  736
+                                                        },
+                       "relativePath":  "roads/entrances-exits/entrance-up.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  141,
+                                               "width":  199
+                                           },
+                       "filename":  "exit-down.png",
+                       "category":  "roads/entrances-exits",
+                       "sourceComponentId":  17,
+                       "cropCoordinates":  {
+                                               "y":  375,
+                                               "width":  199,
+                                               "height":  141,
+                                               "x":  937
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  381,
+                                                            "width":  187,
+                                                            "height":  129,
+                                                            "x":  943
+                                                        },
+                       "relativePath":  "roads/entrances-exits/exit-down.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  108,
+                                               "width":  148
+                                           },
+                       "filename":  "arrow-up.png",
+                       "category":  "roads/arrows",
+                       "sourceComponentId":  18,
+                       "cropCoordinates":  {
+                                               "y":  534,
+                                               "width":  148,
+                                               "height":  108,
+                                               "x":  12
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  540,
+                                                            "width":  136,
+                                                            "height":  96,
+                                                            "x":  18
+                                                        },
+                       "relativePath":  "roads/arrows/arrow-up.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  106,
+                                               "width":  140
+                                           },
+                       "filename":  "arrow-down.png",
+                       "category":  "roads/arrows",
+                       "sourceComponentId":  19,
+                       "cropCoordinates":  {
+                                               "y":  535,
+                                               "width":  140,
+                                               "height":  106,
+                                               "x":  162
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  541,
+                                                            "width":  128,
+                                                            "height":  94,
+                                                            "x":  168
+                                                        },
+                       "relativePath":  "roads/arrows/arrow-down.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  104,
+                                               "width":  137
+                                           },
+                       "filename":  "arrow-left.png",
+                       "category":  "roads/arrows",
+                       "sourceComponentId":  20,
+                       "cropCoordinates":  {
+                                               "y":  535,
+                                               "width":  137,
+                                               "height":  104,
+                                               "x":  303
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  541,
+                                                            "width":  125,
+                                                            "height":  92,
+                                                            "x":  309
+                                                        },
+                       "relativePath":  "roads/arrows/arrow-left.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  104,
+                                               "width":  138
+                                           },
+                       "filename":  "arrow-right.png",
+                       "category":  "roads/arrows",
+                       "sourceComponentId":  21,
+                       "cropCoordinates":  {
+                                               "y":  535,
+                                               "width":  138,
+                                               "height":  104,
+                                               "x":  441
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  541,
+                                                            "width":  126,
+                                                            "height":  92,
+                                                            "x":  447
+                                                        },
+                       "relativePath":  "roads/arrows/arrow-right.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  103,
+                                               "width":  138
+                                           },
+                       "filename":  "arrow-turn-right.png",
+                       "category":  "roads/arrows",
+                       "sourceComponentId":  22,
+                       "cropCoordinates":  {
+                                               "y":  535,
+                                               "width":  138,
+                                               "height":  103,
+                                               "x":  579
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  541,
+                                                            "width":  126,
+                                                            "height":  91,
+                                                            "x":  585
+                                                        },
+                       "relativePath":  "roads/arrows/arrow-turn-right.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  102,
+                                               "width":  135
+                                           },
+                       "filename":  "arrow-turn-left.png",
+                       "category":  "roads/arrows",
+                       "sourceComponentId":  23,
+                       "cropCoordinates":  {
+                                               "y":  535,
+                                               "width":  135,
+                                               "height":  102,
+                                               "x":  719
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  541,
+                                                            "width":  123,
+                                                            "height":  90,
+                                                            "x":  725
+                                                        },
+                       "relativePath":  "roads/arrows/arrow-turn-left.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  102,
+                                               "width":  135
+                                           },
+                       "filename":  "arrow-u-turn.png",
+                       "category":  "roads/arrows",
+                       "sourceComponentId":  24,
+                       "cropCoordinates":  {
+                                               "y":  535,
+                                               "width":  135,
+                                               "height":  102,
+                                               "x":  856
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  541,
+                                                            "width":  123,
+                                                            "height":  90,
+                                                            "x":  862
+                                                        },
+                       "relativePath":  "roads/arrows/arrow-u-turn.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  102,
+                                               "width":  144
+                                           },
+                       "filename":  "arrow-straight-right.png",
+                       "category":  "roads/arrows",
+                       "sourceComponentId":  25,
+                       "cropCoordinates":  {
+                                               "y":  535,
+                                               "width":  144,
+                                               "height":  102,
+                                               "x":  994
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  541,
+                                                            "width":  132,
+                                                            "height":  90,
+                                                            "x":  1000
+                                                        },
+                       "relativePath":  "roads/arrows/arrow-straight-right.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "south"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  87,
+                                               "width":  130
+                                           },
+                       "filename":  "sidewalk-straight-flower.png",
+                       "category":  "roads/environment/sidewalks",
+                       "sourceComponentId":  27,
+                       "cropCoordinates":  {
+                                               "y":  661,
+                                               "width":  130,
+                                               "height":  87,
+                                               "x":  5
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  667,
+                                                            "width":  118,
+                                                            "height":  75,
+                                                            "x":  11
+                                                        },
+                       "relativePath":  "roads/environment/sidewalks/sidewalk-straight-flower.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "west",
+                                                "east"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  89,
+                                               "width":  129
+                                           },
+                       "filename":  "sidewalk-straight-shrub.png",
+                       "category":  "roads/environment/sidewalks",
+                       "sourceComponentId":  26,
+                       "cropCoordinates":  {
+                                               "y":  659,
+                                               "width":  129,
+                                               "height":  89,
+                                               "x":  141
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  665,
+                                                            "width":  117,
+                                                            "height":  77,
+                                                            "x":  147
+                                                        },
+                       "relativePath":  "roads/environment/sidewalks/sidewalk-straight-shrub.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "west",
+                                                "east"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  88,
+                                               "width":  103
+                                           },
+                       "filename":  "sidewalk-curve-left.png",
+                       "category":  "roads/environment/sidewalks",
+                       "sourceComponentId":  28,
+                       "cropCoordinates":  {
+                                               "y":  661,
+                                               "width":  103,
+                                               "height":  88,
+                                               "x":  278
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  667,
+                                                            "width":  91,
+                                                            "height":  76,
+                                                            "x":  284
+                                                        },
+                       "relativePath":  "roads/environment/sidewalks/sidewalk-curve-left.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "east"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  87,
+                                               "width":  103
+                                           },
+                       "filename":  "sidewalk-curve-right.png",
+                       "category":  "roads/environment/sidewalks",
+                       "sourceComponentId":  29,
+                       "cropCoordinates":  {
+                                               "y":  661,
+                                               "width":  103,
+                                               "height":  87,
+                                               "x":  397
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  667,
+                                                            "width":  91,
+                                                            "height":  75,
+                                                            "x":  403
+                                                        },
+                       "relativePath":  "roads/environment/sidewalks/sidewalk-curve-right.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "north",
+                                                "west"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  66,
+                                               "width":  102
+                                           },
+                       "filename":  "curb-straight-flower.png",
+                       "category":  "roads/environment/curbs",
+                       "sourceComponentId":  34,
+                       "cropCoordinates":  {
+                                               "y":  678,
+                                               "width":  102,
+                                               "height":  66,
+                                               "x":  506
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  684,
+                                                            "width":  90,
+                                                            "height":  54,
+                                                            "x":  512
+                                                        },
+                       "relativePath":  "roads/environment/curbs/curb-straight-flower.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "west",
+                                                "east"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  74,
+                                               "width":  130
+                                           },
+                       "filename":  "curb-straight-shrub.png",
+                       "category":  "roads/environment/curbs",
+                       "sourceComponentId":  32,
+                       "cropCoordinates":  {
+                                               "y":  671,
+                                               "width":  130,
+                                               "height":  74,
+                                               "x":  609
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  677,
+                                                            "width":  118,
+                                                            "height":  62,
+                                                            "x":  615
+                                                        },
+                       "relativePath":  "roads/environment/curbs/curb-straight-shrub.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+                                                "west",
+                                                "east"
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  66,
+                                               "width":  123
+                                           },
+                       "filename":  "planter-small.png",
+                       "category":  "roads/environment/planters",
+                       "sourceComponentId":  33,
+                       "cropCoordinates":  {
+                                               "y":  676,
+                                               "width":  123,
+                                               "height":  66,
+                                               "x":  739
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  682,
+                                                            "width":  111,
+                                                            "height":  54,
+                                                            "x":  745
+                                                        },
+                       "relativePath":  "roads/environment/planters/planter-small.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  82,
+                                               "width":  156
+                                           },
+                       "filename":  "planter-long.png",
+                       "category":  "roads/environment/planters",
+                       "sourceComponentId":  31,
+                       "cropCoordinates":  {
+                                               "y":  665,
+                                               "width":  156,
+                                               "height":  82,
+                                               "x":  864
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  671,
+                                                            "width":  144,
+                                                            "height":  70,
+                                                            "x":  870
+                                                        },
+                       "relativePath":  "roads/environment/planters/planter-long.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+
+                                            ]
+                   },
+                   {
+                       "imageDimensions":  {
+                                               "height":  88,
+                                               "width":  118
+                                           },
+                       "filename":  "planter-round.png",
+                       "category":  "roads/environment/planters",
+                       "sourceComponentId":  30,
+                       "cropCoordinates":  {
+                                               "y":  661,
+                                               "width":  118,
+                                               "height":  88,
+                                               "x":  1024
+                                           },
+                       "sourceBoundsAt25PercentAlpha":  {
+                                                            "y":  667,
+                                                            "width":  106,
+                                                            "height":  76,
+                                                            "x":  1030
+                                                        },
+                       "relativePath":  "roads/environment/planters/planter-round.png",
+                       "transparencyStatus":  "RGBA; source alpha retained except 1/255 near-zero fringe",
+                       "hasTransparentPixels":  true,
+                       "connectionPoints":  [
+
+                                            ]
+                   }
+               ],
+    "sourceImage":  "source/road-sprite-sheet.png",
+    "alphaTreatment":  "RGBA alpha preserved; alpha values of 1/255 cleared as near-zero fringe; higher source alpha retained"
+}
