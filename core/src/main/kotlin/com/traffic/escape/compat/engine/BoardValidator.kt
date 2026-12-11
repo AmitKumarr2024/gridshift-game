@@ -18,9 +18,6 @@ object BoardValidator {
         if (board.rows <= 0 || board.columns <= 0) {
             errors += "Board dimensions must be positive."
         }
-        if (board.rows > 0 && board.columns > 0 && board.rows != board.columns) {
-            errors += "Board must be square."
-        }
         if (level.id.isBlank()) errors += "Level ID must not be blank."
         if (level.title.isBlank()) errors += "Level title must not be blank."
         if (level.exits.isEmpty()) errors += "Level must contain at least one exit."

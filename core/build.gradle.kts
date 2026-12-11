@@ -16,6 +16,12 @@ tasks.test {
     useJUnitPlatform()
 }
 
+sourceSets {
+    test {
+        resources.srcDir("../android/src/main/assets/levels")
+    }
+}
+
 tasks.jar {
     archiveFileName.set("traffic-escape-core.jar")
 }

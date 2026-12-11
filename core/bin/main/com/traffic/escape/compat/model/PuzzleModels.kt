@@ -24,7 +24,7 @@ data class Vehicle(
     fun initialPosition() = Position(row, column)
 }
 
-data class BoardSize(val rows: Int = 6, val columns: Int = 6)
+data class BoardSize(val rows: Int = 12, val columns: Int = 8)
 
 data class Exit(val side: ExitSide, val index: Int) {
     val position: Int

@@ -144,17 +144,6 @@ class ScreenUi(
             max(1f, radius - 2f),
             face
         )
-        fillRoundRect(
-            UiBounds(
-                bounds.left + bounds.width * 0.06f,
-                bounds.bottom + bounds.height * 0.58f,
-                bounds.width * 0.88f,
-                bounds.height * 0.26f
-            ),
-            bounds.height * 0.13f,
-            BUTTON_HIGHLIGHT
-        )
-
         val hasIcon = symbol != UiButtonSymbol.NONE || iconPath != null
         val iconSize = min(bounds.height * 0.58f, bounds.width * 0.2f)
         val iconBox = UiBounds(
@@ -569,7 +558,6 @@ class ScreenUi(
         private val PANEL_COLOR = Color(0.035f, 0.12f, 0.23f, 1f)
         private val BUTTON_BORDER = Color(0.96f, 0.86f, 0.55f, 1f)
         private val BUTTON_SHADOW = Color(0.02f, 0.09f, 0.17f, 0.92f)
-        private val BUTTON_HIGHLIGHT = Color(1f, 1f, 1f, 0.15f)
         private val SYMBOL_COLOR = Color.WHITE
         private val BRAND_SHADOW = Color(0.03f, 0.12f, 0.24f, 0.88f)
         private val BRAND_BLUE = Color(0.25f, 0.85f, 1f, 1f)

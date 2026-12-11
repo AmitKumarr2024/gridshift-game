@@ -2,10 +2,15 @@ package com.traffic.escape.compat
 
 import com.badlogic.gdx.files.FileHandle
 import com.traffic.escape.compat.data.LevelRepository
+import com.traffic.escape.compat.solver.BfsSolver
+import com.traffic.escape.compat.solver.SolverResult
+import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class LevelRepositoryTest {
     @Test
@@ -15,6 +20,22 @@ class LevelRepositoryTest {
         assertEquals(2, level.vehicles.size)
         assertEquals(1, level.schemaVersion)
         assertEquals(1, level.exits.size)
+    }
+
+    @Test
+    fun `every packaged source level has valid unique placement and a BFS solution`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json")) {
+            "Packaged level source files must be available to core tests."
+        }
+        val levels = LevelRepository().loadAll(FileHandle(File(source.toURI()).parentFile))
+
+        assertTrue(levels.isNotEmpty())
+        val configurations = levels.map(::configuration)
+        assertEquals(configurations.size, configurations.distinct().size, "Duplicate level configurations were found.")
+        levels.forEach { level ->
+            val result = BfsSolver().solve(level)
+            assertIs<SolverResult.Solved>(result, "Level '${level.id}' must be solvable.")
+        }
     }
 
     @Test
@@ -68,6 +89,19 @@ class LevelRepositoryTest {
         }
         assertEquals(true, error.message?.contains("position is outside"))
     }
+
+    private fun configuration(level: com.traffic.escape.compat.model.LevelDefinition): String =
+        buildString {
+            append("${level.board.rows}x${level.board.columns}|")
+            append(level.exits.map { "${it.side}:${it.position}" }.sorted().joinToString(","))
+            append("|")
+            append(
+                level.vehicles
+                    .map { "${it.orientation}:${it.length}:${it.row}:${it.column}:${it.id == level.targetVehicleId}" }
+                    .sorted()
+                    .joinToString(",")
+            )
+        }
 
     private companion object {
         const val LEVEL_JSON = """

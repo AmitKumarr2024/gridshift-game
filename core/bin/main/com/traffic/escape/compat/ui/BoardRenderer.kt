@@ -26,16 +26,17 @@ class BoardRenderer(
         val offset = if (blockedPulse > 0f) kotlin.math.sin(blockedPulse * 55f) * blockedPulse * 3f else 0f
         val left = layout.boardLeft + offset
         val bottom = layout.boardBottom
-        val size = layout.boardSize
+        val width = layout.boardWidth
+        val height = layout.boardHeight
         val cell = layout.cellSize
         val stripeWidth = (cell * PERIMETER_STRIPE_RATIO).coerceAtLeast(MIN_STRIPE_WIDTH)
 
         shapes.projectionMatrix = projection
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color = SHADOW
-        shapes.rect(left + 3f, bottom - 5f, size, size)
+        shapes.rect(left + 3f, bottom - 5f, width, height)
         shapes.color = BOARD
-        shapes.rect(left, bottom, size, size)
+        shapes.rect(left, bottom, width, height)
         drawExitRoads(level, left, bottom, cell)
         drawPerimeterMarkings(level, left, bottom, cell, stripeWidth)
         shapes.end()
@@ -44,24 +45,24 @@ class BoardRenderer(
         shapes.color = GRID_COLOR
         for (column in 1 until level.board.columns) {
             val x = left + column * cell
-            shapes.line(x, bottom + stripeWidth, x, bottom + size - stripeWidth)
+            shapes.line(x, bottom + stripeWidth, x, bottom + height - stripeWidth)
         }
         for (row in 1 until level.board.rows) {
             val y = bottom + row * cell
-            shapes.line(left + stripeWidth, y, left + size - stripeWidth, y)
+            shapes.line(left + stripeWidth, y, left + width - stripeWidth, y)
         }
         shapes.color = BORDER_COLOR
-        drawOuterBoundary(level, left, bottom, cell)
+        drawOuterBoundary(level, left, bottom, width, height, cell)
         shapes.end()
 
         val targetFacingExit = level.exits.firstOrNull { exit ->
             when (exit.side) {
                 ExitSide.LEFT, ExitSide.RIGHT -> level.vehicles
                     .first { it.id == level.targetVehicleId }
-                    .orientation == Orientation.HORIZONTAL
+                    .let { it.orientation == Orientation.HORIZONTAL && it.row == exit.position }
                 ExitSide.TOP, ExitSide.BOTTOM -> level.vehicles
                     .first { it.id == level.targetVehicleId }
-                    .orientation == Orientation.VERTICAL
+                    .let { it.orientation == Orientation.VERTICAL && it.column == exit.position }
             }
         }?.side
         val visibleVehicles = level.vehicles.filterNot { it.id in hiddenVehicleIds }
@@ -76,7 +77,7 @@ class BoardRenderer(
                     position,
                     cell,
                     left,
-                    bottom + size,
+                    bottom + height,
                     targetFacingExit
                 )
             }
@@ -85,7 +86,7 @@ class BoardRenderer(
             shapes.begin(ShapeRenderer.ShapeType.Filled)
             visibleVehicles.forEach { vehicle ->
                 val position = positions.getValue(vehicle.id)
-                vehicleRenderer.drawFallback(vehicle, position, cell, left, bottom + size)
+                vehicleRenderer.drawFallback(vehicle, position, cell, left, bottom + height)
             }
             shapes.end()
         }
@@ -177,13 +178,20 @@ class BoardRenderer(
         }
     }
 
-    private fun drawOuterBoundary(level: LevelDefinition, left: Float, bottom: Float, cell: Float) {
+    private fun drawOuterBoundary(
+        level: LevelDefinition,
+        left: Float,
+        bottom: Float,
+        width: Float,
+        height: Float,
+        cell: Float
+    ) {
         for (column in 0 until level.board.columns) {
             if (level.exits.none { it.side == ExitSide.BOTTOM && it.position == column }) {
                 shapes.line(left + column * cell, bottom, left + (column + 1) * cell, bottom)
             }
             if (level.exits.none { it.side == ExitSide.TOP && it.position == column }) {
-                val top = bottom + level.board.rows * cell
+                val top = bottom + height
                 shapes.line(left + column * cell, top, left + (column + 1) * cell, top)
             }
         }
@@ -193,7 +201,7 @@ class BoardRenderer(
                 shapes.line(left, rowBottom, left, rowBottom + cell)
             }
             if (level.exits.none { it.side == ExitSide.RIGHT && it.position == row }) {
-                val right = left + level.board.columns * cell
+                val right = left + width
                 shapes.line(right, rowBottom, right, rowBottom + cell)
             }
         }

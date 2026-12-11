@@ -10,7 +10,8 @@ data class GameLayout(
     val screenHeight: Float,
     val boardLeft: Float,
     val boardBottom: Float,
-    val boardSize: Float,
+    val boardWidth: Float,
+    val boardHeight: Float,
     val restartLeft: Float,
     val restartBottom: Float,
     val restartWidth: Float,
@@ -18,10 +19,13 @@ data class GameLayout(
     val board: BoardSize = BoardSize()
 ) {
     val cellSize: Float
-        get() = boardSize / board.rows
+        get() = boardWidth / board.columns
+
+    val boardRight: Float
+        get() = boardLeft + boardWidth
 
     val boardTop: Float
-        get() = boardBottom + boardSize
+        get() = boardBottom + boardHeight
 
     fun cellCenter(position: Position): Vector2 =
         Vector2(
@@ -30,7 +34,7 @@ data class GameLayout(
         )
 
     fun boardPositionAt(x: Float, y: Float): Position? {
-        if (x < boardLeft || x >= boardLeft + boardSize || y < boardBottom || y >= boardTop) return null
+        if (x < boardLeft || x >= boardRight || y < boardBottom || y >= boardTop) return null
         val column = ((x - boardLeft) / cellSize).toInt()
         val row = ((boardTop - y) / cellSize).toInt()
         if (row !in 0 until board.rows || column !in 0 until board.columns) return null
@@ -47,8 +51,14 @@ data class GameLayout(
 
     companion object {
         fun create(width: Float, height: Float, board: BoardSize = BoardSize()): GameLayout {
-            require(board.rows > 0 && board.rows == board.columns) { "Board must be a positive square." }
-            val boardSize = minOf(width * 0.72f, height * 0.44f)
+            require(width > 0f && height > 0f) { "Screen dimensions must be positive." }
+            require(board.rows > 0 && board.columns > 0) { "Board dimensions must be positive." }
+            val cellSize = min(
+                width * BOARD_ENVELOPE_WIDTH_RATIO / (board.columns + CITY_ENVELOPE_CELLS * 2f),
+                height * BOARD_ENVELOPE_HEIGHT_RATIO / (board.rows + CITY_ENVELOPE_CELLS * 2f)
+            )
+            val boardWidth = cellSize * board.columns
+            val boardHeight = cellSize * board.rows
             val margin = min(12f, width * 0.035f)
             val gap = min(8f, width * 0.02f)
             val buttonWidth = min(110f, (width - margin * 2f - gap * 2f) / 3f)
@@ -58,9 +68,10 @@ data class GameLayout(
             return GameLayout(
                 screenWidth = width,
                 screenHeight = height,
-                boardLeft = (width - boardSize) / 2f,
-                boardBottom = height * 0.47f - boardSize / 2f,
-                boardSize = boardSize,
+                boardLeft = (width - boardWidth) / 2f,
+                boardBottom = height * 0.49f - boardHeight / 2f,
+                boardWidth = boardWidth,
+                boardHeight = boardHeight,
                 restartLeft = groupLeft + 2f * (buttonWidth + gap),
                 restartBottom = height * 0.035f,
                 restartWidth = buttonWidth,
@@ -68,5 +79,9 @@ data class GameLayout(
                 board = board
             )
         }
+
+        private const val CITY_ENVELOPE_CELLS = 1.75f
+        private const val BOARD_ENVELOPE_WIDTH_RATIO = 0.92f
+        private const val BOARD_ENVELOPE_HEIGHT_RATIO = 0.72f
     }
 }

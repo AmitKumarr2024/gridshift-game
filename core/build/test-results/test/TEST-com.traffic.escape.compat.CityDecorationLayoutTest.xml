@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T14:15:41.761Z" hostname="ASUS-TUF-AMIT" time="0.164">
+<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T15:01:46.949Z" hostname="ASUS-TUF-AMIT" time="0.14">
   <properties/>
-  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.164"/>
+  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.14"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

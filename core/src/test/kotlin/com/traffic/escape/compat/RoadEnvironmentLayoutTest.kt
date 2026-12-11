@@ -33,9 +33,9 @@ class RoadEnvironmentLayoutTest {
 
     @Test
     fun `road loop connections meet at corners and straight tile boundaries`() {
-        val layout = GameLayout.create(400f, 800f)
-        val placements = RoadEnvironmentLayout.create(level(BoardSize(6, 6)), layout)
-        val topY = layout.boardBottom + layout.boardSize + layout.cellSize * 0.42f
+        val layout = GameLayout.create(400f, 800f, BoardSize(12, 8))
+        val placements = RoadEnvironmentLayout.create(level(BoardSize(12, 8)), layout)
+        val topY = layout.boardTop + layout.cellSize * 0.42f
         val topChain = placements
             .filter {
                 kotlin.math.abs(it.centerY - topY) < 0.01f &&
@@ -70,7 +70,7 @@ class RoadEnvironmentLayoutTest {
             assertConnected(first, RoadPort.NORTH, second, RoadPort.SOUTH)
         }
 
-        val rightX = layout.boardLeft + layout.boardSize + layout.cellSize * 0.42f
+        val rightX = layout.boardRight + layout.cellSize * 0.42f
         val rightChain = placements
             .filter {
                 kotlin.math.abs(it.centerX - rightX) < 0.01f &&
@@ -90,10 +90,10 @@ class RoadEnvironmentLayoutTest {
             400f to 800f,
             800f to 400f
         ).forEach { (width, height) ->
-            listOf(6, 8, 10, 12).forEach { boardSize ->
-                val layout = GameLayout.create(width, height, BoardSize(boardSize, boardSize))
+            listOf(BoardSize(6, 6), BoardSize(8, 8), BoardSize(12, 12), BoardSize(12, 8)).forEach { board ->
+                val layout = GameLayout.create(width, height, board)
                 val placements = RoadEnvironmentLayout.create(
-                    level(BoardSize(boardSize, boardSize), exits),
+                    level(board, exits),
                     layout
                 )
                 val junctions = placements.filter {
@@ -113,28 +113,28 @@ class RoadEnvironmentLayoutTest {
                     val arrowPort: RoadPort
                     when (exit.side) {
                         ExitSide.TOP -> {
-                            junctionPort = RoadPort.NORTH
-                            arrowPath = "roads/arrows/arrow-up.png"
-                            arrowRotation = 0
-                            arrowPort = RoadPort.SOUTH
-                        }
-                        ExitSide.BOTTOM -> {
                             junctionPort = RoadPort.SOUTH
-                            arrowPath = "roads/arrows/arrow-down.png"
+                            arrowPath = "roads/arrows/arrow-up.png"
                             arrowRotation = 0
                             arrowPort = RoadPort.NORTH
                         }
-                        ExitSide.LEFT -> {
-                            junctionPort = RoadPort.WEST
-                            arrowPath = "roads/arrows/arrow-up.png"
-                            arrowRotation = 90
-                            arrowPort = RoadPort.EAST
+                        ExitSide.BOTTOM -> {
+                            junctionPort = RoadPort.NORTH
+                            arrowPath = "roads/arrows/arrow-down.png"
+                            arrowRotation = 0
+                            arrowPort = RoadPort.SOUTH
                         }
-                        ExitSide.RIGHT -> {
+                        ExitSide.LEFT -> {
                             junctionPort = RoadPort.EAST
                             arrowPath = "roads/arrows/arrow-up.png"
-                            arrowRotation = 270
+                            arrowRotation = 90
                             arrowPort = RoadPort.WEST
+                        }
+                        ExitSide.RIGHT -> {
+                            junctionPort = RoadPort.WEST
+                            arrowPath = "roads/arrows/arrow-up.png"
+                            arrowRotation = 270
+                            arrowPort = RoadPort.EAST
                         }
                     }
                     val arrow = arrows
@@ -168,7 +168,7 @@ class RoadEnvironmentLayoutTest {
                             it.centerY - it.height / 2f >= 0f &&
                             it.centerY + it.height / 2f <= height
                     },
-                    "Road tiles must remain on-screen for ${width}x$height and ${boardSize}x$boardSize."
+                    "Road tiles must remain on-screen for ${width}x$height and ${board.columns}x${board.rows}."
                 )
             }
         }
@@ -204,16 +204,16 @@ class RoadEnvironmentLayoutTest {
         when (side) {
             ExitSide.TOP ->
                 (layout.boardLeft + (position + 0.5f) * layout.cellSize) to
-                    (layout.boardBottom + layout.boardSize + layout.cellSize * 0.42f)
+                    (layout.boardTop + layout.cellSize * 0.42f)
             ExitSide.BOTTOM ->
                 (layout.boardLeft + (position + 0.5f) * layout.cellSize) to
                     (layout.boardBottom - layout.cellSize * 0.42f)
             ExitSide.LEFT ->
                 (layout.boardLeft - layout.cellSize * 0.42f) to
-                    (layout.boardBottom + layout.boardSize - (position + 0.5f) * layout.cellSize)
+                (layout.boardTop - (position + 0.5f) * layout.cellSize)
             ExitSide.RIGHT ->
-                (layout.boardLeft + layout.boardSize + layout.cellSize * 0.42f) to
-                    (layout.boardBottom + layout.boardSize - (position + 0.5f) * layout.cellSize)
+                (layout.boardRight + layout.cellSize * 0.42f) to
+                (layout.boardTop - (position + 0.5f) * layout.cellSize)
         }
 
     private fun level(

@@ -38,7 +38,7 @@ internal object EffectGeometry {
                 layout.boardTop - (position + 0.5f) * layout.cellSize
             )
             ExitSide.RIGHT -> EffectPoint(
-                layout.boardLeft + layout.boardSize + offset,
+                layout.boardRight + offset,
                 layout.boardTop - (position + 0.5f) * layout.cellSize
             )
             ExitSide.TOP -> EffectPoint(
@@ -122,7 +122,7 @@ class VisualEffectsRenderer(
     fun resize(level: LevelDefinition, layout: GameLayout) {
         screenWidth = layout.screenWidth
         screenHeight = layout.screenHeight
-        boardSize = layout.boardSize
+        boardSize = min(layout.boardWidth, layout.boardHeight)
         cellSize = layout.cellSize
         exitMarkers = Array(level.exits.size) { index ->
             val exit = level.exits[index]

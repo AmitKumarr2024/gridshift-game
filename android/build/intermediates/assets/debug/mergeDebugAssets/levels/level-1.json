@@ -3,12 +3,24 @@
   "levelId": "level-1",
   "title": "Level 1",
   "board": {
-    "rows": 6,
-    "columns": 6,
+    "rows": 12,
+    "columns": 8,
     "exits": [
       {
+        "side": "LEFT",
+        "position": 0
+      },
+      {
         "side": "RIGHT",
-        "position": 2
+        "position": 5
+      },
+      {
+        "side": "TOP",
+        "position": 3
+      },
+      {
+        "side": "BOTTOM",
+        "position": 3
       }
     ]
   },
@@ -18,15 +30,36 @@
       "id": "target",
       "orientation": "HORIZONTAL",
       "length": 2,
-      "row": 2,
+      "row": 5,
       "column": 0
     },
     {
       "id": "blocker",
       "orientation": "VERTICAL",
-      "length": 2,
-      "row": 2,
+      "length": 3,
+      "row": 4,
       "column": 3
+    },
+    {
+      "id": "car-a",
+      "orientation": "HORIZONTAL",
+      "length": 3,
+      "row": 0,
+      "column": 0
+    },
+    {
+      "id": "car-b",
+      "orientation": "VERTICAL",
+      "length": 2,
+      "row": 0,
+      "column": 5
+    },
+    {
+      "id": "car-c",
+      "orientation": "HORIZONTAL",
+      "length": 2,
+      "row": 8,
+      "column": 1
     }
   ]
 }

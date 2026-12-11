@@ -1,5 +1,23 @@
 # Development Status
 
+## Phase 4.3 — Final Gameplay QA
+
+- APK identity: `android/build/outputs/apk/debug/android-debug.apk` exists, is 14,503,236 bytes, and matches the expected SHA-256 `DE6FB0B85559EC60790826A04D91FEA68459C75C0DC6D30A20554B253AA5D0D8`.
+- Device availability: ADB listed no connected devices during this QA attempt. The preceding attempt had installed/launched the same-hash APK and captured Home, but the transport disappeared after Play; no Gameplay screenshot was obtained. No ADB-server restart or reconnect was attempted.
+- Physical verification: No Phase 4.3 gameplay controls, board, roads/exits, city/footpaths, pedestrians, traffic, zoom/pan, collision, cinematic, Pause/Resume, Undo, Hint, Restart, or Victory behavior could be verified because the M12 was unavailable.
+- Visual review: A gameplay/reference comparison and visual fixes are blocked until a clear Gameplay screenshot can be captured from the phone. No unverified visual or interaction changes were made.
+- Regression: `.\gradlew.bat :core:test :core:build :android:assembleDebug` succeeded (68 tests, zero failures/errors; tasks reported up-to-date).
+
+## Phase 4.2 — Gameplay World Redesign
+
+- Status: The production board is now rectangular at 8 columns × 12 rows, and the 8×12 JSON level is the packaged first level. Board validation, cell geometry, rendering, camera fitting, coordinate conversion, vehicle movement/collision, BFS, difficulty analysis, and the 95% exit cinematic use the rectangular dimensions. Four configured gates connect to the surrounding road; the target remains aligned to the right exit.
+- City and pedestrians: The road loop is fitted around the rectangular board, with road/curb/sidewalk bands, four inward-facing exit connectors, lane traffic, and a connected waypoint footpath. Pedestrians turn and update facing at path corners; they pause and hide while the target departure cinematic is active.
+- HUD: Replaced the right-side zoom stack with compact icon controls outside the footpath, removed zoom text and the white button highlight bars, and retained pinch-to-zoom, pan, reset, pause, Undo, Hint, and Restart actions. Settings icon/label spacing was adjusted.
+- Automated validation: `:core:test` passes (68 tests); tests cover rectangular placement and mapping in portrait/landscape, 8×12 BFS solvability and move counts, every source level’s placement/unique configuration/solvability, four road exits, pedestrian turn direction and clearance, and traffic bounds. `:core:build` and `:android:assembleDebug` pass. APK asset inspection confirmed the packaged 8×12 level, 34 road images, eight pedestrian sheets, and selected city/nature assets.
+- Physical device status: The authorized Galaxy M12 (`SM_M127G`, Android 13; 7.6 GB available at check time) accepted the debug APK install and launched the app. A Home screenshot was captured. ADB transport disappeared immediately after the Play tap, so no Gameplay screenshot or physical 8×12 interaction checks were completed; no reconnect or ADB-server restart was attempted. Device rendering, zoom/pan, vehicle movement, exits, traffic, pedestrians, and the cinematic remain unverified for this build.
+- Reference status: The captured Home screen is not a comparison of the redesigned gameplay world. No exact visual match is claimed; gameplay comparison awaits a stable device connection and capture.
+- Worktree note: Existing tracked generated outputs under `core/bin` and `core/build` were changed by the build and have been preserved; no generated outputs were deleted or reset.
+
 ## Phase 4 — Complete Game UI and Navigation
 
 - Status: Implemented the home, level-selection, gameplay, pause, victory, and settings screens with route history, Android Back/Escape handling, and responsive screen-space layouts. Existing puzzle engine, exit-road cinematic, city environment, ambient traffic, pedestrians, and audio manager are reused.

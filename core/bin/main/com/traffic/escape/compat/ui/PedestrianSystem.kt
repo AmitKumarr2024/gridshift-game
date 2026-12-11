@@ -3,9 +3,7 @@ package com.traffic.escape.compat.ui
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.math.Matrix4
-import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
-import com.traffic.escape.compat.model.Orientation
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -50,18 +48,28 @@ data class PedestrianRoute(
     val endX: Float,
     val endY: Float,
     val spriteWidth: Float,
-    val spriteHeight: Float
+    val spriteHeight: Float,
+    val waypoints: List<Pair<Float, Float>> = emptyList(),
+    val loops: Boolean = false
 ) {
+    val points: List<Pair<Float, Float>>
+        get() = if (waypoints.isEmpty()) listOf(startX to startY, endX to endY) else waypoints
+
     val length: Float
-        get() = kotlin.math.hypot(endX - startX, endY - startY)
+        get() = points.zipWithNext().fold(0f) { total, (start, end) ->
+            total + kotlin.math.hypot(end.first - start.first, end.second - start.second)
+        }
 
     val bounds: DecorationBounds
-        get() = DecorationBounds(
-            min(startX, endX) - spriteWidth / 2f,
-            min(startY, endY) - spriteHeight / 2f,
-            max(startX, endX) + spriteWidth / 2f,
-            max(startY, endY) + spriteHeight / 2f
-        )
+        get() {
+            val points = points
+            return DecorationBounds(
+                points.minOf { it.first } - spriteWidth / 2f,
+                points.minOf { it.second } - spriteHeight / 2f,
+                points.maxOf { it.first } + spriteWidth / 2f,
+                points.maxOf { it.second } + spriteHeight / 2f
+            )
+        }
 }
 
 class PedestrianWalker(
@@ -73,6 +81,9 @@ class PedestrianWalker(
     private var distance = initialDistance
     private var directionSign = 1
     private val animator = PedestrianAnimator()
+    private val segments = route.points.zipWithNext().map { (start, end) ->
+        Segment(start, end, kotlin.math.hypot(end.first - start.first, end.second - start.second))
+    }
 
     var characterIndex: Int = Math.floorMod(initialCharacterIndex, PedestrianAssetCatalog.characterIds.size)
         private set
@@ -81,9 +92,9 @@ class PedestrianWalker(
     val frameIndex: Int
         get() = animator.frameIndex
     val x: Float
-        get() = route.startX + (route.endX - route.startX) * (distance / route.length)
+        get() = position().first
     val y: Float
-        get() = route.startY + (route.endY - route.startY) * (distance / route.length)
+        get() = position().second
 
     init {
         require(route.length > 0f)
@@ -95,6 +106,12 @@ class PedestrianWalker(
     fun update(delta: Float) {
         require(delta >= 0f)
         var remaining = speed * delta
+        if (route.loops) {
+            distance = (distance + remaining).let { it % route.length }
+            faceTravelDirection()
+            animator.advance(delta)
+            return
+        }
         while (remaining > 0f) {
             val distanceToEnd = if (directionSign > 0) route.length - distance else distance
             if (remaining < distanceToEnd) {
@@ -108,12 +125,14 @@ class PedestrianWalker(
                 faceTravelDirection()
             }
         }
+        faceTravelDirection()
         animator.advance(delta)
     }
 
     private fun faceTravelDirection() {
-        val dx = route.endX - route.startX
-        val dy = route.endY - route.startY
+        val segment = segmentAndOffset(distance).first
+        val dx = segment.end.first - segment.start.first
+        val dy = segment.end.second - segment.start.second
         val horizontal = abs(dx) >= abs(dy)
         val forward = if (directionSign > 0) 1 else -1
         val direction = if (horizontal) {
@@ -123,6 +142,28 @@ class PedestrianWalker(
         }
         animator.face(direction)
     }
+
+    private fun position(): Pair<Float, Float> {
+        val (segment, remaining) = segmentAndOffset(distance)
+        val ratio = if (segment.length == 0f) 0f else remaining / segment.length
+        return segment.start.first + (segment.end.first - segment.start.first) * ratio to
+            segment.start.second + (segment.end.second - segment.start.second) * ratio
+    }
+
+    private fun segmentAndOffset(distance: Float): Pair<Segment, Float> {
+        var remaining = distance.coerceIn(0f, route.length)
+        segments.forEach { segment ->
+            if (remaining <= segment.length) return segment to remaining
+            remaining -= segment.length
+        }
+        return segments.last() to segments.last().length
+    }
+
+    private data class Segment(
+        val start: Pair<Float, Float>,
+        val end: Pair<Float, Float>,
+        val length: Float
+    )
 }
 
 class PedestrianSystem(walkers: List<PedestrianWalker>) {
@@ -148,9 +189,9 @@ class PedestrianSystem(walkers: List<PedestrianWalker>) {
 }
 
 object PedestrianLayout {
-    private const val MAX_WALKERS = 8
-    private const val SCREEN_MARGIN = 5f
+    private const val MAX_WALKERS = 4
 
+    @Suppress("UNUSED_PARAMETER")
     fun create(
         level: LevelDefinition,
         layout: GameLayout,
@@ -160,213 +201,37 @@ object PedestrianLayout {
         val spriteHeight = min(layout.cellSize * 0.52f, 44f)
         val spriteWidth = spriteHeight * PedestrianAssetCatalog.FRAME_WIDTH /
             PedestrianAssetCatalog.FRAME_HEIGHT
-        val halfWidth = spriteWidth / 2f
-        val halfHeight = spriteHeight / 2f
-        val gap = max(3f, layout.cellSize * 0.05f)
-        val roadTiles = RoadEnvironmentLayout.create(level, layout)
-        val roadBounds = roadTiles.bounds()
-        val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
-        val obstacles = buildList {
-            addAll(roadTiles.map { it.bounds() })
-            addAll(decorations.map { it.bounds })
-            add(controls.pause.toDecorationBounds())
-            add(controls.undo.toDecorationBounds(paddingBottom = 22f))
-            add(controls.hint.toDecorationBounds(paddingBottom = 22f))
-            add(controls.zoomOut.toDecorationBounds(paddingTop = 24f))
-            add(controls.zoomIn.toDecorationBounds(paddingTop = 24f))
-            add(controls.resetZoom.toDecorationBounds(paddingTop = 24f))
-            add(
-                DecorationBounds(
-                    layout.boardLeft,
-                    layout.boardBottom,
-                    layout.boardLeft + layout.boardSize,
-                    layout.boardTop
-                )
-            )
-            add(
-                DecorationBounds(
-                    layout.restartLeft,
-                    layout.restartBottom,
-                    layout.restartLeft + layout.restartWidth,
-                    layout.restartBottom + layout.restartHeight
-                )
-            )
-            add(ui.restartButton.toDecorationBounds())
-            add(
-                DecorationBounds(
-                    layout.screenWidth * 0.1f,
-                    layout.screenHeight * 0.88f,
-                    layout.screenWidth * 0.9f,
-                    layout.screenHeight * 0.98f
-                )
-            )
-            add(
-                DecorationBounds(
-                    layout.screenWidth * 0.1f,
-                    layout.screenHeight * 0.75f,
-                    layout.screenWidth * 0.9f,
-                    layout.screenHeight * 0.83f
-                )
-            )
-            addAll(exitCorridors(level, layout))
-        }
-        val safeBands = listOf(
-            roadBounds.top + halfHeight + gap to layout.screenHeight - halfHeight - SCREEN_MARGIN,
-            SCREEN_MARGIN + halfHeight to roadBounds.bottom - halfHeight - gap
+        val path = RoadEnvironmentLayout.cityBounds(layout).pedestrianPath
+        val left = path.left
+        val right = path.right
+        val bottom = path.bottom
+        val top = path.top
+        require(left < right && bottom < top) { "Pedestrian footpath is too small for the current layout." }
+        val points = listOf(
+            left to bottom,
+            right to bottom,
+            right to top,
+            left to top,
+            left to bottom
         )
-        val sideBands = listOf(
-            SCREEN_MARGIN + halfWidth to roadBounds.left - halfWidth - gap,
-            roadBounds.right + halfWidth + gap to layout.screenWidth - halfWidth - SCREEN_MARGIN
+        val route = PedestrianRoute(
+            startX = left,
+            startY = bottom,
+            endX = left,
+            endY = bottom,
+            spriteWidth = spriteWidth,
+            spriteHeight = spriteHeight,
+            waypoints = points,
+            loops = true
         )
-        val routes = mutableListOf<PedestrianRoute>()
-        val minRouteLength = max(spriteWidth * 2.2f, layout.cellSize * 0.65f)
-
-        sideBands.forEach { (bandStart, bandEnd) ->
-            if (bandStart > bandEnd) return@forEach
-            var x = bandStart
-            val columnSpacing = spriteWidth + gap * 2f
-            while (x <= bandEnd && routes.size < MAX_WALKERS) {
-                val routeX = x
-                val blocked = obstacles
-                    .filter { it.left < routeX + halfWidth && it.right > routeX - halfWidth }
-                    .map { it.bottom to it.top }
-                val intervals = freeIntervals(
-                    start = halfHeight + SCREEN_MARGIN,
-                    end = layout.screenHeight - halfHeight - SCREEN_MARGIN,
-                    blocked = blocked,
-                    padding = halfHeight + gap
-                )
-                intervals.forEach { (bottom, top) ->
-                    if (top - bottom < minRouteLength || routes.size >= MAX_WALKERS) return@forEach
-                    val candidate = PedestrianRoute(
-                        startX = routeX,
-                        startY = bottom,
-                        endX = routeX,
-                        endY = top,
-                        spriteWidth = spriteWidth,
-                        spriteHeight = spriteHeight
-                    )
-                    if (routes.none { candidate.bounds.intersects(it.bounds) }) routes += candidate
-                }
-                x += columnSpacing
-            }
-        }
-
-        safeBands.forEach { (bandStart, bandEnd) ->
-            if (bandStart > bandEnd) return@forEach
-            var y = bandStart
-            val rowSpacing = spriteHeight + gap * 2f
-            while (y <= bandEnd && routes.size < MAX_WALKERS) {
-                val routeY = y
-                val blocked = obstacles
-                    .filter { it.bottom < routeY + halfHeight && it.top > routeY - halfHeight }
-                    .map { it.left to it.right }
-                val intervals = freeIntervals(
-                    start = halfWidth + SCREEN_MARGIN,
-                    end = layout.screenWidth - halfWidth - SCREEN_MARGIN,
-                    blocked = blocked,
-                    padding = halfWidth + gap
-                )
-                intervals.forEach { (left, right) ->
-                    if (right - left < minRouteLength || routes.size >= MAX_WALKERS) return@forEach
-                    val candidate = PedestrianRoute(
-                        startX = left,
-                        startY = routeY,
-                        endX = right,
-                        endY = routeY,
-                        spriteWidth = spriteWidth,
-                        spriteHeight = spriteHeight
-                    )
-                    if (routes.none { candidate.bounds.intersects(it.bounds) }) routes += candidate
-                }
-                y += rowSpacing
-            }
-        }
-        return routes
+        require(
+            route.bounds.left >= 0f && route.bounds.bottom >= 0f &&
+                route.bounds.right <= layout.screenWidth && route.bounds.top <= layout.screenHeight
+        ) { "Pedestrian footpath extends outside the screen." }
+        require(level.exits.isNotEmpty()) { "Pedestrian paths require a level with an exit." }
+        return List(MAX_WALKERS) { route }
     }
 
-    private fun freeIntervals(
-        start: Float,
-        end: Float,
-        blocked: List<Pair<Float, Float>>,
-        padding: Float
-    ): List<Pair<Float, Float>> {
-        var intervals = mutableListOf(start to end)
-        blocked.forEach { (blockStart, blockEnd) ->
-            val blockedLeft = blockStart - padding
-            val blockedRight = blockEnd + padding
-            val updated = mutableListOf<Pair<Float, Float>>()
-            intervals.forEach { (left, right) ->
-                if (blockedRight <= left || blockedLeft >= right) {
-                    updated += left to right
-                } else {
-                    if (blockedLeft > left) updated += left to blockedLeft
-                    if (blockedRight < right) updated += blockedRight to right
-                }
-            }
-            intervals = updated
-        }
-        return intervals
-    }
-
-    private fun exitCorridors(level: LevelDefinition, layout: GameLayout): List<DecorationBounds> {
-        val target = level.vehicles.firstOrNull { it.id == level.targetVehicleId }
-            ?: error("Level '${level.id}' has no target vehicle for pedestrian placement.")
-        return level.exits
-            .filter { exit ->
-                when (exit.side) {
-                    ExitSide.LEFT, ExitSide.RIGHT -> target.orientation == Orientation.HORIZONTAL
-                    ExitSide.TOP, ExitSide.BOTTOM -> target.orientation == Orientation.VERTICAL
-                }
-            }
-            .flatMap { exit ->
-            val path = ExitDrivePath.create(level, layout, exit, target, target.initialPosition())
-            val horizontal = abs(path.departureDirection.first) >= abs(path.departureDirection.second)
-            val roadTile = RoadTileCatalog.definition(
-                if (horizontal) "roads/straight/road-horizontal.png"
-                else "roads/straight/road-vertical.png"
-            )
-            val roadScale = RoadEnvironmentLayout.loopBounds(layout).tileScale
-            val halfWidth = max(
-                layout.cellSize * 0.62f,
-                (if (horizontal) roadTile.height else roadTile.width) * roadScale / 2f
-            )
-            listOf(
-                segmentBounds(path.loopExitPoint, path.departurePoint, halfWidth),
-                segmentBounds(path.departurePoint, path.destination, halfWidth)
-            )
-            }
-    }
-
-    private fun segmentBounds(
-        start: Pair<Float, Float>,
-        end: Pair<Float, Float>,
-        padding: Float
-    ) = DecorationBounds(
-        min(start.first, end.first) - padding,
-        min(start.second, end.second) - padding,
-        max(start.first, end.first) + padding,
-        max(start.second, end.second) + padding
-    )
-
-    private fun RoadTilePlacement.bounds() = DecorationBounds(
-        centerX - width / 2f,
-        centerY - height / 2f,
-        centerX + width / 2f,
-        centerY + height / 2f
-    )
-
-    private fun List<RoadTilePlacement>.bounds() = DecorationBounds(
-        minOf { it.centerX - it.width / 2f },
-        minOf { it.centerY - it.height / 2f },
-        maxOf { it.centerX + it.width / 2f },
-        maxOf { it.centerY + it.height / 2f }
-    )
-
-    private fun UiBounds.toDecorationBounds(
-        paddingBottom: Float = 0f,
-        paddingTop: Float = 0f
-    ) = DecorationBounds(left, bottom - paddingBottom, right, top + paddingTop)
 }
 
 class PedestrianRenderer(
@@ -388,7 +253,8 @@ class PedestrianRenderer(
                 PedestrianWalker(
                     route = route,
                     initialCharacterIndex = index,
-                    speed = max(18f, layout.cellSize * 0.42f)
+                    speed = max(18f, layout.cellSize * 0.42f),
+                    initialDistance = route.length * index / max(1, routes.size)
                 )
             }
         )

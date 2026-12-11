@@ -10,15 +10,17 @@ import kotlin.test.assertTrue
 
 class GameLayoutTest {
     @Test
-    fun `board stays square and centered in portrait and landscape`() {
+    fun `default rectangular board fits and stays centered in portrait and landscape`() {
         listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height)
-            assertEquals(minOf(width * 0.72f, height * 0.44f), layout.boardSize)
-            assertEquals(width / 2f, layout.boardLeft + layout.boardSize / 2f)
-            assertEquals(height * 0.47f, layout.boardBottom + layout.boardSize / 2f)
+            assertEquals(BoardSize(12, 8), layout.board)
+            assertEquals(layout.cellSize * 8f, layout.boardWidth)
+            assertEquals(layout.cellSize * 12f, layout.boardHeight)
+            assertEquals(width / 2f, layout.boardLeft + layout.boardWidth / 2f)
+            assertEquals(height * 0.49f, layout.boardBottom + layout.boardHeight / 2f)
 
-            val center = layout.cellCenter(Position(2, 3))
-            assertEquals(Position(2, 3), layout.boardPositionAt(center.x, center.y))
+            val center = layout.cellCenter(Position(5, 3))
+            assertEquals(Position(5, 3), layout.boardPositionAt(center.x, center.y))
         }
     }
 
@@ -36,16 +38,17 @@ class GameLayoutTest {
     }
 
     @Test
-    fun `configured board sizes retain square cells in portrait and landscape`() {
+    fun `configured rectangular boards retain square cells in portrait and landscape`() {
         listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
-            listOf(6, 8, 10, 12).forEach { size ->
-                val layout = GameLayout.create(width, height, BoardSize(size, size))
-                assertTrue(kotlin.math.abs(layout.boardSize - layout.cellSize * size) < 0.001f)
+            listOf(BoardSize(6, 6), BoardSize(8, 8), BoardSize(12, 12), BoardSize(12, 8)).forEach { board ->
+                val layout = GameLayout.create(width, height, board)
+                assertTrue(kotlin.math.abs(layout.boardWidth - layout.cellSize * board.columns) < 0.001f)
+                assertTrue(kotlin.math.abs(layout.boardHeight - layout.cellSize * board.rows) < 0.001f)
                 assertEquals(Position(0, 0), layout.boardPositionAt(layout.boardLeft, layout.boardTop - 0.01f))
                 assertEquals(
-                    Position(size - 1, size - 1),
+                    Position(board.rows - 1, board.columns - 1),
                     layout.boardPositionAt(
-                        layout.boardLeft + layout.boardSize - 0.01f,
+                        layout.boardRight - 0.01f,
                         layout.boardBottom + 0.01f
                     )
                 )

@@ -136,7 +136,7 @@ class GameScreen(
         cameraController?.recenter()
         layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight, level.board)
         uiLayout = GameUiLayout.create(layout, Gdx.graphics.density.coerceAtLeast(1f))
-        controls = GameControlsLayout.create(uiViewport.worldWidth, uiViewport.worldHeight)
+        controls = GameControlsLayout.create(uiViewport.worldWidth, uiViewport.worldHeight, layout)
         boardRenderer.projection = viewport.camera.combined
         roadRenderer.projection = viewport.camera.combined
         pedestrianRenderer.projection = viewport.camera.combined
@@ -173,7 +173,7 @@ class GameScreen(
         roadRenderer.draw()
         trafficRenderer.draw(visible = !screenPaused && exitDrive == null && !winVisible)
         cityDecorationRenderer.draw()
-        pedestrianRenderer.draw(visible = !screenPaused && !winVisible)
+        pedestrianRenderer.draw(visible = !screenPaused && exitDrive == null && !winVisible)
         val hiddenVehicleIds = if (exitDrive != null) {
             setOf(level.targetVehicleId)
         } else {
@@ -237,7 +237,7 @@ class GameScreen(
     private fun updateAnimation(delta: Float) {
         val cinematicActive = exitDrive != null
         trafficRenderer.update(delta, paused = screenPaused || cinematicActive)
-        pedestrianRenderer.update(delta, paused = screenPaused || winVisible)
+        pedestrianRenderer.update(delta, paused = screenPaused || cinematicActive || winVisible)
         val active = animation
         if (active != null) {
             active.elapsed += delta

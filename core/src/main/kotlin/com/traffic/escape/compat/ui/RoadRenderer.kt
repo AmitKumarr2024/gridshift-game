@@ -16,11 +16,13 @@ class RoadRenderer(
     private var screenWidth = 0f
     private var screenHeight = 0f
     private var placements: List<RoadTilePlacement> = emptyList()
+    private var cityBounds: CityBlockBounds? = null
 
     fun resize(level: LevelDefinition, layout: GameLayout) {
         screenWidth = layout.screenWidth
         screenHeight = layout.screenHeight
         placements = RoadEnvironmentLayout.create(level, layout)
+        cityBounds = RoadEnvironmentLayout.cityBounds(layout)
     }
 
     fun draw() {
@@ -28,6 +30,10 @@ class RoadRenderer(
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color = GROUND
         shapes.rect(0f, 0f, screenWidth, screenHeight)
+        cityBounds?.let { bounds ->
+            drawRing(bounds.sidewalk, bounds.curb, SIDEWALK)
+            drawRing(bounds.curb, bounds.road, CURB)
+        }
         shapes.end()
 
         batch.projectionMatrix = projection
@@ -57,7 +63,17 @@ class RoadRenderer(
         batch.end()
     }
 
+    private fun drawRing(outer: DecorationBounds, inner: DecorationBounds, color: Color) {
+        shapes.color = color
+        shapes.rect(outer.left, inner.top, outer.width, outer.top - inner.top)
+        shapes.rect(outer.left, outer.bottom, outer.width, inner.bottom - outer.bottom)
+        shapes.rect(outer.left, inner.bottom, inner.left - outer.left, inner.height)
+        shapes.rect(inner.right, inner.bottom, outer.right - inner.right, inner.height)
+    }
+
     private companion object {
-        val GROUND = Color(0.19f, 0.31f, 0.17f, 1f)
+        val GROUND = Color(0.24f, 0.36f, 0.22f, 1f)
+        val SIDEWALK = Color(0.78f, 0.73f, 0.62f, 1f)
+        val CURB = Color(0.57f, 0.58f, 0.54f, 1f)
     }
 }

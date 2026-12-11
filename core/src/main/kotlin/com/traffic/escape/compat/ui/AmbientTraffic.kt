@@ -52,10 +52,7 @@ class TrafficLoopPath private constructor(
 
         fun create(layout: GameLayout): TrafficLoopPath {
             val road = RoadEnvironmentLayout.loopBounds(layout)
-            val horizontalRoad = RoadTileCatalog.definition("roads/straight/road-horizontal.png")
-            val verticalRoad = RoadTileCatalog.definition("roads/straight/road-vertical.png")
-            val crossSection = min(horizontalRoad.height, verticalRoad.width) * road.tileScale
-            val laneOffset = crossSection * 0.18f
+            val laneOffset = road.roadWidth * 0.2f
             val left = road.left + laneOffset
             val right = road.right - laneOffset
             val bottom = road.bottom + laneOffset
@@ -132,10 +129,9 @@ class AmbientTrafficController {
     fun resize(layout: GameLayout) {
         val loop = TrafficLoopPath.create(layout)
         path = loop
-        val straight = RoadTileCatalog.definition("roads/straight/road-horizontal.png")
         val maxLength = min(
-            straight.width * loop.roadBounds.tileScale * 0.46f,
-            min(loop.roadBounds.cornerRadiusX, loop.roadBounds.cornerRadiusY) * 1.08f
+            layout.cellSize * 0.58f,
+            min(loop.roadBounds.roadWidth * 0.78f, min(loop.roadBounds.cornerRadiusX, loop.roadBounds.cornerRadiusY) * 1.08f)
         )
         carLength = max(1f, maxLength)
         carWidth = carLength * 0.62f

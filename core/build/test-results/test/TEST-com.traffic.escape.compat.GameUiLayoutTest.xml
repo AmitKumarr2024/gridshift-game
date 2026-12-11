@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.GameUiLayoutTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T14:15:42.105Z" hostname="ASUS-TUF-AMIT" time="0.014">
+<testsuite name="com.traffic.escape.compat.GameUiLayoutTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T15:01:47.246Z" hostname="ASUS-TUF-AMIT" time="0.01">
   <properties/>
-  <testcase name="UI artwork preserves aspect and stays within portrait and landscape screens()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.014"/>
+  <testcase name="UI artwork preserves aspect and stays within portrait and landscape screens()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.01"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

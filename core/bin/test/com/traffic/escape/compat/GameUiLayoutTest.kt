@@ -12,9 +12,9 @@ class GameUiLayoutTest {
     @Test
     fun `UI artwork preserves aspect and stays within portrait and landscape screens`() {
         listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
-            listOf(6, 12).forEach { boardSize ->
+            listOf(BoardSize(6, 6), BoardSize(12, 12), BoardSize(12, 8)).forEach { board ->
                 listOf(1f, 2.5f).forEach { density ->
-                    val screen = GameLayout.create(width, height, BoardSize(boardSize, boardSize))
+                    val screen = GameLayout.create(width, height, board)
                     val ui = GameUiLayout.create(screen, density)
                     val restartSprite = UiAssetCatalog.sprite("restart-button")
 

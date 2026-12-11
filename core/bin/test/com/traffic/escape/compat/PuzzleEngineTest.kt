@@ -76,24 +76,34 @@ class PuzzleEngineTest {
     }
 
     @Test
-    fun `rectangular board and out of range exits are rejected`() {
-        val level = initialLevel().copy(board = BoardSize(6, 8))
-        assertTrue(BoardValidator.validate(level).errors.any { "square" in it })
+    fun `rectangular board validates and BFS solves with all four exits present`() {
+        val level = rectangularLevel()
+        assertTrue(BoardValidator.validate(level).isValid)
+        val engine = PuzzleEngine(level)
+        assertEquals(12, engine.occupiedCells(engine.initialState).size)
+        val solved = assertIs<SolverResult.Solved>(BfsSolver().solve(level))
+        assertEquals(2, solved.solution.size)
+        assertEquals("blocker", solved.solution.first().vehicleId)
+        assertTrue(solved.solution.first().deltaCells != 0)
+        assertEquals(Move("target", 8, escapes = true), solved.solution.last())
+        assertTrue(solved.solution.last().escapes)
+        val afterBlockerSlide = assertIs<MoveResult.Success>(
+            engine.applyMove(engine.initialState, solved.solution.first())
+        )
+        assertTrue(engine.canTargetEscape(afterBlockerSlide.state))
+        assertEquals(2, LevelDifficultyAnalyzer().analyze(level).shortestSolutionMoves)
+    }
+
+    @Test
+    fun `rectangular exit indexes are validated against their respective dimensions`() {
+        val level = rectangularLevel()
         assertTrue(
             BoardValidator.validate(initialLevel().copy(exits = emptyList())).errors.any { "at least one exit" in it }
         )
-
-        ExitSide.entries.forEach { side ->
-            val invalidPosition = when (side) {
-                ExitSide.LEFT, ExitSide.RIGHT -> 6
-                ExitSide.TOP, ExitSide.BOTTOM -> 6
-            }
-            val invalid = initialLevel().copy(exits = listOf(Exit(side, invalidPosition)))
-            assertTrue(
-                BoardValidator.validate(invalid).errors.any { "position is outside" in it },
-                "Expected invalid $side exit position to be rejected."
-            )
-        }
+        val invalidRowExit = level.copy(exits = listOf(Exit(ExitSide.LEFT, level.board.rows)))
+        assertTrue(BoardValidator.validate(invalidRowExit).errors.any { "position is outside" in it })
+        val invalidColumnExit = level.copy(exits = listOf(Exit(ExitSide.TOP, level.board.columns)))
+        assertTrue(BoardValidator.validate(invalidColumnExit).errors.any { "position is outside" in it })
     }
 
     @Test
@@ -261,7 +271,7 @@ class PuzzleEngineTest {
         val blockedLevel = LevelDefinition(
             id = "blocked",
             title = "Blocked",
-            board = BoardSize(),
+            board = BoardSize(6, 6),
             exit = Exit(ExitSide.RIGHT, 2),
             targetVehicleId = "target",
             vehicles = listOf(
@@ -307,6 +317,26 @@ class PuzzleEngineTest {
         vehicles = listOf(
             Vehicle("target", Orientation.HORIZONTAL, 2, 2, 0),
             Vehicle("blocker", Orientation.VERTICAL, 2, 2, 3)
+        )
+    )
+
+    private fun rectangularLevel() = LevelDefinition(
+        id = "level-1",
+        title = "Level 1",
+        board = BoardSize(12, 8),
+        exits = listOf(
+            Exit(ExitSide.LEFT, 0),
+            Exit(ExitSide.RIGHT, 5),
+            Exit(ExitSide.TOP, 3),
+            Exit(ExitSide.BOTTOM, 3)
+        ),
+        targetVehicleId = "target",
+        vehicles = listOf(
+            Vehicle("target", Orientation.HORIZONTAL, 2, 5, 0),
+            Vehicle("blocker", Orientation.VERTICAL, 3, 4, 3),
+            Vehicle("car-a", Orientation.HORIZONTAL, 3, 0, 0),
+            Vehicle("car-b", Orientation.VERTICAL, 2, 0, 5),
+            Vehicle("car-c", Orientation.HORIZONTAL, 2, 8, 1)
         )
     )
 

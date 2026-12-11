@@ -23,9 +23,8 @@ class CityDecorationLayoutTest {
         val exitSides = ExitSide.entries
 
         screenSizes.forEach { (width, height) ->
-            listOf(6, 8, 12).forEach { boardDimension ->
+            listOf(BoardSize(6, 6), BoardSize(12, 8), BoardSize(12, 12)).forEach { board ->
                 exitSides.forEach { side ->
-                    val board = BoardSize(boardDimension, boardDimension)
                     val layout = GameLayout.create(width, height, board)
                     val (level, target) = levelFor(board, side)
                     val decorations = CityDecorationLayout.create(level, layout)
@@ -35,7 +34,7 @@ class CityDecorationLayoutTest {
                     val boardBounds = DecorationBounds(
                         layout.boardLeft,
                         layout.boardBottom,
-                        layout.boardLeft + layout.boardSize,
+                        layout.boardRight,
                         layout.boardTop
                     )
                     val topHudBounds = DecorationBounds(

@@ -19,7 +19,6 @@ import com.traffic.escape.compat.ui.PedestrianSystem
 import com.traffic.escape.compat.ui.PedestrianWalker
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
-import com.traffic.escape.compat.ui.ExitDrivePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -84,13 +83,38 @@ class PedestrianAndTrafficTest {
     }
 
     @Test
-    fun `pedestrian routes remain clear of the board road decorations HUD and exits`() {
+    fun `looping pedestrians turn with their connected footpath`() {
+        val route = com.traffic.escape.compat.ui.PedestrianRoute(
+            startX = 0f,
+            startY = 0f,
+            endX = 0f,
+            endY = 0f,
+            spriteWidth = 8f,
+            spriteHeight = 12f,
+            waypoints = listOf(0f to 0f, 10f to 0f, 10f to 10f, 0f to 10f, 0f to 0f),
+            loops = true
+        )
+        val walker = PedestrianWalker(route, initialCharacterIndex = 0, speed = 10f, initialDistance = 9f)
+
+        walker.update(0.2f)
+        assertEquals(10f, walker.x, 0.001f)
+        assertEquals(1f, walker.y, 0.001f)
+        assertEquals(PedestrianDirection.UP, walker.animationDirection)
+
+        walker.update(1f)
+        assertEquals(9f, walker.x, 0.001f)
+        assertEquals(10f, walker.y, 0.001f)
+        assertEquals(PedestrianDirection.LEFT, walker.animationDirection)
+    }
+
+    @Test
+    fun `pedestrian routes remain on footpaths away from roads decorations and controls`() {
         val screenSizes = listOf(400f to 800f, 800f to 400f)
         for ((width, height) in screenSizes) {
-            for (dimension in listOf(6, 8, 12)) {
+            for (board in listOf(BoardSize(6, 6), BoardSize(8, 12), BoardSize(12, 12))) {
                 for (side in ExitSide.entries) {
-                    val layout = GameLayout.create(width, height, BoardSize(dimension, dimension))
-                    val level = levelFor(BoardSize(dimension, dimension), side)
+                    val layout = GameLayout.create(width, height, board)
+                    val level = levelFor(board, side)
                     val decorations = CityDecorationLayout.create(level, layout)
                     val routes = PedestrianLayout.create(
                         level,
@@ -98,24 +122,16 @@ class PedestrianAndTrafficTest {
                         GameUiLayout.create(layout, 1f),
                         decorations
                     )
-                    if (width == 400f && height == 800f && dimension == 6 && side == ExitSide.RIGHT) {
-                        assertTrue(routes.isNotEmpty(), "The prototype portrait layout should show pedestrians.")
-                    }
-                    if (width == 800f && height == 400f && dimension == 6 && side == ExitSide.RIGHT) {
-                        assertTrue(
-                            routes.any { it.startX == it.endX },
-                            "A landscape layout with side clearance should support vertical walking."
-                        )
-                    }
+                    assertEquals(4, routes.size)
                     val boardBounds = DecorationBounds(
                         layout.boardLeft,
                         layout.boardBottom,
-                        layout.boardLeft + layout.boardSize,
+                        layout.boardRight,
                         layout.boardTop
                     )
                     val roadTiles = RoadEnvironmentLayout.create(level, layout)
                     val ui = GameUiLayout.create(layout, 1f)
-                    val controls = GameControlsLayout.create(width, height)
+                    val controls = GameControlsLayout.create(width, height, layout)
                     val controlClearances = listOf(
                         DecorationBounds(
                             controls.pause.left,
@@ -156,13 +172,33 @@ class PedestrianAndTrafficTest {
                     )
 
                     routes.forEach { route ->
-                        val bounds = route.bounds
-                        assertTrue(bounds.left >= 0f && bounds.bottom >= 0f)
-                        assertTrue(bounds.right <= width && bounds.top <= height)
-                        assertTrue(!bounds.intersects(boardBounds))
-                        assertTrue(
-                            roadTiles.none { tile ->
-                                bounds.intersects(
+                        assertEquals(route.points.first(), route.points.last())
+                        assertTrue(route.loops)
+                        val footpath = RoadEnvironmentLayout.cityBounds(layout).pedestrianPath
+                        route.points.forEach { (x, y) ->
+                            assertTrue(x in footpath.left..footpath.right && y in footpath.bottom..footpath.top)
+                        }
+                        route.points.zipWithNext().forEach { (start, end) ->
+                            val segmentBounds = if (start.first == end.first) {
+                                DecorationBounds(
+                                    start.first - route.spriteWidth / 2f,
+                                    minOf(start.second, end.second) - route.spriteHeight / 2f,
+                                    start.first + route.spriteWidth / 2f,
+                                    maxOf(start.second, end.second) + route.spriteHeight / 2f
+                                )
+                            } else {
+                                DecorationBounds(
+                                    minOf(start.first, end.first) - route.spriteWidth / 2f,
+                                    start.second - route.spriteHeight / 2f,
+                                    maxOf(start.first, end.first) + route.spriteWidth / 2f,
+                                    start.second + route.spriteHeight / 2f
+                                )
+                            }
+                            assertTrue(segmentBounds.left >= 0f && segmentBounds.bottom >= 0f)
+                            assertTrue(segmentBounds.right <= width && segmentBounds.top <= height)
+                            assertTrue(!segmentBounds.intersects(boardBounds))
+                            val overlappingRoadTile = roadTiles.firstOrNull { tile ->
+                                segmentBounds.intersects(
                                     DecorationBounds(
                                         tile.centerX - tile.width / 2f,
                                         tile.centerY - tile.height / 2f,
@@ -171,54 +207,37 @@ class PedestrianAndTrafficTest {
                                     )
                                 )
                             }
-                        )
-                        assertTrue(decorations.none { bounds.intersects(it.bounds) })
-                        assertTrue(
-                            !bounds.intersects(
-                                DecorationBounds(
-                                    layout.restartLeft,
-                                    layout.restartBottom,
-                                    layout.restartLeft + layout.restartWidth,
-                                    layout.restartBottom + layout.restartHeight
+                            assertTrue(
+                                overlappingRoadTile == null,
+                                "Pedestrian footpath intersects ${overlappingRoadTile?.path} at ${width}x$height, board=$board, exit=$side, segment=$start->$end."
+                            )
+                            assertTrue(decorations.none { segmentBounds.intersects(it.bounds) })
+                            assertTrue(
+                                !segmentBounds.intersects(
+                                    DecorationBounds(
+                                        layout.restartLeft,
+                                        layout.restartBottom,
+                                        layout.restartLeft + layout.restartWidth,
+                                        layout.restartBottom + layout.restartHeight
+                                    )
                                 )
                             )
-                        )
-                        assertTrue(
-                            !bounds.intersects(
-                                DecorationBounds(
-                                    ui.restartButton.left,
-                                    ui.restartButton.bottom,
-                                    ui.restartButton.right,
-                                    ui.restartButton.top
+                            assertTrue(
+                                !segmentBounds.intersects(
+                                    DecorationBounds(
+                                        ui.restartButton.left,
+                                        ui.restartButton.bottom,
+                                        ui.restartButton.right,
+                                        ui.restartButton.top
+                                    )
                                 )
                             )
-                        )
-                        assertTrue(
-                            controlClearances.none(bounds::intersects),
-                            "Pedestrian route overlaps a gameplay control or label."
-                        )
-
-                        val target = level.vehicles.first { it.id == level.targetVehicleId }
-                        val path = ExitDrivePath.create(
-                            level,
-                            layout,
-                            level.exits.single(),
-                            target,
-                            target.initialPosition()
-                        )
-                        val corridorPadding = layout.cellSize * 0.62f
-                        val corridors = listOf(
-                            path.loopExitPoint to path.departurePoint,
-                            path.departurePoint to path.destination
-                        ).map { (start, end) ->
-                            DecorationBounds(
-                                minOf(start.first, end.first) - corridorPadding,
-                                minOf(start.second, end.second) - corridorPadding,
-                                maxOf(start.first, end.first) + corridorPadding,
-                                maxOf(start.second, end.second) + corridorPadding
+                            val overlappingControl = controlClearances.firstOrNull(segmentBounds::intersects)
+                            assertTrue(
+                                overlappingControl == null,
+                                "Pedestrian route $start->$end overlaps control $overlappingControl for ${width}x$height board=$board exit=$side."
                             )
                         }
-                        assertTrue(corridors.none(bounds::intersects))
                     }
                 }
             }
@@ -227,7 +246,7 @@ class PedestrianAndTrafficTest {
 
     @Test
     fun `ambient cars remain inside the road loop with safe spacing and pause for exit`() {
-        val screen = GameLayout.create(400f, 800f, BoardSize(6, 6))
+        val screen = GameLayout.create(400f, 800f, BoardSize(12, 8))
         val controller = AmbientTrafficController()
         controller.resize(screen)
         val road = controller.loopPath.roadBounds

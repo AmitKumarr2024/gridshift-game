@@ -25,10 +25,10 @@ class VisualEffectsTest {
         val horizontalCenter = EffectGeometry.vehicleCenter(layout, horizontal, Position(2, 1))
         val verticalCenter = EffectGeometry.vehicleCenter(layout, vertical, Position(1, 4))
 
-        assertEquals(152f, horizontalCenter.x, 0.01f)
-        assertEquals(400f, horizontalCenter.y, 0.01f)
-        assertEquals(272f, verticalCenter.x, 0.01f)
-        assertEquals(400f, verticalCenter.y, 0.01f)
+        assertEquals(layout.boardLeft + 2f * layout.cellSize, horizontalCenter.x, 0.01f)
+        assertEquals(layout.boardTop - 2.5f * layout.cellSize, horizontalCenter.y, 0.01f)
+        assertEquals(layout.boardLeft + 4.5f * layout.cellSize, verticalCenter.x, 0.01f)
+        assertEquals(layout.boardTop - 2.5f * layout.cellSize, verticalCenter.y, 0.01f)
     }
 
     @Test
@@ -43,7 +43,7 @@ class VisualEffectsTest {
         val bottom = EffectGeometry.exitIndicatorCenter(layout, ExitSide.BOTTOM, position)
 
         assertEquals(layout.boardLeft - offset, left.x, 0.01f)
-        assertEquals(layout.boardLeft + layout.boardSize + offset, right.x, 0.01f)
+        assertEquals(layout.boardRight + offset, right.x, 0.01f)
         assertEquals(layout.boardTop + offset, top.y, 0.01f)
         assertEquals(layout.boardBottom - offset, bottom.y, 0.01f)
         assertEquals(layout.boardTop - (position + 0.5f) * layout.cellSize, left.y, 0.01f)

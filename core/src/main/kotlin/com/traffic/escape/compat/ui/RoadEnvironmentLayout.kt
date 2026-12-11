@@ -52,39 +52,65 @@ data class RoadLoopBounds(
     val top: Float,
     val cornerRadiusX: Float,
     val cornerRadiusY: Float,
-    val tileScale: Float
+    val tileScale: Float,
+    val roadWidth: Float,
+    val curbWidth: Float,
+    val sidewalkWidth: Float
+)
+
+data class CityBlockBounds(
+    val road: DecorationBounds,
+    val curb: DecorationBounds,
+    val sidewalk: DecorationBounds,
+    val pedestrianPath: DecorationBounds
 )
 
 object RoadEnvironmentLayout {
     private const val ROAD_OFFSET_CELL_RATIO = 0.42f
-    private const val HORIZONTAL_STRAIGHT_COUNT = 8
-    private const val VERTICAL_STRAIGHT_COUNT = 10
+    private const val ROAD_WIDTH_CELL_RATIO = 0.72f
+    private const val CURB_WIDTH_CELL_RATIO = 0.08f
+    private const val SIDEWALK_WIDTH_CELL_RATIO = 0.75f
     private const val CONNECTION_OVERLAP_PIXELS = 6f
-    private const val TARGET_JOIN_OVERLAP_PIXELS = 2f
-    private const val VERTICAL_SEGMENT_COUNT = VERTICAL_STRAIGHT_COUNT + 2
-    private const val VERTICAL_ROUTE_SPAN_UNITS =
-        (172f / 2f - 6f) + (177f / 2f - 6f) +
-            VERTICAL_STRAIGHT_COUNT * (173f - 12f) + (145f - 12f) + (108f - 12f)
-    private const val ROAD_SPAN_UNITS =
-        VERTICAL_ROUTE_SPAN_UNITS -
-            ((VERTICAL_SEGMENT_COUNT - 1) * TARGET_JOIN_OVERLAP_PIXELS + 2f * CONNECTION_OVERLAP_PIXELS)
 
     fun loopBounds(layout: GameLayout): RoadLoopBounds {
         val offset = layout.cellSize * ROAD_OFFSET_CELL_RATIO
-        val span = layout.boardSize + offset * 2f
-        val scale = span / ROAD_SPAN_UNITS
-        val centerX = layout.boardLeft + layout.boardSize / 2f
-        val centerY = layout.boardBottom + layout.boardSize / 2f
+        val spanX = layout.boardWidth + offset * 2f
+        val spanY = layout.boardHeight + offset * 2f
+        val scale = layout.cellSize * ROAD_WIDTH_CELL_RATIO / RoadTileCatalog.definition(
+            "roads/straight/road-horizontal.png"
+        ).height
+        val centerX = layout.boardLeft + layout.boardWidth / 2f
+        val centerY = layout.boardBottom + layout.boardHeight / 2f
         val corner = RoadTileCatalog.definition("roads/curves/road-corner-east-south-01.png")
         val inset = corner.connectionInsetPixels
         return RoadLoopBounds(
-            left = centerX - span / 2f,
-            right = centerX + span / 2f,
-            bottom = centerY - span / 2f,
-            top = centerY + span / 2f,
+            left = centerX - spanX / 2f,
+            right = centerX + spanX / 2f,
+            bottom = centerY - spanY / 2f,
+            top = centerY + spanY / 2f,
             cornerRadiusX = (corner.width / 2f - inset) * scale,
             cornerRadiusY = (corner.height / 2f - inset) * scale,
-            tileScale = scale
+            tileScale = scale,
+            roadWidth = RoadTileCatalog.definition("roads/straight/road-horizontal.png").height * scale,
+            curbWidth = layout.cellSize * CURB_WIDTH_CELL_RATIO,
+            sidewalkWidth = layout.cellSize * SIDEWALK_WIDTH_CELL_RATIO
+        )
+    }
+
+    fun cityBounds(layout: GameLayout): CityBlockBounds {
+        val road = loopBounds(layout)
+        val roadBounds = DecorationBounds(
+            road.left - road.roadWidth / 2f,
+            road.bottom - road.roadWidth / 2f,
+            road.right + road.roadWidth / 2f,
+            road.top + road.roadWidth / 2f
+        )
+        val curbBounds = roadBounds.expanded(road.curbWidth)
+        return CityBlockBounds(
+            road = roadBounds,
+            curb = curbBounds,
+            sidewalk = curbBounds.expanded(road.sidewalkWidth),
+            pedestrianPath = roadBounds.expanded(road.curbWidth + road.sidewalkWidth * 0.75f)
         )
     }
 
@@ -116,7 +142,12 @@ object RoadEnvironmentLayout {
             topRightWest.first,
             topLeftEast.second,
             scale,
-            topToBottom = false
+            topToBottom = false,
+            straightCount = straightCount(
+                topRightWest.first - topLeftEast.first,
+                scale,
+                horizontal = true
+            )
         )
         val bottomLeftEast = bottomLeft.connectionPoint(RoadPort.EAST)
         val bottomRightWest = bottomRight.connectionPoint(RoadPort.WEST)
@@ -126,7 +157,12 @@ object RoadEnvironmentLayout {
             bottomRightWest.first,
             bottomLeftEast.second,
             scale,
-            topToBottom = true
+            topToBottom = true,
+            straightCount = straightCount(
+                bottomRightWest.first - bottomLeftEast.first,
+                scale,
+                horizontal = true
+            )
         )
         val bottomLeftNorth = bottomLeft.connectionPoint(RoadPort.NORTH)
         val topLeftSouth = topLeft.connectionPoint(RoadPort.SOUTH)
@@ -136,7 +172,12 @@ object RoadEnvironmentLayout {
             topLeftSouth.second,
             bottomLeftNorth.first,
             scale,
-            leftToRight = false
+            leftToRight = false,
+            straightCount = straightCount(
+                topLeftSouth.second - bottomLeftNorth.second,
+                scale,
+                horizontal = false
+            )
         )
         val bottomRightNorth = bottomRight.connectionPoint(RoadPort.NORTH)
         val topRightSouth = topRight.connectionPoint(RoadPort.SOUTH)
@@ -146,7 +187,12 @@ object RoadEnvironmentLayout {
             topRightSouth.second,
             bottomRightNorth.first,
             scale,
-            leftToRight = true
+            leftToRight = true,
+            straightCount = straightCount(
+                topRightSouth.second - bottomRightNorth.second,
+                scale,
+                horizontal = false
+            )
         )
 
         level.exits.forEach { exit ->
@@ -163,14 +209,14 @@ object RoadEnvironmentLayout {
             when (exit.side) {
                 ExitSide.TOP -> {
                     x = layout.boardLeft + (exit.position + 0.5f) * boardCell
-                    y = layout.boardBottom + layout.boardSize + offset
+                    y = layout.boardTop + offset
                     rotation = 0
                     arrowPath = "roads/arrows/arrow-up.png"
                     arrowRotation = 0
-                    junctionPort = RoadPort.NORTH
-                    arrowPort = RoadPort.SOUTH
+                    junctionPort = RoadPort.SOUTH
+                    arrowPort = RoadPort.NORTH
                     outwardX = 0f
-                    outwardY = 1f
+                    outwardY = -1f
                 }
                 ExitSide.BOTTOM -> {
                     x = layout.boardLeft + (exit.position + 0.5f) * boardCell
@@ -178,31 +224,31 @@ object RoadEnvironmentLayout {
                     rotation = 180
                     arrowPath = "roads/arrows/arrow-down.png"
                     arrowRotation = 0
-                    junctionPort = RoadPort.SOUTH
-                    arrowPort = RoadPort.NORTH
+                    junctionPort = RoadPort.NORTH
+                    arrowPort = RoadPort.SOUTH
                     outwardX = 0f
-                    outwardY = -1f
+                    outwardY = 1f
                 }
                 ExitSide.LEFT -> {
                     x = layout.boardLeft - offset
-                    y = layout.boardBottom + layout.boardSize - (exit.position + 0.5f) * boardCell
+                    y = layout.boardTop - (exit.position + 0.5f) * boardCell
                     rotation = 270
                     arrowPath = "roads/arrows/arrow-up.png"
                     arrowRotation = 90
-                    junctionPort = RoadPort.WEST
-                    arrowPort = RoadPort.EAST
-                    outwardX = -1f
-                    outwardY = 0f
-                }
-                ExitSide.RIGHT -> {
-                    x = layout.boardLeft + layout.boardSize + offset
-                    y = layout.boardBottom + layout.boardSize - (exit.position + 0.5f) * boardCell
-                    rotation = 90
-                    arrowPath = "roads/arrows/arrow-up.png"
-                    arrowRotation = 270
                     junctionPort = RoadPort.EAST
                     arrowPort = RoadPort.WEST
                     outwardX = 1f
+                    outwardY = 0f
+                }
+                ExitSide.RIGHT -> {
+                    x = layout.boardRight + offset
+                    y = layout.boardTop - (exit.position + 0.5f) * boardCell
+                    rotation = 90
+                    arrowPath = "roads/arrows/arrow-up.png"
+                    arrowRotation = 270
+                    junctionPort = RoadPort.WEST
+                    arrowPort = RoadPort.EAST
+                    outwardX = -1f
                     outwardY = 0f
                 }
             }
@@ -234,17 +280,18 @@ object RoadEnvironmentLayout {
         endX: Float,
         y: Float,
         scale: Float,
-        topToBottom: Boolean
+        topToBottom: Boolean,
+        straightCount: Int
     ) {
         val arrowRotation = if (topToBottom) 90 else 270
         val segments = buildList {
-            repeat(HORIZONTAL_STRAIGHT_COUNT) {
+            repeat(straightCount) {
                 add("roads/straight/road-horizontal.png" to 0)
             }
             add("roads/markings/crosswalk-road-horizontal.png" to 0)
             add("roads/arrows/arrow-up.png" to arrowRotation)
         }
-        appendChain(placements, segments, startX, endX, y, scale, horizontal = true)
+        appendChain(placements, segments, startX, endX, y, horizontal = true)
     }
 
     private fun appendVertical(
@@ -253,7 +300,8 @@ object RoadEnvironmentLayout {
         endY: Float,
         x: Float,
         scale: Float,
-        leftToRight: Boolean
+        leftToRight: Boolean,
+        straightCount: Int
     ) {
         val arrowPath = if (leftToRight) {
             "roads/arrows/arrow-down.png"
@@ -261,13 +309,13 @@ object RoadEnvironmentLayout {
             "roads/arrows/arrow-up.png"
         }
         val segments = buildList {
-            repeat(VERTICAL_STRAIGHT_COUNT) {
+            repeat(straightCount) {
                 add("roads/straight/road-vertical.png" to 0)
             }
             add("roads/markings/crosswalk-road-vertical.png" to 0)
             add(arrowPath to 0)
         }
-        appendChain(placements, segments, startY, endY, x, scale, horizontal = false)
+        appendChain(placements, segments, startY, endY, x, horizontal = false)
     }
 
     private fun appendChain(
@@ -276,37 +324,50 @@ object RoadEnvironmentLayout {
         start: Float,
         end: Float,
         fixed: Float,
-        scale: Float,
         horizontal: Boolean
     ) {
-        val lengths = segments.map { (path, rotation) ->
+        val sourceLengths = segments.map { (path, rotation) ->
             val definition = RoadTileCatalog.definition(path)
             val sourceLength = if (horizontal) {
                 if (rotation % 180 == 0) definition.width else definition.height
             } else {
                 if (rotation % 180 == 0) definition.height else definition.width
             }
-            (sourceLength - definition.connectionInsetPixels * 2f) * scale
+            sourceLength - definition.connectionInsetPixels * 2f
         }
-        val overlap = CONNECTION_OVERLAP_PIXELS * scale
-        val spacing = if (segments.size > 1) {
-            (
-                end - start - lengths.sum() +
-                    (segments.size - 3) * overlap
-                ) / (segments.size - 1)
-        } else {
-            0f
-        }
-        var cursor = start - overlap
+        val chainScale = (end - start) / sourceLengths.sum()
+        var cursor = start
         segments.forEachIndexed { index, (path, rotation) ->
-            val length = lengths[index]
+            val length = sourceLengths[index] * chainScale
             val center = cursor + length / 2f
             placements += if (horizontal) {
-                placement(path, center, fixed, scale, rotation)
+                placement(path, center, fixed, chainScale, rotation)
             } else {
-                placement(path, fixed, center, scale, rotation)
+                placement(path, fixed, center, chainScale, rotation)
             }
-            cursor += length + spacing - overlap
+            cursor += length
+        }
+    }
+
+    private fun straightCount(span: Float, scale: Float, horizontal: Boolean): Int {
+        val straight = RoadTileCatalog.definition(
+            if (horizontal) "roads/straight/road-horizontal.png" else "roads/straight/road-vertical.png"
+        )
+        val crosswalk = RoadTileCatalog.definition(
+            if (horizontal) "roads/markings/crosswalk-road-horizontal.png"
+            else "roads/markings/crosswalk-road-vertical.png"
+        )
+        val arrow = RoadTileCatalog.definition("roads/arrows/arrow-up.png")
+        val straightLength = (if (horizontal) straight.width else straight.height) -
+            straight.connectionInsetPixels * 2f
+        val crosswalkLength = (if (horizontal) crosswalk.width else crosswalk.height) -
+            crosswalk.connectionInsetPixels * 2f
+        val arrowLength = arrow.height - arrow.connectionInsetPixels * 2f
+        val idealCount = (span / scale - crosswalkLength - arrowLength) / straightLength
+        val lower = kotlin.math.floor(idealCount).toInt().coerceAtLeast(1)
+        return (lower..lower + 1).minBy { count ->
+            val sourceLength = count * straightLength + crosswalkLength + arrowLength
+            kotlin.math.abs(span / sourceLength - scale)
         }
     }
 

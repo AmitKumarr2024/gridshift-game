@@ -85,7 +85,7 @@ object CityDecorationLayout {
         val roadTiles = RoadEnvironmentLayout.create(level, layout)
         if (roadTiles.isEmpty()) return emptyList()
 
-        val roadBounds = roadTiles.bounds()
+        val roadBounds = RoadEnvironmentLayout.cityBounds(layout).sidewalk
         val cell = layout.cellSize
         val margin = max(4f, cell * 0.12f)
         val roadGap = max(4f, cell * 0.18f)
@@ -105,7 +105,7 @@ object CityDecorationLayout {
             add(DecorationBounds(
                 left = layout.boardLeft,
                 bottom = layout.boardBottom,
-                right = layout.boardLeft + layout.boardSize,
+                right = layout.boardRight,
                 top = layout.boardTop
             ))
             add(
@@ -250,13 +250,6 @@ object CityDecorationLayout {
     }
 
     private fun cellWidth(layout: GameLayout) = layout.cellSize
-
-    private fun List<RoadTilePlacement>.bounds(): DecorationBounds = DecorationBounds(
-        left = minOf { it.centerX - it.width / 2f },
-        bottom = minOf { it.centerY - it.height / 2f },
-        right = maxOf { it.centerX + it.width / 2f },
-        top = maxOf { it.centerY + it.height / 2f }
-    )
 
     private data class ColumnSlots(
         val centerRatio: Float,

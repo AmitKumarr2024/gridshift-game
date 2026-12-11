@@ -5,9 +5,12 @@ import com.traffic.escape.compat.data.LevelProgressStore
 import com.traffic.escape.compat.screens.levelSelectionScrollOffset
 import com.traffic.escape.compat.screens.ScreenNavigation
 import com.traffic.escape.compat.screens.ScreenRoute
+import com.traffic.escape.compat.model.BoardSize
+import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.ui.BoardCameraTransform
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
+import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -76,9 +79,29 @@ class NavigationAndCameraTest {
     }
 
     @Test
+    fun `rectangular board touch cell remains stable at the zoom focal point`() {
+        val layout = GameLayout.create(400f, 800f, BoardSize(12, 8))
+        val camera = BoardCameraTransform(200f, 400f, 400f, 800f, 400f, 800f)
+        val cell = Position(5, 3)
+        val center = layout.cellCenter(cell)
+        val screenX = center.x
+        val screenY = 800f - center.y
+
+        val beforeZoom = camera.worldPointAt(screenX, screenY)
+        camera.zoomAt(screenX, screenY, 1.8f)
+        val afterZoom = camera.worldPointAt(screenX, screenY)
+
+        assertEquals(beforeZoom.x, afterZoom.x, 0.001f)
+        assertEquals(beforeZoom.y, afterZoom.y, 0.001f)
+        assertEquals(cell, layout.boardPositionAt(beforeZoom.x, beforeZoom.y))
+        assertEquals(cell, layout.boardPositionAt(afterZoom.x, afterZoom.y))
+    }
+
+    @Test
     fun `game controls remain within portrait and landscape screens`() {
         listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
-            val controls = GameControlsLayout.create(width, height)
+            val layout = GameLayout.create(width, height, BoardSize(12, 8))
+            val controls = GameControlsLayout.create(width, height, layout)
             listOf(
                 controls.pause,
                 controls.undo,
@@ -91,26 +114,28 @@ class NavigationAndCameraTest {
                 assertTrue(bounds.right <= width && bounds.top <= height)
             }
         }
+    }
 
-        @Test
-        fun `game action buttons form a non-overlapping bottom row with zoom beside the board`() {
+    @Test
+    fun `game action buttons stay clear of footpaths with compact camera controls`() {
             listOf(360f to 800f, 800f to 400f).forEach { (width, height) ->
-                val controls = GameControlsLayout.create(width, height)
-                val layout = GameLayout.create(width, height)
+                val layout = GameLayout.create(width, height, BoardSize(12, 8))
+                val controls = GameControlsLayout.create(width, height, layout)
+                val footpath = RoadEnvironmentLayout.cityBounds(layout).sidewalk
                 assertTrue(controls.undo.right < controls.hint.left)
                 assertTrue(controls.hint.right < layout.restartLeft)
                 assertTrue(controls.zoomIn.bottom > controls.zoomOut.bottom)
                 assertTrue(controls.zoomOut.bottom > controls.resetZoom.bottom)
-                assertTrue(controls.zoomIn.left >= (width + minOf(width * 0.72f, height * 0.44f)) / 2f)
+                assertTrue(controls.zoomIn.right < footpath.left)
+                assertTrue(controls.zoomIn.width <= 22f)
             }
-        }
+    }
 
-        @Test
-        fun `level grid swipes scroll in the finger direction and clamp to content`() {
-            assertEquals(120f, levelSelectionScrollOffset(0f, 200f, 320f, 500f))
-            assertEquals(0f, levelSelectionScrollOffset(100f, 320f, 220f, 500f))
-            assertEquals(500f, levelSelectionScrollOffset(450f, 200f, 400f, 500f))
-        }
+    @Test
+    fun `level grid swipes scroll in the finger direction and clamp to content`() {
+        assertEquals(120f, levelSelectionScrollOffset(0f, 200f, 320f, 500f))
+        assertEquals(0f, levelSelectionScrollOffset(100f, 320f, 220f, 500f))
+        assertEquals(500f, levelSelectionScrollOffset(450f, 200f, 400f, 500f))
     }
 
     private class MemoryLevelProgressStore : LevelProgressStore {

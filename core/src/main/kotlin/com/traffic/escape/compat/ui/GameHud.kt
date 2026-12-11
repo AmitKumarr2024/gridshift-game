@@ -40,9 +40,9 @@ class GameHud(
         drawHudButton(controls.hint, "HINT", "ui/buttons/hint-button.png", true)
         val restartBounds = UiBounds(screen.restartLeft, screen.restartBottom, screen.restartWidth, screen.restartHeight)
         drawHudButton(restartBounds, "RESTART", "ui/buttons/restart-button.png", true)
-        drawCircleControl(controls.zoomOut, "−")
+        drawCircleControl(controls.zoomOut, "-")
         drawCircleControl(controls.zoomIn, "+")
-        drawCircleControl(controls.resetZoom, "1x")
+        drawResetControl(controls.resetZoom)
         if (hint != null) {
             val hintBounds = UiBounds(screen.screenWidth * 0.18f, screen.screenHeight * 0.2f, screen.screenWidth * 0.64f, 36f)
             drawHudPanel(hintBounds)
@@ -138,11 +138,6 @@ class GameHud(
             max(1f, radius - 2f),
             if (enabled) BUTTON_COLOR else BUTTON_DISABLED
         )
-        fillRoundRect(
-            UiBounds(bounds.left + 5f, bounds.bottom + bounds.height * 0.62f, bounds.width - 10f, bounds.height * 0.22f),
-            radius * 0.45f,
-            BUTTON_HIGHLIGHT
-        )
         val iconSize = min(bounds.height * 0.58f, bounds.width * 0.27f)
         drawSpriteFit(
             iconPath,
@@ -180,6 +175,23 @@ class GameHud(
         drawText(label, bounds.left + radius, bounds.bottom + radius - bounds.height * 0.16f, TEXT_COLOR)
     }
 
+    private fun drawResetControl(bounds: UiBounds) {
+        val radius = min(bounds.width, bounds.height) / 2f
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = BUTTON_SHADOW
+        shapes.circle(bounds.left + radius, bounds.bottom + radius - 1f, radius)
+        shapes.color = BUTTON_BORDER
+        shapes.circle(bounds.left + radius, bounds.bottom + radius, radius)
+        shapes.color = BUTTON_COLOR
+        shapes.circle(bounds.left + radius, bounds.bottom + radius, radius * 0.84f)
+        shapes.end()
+        val iconSize = radius * 0.82f
+        drawSpriteFit(
+            "ui/buttons/restart-button.png",
+            UiBounds(bounds.left + radius - iconSize / 2f, bounds.bottom + radius - iconSize / 2f, iconSize, iconSize)
+        )
+    }
+
     private fun drawStars(count: Int, centerX: Float, centerY: Float, size: Float) {
         val iconWidth = size * 1.02f
         val gap = size * 0.08f
@@ -211,7 +223,6 @@ class GameHud(
         val BUTTON_COLOR = Color(0.12f, 0.2f, 0.32f, 1f)
         val BUTTON_BORDER = Color(0.96f, 0.86f, 0.55f, 1f)
         val BUTTON_SHADOW = Color(0.02f, 0.09f, 0.17f, 0.92f)
-        val BUTTON_HIGHLIGHT = Color(1f, 1f, 1f, 0.14f)
         val BUTTON_DISABLED = Color(0.24f, 0.31f, 0.4f, 1f)
         val PANEL_COLOR = Color(0.035f, 0.12f, 0.23f, 1f)
         val SHADOW_COLOR = Color(0.015f, 0.07f, 0.14f, 1f)

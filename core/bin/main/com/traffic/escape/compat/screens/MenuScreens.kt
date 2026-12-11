@@ -460,20 +460,20 @@ class SettingsScreen(
         ui.drawFittedSprite("ui/buttons/back-button.png", backButton)
         ui.drawPanel(panel)
         val settings = audioManager.settings
-        ui.drawText("MUSIC", panel.left + panel.width * 0.32f, panel.bottom + panel.height * 0.78f, WHITE, 1f)
+        ui.drawText("MUSIC", panel.left + panel.width * 0.46f, panel.bottom + panel.height * 0.78f, WHITE, 1f)
         ui.drawFittedSprite(
             if (settings.musicEnabled) ScreenUi.MUSIC_ON_PATH else ScreenUi.MUSIC_OFF_PATH,
-            UiBounds(panel.left + panel.width * 0.1f, panel.bottom + panel.height * 0.7f, panel.height * 0.18f, panel.height * 0.18f)
+            UiBounds(panel.left + panel.width * 0.1f, panel.bottom + panel.height * 0.715f, panel.height * 0.15f, panel.height * 0.15f)
         )
         ui.drawPillButton(
             musicToggle,
             if (settings.musicEnabled) "ON" else "OFF",
             if (settings.musicEnabled) UiButtonStyle.GREEN else UiButtonStyle.DISABLED
         )
-        ui.drawText("SFX", panel.left + panel.width * 0.32f, panel.bottom + panel.height * 0.54f, WHITE, 1f)
+        ui.drawText("SFX", panel.left + panel.width * 0.46f, panel.bottom + panel.height * 0.54f, WHITE, 1f)
         ui.drawFittedSprite(
             if (settings.sfxEnabled) ScreenUi.SOUND_ON_PATH else ScreenUi.SOUND_OFF_PATH,
-            UiBounds(panel.left + panel.width * 0.1f, panel.bottom + panel.height * 0.46f, panel.height * 0.18f, panel.height * 0.18f)
+            UiBounds(panel.left + panel.width * 0.1f, panel.bottom + panel.height * 0.475f, panel.height * 0.15f, panel.height * 0.15f)
         )
         ui.drawPillButton(
             sfxToggle,
