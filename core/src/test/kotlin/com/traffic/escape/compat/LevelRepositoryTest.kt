@@ -84,7 +84,7 @@ class LevelRepositoryTest {
         val error = assertFailsWith<IllegalArgumentException> {
             LevelRepository().parse(invalid)
         }
-        assertEquals(true, error.message?.contains("overlap"))
+        assertTrue(error.message?.contains("overlap") == true)
     }
 
     @Test
@@ -93,7 +93,7 @@ class LevelRepositoryTest {
         val error = assertFailsWith<IllegalArgumentException> {
             LevelRepository().parse(unsupported)
         }
-        assertEquals(true, error.message?.contains("Unsupported level schema version"))
+        assertTrue(error.message?.contains("Unsupported level schema version") == true)
     }
 
     @Test
@@ -102,7 +102,7 @@ class LevelRepositoryTest {
         val error = assertFailsWith<IllegalArgumentException> {
             LevelRepository().parse(invalid)
         }
-        assertEquals(true, error.message?.contains("position is outside"))
+        assertTrue(error.message?.contains("position is outside") == true)
     }
 
     private fun configuration(level: com.traffic.escape.compat.model.LevelDefinition): String =

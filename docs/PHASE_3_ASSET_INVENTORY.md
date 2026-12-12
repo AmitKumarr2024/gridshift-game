@@ -1,5 +1,7 @@
 # Phase 3 - Step 1: Asset Inventory and Integration Readiness Audit
 
+> **Historical inventory:** File counts and image observations below remain a record of the earlier inventory pass. Its statements about assets not being integrated are superseded by the current runtime status in [the asset provenance audit](ASSET_PROVENANCE_AUDIT.md). The present audit rechecked manifest paths but did not decode all images again or run the application.
+
 ## Scope and method
 
 Inspected every file under `assets/` recursively. ImageMagick `identify` decoded all 317 PNGs and recorded format, pixel dimensions, channel/alpha status, transparency, and file size. SHA-256 comparisons found no byte-identical PNGs. Transparent-bound checks used ImageMagick alpha-aware trimming on extracted sprite categories; this detects artwork that meets a crop edge but does not by itself prove visible clipping. Audio metadata and decode results were cross-checked against the existing audio audit and manifest. No source assets were changed.

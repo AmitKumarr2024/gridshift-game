@@ -61,7 +61,7 @@ class NavigationAndLayoutTest {
 
     @Test
     fun `fixed camera keeps board cells directly touchable in portrait and landscape`() {
-        listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
+        listOf(320f to 720f, 400f to 800f, 800f to 400f, 1280f to 720f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(12, 8))
             val cell = Position(5, 3)
             val center = layout.cellCenter(cell)
@@ -77,7 +77,7 @@ class NavigationAndLayoutTest {
 
     @Test
     fun `fixed camera keeps the board road and sidewalk inside portrait and landscape screens`() {
-        listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
+        listOf(320f to 720f, 400f to 800f, 800f to 400f, 1280f to 720f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(12, 8))
             val sidewalk = RoadEnvironmentLayout.cityBounds(layout).sidewalk
             val roads = RoadEnvironmentLayout.create(
@@ -91,15 +91,27 @@ class NavigationAndLayoutTest {
                 ),
                 layout = layout
             )
-            assertTrue(sidewalk.left >= 0f && sidewalk.right <= width)
-            assertTrue(sidewalk.bottom >= 0f && sidewalk.top <= height)
+            assertTrue(
+                sidewalk.left >= 0f && sidewalk.right <= width,
+                "Sidewalk was clipped by the horizontal viewport at ${width}x$height: $sidewalk"
+            )
+            assertTrue(
+                sidewalk.bottom >= 0f && sidewalk.top <= height,
+                "Sidewalk was clipped by the vertical viewport at ${width}x$height: $sidewalk"
+            )
             assertTrue(
                 roads.all {
                     it.centerX - it.width / 2f >= 0f &&
                         it.centerX + it.width / 2f <= width &&
                         it.centerY - it.height / 2f >= 0f &&
                         it.centerY + it.height / 2f <= height
-                }
+                },
+                "Road tile was clipped at ${width}x$height: ${roads.firstOrNull {
+                    it.centerX - it.width / 2f < 0f ||
+                        it.centerX + it.width / 2f > width ||
+                        it.centerY - it.height / 2f < 0f ||
+                        it.centerY + it.height / 2f > height
+                }}"
             )
         }
     }

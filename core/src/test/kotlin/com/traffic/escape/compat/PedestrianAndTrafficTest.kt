@@ -111,7 +111,7 @@ class PedestrianAndTrafficTest {
 
     @Test
     fun `pedestrian routes remain on footpaths away from roads decorations and controls`() {
-        val screenSizes = listOf(400f to 800f, 800f to 400f)
+        val screenSizes = listOf(320f to 720f, 400f to 800f, 800f to 400f, 1280f to 720f)
         for ((width, height) in screenSizes) {
             for (board in listOf(BoardSize(6, 6), BoardSize(8, 12), BoardSize(12, 8), BoardSize(12, 12))) {
                 for (side in ExitSide.entries) {
@@ -202,8 +202,14 @@ class PedestrianAndTrafficTest {
                         )
                         val footpath = RoadEnvironmentLayout.cityBounds(layout).pedestrianPath
                         val sidewalk = RoadEnvironmentLayout.cityBounds(layout).sidewalk
-                        assertTrue(route.bounds.left >= 0f && route.bounds.bottom >= 0f)
-                        assertTrue(route.bounds.right <= width && route.bounds.top <= height)
+                        assertTrue(
+                            route.bounds.left >= 0f && route.bounds.bottom >= 0f,
+                            "Pedestrian route exceeded the lower/left viewport at ${width}x$height, board=$board, exit=$side: ${route.bounds}"
+                        )
+                        assertTrue(
+                            route.bounds.right <= width && route.bounds.top <= height,
+                            "Pedestrian route exceeded the upper/right viewport at ${width}x$height, board=$board, exit=$side: ${route.bounds}"
+                        )
                         assertTrue(
                             route.bounds.left >= sidewalk.left &&
                                 route.bounds.bottom >= sidewalk.bottom &&
@@ -271,30 +277,31 @@ class PedestrianAndTrafficTest {
             }
         }
 
-        @Test
-        fun `pedestrian layout returns no walkers when every sidewalk path is obstructed`() {
-            val layout = GameLayout.create(400f, 800f, BoardSize(12, 8))
-            val level = levelFor(BoardSize(12, 8), ExitSide.RIGHT)
-            val fullScreenBlocker = CityDecorationPlacement(
-                path = "city/furniture/benches/bench-wooden.png",
-                anchorX = layout.screenWidth / 2f,
-                anchorY = layout.screenHeight / 2f,
-                width = layout.screenWidth * 2f,
-                height = layout.screenHeight * 2f,
-                anchorRatioX = 0.5f,
-                anchorRatioY = 0.5f
-            )
+    }
 
-            val routes = PedestrianLayout.create(
-                level,
-                layout,
-                GameUiLayout.create(layout, 1f),
-                listOf(fullScreenBlocker)
-            )
+    @Test
+    fun `pedestrian layout returns no walkers when every sidewalk path is obstructed`() {
+        val layout = GameLayout.create(400f, 800f, BoardSize(12, 8))
+        val level = levelFor(BoardSize(12, 8), ExitSide.RIGHT)
+        val fullScreenBlocker = CityDecorationPlacement(
+            path = "city/furniture/benches/bench-wooden.png",
+            anchorX = layout.screenWidth / 2f,
+            anchorY = layout.screenHeight / 2f,
+            width = layout.screenWidth * 2f,
+            height = layout.screenHeight * 2f,
+            anchorRatioX = 0.5f,
+            anchorRatioY = 0.5f
+        )
 
-            assertTrue(routes.isEmpty())
-            assertEquals(0, PedestrianSystem(emptyList()).size)
-        }
+        val routes = PedestrianLayout.create(
+            level,
+            layout,
+            GameUiLayout.create(layout, 1f),
+            listOf(fullScreenBlocker)
+        )
+
+        assertTrue(routes.isEmpty())
+        assertEquals(0, PedestrianSystem(emptyList()).size)
     }
 
     private fun levelFor(board: BoardSize, side: ExitSide): LevelDefinition {

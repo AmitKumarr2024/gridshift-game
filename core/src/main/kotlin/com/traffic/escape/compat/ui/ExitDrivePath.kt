@@ -35,10 +35,14 @@ object DriveCollision {
     ): Boolean {
         val firstAngle = Math.toRadians((firstPose.rotationDegrees + 90f).toDouble())
         val secondAngle = Math.toRadians((secondPose.rotationDegrees + 90f).toDouble())
-        val firstLong = kotlin.math.cos(firstAngle).toFloat() to kotlin.math.sin(firstAngle).toFloat()
-        val firstWide = -firstLong.second to firstLong.first
-        val secondLong = kotlin.math.cos(secondAngle).toFloat() to kotlin.math.sin(secondAngle).toFloat()
-        val secondWide = -secondLong.second to secondLong.first
+        val firstLongX = kotlin.math.cos(firstAngle).toFloat()
+        val firstLongY = kotlin.math.sin(firstAngle).toFloat()
+        val firstWideX = -firstLongY
+        val firstWideY = firstLongX
+        val secondLongX = kotlin.math.cos(secondAngle).toFloat()
+        val secondLongY = kotlin.math.sin(secondAngle).toFloat()
+        val secondWideX = -secondLongY
+        val secondWideY = secondLongX
         val firstHalfLength = firstVehicle.length * cellSize * (1f - 2f * VEHICLE_INSET_RATIO) / 2f
         val firstHalfWidth = cellSize * (1f - 2f * VEHICLE_INSET_RATIO) / 2f
         val secondHalfLength = secondVehicle.length * cellSize * (1f - 2f * VEHICLE_INSET_RATIO) / 2f
@@ -46,14 +50,34 @@ object DriveCollision {
         val dx = secondPose.x - firstPose.x
         val dy = secondPose.y - firstPose.y
 
-        return listOf(firstLong, firstWide, secondLong, secondWide).none { axis ->
-            val distance = kotlin.math.abs(dx * axis.first + dy * axis.second)
-            val firstRadius = firstHalfLength * kotlin.math.abs(firstLong.first * axis.first + firstLong.second * axis.second) +
-                firstHalfWidth * kotlin.math.abs(firstWide.first * axis.first + firstWide.second * axis.second)
-            val secondRadius = secondHalfLength * kotlin.math.abs(secondLong.first * axis.first + secondLong.second * axis.second) +
-                secondHalfWidth * kotlin.math.abs(secondWide.first * axis.first + secondWide.second * axis.second)
-            distance >= firstRadius + secondRadius
-        }
+        return !separatedOnAxis(
+            firstLongX, firstLongY, dx, dy,
+            firstLongX, firstLongY, firstWideX, firstWideY,
+            firstHalfLength, firstHalfWidth,
+            secondLongX, secondLongY, secondWideX, secondWideY,
+            secondHalfLength, secondHalfWidth
+        ) &&
+            !separatedOnAxis(
+                firstWideX, firstWideY, dx, dy,
+                firstLongX, firstLongY, firstWideX, firstWideY,
+                firstHalfLength, firstHalfWidth,
+                secondLongX, secondLongY, secondWideX, secondWideY,
+                secondHalfLength, secondHalfWidth
+            ) &&
+            !separatedOnAxis(
+                secondLongX, secondLongY, dx, dy,
+                firstLongX, firstLongY, firstWideX, firstWideY,
+                firstHalfLength, firstHalfWidth,
+                secondLongX, secondLongY, secondWideX, secondWideY,
+                secondHalfLength, secondHalfWidth
+            ) &&
+            !separatedOnAxis(
+                secondWideX, secondWideY, dx, dy,
+                firstLongX, firstLongY, firstWideX, firstWideY,
+                firstHalfLength, firstHalfWidth,
+                secondLongX, secondLongY, secondWideX, secondWideY,
+                secondHalfLength, secondHalfWidth
+            )
     }
 
     fun overlapsRectangle(
@@ -87,11 +111,40 @@ object DriveCollision {
         }
     }
 
+    private fun separatedOnAxis(
+        axisX: Float,
+        axisY: Float,
+        dx: Float,
+        dy: Float,
+        firstLongX: Float,
+        firstLongY: Float,
+        firstWideX: Float,
+        firstWideY: Float,
+        firstHalfLength: Float,
+        firstHalfWidth: Float,
+        secondLongX: Float,
+        secondLongY: Float,
+        secondWideX: Float,
+        secondWideY: Float,
+        secondHalfLength: Float,
+        secondHalfWidth: Float
+    ): Boolean {
+        val distance = kotlin.math.abs(dx * axisX + dy * axisY)
+        val firstRadius = firstHalfLength *
+            kotlin.math.abs(firstLongX * axisX + firstLongY * axisY) +
+            firstHalfWidth * kotlin.math.abs(firstWideX * axisX + firstWideY * axisY)
+        val secondRadius = secondHalfLength *
+            kotlin.math.abs(secondLongX * axisX + secondLongY * axisY) +
+            secondHalfWidth * kotlin.math.abs(secondWideX * axisX + secondWideY * axisY)
+        return distance >= firstRadius + secondRadius
+    }
+
     private const val VEHICLE_INSET_RATIO = 0.075f
 }
 
 class ExitDrivePath private constructor(
     private val samples: List<PathSample>,
+    val exitSide: ExitSide,
     val mergeHoldDistance: Float,
     val entryDistance: Float,
     val parkingClearDistance: Float,
@@ -243,6 +296,7 @@ class ExitDrivePath private constructor(
             val loopOrder = clockwiseLoopOrder(exit.side, loopEntry, geometry)
             return ExitDrivePath(
                 samples = samples,
+                exitSide = exit.side,
                 mergeHoldDistance = mergeHoldDistance,
                 entryDistance = entryDistance,
                 parkingClearDistance = parkingClearDistance,
@@ -631,24 +685,65 @@ data class ActiveExitDrive(
 object ExitDriveSafety {
     fun advance(drives: List<ActiveExitDrive>, deltaSeconds: Float, cellSize: Float) {
         require(deltaSeconds >= 0f)
-        val poses = drives.map { it.sequence.pose }.toMutableList()
-        drives.forEachIndexed { index, drive ->
+        var index = 0
+        while (index < drives.size) {
+            val drive = drives[index]
             val sequence = drive.sequence
+            val leaderIndex = queueLeaderIndex(drives, index)
+            if (leaderIndex >= 0) {
+                val leader = drives[leaderIndex]
+                if (!leader.sequence.isComplete) {
+                    index++
+                    continue
+                }
+            }
             val candidateDistance = sequence.previewDistance(deltaSeconds)
             val candidatePose = sequence.path.poseAt(candidateDistance)
-            val collision = drives.indices.any { otherIndex ->
-                otherIndex != index && DriveCollision.overlaps(
-                    candidatePose,
-                    drive.vehicle,
-                    poses[otherIndex],
-                    drives[otherIndex].vehicle,
-                    cellSize
-                )
+            var collision = false
+            var otherIndex = 0
+            while (otherIndex < drives.size && !collision) {
+                if (otherIndex != index && !drives[otherIndex].sequence.isComplete) {
+                    val other = drives[otherIndex]
+                    collision = DriveCollision.overlaps(
+                        candidatePose,
+                        drive.vehicle,
+                        other.sequence.pose,
+                        other.vehicle,
+                        cellSize
+                    )
+                }
+                otherIndex++
             }
             if (!collision) {
                 sequence.advanceToDistance(candidateDistance)
-                poses[index] = candidatePose
             }
+            index++
         }
     }
+
+    private fun queueLeaderIndex(drives: List<ActiveExitDrive>, followerIndex: Int): Int {
+        val follower = drives[followerIndex]
+        var leaderIndex = -1
+        var index = 0
+        while (index < drives.size) {
+            if (index != followerIndex) {
+                val candidate = drives[index]
+                if (candidate.sequence.path.exitSide == follower.sequence.path.exitSide &&
+                    precedes(candidate, follower)
+                ) {
+                    if (leaderIndex < 0 || precedes(drives[leaderIndex], candidate)) {
+                        leaderIndex = index
+                    }
+                }
+            }
+            index++
+        }
+        return leaderIndex
+    }
+
+    private fun precedes(first: ActiveExitDrive, second: ActiveExitDrive): Boolean {
+        val order = first.sequence.path.loopOrder.compareTo(second.sequence.path.loopOrder)
+        return order > 0 || (order == 0 && first.vehicleId < second.vehicleId)
+    }
+
 }

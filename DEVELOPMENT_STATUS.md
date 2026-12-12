@@ -1,6 +1,21 @@
 # Development Status
 
-## Current Refinement — Open Parking Gameplay
+> Sections headed "Historical" and dated phases below preserve prior implementation/device records. They are not fresh verification of the current source.
+
+## Current Source Snapshot — Phase 1.2 Core Fixes
+
+- **Scope:** Phase 1.1 audit reconciliation followed by focused fixes for the three previously failing core tests. No level, asset, dependency, or build configuration was changed. Gradle tests and the core build ran with isolated outputs; no emulator or device validation was performed.
+- **Level and rules in source:** `android/src/main/assets/levels/level-1.json` is schema 3, 8 columns × 12 rows, 33 vehicles, and `optimalMoves: 33`. Schema versions 1–3 are parsed; schema-v1/v2 fields are normalized by the repository rather than migrated in persistent storage. Only one level JSON is packaged.
+- **Gameplay in source:** `GameScreen` accepts taps to request a vehicle's configured front-side exit; it does not implement vehicle dragging. Occupied/invalid exit attempts count as collisions, and the third collision enters Game Over with Retry. A timer starts on the first vehicle tap. Core regression tests verify same-edge exits complete without collision or deadlock, while an independent exit is not serialized behind that queue. Completed drives are ignored by collision checks because `GameScreen` removes them immediately after completion. These behaviors were not device-tested in this phase.
+- **Controls and progress:** Undo is drawn disabled and is not handled by `GameScreen`. Hint displays the first currently available exit rather than a BFS-derived move. Home, level selection, pause, settings, victory, and Game Over flows exist. `PreferencesLevelProgressStore` persists selected level, stars, and best time; only one level is currently packaged.
+- **Rendering and assets:** `BoardRenderer`/`VehicleRenderer`, `RoadRenderer`, and `VisualEffectsRenderer` are used in gameplay. Car, UI, effect, and environment catalogs are loaded by the shared `AssetManager`; environment art is used for menu backdrops. `CityDecorationRenderer` and `PedestrianRenderer` are not composed into `GameScreen`; road-tile art is not used by the procedural `RoadRenderer`. See [the asset provenance audit](docs/ASSET_PROVENANCE_AUDIT.md).
+- **Tests:** The isolated full core suite executed 81 tests with 0 failures, 0 errors, and 0 skips. The same-edge queue, independent-exit, four-viewport road/sidewalk bounds, and pedestrian route-bound regressions pass. `:core:build` also succeeds. The three failures recorded in the older XML reports are resolved in source; Android assembly was not run.
+- **Coverage notes:** The nested no-walkers test was not discovered in the existing report; it is now at class scope. Three boolean-message assertions in `LevelRepositoryTest` now use `assertTrue`. Existing tests exercise engine, layout, path, solver, and catalog behavior, but the current reports reveal the three failures above; source tests do not establish end-to-end Android input, actual audio audibility, or device lifecycle/rendering behavior.
+- **Asset checks:** 318 manifest output-file references resolve to files. One source reference is missing: the car manifest names `Pasted Image.png`, which is not present at the expected source location. The other six declared source-sheet references resolve. The 16 MP3 files include two byte-identical tracks. Image/audio ownership and licensing remain undocumented except for the Noto Sans OFL file.
+- **Git/build safety:** Phase 1.2 started with the known Phase 1.1 documentation/test edits and no unrelated worktree changes. Gradle build outputs and project cache were isolated under a temporary directory. Five tracked `core/bin` source mirrors touched alongside source edits were restored to `HEAD` content with the configured CRLF worktree form; no `core/bin` diff remains. No Android assembly or Phase 2 work was started.
+- **Next work is not started:** The three core failures are fixed and verified. Any further gameplay, renderer, Android-build, or device-QA work remains outside this phase and requires separate approval.
+
+## Historical Verification Record — Open Parking Gameplay
 
 - Status: The open-parking redesign is implemented and verified on a Samsung Galaxy M12. The existing 8-column × 12-row board and level were retained; no new levels or Phase 5 work were started.
 - Gameplay: Schema-v3 levels define each car's front exit. Engine validation blocks rear exits and occupied paths, and victory requires every car to complete its exit journey. Collision attempts deduct one life each; the third triggers Game Over with Retry. The clearance timer spans moves and stops after the last exit; the Victory screen shows elapsed time, best time, cars cleared, collisions, lives, and moves.
@@ -12,7 +27,7 @@
 - Screenshot evidence: Fresh, valid 720×1600 PNGs are in `docs/qa/parking-redesign/`, including `gameplay-footprint-final.png`, `final-collision-lives.png`, `final-game-over.png`, `pause-final.png`, `target-exit-on-device.png`, `victory-on-device.png`, and `controls-final.png`. `startup-anr-before-fix.png` is preserved as pre-fix evidence, not a final gameplay capture.
 - Remaining limits: Only Level 1 is installed, so Next Level remains unavailable. Landscape and audible output were not tested. No Phase 5 work was started.
 
-## Current Refinement — City, Roads, Pedestrians and Typography
+## Historical Verification Record — City, Roads, Pedestrians and Typography
 
 - Status: Implemented and verified on the Samsung Galaxy M12. The 8×12 board and fixed camera remain unchanged; no Phase 5 work or new levels were started.
 - City and road geometry: Buildings now sit beside the outer sidewalk with short paved entrance links. The sidewalk, curb and loop-road bands meet continuously. All four configured exit directions have straight asphalt connectors from the board edge to the loop, with road edges and lane markings; exit arrows are no longer used as a substitute for road surface.

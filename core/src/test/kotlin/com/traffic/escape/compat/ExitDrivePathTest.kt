@@ -228,25 +228,42 @@ class ExitDrivePathTest {
                 )
             )
         }
+        val queueLeader = drives.maxBy { it.sequence.path.loopOrder }
+        val queueFollowers = drives.filter { it !== queueLeader }
+        var queueProgressedAfterLeadCleared = false
 
         for (frame in 0 until 20_000) {
             if (drives.all { it.sequence.isComplete }) break
             ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
+            if (frame == 0) {
+                assertTrue(queueLeader.sequence.distanceTravelled > 0f)
+                assertTrue(queueFollowers.all { it.sequence.distanceTravelled == 0f })
+            }
+            if (queueLeader.sequence.hasLeftParking &&
+                queueFollowers.any { it.sequence.distanceTravelled > 0f }
+            ) {
+                queueProgressedAfterLeadCleared = true
+            }
             for (first in drives.indices) {
                 for (second in first + 1 until drives.size) {
-                    assertFalse(
-                        DriveCollision.overlaps(
-                            drives[first].sequence.pose,
-                            drives[first].vehicle,
-                            drives[second].sequence.pose,
-                            drives[second].vehicle,
-                            layout.cellSize
+                    if (!drives[first].sequence.isComplete &&
+                        !drives[second].sequence.isComplete
+                    ) {
+                        assertFalse(
+                            DriveCollision.overlaps(
+                                drives[first].sequence.pose,
+                                drives[first].vehicle,
+                                drives[second].sequence.pose,
+                                drives[second].vehicle,
+                                layout.cellSize
+                            )
                         )
-                    )
+                    }
                 }
             }
         }
 
+        assertTrue(queueProgressedAfterLeadCleared, "The same-edge queue did not release a follower.")
         assertTrue(
             drives.all { it.sequence.isComplete },
             drives.joinToString { drive ->
@@ -265,6 +282,58 @@ class ExitDrivePathTest {
                     "order=${drive.sequence.path.loopOrder}"
             }
         )
+    }
+
+    @Test
+    fun `same-edge queue does not serialize an independent exit`() {
+        val board = BoardSize(12, 8)
+        val leader = Vehicle("bottom-left", Orientation.VERTICAL, 3, 9, 0, ExitSide.BOTTOM)
+        val follower = Vehicle("bottom-next", Orientation.VERTICAL, 3, 9, 1, ExitSide.BOTTOM)
+        val independent = Vehicle("right-side", Orientation.HORIZONTAL, 2, 4, 5, ExitSide.RIGHT)
+        val exits = listOf(
+            Exit(ExitSide.BOTTOM, 0),
+            Exit(ExitSide.BOTTOM, 1),
+            Exit(ExitSide.RIGHT, 4)
+        )
+        val level = LevelDefinition(
+            id = "independent-exit-queue",
+            title = "Independent Exit Queue",
+            board = board,
+            exits = exits,
+            targetVehicleId = leader.id,
+            vehicles = listOf(leader, follower, independent),
+            schemaVersion = 3
+        )
+        val layout = GameLayout.create(720f, 1600f, board)
+        fun drive(vehicle: Vehicle, exit: Exit) = ActiveExitDrive(
+            vehicle.id,
+            vehicle,
+            ExitDriveSequence(
+                ExitDrivePath.create(level, layout, exit, vehicle, vehicle.initialPosition()),
+                layout.cellSize * 10f
+            )
+        )
+        val queuedFollower = drive(follower, exits[1])
+        val independentDrive = drive(independent, exits[2])
+        val queueLeaderDrive = drive(leader, exits[0])
+        val drives = listOf(queuedFollower, independentDrive, queueLeaderDrive)
+
+        repeat(30) {
+            ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
+            assertFalse(
+                DriveCollision.overlaps(
+                    queueLeaderDrive.sequence.pose,
+                    leader,
+                    queuedFollower.sequence.pose,
+                    follower,
+                    layout.cellSize
+                )
+            )
+        }
+
+        assertTrue(queueLeaderDrive.sequence.distanceTravelled > 0f)
+        assertEquals(0f, queuedFollower.sequence.distanceTravelled)
+        assertTrue(independentDrive.sequence.distanceTravelled > 0f)
     }
 
     private fun level(board: BoardSize, side: ExitSide): LevelDefinition {

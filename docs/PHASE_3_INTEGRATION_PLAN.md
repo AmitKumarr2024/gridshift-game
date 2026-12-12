@@ -1,6 +1,21 @@
 # Phase 3 - Step 1: Visual Asset Integration Plan
 
-## Goal and constraints
+> **Historical plan:** The roadmap below records an earlier asset-integration baseline. Statements that assets were not loaded or integrated describe that earlier state, not the current source snapshot.
+
+## Current status reconciliation
+
+| Area | Current source status |
+|---|---|
+| Vehicle sprites | Integrated through `CarSpriteCatalog` and `VehicleRenderer` in gameplay. |
+| Board and roads | Board remains procedural; gameplay road loop/connectors are drawn by `RoadRenderer`. The 34 road-tile images are not the gameplay road renderer. |
+| City and nature | Environment textures are loaded and used by menu backdrops. `CityDecorationRenderer` is not instantiated in `GameScreen`. |
+| UI and effects | UI textures are used by screens/HUD; `VisualEffectsRenderer` is used in gameplay. |
+| Pedestrians | Layout/animation/rendering classes and assets exist, but `PedestrianRenderer` is not composed into gameplay. |
+| Audio | A shared audio manager and event hooks exist. Asset purpose and audible device playback remain unconfirmed. |
+
+Any remaining integration should be planned from this table and the [asset provenance audit](ASSET_PROVENANCE_AUDIT.md), not from the historical readiness statements below.
+
+## Historical goal and constraints
 
 Integrate visual/audio assets incrementally without changing puzzle rules, level semantics, or the existing drag/restart behavior. The grid and vehicles must remain legible on every device. The asset audit found 317 PNGs and 16 MP3 files, but runtime currently loads no image textures or audio. Do not treat extracted files as integrated features.
 
@@ -10,7 +25,7 @@ Before the first visual integration change, decide how `assets/` is made availab
 
 Introduce an explicit asset owner/manager in the game lifecycle (prefer libGDX `AssetManager` with asynchronous/preloaded resources appropriate to this small catalog). Load once, make ownership clear across screens, set a deliberate filter/wrap policy, and dispose the manager exactly once. Use alpha blending already enabled by the screen; check straight-alpha assets against SpriteBatch blending. Any Atlas packing must retain the original sources and be reproducible.
 
-## Ordered integration plan
+## Historical ordered integration plan
 
 ### 1. Car sprites - first and ready
 
@@ -68,6 +83,6 @@ Manual-listen and choose cues before integration. Distinguish one-shot sounds fr
 4. Check all new resource paths in the packaged APK. A successful desktop file lookup is insufficient.
 5. Keep no-asset or shape-renderer fallback until the new resource path is verified, and update `DEVELOPMENT_STATUS.md`/`CHANGELOG.md` when integration work is separately approved and complete.
 
-## First category ready
+## Historical first-category readiness assessment
 
 **Car sprites are the first category ready for a focused integration step.** Their count, uniform canvas dimensions, alpha margins, manifest paths, preview, and connection to `VehicleRenderer` are verified. This readiness is for a limited sprite-rendering slice only; packaging and texture lifecycle are prerequisites, and this audit itself does not integrate them.
