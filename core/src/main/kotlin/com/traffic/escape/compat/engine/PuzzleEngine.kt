@@ -31,7 +31,9 @@ class PuzzleEngine(val level: LevelDefinition) {
         require(state.positions.size == vehicles.size) { "State does not match this level." }
         val occupied = linkedMapOf<Position, String>()
         vehicles.forEachIndexed { index, vehicle ->
-            if (isVehicleCleared(state, vehicle.id)) return@forEachIndexed
+            if (isVehicleCleared(state, vehicle.id) || vehicle.id in state.departingVehicleIds) {
+                return@forEachIndexed
+            }
             repeat(vehicle.length) { offset ->
                 val anchor = state.positions[index]
                 val cell = when (vehicle.orientation) {
@@ -48,7 +50,9 @@ class PuzzleEngine(val level: LevelDefinition) {
     fun maxMovementDistance(state: BoardState, vehicleId: String, direction: Int): Int {
         require(direction == -1 || direction == 1) { "Direction must be -1 or 1." }
         val index = vehicleIndices[vehicleId] ?: return 0
-        if (isLevelComplete(state) || isVehicleCleared(state, vehicleId)) return 0
+        if (isLevelComplete(state) || isVehicleCleared(state, vehicleId) ||
+            vehicleId in state.departingVehicleIds
+        ) return 0
         val vehicle = vehicles[index]
         val anchor = state.positions[index]
         val occupancy = occupiedCells(state)
@@ -88,7 +92,9 @@ class PuzzleEngine(val level: LevelDefinition) {
 
     fun canVehicleExit(state: BoardState, vehicleId: String, exit: Exit): Boolean {
         val index = vehicleIndices[vehicleId] ?: return false
-        if (isLevelComplete(state) || isVehicleCleared(state, vehicleId) || exit !in level.exits) return false
+        if (isLevelComplete(state) || isVehicleCleared(state, vehicleId) ||
+            vehicleId in state.departingVehicleIds || exit !in level.exits
+        ) return false
         val vehicle = vehicles[index]
         if (allCarsMustExit && exit.side != vehicle.frontSide) return false
         val anchor = state.positions[index]
@@ -125,6 +131,39 @@ class PuzzleEngine(val level: LevelDefinition) {
             }
         }
         return (occupiedBody + pathToBoundary(vehicle, anchor, exit.side)).toSet()
+    }
+
+    fun markVehicleDeparting(state: BoardState, vehicleId: String): BoardState {
+        require(vehicleId in vehicleIndices) { "Unknown vehicle '$vehicleId'." }
+        require(!isVehicleCleared(state, vehicleId)) { "Vehicle '$vehicleId' has already exited." }
+        require(vehicleId !in state.departingVehicleIds) { "Vehicle '$vehicleId' is already departing." }
+        return state.copy(departingVehicleIds = state.departingVehicleIds + vehicleId)
+    }
+
+    fun completeVehicleExit(state: BoardState, move: Move): BoardState {
+        require(move.escapes) { "A completed exit must be an escape move." }
+        val index = vehicleIndices[move.vehicleId] ?: error("Unknown vehicle '${move.vehicleId}'.")
+        require(move.vehicleId in state.departingVehicleIds) {
+            "Vehicle '${move.vehicleId}' must leave the parking area before completing its exit."
+        }
+        val vehicle = vehicles[index]
+        val anchor = state.positions[index]
+        val exit = matchingExit(state, vehicle, move)
+            ?: error("Vehicle '${move.vehicleId}' cannot complete an exit through its front.")
+        check(move.deltaCells == escapeDelta(vehicle, anchor, exit)) {
+            "Completed exit move must take the complete vehicle beyond the board."
+        }
+        val positions = state.positions.toMutableList()
+        positions[index] = when (vehicle.orientation) {
+            Orientation.HORIZONTAL -> anchor.copy(column = anchor.column + move.deltaCells)
+            Orientation.VERTICAL -> anchor.copy(row = anchor.row + move.deltaCells)
+        }
+        return state.copy(
+            positions = positions,
+            targetEscaped = state.targetEscaped || vehicle.id == level.targetVehicleId,
+            clearedVehicleIds = state.clearedVehicleIds + vehicle.id,
+            departingVehicleIds = state.departingVehicleIds - vehicle.id
+        )
     }
 
     fun targetEscapeMoves(state: BoardState): List<Move> {
@@ -164,7 +203,7 @@ class PuzzleEngine(val level: LevelDefinition) {
     fun blockingVehicle(state: BoardState, vehicleId: String, direction: Int): String? {
         require(direction == -1 || direction == 1) { "Direction must be -1 or 1." }
         val index = vehicleIndices[vehicleId] ?: return null
-        if (isVehicleCleared(state, vehicleId)) return null
+        if (isVehicleCleared(state, vehicleId) || vehicleId in state.departingVehicleIds) return null
         val vehicle = vehicles[index]
         val anchor = state.positions[index]
         val distance = maxMovementDistance(state, vehicleId, direction)
@@ -191,7 +230,9 @@ class PuzzleEngine(val level: LevelDefinition) {
         if (state.positions.size != vehicles.size) return MoveResult.Failure("State does not match this level.")
         if (isLevelComplete(state)) return MoveResult.Failure("The level is already complete.")
         val index = vehicleIndices[move.vehicleId] ?: return MoveResult.Failure("Unknown vehicle '${move.vehicleId}'.")
-        if (isVehicleCleared(state, move.vehicleId)) return MoveResult.Failure("The vehicle has already exited.")
+        if (isVehicleCleared(state, move.vehicleId) || move.vehicleId in state.departingVehicleIds) {
+            return MoveResult.Failure("The vehicle has already exited or is currently departing.")
+        }
         if (move.deltaCells == 0) return MoveResult.Failure("A zero-distance move is a no-op.")
 
         val vehicle = vehicles[index]
@@ -218,7 +259,8 @@ class PuzzleEngine(val level: LevelDefinition) {
                 BoardState(
                     positions = positions.toList(),
                     targetEscaped = state.targetEscaped || vehicle.id == level.targetVehicleId,
-                    clearedVehicleIds = cleared
+                    clearedVehicleIds = cleared,
+                    departingVehicleIds = state.departingVehicleIds - vehicle.id
                 ),
                 move
             )
@@ -235,7 +277,15 @@ class PuzzleEngine(val level: LevelDefinition) {
         }
         val positions = state.positions.toMutableList()
         positions[index] = destination
-        return MoveResult.Success(BoardState(positions.toList()), move)
+        return MoveResult.Success(
+            BoardState(
+                positions = positions.toList(),
+                targetEscaped = state.targetEscaped,
+                clearedVehicleIds = state.clearedVehicleIds,
+                departingVehicleIds = state.departingVehicleIds
+            ),
+            move
+        )
     }
 
     private fun matchingExit(state: BoardState, vehicle: Vehicle, move: Move): Exit? {
@@ -399,7 +449,10 @@ class TapExitController(
 
         val route = engine.exitPathCells(state, move)
         check(route.isNotEmpty()) { "An eligible exit move must reserve its complete route." }
-        if (reservations.values.any { reservation -> reservation.cells.any(route::contains) }) {
+        if (reservations.values.any { reservation ->
+                !reservation.parkingCleared && reservation.cells.any(route::contains)
+            }
+        ) {
             return TapExitResult.Waiting(null)
         }
         val exit = checkNotNull(engine.exitForMove(state, move))
@@ -407,16 +460,22 @@ class TapExitController(
         return TapExitResult.Started(move, exit)
     }
 
+    fun markDeparting(state: BoardState, vehicleId: String): BoardState {
+        val reservation = reservations[vehicleId]
+            ?: error("Vehicle '$vehicleId' has no active exit reservation.")
+        check(!reservation.parkingCleared) { "Vehicle '$vehicleId' already left the parking area." }
+        val departingState = engine.markVehicleDeparting(state, vehicleId)
+        reservations[vehicleId] = reservation.copy(cells = emptySet(), parkingCleared = true)
+        return departingState
+    }
+
     fun completeExit(state: BoardState, vehicleId: String): BoardState {
         val reservation = reservations[vehicleId]
             ?: error("Vehicle '$vehicleId' has no active exit reservation.")
-        val result = engine.applyMove(state, reservation.move)
-        check(result is MoveResult.Success) {
-            "Vehicle '$vehicleId' could not complete its reserved exit: " +
-                (result as? MoveResult.Failure)?.reason
-        }
+        check(reservation.parkingCleared) { "Vehicle '$vehicleId' must reach the loop before completing its exit." }
+        val result = engine.completeVehicleExit(state, reservation.move)
         reservations.remove(vehicleId)
-        return result.state
+        return result
     }
 
     fun reset() {
@@ -424,5 +483,9 @@ class TapExitController(
         nextAttemptId = 0L
     }
 
-    private data class Reservation(val move: Move, val cells: Set<Position>)
+    private data class Reservation(
+        val move: Move,
+        val cells: Set<Position>,
+        val parkingCleared: Boolean = false
+    )
 }

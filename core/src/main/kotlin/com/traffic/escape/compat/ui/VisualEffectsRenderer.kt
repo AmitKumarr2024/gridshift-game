@@ -99,6 +99,12 @@ internal object MovementEffectTiming {
     fun isActive(elapsed: Float): Boolean = elapsed < LIFETIME_SECONDS
 }
 
+data class ExitMotion(
+    val vehicleId: String,
+    val vehicle: Vehicle,
+    val pose: DrivePose
+)
+
 class VisualEffectsRenderer(
     private val batch: SpriteBatch,
     private val textures: Map<String, Texture>
@@ -107,14 +113,12 @@ class VisualEffectsRenderer(
     private val motionEffects = Array(MAX_MOTION_EFFECTS) { MotionEffect() }
     private val skidEffects = Array(MAX_SKID_EFFECTS) { SkidEffect() }
     private val victoryTimeline = VictoryEffectTimeline()
+    private val exitTrailStates = mutableMapOf<String, ExitTrailState>()
     private var screenWidth = 0f
     private var screenHeight = 0f
     private var boardSize = 0f
     private var cellSize = 0f
     private var elapsed = 0f
-    private var previousPose: DrivePose? = null
-    private var turnAccumulator = 0f
-    private var skidCooldown = 0f
 
     fun resize(layout: GameLayout) {
         screenWidth = layout.screenWidth
@@ -152,9 +156,10 @@ class VisualEffectsRenderer(
         effect.trailPath = if (vehicle.id == targetVehicleId) RED_TRAIL_PATH else BLUE_TRAIL_PATH
     }
 
-    fun update(delta: Float, drivePose: DrivePose?, exitComplete: Boolean) {
+    fun update(delta: Float, driveMotions: List<ExitMotion>, exitComplete: Boolean) {
         require(delta >= 0f)
         elapsed += delta
+        val activeVehicleIds = driveMotions.mapTo(mutableSetOf()) { it.vehicleId }
         motionEffects.forEach { effect ->
             if (effect.active) {
                 effect.elapsed += delta
@@ -163,40 +168,53 @@ class VisualEffectsRenderer(
         }
         skidEffects.forEach { effect ->
             if (effect.active) {
-                effect.elapsed += delta
-                if (effect.elapsed >= SKID_LIFETIME) effect.active = false
-            }
-        }
-        skidCooldown = (skidCooldown - delta).coerceAtLeast(0f)
-        if (drivePose == null) {
-            previousPose = null
-            turnAccumulator = 0f
-        } else {
-            val previous = previousPose
-            if (previous != null) {
-                turnAccumulator += abs(shortestAngleDelta(previous.rotationDegrees, drivePose.rotationDegrees))
-                if (turnAccumulator >= SKID_TURN_THRESHOLD && skidCooldown <= 0f) {
-                    startSkid(previous.x, previous.y, drivePose.rotationDegrees)
-                    turnAccumulator = 0f
-                    skidCooldown = SKID_COOLDOWN
+                if (effect.vehicleId !in activeVehicleIds) {
+                    effect.active = false
+                } else {
+                    effect.elapsed += delta
+                    if (effect.elapsed >= SKID_LIFETIME) effect.active = false
                 }
             }
-            previousPose = drivePose
+        }
+        exitTrailStates.keys.retainAll(activeVehicleIds)
+        driveMotions.forEach { motion ->
+            val trailState = exitTrailStates[motion.vehicleId]
+            if (trailState == null) {
+                exitTrailStates[motion.vehicleId] = ExitTrailState(motion.pose)
+            } else {
+                val previous = trailState.pose
+                trailState.turnAccumulator += abs(
+                    shortestAngleDelta(previous.rotationDegrees, motion.pose.rotationDegrees)
+                )
+                trailState.skidCooldown = (trailState.skidCooldown - delta).coerceAtLeast(0f)
+                if (trailState.turnAccumulator >= SKID_TURN_THRESHOLD &&
+                    trailState.skidCooldown <= 0f
+                ) {
+                    startSkid(
+                        motion.vehicleId,
+                        previous.x,
+                        previous.y,
+                        motion.pose.rotationDegrees
+                    )
+                    trailState.turnAccumulator = 0f
+                    trailState.skidCooldown = SKID_COOLDOWN
+                }
+                trailState.pose = motion.pose
+            }
         }
         victoryTimeline.advance(delta, exitComplete)
     }
 
     fun draw(
         layout: GameLayout,
-        drivePose: DrivePose?,
-        targetVehicle: Vehicle?
+        driveMotions: List<ExitMotion>
     ) {
         batch.projectionMatrix = projection
         batch.begin()
         drawSkids()
         drawMovementEffects()
-        if (drivePose != null && targetVehicle != null) {
-            drawEscapeMotion(drivePose, targetVehicle, layout.cellSize)
+        driveMotions.forEach { motion ->
+            drawEscapeMotion(motion.pose, motion.vehicle, layout.cellSize)
         }
         batch.setColor(1f, 1f, 1f, 1f)
         batch.end()
@@ -214,9 +232,7 @@ class VisualEffectsRenderer(
     fun reset() {
         motionEffects.forEach { it.active = false }
         skidEffects.forEach { it.active = false }
-        previousPose = null
-        turnAccumulator = 0f
-        skidCooldown = 0f
+        exitTrailStates.clear()
         victoryTimeline.reset()
     }
 
@@ -407,7 +423,7 @@ class VisualEffectsRenderer(
         )
     }
 
-    private fun startSkid(x: Float, y: Float, rotation: Float) {
+    private fun startSkid(vehicleId: String, x: Float, y: Float, rotation: Float) {
         var target = skidEffects[0]
         for (effect in skidEffects) {
             if (!effect.active) {
@@ -417,6 +433,7 @@ class VisualEffectsRenderer(
             if (effect.elapsed > target.elapsed) target = effect
         }
         target.active = true
+        target.vehicleId = vehicleId
         target.elapsed = 0f
         target.x = x
         target.y = y
@@ -455,11 +472,18 @@ class VisualEffectsRenderer(
 
     private class SkidEffect {
         var active = false
+        var vehicleId = ""
         var elapsed = 0f
         var x = 0f
         var y = 0f
         var rotation = 0f
     }
+
+    private data class ExitTrailState(
+        var pose: DrivePose,
+        var turnAccumulator: Float = 0f,
+        var skidCooldown: Float = 0f
+    )
 
     private companion object {
         const val MAX_MOTION_EFFECTS = 8

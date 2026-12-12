@@ -71,7 +71,7 @@ data class ExitRoadConnector(
 )
 
 object RoadEnvironmentLayout {
-    private const val ROAD_OFFSET_CELL_RATIO = 1.05f
+    private const val ROAD_OFFSET_CELL_RATIO = 1.5f
     private const val ROAD_WIDTH_CELL_RATIO = 0.72f
     private const val CURB_WIDTH_CELL_RATIO = 0.08f
     private const val SIDEWALK_WIDTH_CELL_RATIO = 0.75f

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.AudioSystemTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T18:44:34.235Z" hostname="ASUS-TUF-AMIT" time="0.02">
+<testsuite name="com.traffic.escape.compat.AudioSystemTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T02:47:47.558Z" hostname="ASUS-TUF-AMIT" time="0.067">
   <properties/>
-  <testcase name="runtime catalog contains only suitable selected cues and music()" classname="com.traffic.escape.compat.AudioSystemTest" time="0.007"/>
-  <testcase name="lifecycle resumes only enabled music that was playing before pause()" classname="com.traffic.escape.compat.AudioSystemTest" time="0.002"/>
-  <testcase name="audio settings validate and persist across repository recreation()" classname="com.traffic.escape.compat.AudioSystemTest" time="0.008"/>
+  <testcase name="runtime catalog contains only suitable selected cues and music()" classname="com.traffic.escape.compat.AudioSystemTest" time="0.008"/>
+  <testcase name="lifecycle resumes only enabled music that was playing before pause()" classname="com.traffic.escape.compat.AudioSystemTest" time="0.003"/>
+  <testcase name="audio settings validate and persist across repository recreation()" classname="com.traffic.escape.compat.AudioSystemTest" time="0.051"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

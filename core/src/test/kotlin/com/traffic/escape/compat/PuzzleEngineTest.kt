@@ -324,10 +324,18 @@ class PuzzleEngineTest {
         assertEquals(2, controller.movingVehicleIds.size)
         assertEquals(initialOccupied, engine.occupiedCells(engine.initialState))
 
-        val afterFirst = controller.completeExit(engine.initialState, firstTap.move.vehicleId)
+        val afterFirstDeparture = controller.markDeparting(engine.initialState, firstTap.move.vehicleId)
+        assertFalse(engine.isVehicleCleared(afterFirstDeparture, firstTap.move.vehicleId))
+        assertEquals(
+            initialOccupied.filterValues { it != firstTap.move.vehicleId },
+            engine.occupiedCells(afterFirstDeparture)
+        )
+        assertFalse(engine.isLevelComplete(afterFirstDeparture))
+        val afterFirst = controller.completeExit(afterFirstDeparture, firstTap.move.vehicleId)
         assertEquals(1, engine.clearedVehicleCount(afterFirst))
         assertFalse(engine.isLevelComplete(afterFirst))
-        val completed = controller.completeExit(afterFirst, secondTap.move.vehicleId)
+        val secondDeparture = controller.markDeparting(afterFirst, secondTap.move.vehicleId)
+        val completed = controller.completeExit(secondDeparture, secondTap.move.vehicleId)
         assertTrue(engine.isLevelComplete(completed))
         assertTrue(controller.movingVehicleIds.isEmpty())
     }
@@ -353,7 +361,9 @@ class PuzzleEngineTest {
         assertEquals(2, collisions.collisions)
 
         val blockerExit = assertIs<TapExitResult.Started>(controller.tap(engine.initialState, "blocker"))
-        val afterBlocker = controller.completeExit(engine.initialState, blockerExit.move.vehicleId)
+        val blockerDeparting = controller.markDeparting(engine.initialState, blockerExit.move.vehicleId)
+        assertFalse(engine.isVehicleCleared(blockerDeparting, blockerExit.move.vehicleId))
+        val afterBlocker = controller.completeExit(blockerDeparting, blockerExit.move.vehicleId)
         assertTrue(engine.occupiedCells(afterBlocker).keys.none { it.column == 4 && it.row in 1..2 })
         assertIs<TapExitResult.Started>(controller.tap(afterBlocker, "target"))
         assertEquals(2, collisions.collisions)

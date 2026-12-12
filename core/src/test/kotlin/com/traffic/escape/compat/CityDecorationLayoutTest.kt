@@ -210,8 +210,8 @@ class CityDecorationLayoutTest {
             ExitSide.TOP, ExitSide.BOTTOM -> Orientation.VERTICAL
         }
         val target = when (orientation) {
-            Orientation.HORIZONTAL -> Vehicle("target", orientation, 2, middle, 1)
-            Orientation.VERTICAL -> Vehicle("target", orientation, 2, 1, middle)
+            Orientation.HORIZONTAL -> Vehicle("target", orientation, 2, middle, 1, side)
+            Orientation.VERTICAL -> Vehicle("target", orientation, 2, 1, middle, side)
         }
         val exit = Exit(side, middle)
         return LevelDefinition(

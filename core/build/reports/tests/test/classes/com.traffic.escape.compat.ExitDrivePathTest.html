@@ -23,13 +23,13 @@
 <tr>
 <td>
 <div class="infoBox" id="tests">
-<div class="counter">3</div>
+<div class="counter">6</div>
 <p>tests</p>
 </div>
 </td>
 <td>
 <div class="infoBox" id="failures">
-<div class="counter">0</div>
+<div class="counter">1</div>
 <p>failures</p>
 </div>
 </td>
@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.014s</div>
+<div class="counter">0.865s</div>
 <p>duration</p>
 </div>
 </td>
@@ -50,8 +50,8 @@
 </div>
 </td>
 <td>
-<div class="infoBox success" id="successRate">
-<div class="percent">100%</div>
+<div class="infoBox failures" id="successRate">
+<div class="percent">83%</div>
 <p>successful</p>
 </div>
 </td>
@@ -61,9 +61,36 @@
 <div class="tab-container">
 <ul class="tabLinks">
 <li>
+<a href="#">Failed tests</a>
+</li>
+<li>
 <a href="#">Tests</a>
 </li>
 </ul>
+<div class="tab">
+<h2>Failed tests</h2>
+<div class="test">
+<a name="same-edge exits queue safely instead of colliding or deadlocking()"></a>
+<h3 class="failures">same-edge exits queue safely instead of colliding or deadlocking()</h3>
+<span class="code">
+<pre>org.opentest4j.AssertionFailedError: bottom-0:157.4693/158.92029/171.59978/CAR_ENTERING_ROAD/DrivePose(x=165.17647, y=376.0432, rotationDegrees=-180.0)/blockers=[bottom-1]order=1956.3064, bottom-1:157.47769/158.92029/171.59976/CAR_ENTERING_ROAD/DrivePose(x=220.84033, y=376.03482, rotationDegrees=-180.0)/blockers=[bottom-0, bottom-2]order=1900.6426, bottom-2:157.47644/158.92029/171.5998/CAR_ENTERING_ROAD/DrivePose(x=276.5042, y=376.03607, rotationDegrees=-180.0)/blockers=[bottom-1, bottom-3]order=1844.9786, bottom-3:157.47433/158.92029/171.59981/CAR_ENTERING_ROAD/DrivePose(x=332.16806, y=376.03818, rotationDegrees=-180.0)/blockers=[bottom-2, bottom-4]order=1789.3148, bottom-4:157.4748/158.92029/171.59981/CAR_ENTERING_ROAD/DrivePose(x=387.83194, y=376.03772, rotationDegrees=-180.0)/blockers=[bottom-3, bottom-5]order=1733.6509, bottom-5:157.47426/158.92029/171.5998/CAR_ENTERING_ROAD/DrivePose(x=443.4958, y=376.03827, rotationDegrees=-180.0)/blockers=[bottom-4, bottom-6]order=1677.987, bottom-6:157.04126/158.92029/171.59976/CAR_ENTERING_ROAD/DrivePose(x=499.15967, y=376.47125, rotationDegrees=-180.0)/blockers=[bottom-5, bottom-7]order=1622.3232, bottom-7:157.84332/158.92029/171.59981/CAR_ENTERING_ROAD/DrivePose(x=554.82355, y=375.6692, rotationDegrees=-180.0)/blockers=[bottom-6]order=1566.6593
+	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
+	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
+	at app//com.traffic.escape.compat.ExitDrivePathTest.same-edge exits queue safely instead of colliding or deadlocking(ExitDrivePathTest.kt:250)
+	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+</pre>
+</span>
+</div>
+</div>
 <div class="tab">
 <h2>Tests</h2>
 <table>
@@ -75,19 +102,34 @@
 </tr>
 </thead>
 <tr>
-<td class="success">cars leave straight through each edge and disappear beyond the board boundary()</td>
-<td class="success">0.004s</td>
+<td class="success">cars follow the connected loop and depart completely beyond every screen edge()</td>
+<td class="success">0.012s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">exit sequence begins immediately and finishes at the road boundary()</td>
-<td class="success">0.003s</td>
+<td class="success">exit sequence accelerates smoothly and completes only after offscreen departure()</td>
+<td class="success">0.217s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">straight exit animation remains finite for portrait and landscape boards()</td>
-<td class="success">0.007s</td>
+<td class="success">independent exit drives advance concurrently without car overlaps()</td>
+<td class="success">0.060s</td>
 <td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">loop path remains continuous through rounded turns()</td>
+<td class="success">0.041s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">moving vehicle boxes cannot overlap while parallel traffic may pass side by side()</td>
+<td class="success">0.002s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="failures">same-edge exits queue safely instead of colliding or deadlocking()</td>
+<td class="failures">0.533s</td>
+<td class="failures">failed</td>
 </tr>
 </table>
 </div>
@@ -99,7 +141,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 8.13</a> at 12-Dec-2026, 12:14:34 am</p>
+<a href="https://www.gradle.org">Gradle 8.13</a> at 12-Dec-2026, 8:17:48 am</p>
 </div>
 </div>
 </body>

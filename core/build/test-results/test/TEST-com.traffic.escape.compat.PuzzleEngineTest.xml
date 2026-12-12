@@ -1,41 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.PuzzleEngineTest" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-12-11T18:44:33.964Z" hostname="ASUS-TUF-AMIT" time="0.264">
+<testsuite name="com.traffic.escape.compat.PuzzleEngineTest" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-12-12T02:47:48.218Z" hostname="ASUS-TUF-AMIT" time="0.208">
   <properties/>
-  <testcase name="simultaneous exit routes that cross are serialized()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.109"/>
-  <testcase name="move counter does not count no-op or invalid drags()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.006"/>
-  <testcase name="out of bounds vehicle is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.009"/>
-  <testcase name="already escaped state is solved with no additional moves()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.007"/>
+  <testcase name="simultaneous exit routes that cross are serialized()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.015"/>
+  <testcase name="move counter does not count no-op or invalid drags()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.024"/>
+  <testcase name="out of bounds vehicle is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.005"/>
+  <testcase name="already escaped state is solved with no additional moves()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
   <testcase name="target cannot align with an exit on the wrong axis()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
-  <testcase name="tap starts a front exit immediately and keeps occupancy until the car clears()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.005"/>
-  <testcase name="configured square board sizes validate and BFS solves using their dimensions()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.037"/>
-  <testcase name="invalid escape direction and distance are rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
-  <testcase name="initial placement is valid()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
-  <testcase name="clearance timer spans car moves and stops only after all cars leave()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
-  <testcase name="BFS distinguishes unsolvable level and search limit exhaustion()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.004"/>
-  <testcase name="invalid target orientation is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
+  <testcase name="tap starts a front exit immediately and keeps occupancy until the car clears()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.003"/>
+  <testcase name="configured square board sizes validate and BFS solves using their dimensions()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.025"/>
+  <testcase name="invalid escape direction and distance are rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
+  <testcase name="initial placement is valid()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
+  <testcase name="clearance timer spans car moves and stops only after all cars leave()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.003"/>
+  <testcase name="BFS distinguishes unsolvable level and search limit exhaustion()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.006"/>
+  <testcase name="invalid target orientation is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
   <testcase name="rectangular board validates and BFS solves with all four exits present()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.006"/>
   <testcase name="target escape is terminal and counts as one move()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
   <testcase name="difficulty analyzer reports solution and provisional category()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.003"/>
-  <testcase name="collision tracking counts each continuous attempt once and ends after three collisions()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
+  <testcase name="collision tracking counts each continuous attempt once and ends after three collisions()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.005"/>
   <testcase name="BFS solution replays through engine()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
-  <testcase name="no-op movement is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.0"/>
-  <testcase name="target escapes through each matching exit direction()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
-  <testcase name="overlapping vehicles are rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.008"/>
-  <testcase name="open parking rejects reverse exits and blocked front paths()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
+  <testcase name="no-op movement is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
+  <testcase name="target escapes through each matching exit direction()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.003"/>
+  <testcase name="overlapping vehicles are rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
+  <testcase name="open parking rejects reverse exits and blocked front paths()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.003"/>
   <testcase name="move counter counts a multi-cell slide once()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
-  <testcase name="target escape is blocked by a vehicle at every exit side()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
-  <testcase name="partially blocked slide records once when applied to last legal cell()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
+  <testcase name="target escape is blocked by a vehicle at every exit side()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.003"/>
+  <testcase name="partially blocked slide records once when applied to last legal cell()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
   <testcase name="horizontal and vertical vehicles move in both directions()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
-  <testcase name="target cannot escape while route is blocked()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
+  <testcase name="target cannot escape while route is blocked()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.003"/>
   <testcase name="target not aligned with exit is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
-  <testcase name="blocked movement is rejected without changing state()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
+  <testcase name="blocked movement is rejected without changing state()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
   <testcase name="tap collision counts once per attempt and a cleared blocker opens the next exit()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.004"/>
   <testcase name="movement distance stops at blockers and board boundary()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
-  <testcase name="rectangular exit indexes are validated against their respective dimensions()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
-  <testcase name="solver clears every car in an open parking level()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
+  <testcase name="rectangular exit indexes are validated against their respective dimensions()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
+  <testcase name="solver clears every car in an open parking level()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.003"/>
   <testcase name="open parking requires every car to use its configured front exit()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
-  <testcase name="BFS returns shortest two-move solution with requested blocker slide()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
-  <testcase name="invalid vehicle identifier is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
+  <testcase name="BFS returns shortest two-move solution with requested blocker slide()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.001"/>
+  <testcase name="invalid vehicle identifier is rejected()" classname="com.traffic.escape.compat.PuzzleEngineTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

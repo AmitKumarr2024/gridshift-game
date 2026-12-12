@@ -358,7 +358,8 @@ object PedestrianLayout {
                 ExitSide.TOP, ExitSide.BOTTOM -> target.orientation == Orientation.VERTICAL
             }
         }.flatMap { exit ->
-            val route = ExitDrivePath.create(level, layout, exit, target, target.initialPosition())
+            val routeVehicle = target.copy(frontSide = exit.side)
+            val route = ExitDrivePath.create(level, layout, exit, routeVehicle, target.initialPosition())
             val horizontal = abs(route.departureDirection.first) >= abs(route.departureDirection.second)
             val roadTile = RoadTileCatalog.definition(
                 if (horizontal) "roads/straight/road-horizontal.png" else "roads/straight/road-vertical.png"

@@ -27,6 +27,9 @@ import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.ui.BoardRenderer
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.ExitDriveSequence
+import com.traffic.escape.compat.ui.ActiveExitDrive
+import com.traffic.escape.compat.ui.ExitDriveSafety
+import com.traffic.escape.compat.ui.ExitMotion
 import com.traffic.escape.compat.ui.GameHud
 import com.traffic.escape.compat.ui.GameFont
 import com.traffic.escape.compat.ui.GameLayout
@@ -145,11 +148,12 @@ class GameScreen(
             hiddenVehicleIds,
             selectedVehicleId?.takeIf { it !in exitDrives }
         )
-        val featuredExit = activeExits.firstOrNull()?.second
+        val activeMotions = activeExits.map { (vehicleId, active) ->
+            ExitMotion(vehicleId, active.vehicle, active.sequence.pose)
+        }
         effectsRenderer.draw(
             layout = layout,
-            drivePose = featuredExit?.sequence?.pose,
-            targetVehicle = featuredExit?.vehicle
+            driveMotions = activeMotions
         )
         activeExits.forEach { (vehicleId, active) ->
             boardRenderer.drawExitingVehicle(
@@ -157,7 +161,7 @@ class GameScreen(
                 vehicleId,
                 layout.cellSize,
                 active.sequence.pose,
-                highlighted = true
+                highlighted = selectedVehicleId == vehicleId && selectionTimer > 0f
             )
         }
         batch.projectionMatrix = uiViewport.camera.combined
@@ -173,7 +177,8 @@ class GameScreen(
             engine.clearedVehicleCount(state),
             engine.vehicles.size,
             collisionTracker.collisions,
-            collisionTracker.livesRemaining
+            collisionTracker.livesRemaining,
+            engine.clearedVehicleCount(state) * COINS_PER_CLEARED_CAR
         )
         if (winVisible) {
             hud.drawWinOverlay(completionStats(), layout, uiLayout)
@@ -215,11 +220,24 @@ class GameScreen(
     }
 
     private fun updateAnimation(delta: Float) {
+        ExitDriveSafety.advance(
+            exitDrives.map { (vehicleId, active) ->
+                ActiveExitDrive(vehicleId, active.vehicle, active.sequence)
+            },
+            delta,
+            layout.cellSize
+        )
         val iterator = exitDrives.iterator()
         while (iterator.hasNext()) {
             val (vehicleId, active) = iterator.next()
-            active.sequence.advance(delta)
+            if (active.sequence.hasLeftParking && !active.parkingCleared) {
+                state = tapExitController.markDeparting(state, vehicleId)
+                active.parkingCleared = true
+            }
             if (active.sequence.isComplete) {
+                check(active.parkingCleared) {
+                    "Vehicle '$vehicleId' completed its route without reaching the loop."
+                }
                 state = tapExitController.completeExit(state, vehicleId)
                 iterator.remove()
             }
@@ -232,7 +250,13 @@ class GameScreen(
             audioManager.playMusic(MusicTrack.VICTORY)
             victoryNotificationPending = true
         }
-        effectsRenderer.update(delta, exitDrives.values.firstOrNull()?.sequence?.pose, winVisible)
+        effectsRenderer.update(
+            delta,
+            exitDrives.map { (vehicleId, active) ->
+                ExitMotion(vehicleId, active.vehicle, active.sequence.pose)
+            },
+            winVisible
+        )
         hintTimer = (hintTimer - delta).coerceAtLeast(0f)
         if (hintTimer == 0f) hintText = null
     }
@@ -385,11 +409,13 @@ class GameScreen(
 
     private data class ActiveExit(
         val vehicle: com.traffic.escape.compat.model.Vehicle,
-        val sequence: ExitDriveSequence
+        val sequence: ExitDriveSequence,
+        var parkingCleared: Boolean = false
     )
 
     private companion object {
-        const val DRIVE_SPEED_CELLS_PER_SECOND = 4f
+        const val DRIVE_SPEED_CELLS_PER_SECOND = 10f
+        const val COINS_PER_CLEARED_CAR = 10
         const val HINT_DISPLAY_SECONDS = 3f
         const val COLLISION_FEEDBACK_SECONDS = 1.6f
         const val BLOCKED_FEEDBACK_SECONDS = 0.22f

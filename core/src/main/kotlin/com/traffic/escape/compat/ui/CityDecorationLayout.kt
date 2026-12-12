@@ -356,7 +356,8 @@ object CityDecorationLayout {
                 }
             }
             .map { exit ->
-                val path = ExitDrivePath.create(level, layout, exit, target, target.initialPosition())
+                val routeVehicle = target.copy(frontSide = exit.side)
+                val path = ExitDrivePath.create(level, layout, exit, routeVehicle, target.initialPosition())
                 val horizontal = abs(path.departureDirection.first) >=
                     abs(path.departureDirection.second)
                 val roadTile = RoadTileCatalog.definition(

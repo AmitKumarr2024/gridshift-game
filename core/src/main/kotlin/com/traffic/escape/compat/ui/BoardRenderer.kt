@@ -33,8 +33,12 @@ class BoardRenderer(
 
         shapes.projectionMatrix = projection
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.color = BOARD
+        shapes.color = BOARD_SHADOW
         shapes.rect(left, bottom, width, height)
+        shapes.color = BOARD
+        shapes.rect(left + 1f, bottom + 1f, width - 2f, height - 2f)
+        shapes.color = BOARD_HIGHLIGHT
+        shapes.rect(left + 1f, bottom + height - 2f, width - 2f, 1f)
         shapes.end()
 
         val targetFacingExit = if (level.schemaVersion >= 3) null else level.exits.firstOrNull { exit ->
@@ -129,7 +133,9 @@ class BoardRenderer(
     var projection: com.badlogic.gdx.math.Matrix4 = com.badlogic.gdx.math.Matrix4()
 
     private companion object {
-        val BOARD = Color(0.19f, 0.2f, 0.21f, 1f)
-        val SELECTION = Color(0.58f, 1f, 0.76f, 0.72f)
+        val BOARD_SHADOW = Color(0.025f, 0.09f, 0.16f, 1f)
+        val BOARD = Color(0.17f, 0.25f, 0.3f, 1f)
+        val BOARD_HIGHLIGHT = Color(0.42f, 0.72f, 0.78f, 0.38f)
+        val SELECTION = Color(1f, 0.9f, 0.44f, 0.88f)
     }
 }

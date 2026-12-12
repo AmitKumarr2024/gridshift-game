@@ -304,8 +304,8 @@ class PedestrianAndTrafficTest {
             ExitSide.TOP, ExitSide.BOTTOM -> Orientation.VERTICAL
         }
         val target = when (orientation) {
-            Orientation.HORIZONTAL -> Vehicle("target", orientation, 2, position, 1)
-            Orientation.VERTICAL -> Vehicle("target", orientation, 2, 1, position)
+            Orientation.HORIZONTAL -> Vehicle("target", orientation, 2, position, 1, side)
+            Orientation.VERTICAL -> Vehicle("target", orientation, 2, 1, position, side)
         }
         return LevelDefinition(
             id = "pedestrian-layout-test",

@@ -62,7 +62,8 @@ data class LevelDefinition(
 data class BoardState(
     val positions: List<Position>,
     val targetEscaped: Boolean = false,
-    val clearedVehicleIds: Set<String> = emptySet()
+    val clearedVehicleIds: Set<String> = emptySet(),
+    val departingVehicleIds: Set<String> = emptySet()
 )
 
 data class Move(

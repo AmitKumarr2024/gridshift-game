@@ -30,12 +30,14 @@ class GameHud(
         carsCleared: Int,
         totalCars: Int,
         collisions: Int,
-        livesRemaining: Int
+        livesRemaining: Int,
+        coins: Int
     ) {
         val panelHeight = min(42f, screen.screenHeight * 0.065f)
         val panelBottom = screen.screenHeight * 0.91f
-        val levelPanel = UiBounds(screen.screenWidth * 0.04f, panelBottom, screen.screenWidth * 0.4f, panelHeight)
-        val movePanel = UiBounds(screen.screenWidth * 0.48f, panelBottom, screen.screenWidth * 0.31f, panelHeight)
+        val levelPanel = UiBounds(screen.screenWidth * 0.04f, panelBottom, screen.screenWidth * 0.34f, panelHeight)
+        val movePanel = UiBounds(screen.screenWidth * 0.41f, panelBottom, screen.screenWidth * 0.19f, panelHeight)
+        val coinPanel = UiBounds(screen.screenWidth * 0.63f, panelBottom, screen.screenWidth * 0.18f, panelHeight)
         val timerPanel = UiBounds(
             screen.screenWidth * 0.04f,
             screen.screenHeight * 0.835f,
@@ -50,10 +52,24 @@ class GameHud(
         )
         drawHudPanel(levelPanel)
         drawHudPanel(movePanel)
+        drawHudPanel(coinPanel)
         drawHudPanel(timerPanel)
         drawHudPanel(livesPanel)
-        drawText(levelTitle, levelPanel.left + levelPanel.width / 2f, levelPanel.bottom + panelHeight * 0.62f, TEXT_COLOR)
-        drawText("Moves: $moves", movePanel.left + movePanel.width / 2f, movePanel.bottom + panelHeight * 0.62f, TEXT_COLOR)
+        drawFittedText(
+            levelTitle,
+            levelPanel.left + levelPanel.width / 2f,
+            levelPanel.bottom + panelHeight * 0.62f,
+            TEXT_COLOR,
+            levelPanel.width * 0.88f
+        )
+        drawFittedText(
+            "MOVES $moves",
+            movePanel.left + movePanel.width / 2f,
+            movePanel.bottom + panelHeight * 0.62f,
+            TEXT_COLOR,
+            movePanel.width * 0.88f
+        )
+        drawCoinCounter(coinPanel, coins)
         drawFittedText(
             "TIME ${formatElapsedTime(elapsedMillis)}  CARS $carsCleared/$totalCars  HITS $collisions",
             timerPanel.left + timerPanel.width / 2f,
@@ -61,12 +77,7 @@ class GameHud(
             TEXT_COLOR,
             timerPanel.width * 0.92f
         )
-        drawText(
-            "LIVES $livesRemaining",
-            livesPanel.left + livesPanel.width / 2f,
-            livesPanel.bottom + panelHeight * 0.62f,
-            if (livesRemaining > 1) TEXT_COLOR else Color(1f, 0.44f, 0.36f, 1f)
-        )
+        drawLifePips(livesPanel, livesRemaining)
         drawSpriteFit("ui/buttons/pause-button.png", controls.pause)
         drawHudButton(controls.undo, "UNDO", "ui/buttons/back-button.png", canUndo)
         drawHudButton(controls.hint, "HINT", "ui/buttons/hint-button.png", true)
@@ -240,6 +251,53 @@ class GameHud(
         )
     }
 
+    private fun drawCoinCounter(bounds: UiBounds, coins: Int) {
+        val iconSize = min(bounds.height * 0.56f, bounds.width * 0.28f)
+        drawSpriteFit(
+            ScreenUi.COIN_ICON_PATH,
+            UiBounds(
+                bounds.left + bounds.width * 0.08f,
+                bounds.bottom + (bounds.height - iconSize) / 2f,
+                iconSize,
+                iconSize
+            )
+        )
+        drawFittedText(
+            "COINS $coins",
+            bounds.left + bounds.width * 0.63f,
+            bounds.bottom + bounds.height * 0.62f,
+            COIN_TEXT_COLOR,
+            bounds.width * 0.62f
+        )
+    }
+
+    private fun drawLifePips(bounds: UiBounds, livesRemaining: Int) {
+        drawText(
+            "LIVES",
+            bounds.left + bounds.width * 0.27f,
+            bounds.bottom + bounds.height * 0.62f,
+            TEXT_COLOR
+        )
+        val radius = bounds.height * 0.14f
+        val spacing = bounds.width * 0.17f
+        val centerX = bounds.left + bounds.width * 0.57f
+        val centerY = bounds.bottom + bounds.height * 0.52f
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        repeat(3) { index ->
+            val x = centerX + index * spacing
+            val alive = index < livesRemaining.coerceIn(0, 3)
+            shapes.color = LIFE_OUTLINE
+            shapes.circle(x, centerY, radius + 1.5f, 18)
+            shapes.color = if (alive) LIFE_ACTIVE else LIFE_INACTIVE
+            shapes.circle(x, centerY, radius, 18)
+            if (alive) {
+                shapes.color = LIFE_HIGHLIGHT
+                shapes.circle(x - radius * 0.28f, centerY + radius * 0.3f, radius * 0.22f, 12)
+            }
+        }
+        shapes.end()
+    }
+
     private fun drawStars(count: Int, centerX: Float, centerY: Float, size: Float) {
         val iconWidth = size * 1.02f
         val gap = size * 0.08f
@@ -272,12 +330,17 @@ class GameHud(
             return "%02d:%02d".format(seconds / 60L, seconds % 60L)
         }
 
-        val TEXT_COLOR = Color(0.86f, 0.9f, 0.96f, 1f)
-        val BUTTON_COLOR = Color(0.12f, 0.2f, 0.32f, 1f)
-        val BUTTON_BORDER = Color(0.96f, 0.86f, 0.55f, 1f)
-        val BUTTON_SHADOW = Color(0.02f, 0.09f, 0.17f, 0.92f)
+        val TEXT_COLOR = Color(0.93f, 0.96f, 1f, 1f)
+        val COIN_TEXT_COLOR = Color(1f, 0.9f, 0.48f, 1f)
+        val BUTTON_COLOR = Color(0.16f, 0.38f, 0.62f, 1f)
+        val BUTTON_BORDER = Color(1f, 0.84f, 0.43f, 1f)
+        val BUTTON_SHADOW = Color(0.02f, 0.07f, 0.16f, 0.92f)
         val BUTTON_DISABLED = Color(0.24f, 0.31f, 0.4f, 1f)
-        val PANEL_COLOR = Color(0.035f, 0.12f, 0.23f, 1f)
-        val VICTORY_RED = Color(0.77f, 0.08f, 0.12f, 1f)
+        val PANEL_COLOR = Color(0.055f, 0.16f, 0.27f, 1f)
+        val LIFE_OUTLINE = Color(0.02f, 0.07f, 0.14f, 1f)
+        val LIFE_ACTIVE = Color(1f, 0.28f, 0.39f, 1f)
+        val LIFE_INACTIVE = Color(0.35f, 0.4f, 0.48f, 1f)
+        val LIFE_HIGHLIGHT = Color(1f, 0.8f, 0.78f, 0.9f)
+        val VICTORY_RED = Color(0.92f, 0.18f, 0.26f, 1f)
     }
 }
