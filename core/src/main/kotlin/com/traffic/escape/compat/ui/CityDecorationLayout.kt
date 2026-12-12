@@ -1,9 +1,6 @@
 package com.traffic.escape.compat.ui
 
-import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
-import com.traffic.escape.compat.model.Orientation
-import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -143,7 +140,7 @@ object CityDecorationLayout {
                     controls.hint
                 ).map { DecorationBounds(it.left, it.bottom, it.right, it.top) }
             )
-            addAll(exitCorridors(level, layout))
+            addAll(RoadDepartureLayout.clearanceBounds(level, layout))
         }
 
         val placements = mutableListOf<CityDecorationPlacement>()
@@ -341,57 +338,6 @@ object CityDecorationLayout {
             }
         }
     }
-
-    private fun exitCorridors(
-        level: LevelDefinition,
-        layout: GameLayout
-    ): List<DecorationBounds> {
-        val target = level.vehicles.firstOrNull { it.id == level.targetVehicleId }
-            ?: error("Level '${level.id}' has no target vehicle for decoration placement.")
-        return level.exits
-            .filter { exit ->
-                when (exit.side) {
-                    ExitSide.LEFT, ExitSide.RIGHT -> target.orientation == Orientation.HORIZONTAL
-                    ExitSide.TOP, ExitSide.BOTTOM -> target.orientation == Orientation.VERTICAL
-                }
-            }
-            .map { exit ->
-                val routeVehicle = target.copy(frontSide = exit.side)
-                val path = ExitDrivePath.create(level, layout, exit, routeVehicle, target.initialPosition())
-                val horizontal = abs(path.departureDirection.first) >=
-                    abs(path.departureDirection.second)
-                val roadTile = RoadTileCatalog.definition(
-                    if (horizontal) {
-                        "roads/straight/road-horizontal.png"
-                    } else {
-                        "roads/straight/road-vertical.png"
-                    }
-                )
-                val roadScale = RoadEnvironmentLayout.loopBounds(layout).tileScale
-                val roadWidth = if (horizontal) roadTile.height else roadTile.width
-                val halfWidth = max(cellWidth(layout) * 0.62f, roadWidth * roadScale / 2f)
-                val (turnStartX, turnStartY) = path.loopExitPoint
-                val (turnEndX, turnEndY) = path.departurePoint
-                val (destinationX, destinationY) = path.destination
-                listOf(
-                    DecorationBounds(
-                        left = min(turnStartX, turnEndX) - halfWidth,
-                        bottom = min(turnStartY, turnEndY) - halfWidth,
-                        right = max(turnStartX, turnEndX) + halfWidth,
-                        top = max(turnStartY, turnEndY) + halfWidth
-                    ),
-                    DecorationBounds(
-                        left = min(turnEndX, destinationX) - halfWidth,
-                        bottom = min(turnEndY, destinationY) - halfWidth,
-                        right = max(turnEndX, destinationX) + halfWidth,
-                        top = max(turnEndY, destinationY) + halfWidth
-                    )
-                )
-            }
-            .flatten()
-    }
-
-    private fun cellWidth(layout: GameLayout) = layout.cellSize
 
     private data class ColumnSlots(
         val centerRatio: Float,

@@ -2,7 +2,19 @@
 
 > Sections headed "Historical" and dated phases below preserve prior implementation/device records. They are not fresh verification of the current source.
 
-## Current Source Snapshot — Phase 2 Parking Board Redesign
+## Current Source Snapshot — Phase 3 Connected Roads
+
+- **Scope:** Phase 3 completes the rendered loop-road network and the animated off-screen departure. Phase 2's continuous parking surface and the 8-column × 12-row logical board remain unchanged; Gradle outputs were isolated.
+- **Level and rules in source:** `android/src/main/assets/levels/level-1.json` remains schema 3 with 33 vehicles and `optimalMoves: 33`. No level coordinates, schema, puzzle rules, or saved progress were changed. Schema-v1/v2 exit behavior remains supported; only one level JSON is packaged.
+- **Road and animation:** `ExitDrivePath` completes the loop and returns to the configured gate lane before turning onto a straight departure that carries the full vehicle beyond the viewport. The entry curve starts at the board edge and meets the loop road; its rendered centerline follows the animated route. `RoadRenderer` paints the continuous loop, exit connectors, entry/departure road surfaces, lane markings, curbs, and sidewalks. Route widths remain independent of puzzle occupancy/collision geometry.
+- **Clearance and same-edge routes:** `RoadDepartureLayout` creates a route for every supported exit and vehicle length. Its shared clearances keep city decorations and pedestrian paths away from both entry and departure roads. Regression tests cover all packaged exits, four exit sides, loop continuity, gate-lane alignment, fully off-screen departures, one-cell same-edge spacing, and nonempty decoration/pedestrian layouts that avoid the roads.
+- **Tests and builds:** The final isolated `:core:test :core:build :android:assembleDebug` run passed: 87 tests, 0 failures, 0 errors, and 0 skips. Gradle emitted native-configuration performance warnings and packaged `libgdx.so`/`libgdx-freetype.so` without stripping; the build completed successfully.
+- **Device verification:** Installed and launched on Samsung Galaxy M12 (`SM_M127G`, Android 13, 720×1600). Gameplay, an active loop journey, and the departure segment were captured in `docs/qa/phase-3-connected-roads/`. Restart restored the initial 0/33 state. The app process remained alive and the checked Logcat window had no fatal exception, `GL_INVALID`, or missing-asset matches. Debug APK: 18,748,890 bytes; SHA-256 `06A613531CA1A6644E4BDFB15411E5B36E06F006814E33D1C0EA65EE37939E09`.
+- **Limits and risks:** Physical visual verification covers portrait on one device; landscape and each exit's device animation were not individually checked. Source tests cover the packaged exits and synthetic same-edge layouts. Existing broader asset/provenance and audio limitations remain documented in [the asset provenance audit](docs/ASSET_PROVENANCE_AUDIT.md).
+- **Git/build safety:** Tracked `core/bin` source mirrors were restored to baseline. The final build and Gradle project cache remain isolated under the session directory; no generated build outputs are part of the source changes.
+- **Next phase is not started:** Phase 3 is complete pending approval; no Phase 4 work has begun.
+
+## Historical Source Snapshot — Phase 2 Parking Board Redesign
 
 - **Scope:** Phase 1.1 audit reconciliation, Phase 1.2 core test fixes, and a visual-only parking-board redesign. Gradle outputs were isolated. The Android debug APK was installed and captured on the connected Galaxy M12.
 - **Level and rules in source:** `android/src/main/assets/levels/level-1.json` is schema 3, 8 columns × 12 rows, 33 vehicles, and `optimalMoves: 33`. Schema versions 1–3 are parsed; schema-v1/v2 fields are normalized by the repository rather than migrated in persistent storage. Only one level JSON is packaged.

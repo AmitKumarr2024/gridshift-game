@@ -48,13 +48,24 @@ class ExitDrivePathTest {
                     layout.boardTop
                 )
             )
-            assertEquals(0.93f, path.loopCompletionRatio, 0.0001f)
+            assertEquals(1f, path.loopCompletionRatio, 0.0001f)
             assertTrue(path.loopDistance > layout.cellSize * 6f)
+            assertEquals(path.fullLoopDistance, path.loopDistance, 0.01f)
             assertEquals(path.entryPoint.first, path.poseAt(path.entryDistance).x, 0.01f)
             assertEquals(path.entryPoint.second, path.poseAt(path.entryDistance).y, 0.01f)
             assertEquals(path.loopExitPoint.first, path.poseAt(path.loopExitDistance).x, 0.01f)
             assertEquals(path.loopExitPoint.second, path.poseAt(path.loopExitDistance).y, 0.01f)
-            assertTrue(path.loopExitDistance < path.fullLoopDistance + path.entryDistance)
+            assertEquals(path.entryPoint.first, path.loopExitPoint.first, 0.01f)
+            assertEquals(path.entryPoint.second, path.loopExitPoint.second, 0.01f)
+            val departureLane = when (side) {
+                ExitSide.LEFT, ExitSide.RIGHT -> path.departurePoint.second
+                ExitSide.TOP, ExitSide.BOTTOM -> path.departurePoint.first
+            }
+            val gateLane = when (side) {
+                ExitSide.LEFT, ExitSide.RIGHT -> path.gatePoint.second
+                ExitSide.TOP, ExitSide.BOTTOM -> path.gatePoint.first
+            }
+            assertEquals(gateLane, departureLane, 0.01f)
 
             val end = path.poseAt(path.totalDistance)
             val halfLength = vehicle.length * layout.cellSize * 0.425f
@@ -74,6 +85,28 @@ class ExitDrivePathTest {
     }
 
     @Test
+    fun `legacy level can use an exit that differs from the vehicle front`() {
+        val board = BoardSize(8, 8)
+        val vehicle = Vehicle("target", Orientation.HORIZONTAL, 2, 3, 1, ExitSide.RIGHT)
+        val exit = Exit(ExitSide.LEFT, 3)
+        val level = LevelDefinition(
+            id = "legacy-left-exit",
+            title = "Legacy Exit",
+            board = board,
+            exits = listOf(exit),
+            targetVehicleId = vehicle.id,
+            vehicles = listOf(vehicle),
+            schemaVersion = 2
+        )
+        val layout = GameLayout.create(400f, 800f, board)
+
+        val path = ExitDrivePath.create(level, layout, exit, vehicle, vehicle.initialPosition())
+
+        assertEquals(1f, path.loopCompletionRatio, 0.0001f)
+        assertEquals(ExitSide.LEFT, path.exitSide)
+    }
+
+    @Test
     fun `loop path remains continuous through rounded turns`() {
         ExitSide.entries.forEach { side ->
             val level = level(BoardSize(8, 8), side)
@@ -86,9 +119,18 @@ class ExitDrivePathTest {
             assertTrue(poses.zipWithNext().all { (first, second) ->
                 abs(first.x - second.x) + abs(first.y - second.y) < layout.cellSize * 0.1f
             })
-            assertTrue(poses.zipWithNext().all { (first, second) ->
-                abs(shortestAngleDelta(first.rotationDegrees, second.rotationDegrees)) < 8f
-            })
+            val largestAngleStep = poses.zipWithNext().mapIndexed { index, (first, second) ->
+                index to abs(shortestAngleDelta(first.rotationDegrees, second.rotationDegrees))
+            }.maxBy { it.second }
+            val distanceAtLargestStep = path.totalDistance * largestAngleStep.first / 4000f
+            val firstPose = poses[largestAngleStep.first]
+            val secondPose = poses[largestAngleStep.first + 1]
+            assertTrue(
+                largestAngleStep.second < 8f,
+                "$side path changed heading by ${largestAngleStep.second} degrees at " +
+                    "$distanceAtLargestStep (${path.phaseAt(distanceAtLargestStep)}): " +
+                    "$firstPose -> $secondPose."
+            )
         }
     }
 

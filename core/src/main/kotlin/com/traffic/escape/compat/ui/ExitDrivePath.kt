@@ -25,6 +25,11 @@ data class DrivePose(
     val rotationDegrees: Float
 )
 
+data class RoadCenterlinePoint(
+    val x: Float,
+    val y: Float
+)
+
 object DriveCollision {
     fun overlaps(
         firstPose: DrivePose,
@@ -190,14 +195,55 @@ class ExitDrivePath private constructor(
         } else {
             0f
         }
-        val heading = Math.toDegrees(
-            atan2((end.y - start.y).toDouble(), (end.x - start.x).toDouble())
-        ).toFloat()
+        val currentHeading = headingBetween(start, end)
+        val previousHeading = if (low > 0) {
+            headingBetween(samples[low - 1], start)
+        } else {
+            currentHeading
+        }
+        val nextHeading = if (high < samples.lastIndex) {
+            headingBetween(end, samples[high + 1])
+        } else {
+            currentHeading
+        }
+        val startHeading = interpolateHeading(previousHeading, currentHeading, 0.5f)
+        val endHeading = interpolateHeading(currentHeading, nextHeading, 0.5f)
+        val heading = interpolateHeading(startHeading, endHeading, progress)
         return DrivePose(
             x = start.x + (end.x - start.x) * progress,
             y = start.y + (end.y - start.y) * progress,
             rotationDegrees = heading - 90f
         )
+    }
+
+    private fun headingBetween(start: PathSample, end: PathSample): Float =
+        Math.toDegrees(atan2((end.y - start.y).toDouble(), (end.x - start.x).toDouble())).toFloat()
+
+    private fun interpolateHeading(from: Float, to: Float, progress: Float): Float {
+        var delta = (to - from) % 360f
+        if (delta > 180f) delta -= 360f
+        if (delta < -180f) delta += 360f
+        return from + delta * progress
+    }
+
+    fun entryRoadPoints(maxStepDistance: Float): List<RoadCenterlinePoint> =
+        roadPointsBetween(mergeHoldDistance, entryDistance, maxStepDistance)
+
+    fun departureRoadPoints(maxStepDistance: Float): List<RoadCenterlinePoint> =
+        roadPointsBetween(loopExitDistance, totalDistance, maxStepDistance)
+
+    private fun roadPointsBetween(
+        startDistance: Float,
+        endDistance: Float,
+        maxStepDistance: Float
+    ): List<RoadCenterlinePoint> {
+        require(maxStepDistance > 0f)
+        val distance = endDistance - startDistance
+        val steps = maxOf(1, ceil(distance / maxStepDistance).toInt())
+        return (0..steps).map { step ->
+            val pose = poseAt(startDistance + distance * step / steps)
+            RoadCenterlinePoint(pose.x, pose.y)
+        }
     }
 
     internal data class PathSample(val x: Float, val y: Float, val distance: Float)
@@ -207,8 +253,9 @@ class ExitDrivePath private constructor(
         private const val CURVE_SAMPLES = 48
         private const val DESTINATION_MARGIN_CELLS = 0.2f
         private const val VEHICLE_INSET_RATIO = 0.075f
-        private const val LOOP_COMPLETION_RATIO = 0.93f
-        private const val DEPARTURE_TURN_RADIUS_CELLS = 0.75f
+        private const val LOOP_COMPLETION_RATIO = 1f
+        private const val ENTRY_NORMAL_CONTROL_RATIO = 0.24f
+        private const val ENTRY_TANGENT_CONTROL_RATIO = 0.66f
         private const val DIRECTION_EPSILON = 0.0001f
 
         fun create(
@@ -219,7 +266,9 @@ class ExitDrivePath private constructor(
             startPosition: Position
         ): ExitDrivePath {
             require(exit in level.exits) { "Exit must belong to this level." }
-            require(exit.side == vehicle.frontSide) { "A vehicle must leave through its front." }
+            require(level.schemaVersion < 3 || exit.side == vehicle.frontSide) {
+                "A vehicle must leave through its configured front."
+            }
             val geometry = RoadEnvironmentLayout.loopBounds(layout)
             val (normalX, normalY, tangentX, tangentY) = directions(exit.side)
             val gate = exitPoint(layout, exit, geometry)
@@ -234,27 +283,30 @@ class ExitDrivePath private constructor(
                 ExitSide.LEFT, ExitSide.RIGHT -> gate.first
                 ExitSide.TOP, ExitSide.BOTTOM -> gate.second
             }
+            val approachDistance = kotlin.math.abs(gateCoordinate - boardEdge)
             val maxTurnRadius = (
-                kotlin.math.abs(gateCoordinate - boardEdge) - halfBodyLength - layout.cellSize * 0.08f
+                approachDistance - halfBodyLength - layout.cellSize * 0.08f
                 ).coerceAtLeast(layout.cellSize * 0.04f)
             val turnRadius = min(
                 loopTurnRadius(exit.side, gate, geometry, layout.cellSize),
                 maxTurnRadius
             )
-            val approachStart = gate.first - normalX * turnRadius to
-                gate.second - normalY * turnRadius
-            val loopEntry = gate.first + tangentX * turnRadius to
-                gate.second + tangentY * turnRadius
+            val approachStart = gate.first - normalX * approachDistance to
+                gate.second - normalY * approachDistance
+            val loopEntry = gate.first - tangentX * turnRadius to
+                gate.second - tangentY * turnRadius
             val start = vehicleCenter(layout, vehicle, startPosition)
             val builder = PathBuilder(start.first, start.second, layout.cellSize)
 
             builder.lineTo(approachStart.first, approachStart.second)
             val mergeHoldDistance = builder.distance
+            val entryNormalControlDistance = approachDistance * ENTRY_NORMAL_CONTROL_RATIO
+            val entryTangentControlDistance = approachDistance * ENTRY_TANGENT_CONTROL_RATIO
             builder.cubicTo(
-                control1X = approachStart.first + normalX * turnRadius * BEZIER_CONTROL_RATIO,
-                control1Y = approachStart.second + normalY * turnRadius * BEZIER_CONTROL_RATIO,
-                control2X = loopEntry.first - tangentX * turnRadius * BEZIER_CONTROL_RATIO,
-                control2Y = loopEntry.second - tangentY * turnRadius * BEZIER_CONTROL_RATIO,
+                control1X = approachStart.first + normalX * entryNormalControlDistance,
+                control1Y = approachStart.second + normalY * entryNormalControlDistance,
+                control2X = loopEntry.first - tangentX * entryTangentControlDistance,
+                control2Y = loopEntry.second - tangentY * entryTangentControlDistance,
                 endX = loopEntry.first,
                 endY = loopEntry.second
             )
@@ -262,7 +314,8 @@ class ExitDrivePath private constructor(
 
             appendOneCircuit(builder, exit.side, loopEntry, geometry)
             val fullLoopDistance = builder.distance - entryDistance
-            val loopExitDistance = entryDistance + fullLoopDistance * LOOP_COMPLETION_RATIO
+            val loopExitDistance = (entryDistance + fullLoopDistance * LOOP_COMPLETION_RATIO)
+                .coerceAtMost(builder.distance)
             builder.truncateAt(loopExitDistance)
             val loopExitPoint = builder.lastPoint()
             val loopExitDirection = builder.lastDirection()
@@ -272,7 +325,7 @@ class ExitDrivePath private constructor(
                 loopExitPoint,
                 loopExitDirection,
                 departureDirection,
-                layout.cellSize
+                turnRadius
             )
             val destination = offScreenDestination(layout, departurePoint, departureDirection, vehicle)
             builder.lineTo(destination.first, destination.second)
@@ -320,9 +373,9 @@ class ExitDrivePath private constructor(
             start: Pair<Float, Float>,
             incomingDirection: Pair<Float, Float>,
             departureDirection: Pair<Float, Float>,
-            cellSize: Float
+            turnRadius: Float
         ): Pair<Float, Float> {
-            val radius = cellSize * DEPARTURE_TURN_RADIUS_CELLS
+            val radius = turnRadius
             val endX = start.first + incomingDirection.first * radius + departureDirection.first * radius
             val endY = start.second + incomingDirection.second * radius + departureDirection.second * radius
             val controlDistance = radius * BEZIER_CONTROL_RATIO
