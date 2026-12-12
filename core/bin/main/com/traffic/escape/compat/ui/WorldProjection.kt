@@ -116,11 +116,12 @@ class WorldProjection private constructor(
 
         fun safeViewport(width: Float, height: Float): DecorationBounds {
             require(width > 0f && height > 0f)
+            val landscape = width > height
             return DecorationBounds(
                 left = width * SAFE_LEFT_RATIO,
-                bottom = height * SAFE_BOTTOM_RATIO,
+                bottom = height * if (landscape) LANDSCAPE_SAFE_BOTTOM_RATIO else SAFE_BOTTOM_RATIO,
                 right = width * SAFE_RIGHT_RATIO,
-                top = height * SAFE_TOP_RATIO
+                top = height * if (landscape) LANDSCAPE_SAFE_TOP_RATIO else SAFE_TOP_RATIO
             )
         }
 
@@ -157,6 +158,8 @@ class WorldProjection private constructor(
         private const val SAFE_RIGHT_RATIO = 0.98f
         private const val SAFE_BOTTOM_RATIO = 0.04f
         private const val SAFE_TOP_RATIO = 0.96f
+        private const val LANDSCAPE_SAFE_BOTTOM_RATIO = 0.12f
+        private const val LANDSCAPE_SAFE_TOP_RATIO = 0.81f
         private const val BOARD_SHADOW_RATIO = 0.08f
         private const val SCENE_MARGIN_RATIO = 0.08f
     }

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.RoadEnvironmentLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T02:47:48.429Z" hostname="ASUS-TUF-AMIT" time="0.03">
+<testsuite name="com.traffic.escape.compat.RoadEnvironmentLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:27.206Z" hostname="ASUS-TUF-AMIT" time="0.012">
   <properties/>
-  <testcase name="all configured exits connect straight from the parking edge to the loop road()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.014"/>
-  <testcase name="catalog includes each road asset and declared connections()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.002"/>
-  <testcase name="road loop connections meet at corners and straight tile boundaries()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.012"/>
+  <testcase name="road surface metrics and sidewalk clearances scale with the board cell size()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.001"/>
+  <testcase name="city sidewalk segments join around the board and stay in the viewport()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.002"/>
+  <testcase name="catalog retains the existing road assets and declared connections()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.007"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

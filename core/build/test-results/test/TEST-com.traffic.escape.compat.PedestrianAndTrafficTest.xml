@@ -1,27 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.PedestrianAndTrafficTest" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-12T02:47:48.159Z" hostname="ASUS-TUF-AMIT" time="0.045">
+<testsuite name="com.traffic.escape.compat.PedestrianAndTrafficTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:25.131Z" hostname="ASUS-TUF-AMIT" time="0.669">
   <properties/>
-  <testcase name="pedestrian routes remain on footpaths away from roads decorations and controls()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.023">
-    <failure message="org.opentest4j.AssertionFailedError: Expected value to be true." type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Expected value to be true.
-	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
-	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
-	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
-	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue$default(Assertions.kt:42)
-	at app//kotlin.test.AssertionsKt.assertTrue$default(Unknown Source)
-	at app//com.traffic.escape.compat.PedestrianAndTrafficTest.pedestrian routes remain on footpaths away from roads decorations and controls(PedestrianAndTrafficTest.kt:206)
-	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-</failure>
-  </testcase>
-  <testcase name="walkers reverse deterministically cycle characters and respect pause()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.013"/>
-  <testcase name="looping pedestrians turn with their connected footpath()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.002"/>
+  <testcase name="pedestrian routes are deterministic and remain capped on the live board()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.199"/>
+  <testcase name="pedestrian routes remain on footpaths away from roads decorations and controls()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.418"/>
+  <testcase name="walkers reverse deterministically cycle characters and respect pause()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.032"/>
+  <testcase name="looping pedestrians turn with their connected footpath()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.007"/>
+  <testcase name="pedestrian layout returns no walkers when every sidewalk path is obstructed()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.003"/>
   <testcase name="pedestrian assets and animation support every manifest direction()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

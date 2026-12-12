@@ -36,6 +36,8 @@ data class Exit(val side: ExitSide, val index: Int) {
         get() = index
 }
 
+data class SharedExitGate(val side: ExitSide, val centerColumn: Float)
+
 data class LevelDefinition(
     val id: String,
     val title: String,
@@ -48,6 +50,12 @@ data class LevelDefinition(
 ) {
     val exit: Exit
         get() = exits.first()
+
+    val parkingAccesses: List<Exit>
+        get() = exits
+
+    val sharedExitGate: SharedExitGate
+        get() = SharedExitGate(ExitSide.TOP, board.columns / 2f)
 
     constructor(
         id: String,

@@ -12,11 +12,15 @@ import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.DecorationBounds
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.GameLayout
+import com.traffic.escape.compat.ui.GameControlsLayout
+import com.traffic.escape.compat.ui.GameHudLayout
 import com.traffic.escape.compat.ui.GameUiLayout
 import com.traffic.escape.compat.ui.WorldProjection
 import com.traffic.escape.compat.ui.PedestrianLayout
+import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import com.traffic.escape.compat.ui.RoadDepartureLayout
 import com.traffic.escape.compat.ui.RoadDepartureRoute
+import com.traffic.escape.compat.ui.SharedExitGateLayout
 import com.traffic.escape.compat.ui.UiBounds
 import java.io.File
 import kotlin.math.abs
@@ -28,7 +32,7 @@ import kotlin.test.assertTrue
 
 class RoadDepartureLayoutTest {
     @Test
-    fun `every packaged exit has a connected and offscreen departure road`() {
+    fun `every packaged parking access joins the same top gate and offscreen outbound road`() {
         val source = requireNotNull(javaClass.classLoader.getResource("level-1.json")) {
             "Packaged level source files must be available to core tests."
         }
@@ -39,8 +43,9 @@ class RoadDepartureLayoutTest {
             val layout = GameLayout.create(720f, 1600f, level.board)
             val projection = projectionFor(level, layout)
             val routes = RoadDepartureLayout.create(level, layout, projection)
+            val sharedGate = SharedExitGateLayout.create(level, layout).gatePoint
 
-            level.exits.forEach { exit ->
+            level.parkingAccesses.forEach { exit ->
                 val compatibleLengths = level.vehicles
                     .filter { vehicle -> vehicleCanUseExit(level, vehicle, exit) }
                     .map { it.length }
@@ -65,28 +70,27 @@ class RoadDepartureLayoutTest {
                     vehicle.initialPosition(),
                     projection
                 )
-                val entryStart = path.poseAt(path.mergeHoldDistance)
-                assertEquals(entryStart.x, route.entryCenterline.first().x, 0.01f)
-                assertEquals(entryStart.y, route.entryCenterline.first().y, 0.01f)
-                assertEquals(path.entryPoint.first, route.entryCenterline.last().x, 0.01f)
-                assertEquals(path.entryPoint.second, route.entryCenterline.last().y, 0.01f)
-                assertEquals(path.loopExitPoint.first, route.centerline.first().x, 0.01f)
-                assertEquals(path.loopExitPoint.second, route.centerline.first().y, 0.01f)
+                assertEquals(path.parkingAccessPoint.first, route.centerline.first().x, 0.01f)
+                assertEquals(path.parkingAccessPoint.second, route.centerline.first().y, 0.01f)
+                assertEquals(sharedGate.first, route.gatePoint.first, 0.01f)
+                assertEquals(sharedGate.second, route.gatePoint.second, 0.01f)
                 assertEquals(path.destination.first, route.centerline.last().x, 0.01f)
                 assertEquals(path.destination.second, route.centerline.last().y, 0.01f)
                 assertTrue(route.centerline.size >= 2)
                 assertTrue(route.centerline.zipWithNext().all { (first, second) ->
                     hypot(second.x - first.x, second.y - first.y) <= layout.cellSize * 0.201f
                 })
-                assertTrue(route.entryCenterline.zipWithNext().all { (first, second) ->
-                    hypot(second.x - first.x, second.y - first.y) <= layout.cellSize * 0.201f
-                })
-                assertEquals(path.entryPoint.first, path.loopExitPoint.first, 0.01f)
-                assertEquals(path.entryPoint.second, path.loopExitPoint.second, 0.01f)
-                assertGateLaneAlignment(route, path)
+                assertEntryLaneAlignment(route, path)
                 assertDestinationIsOffscreen(route, vehicle.length, layout)
-                assertProjectedDestinationIsOffscreen(route, vehicle.length, layout, projection)
+                assertProjectedDestinationIsOffscreen(
+                    route.destination,
+                    vehicle.length,
+                    layout,
+                    projection
+                )
             }
+            assertEquals(1, routes.map { it.gatePoint }.distinct().size)
+            assertTrue(routes.all { it.gatePoint.second > layout.boardTop })
         }
     }
 
@@ -102,7 +106,7 @@ class RoadDepartureLayoutTest {
                 val projection = projectionFor(level, layout)
                 RoadDepartureLayout.create(level, layout, projection).forEach { route ->
                     assertProjectedDestinationIsOffscreen(
-                        route,
+                        route.destination,
                         route.vehicleLength,
                         layout,
                         projection
@@ -113,7 +117,124 @@ class RoadDepartureLayoutTest {
     }
 
     @Test
-    fun `same edge departure lanes remain distinct and decorations avoid them`() {
+    fun `every packaged vehicle follows its access lane to the common gate and offscreen`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val levels = LevelRepository().loadAll(FileHandle(File(source.toURI()).parentFile))
+
+        levels.forEach { level ->
+            val layout = GameLayout.create(720f, 1600f, level.board)
+            val projection = projectionFor(level, layout)
+            val sharedGate = SharedExitGateLayout.create(level, layout).gatePoint
+
+            level.vehicles.forEach { vehicle ->
+                val access = level.parkingAccesses.firstOrNull { exit ->
+                    vehicleCanUseExit(level, vehicle, exit)
+                }
+                assertTrue(access != null, "No parking access exists for ${level.id}/${vehicle.id}.")
+                val path = ExitDrivePath.create(
+                    level,
+                    layout,
+                    requireNotNull(access),
+                    vehicle,
+                    vehicle.initialPosition(),
+                    projection
+                )
+                val accessPose = path.poseAt(path.parkingAccessDistance)
+                val gatePose = path.poseAt(path.gateDistance)
+
+                assertEquals(path.parkingAccessPoint.first, accessPose.x, 0.01f)
+                assertEquals(path.parkingAccessPoint.second, accessPose.y, 0.01f)
+                assertEquals(sharedGate.first, gatePose.x, 0.01f)
+                assertEquals(sharedGate.second, gatePose.y, 0.01f)
+                assertTrue(path.parkingAccessDistance < path.gateDistance)
+                assertTrue(path.gateDistance < path.totalDistance)
+                assertTrue(path.destination.first > sharedGate.first)
+                assertProjectedDestinationIsOffscreen(
+                    path.destination,
+                    vehicle.length,
+                    layout,
+                    projection
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `projected departure roads and vehicle sprites avoid HUD across supported layouts`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val levels = LevelRepository().loadAll(FileHandle(File(source.toURI()).parentFile))
+        val screenSizes = listOf(
+            320f to 720f,
+            400f to 800f,
+            720f to 1600f,
+            800f to 400f,
+            1280f to 720f
+        )
+
+        levels.forEach { level ->
+            screenSizes.forEach { (width, height) ->
+                val layout = GameLayout.create(width, height, level.board)
+                val projection = projectionFor(level, layout)
+                val controls = GameControlsLayout.create(width, height)
+                val hudBounds = GameHudLayout.create(layout, controls).reservedBounds.map {
+                    DecorationBounds(it.left, it.bottom, it.right, it.top)
+                }
+                RoadDepartureLayout.create(level, layout, projection).forEach { route ->
+                    val vehicle = level.vehicles.first {
+                        it.length == route.vehicleLength && vehicleCanUseExit(level, it, route.exit)
+                    }
+                    val path = ExitDrivePath.create(
+                        level,
+                        layout,
+                        route.exit,
+                        vehicle,
+                        vehicle.initialPosition(),
+                        projection
+                    )
+                    val bodyHalfExtent = vehicle.length * layout.cellSize * 0.425f
+                    val vehicleRadius = projection.projectedBoundsRadius(bodyHalfExtent, bodyHalfExtent)
+                    val roadRadius = projection.projectedBoundsRadius(
+                        route.roadWidth / 2f,
+                        route.roadWidth / 2f
+                    )
+                    val points = route.centerline
+                    points.forEach { point ->
+                        val projected = projection.project(point.x, point.y)
+                        val roadBounds = DecorationBounds(
+                            projected.x - roadRadius.x,
+                            projected.y - roadRadius.y,
+                            projected.x + roadRadius.x,
+                            projected.y + roadRadius.y
+                        )
+                        assertTrue(
+                            hudBounds.none { it.intersects(roadBounds) },
+                            "Road for ${route.exit} intersects HUD at $width x $height: $roadBounds."
+                        )
+                    }
+                    val sampleCount = maxOf(1, (path.totalDistance / (layout.cellSize * 0.1f)).toInt())
+                    (0..sampleCount).forEach { sample ->
+                        val pose = path.poseAt(path.totalDistance * sample / sampleCount)
+                        val projected = projection.project(pose.x, pose.y)
+                        val vehicleBounds = DecorationBounds(
+                            projected.x - vehicleRadius.x,
+                            projected.y - vehicleRadius.y,
+                            projected.x + vehicleRadius.x,
+                            projected.y + vehicleRadius.y
+                        )
+                        assertTrue(
+                            hudBounds.none { it.intersects(vehicleBounds) },
+                            "Vehicle for ${route.exit} intersects HUD at $width x $height at " +
+                                "distance=${path.totalDistance * sample / sampleCount}/${path.gateDistance}, " +
+                                "pose=$pose: $vehicleBounds."
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `same edge parking access lanes remain distinct and decorations avoid the shared road network`() {
         val level = sameEdgeLevel()
         val layout = GameLayout.create(720f, 1600f, level.board)
         val routes = RoadDepartureLayout.create(level, layout)
@@ -139,6 +260,39 @@ class RoadDepartureLayoutTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `HUD-safe same-edge routes converge at one shared gate`() {
+        val level = sameEdgeLevel()
+        val layout = GameLayout.create(720f, 1600f, level.board)
+        val projection = projectionFor(level, layout)
+        val routes = RoadDepartureLayout.create(level, layout, projection)
+            .sortedBy { it.exit.position }
+
+        assertEquals(level.exits.size, routes.size)
+        routes.zipWithNext().forEach { (first, second) ->
+            assertTrue(abs(laneCoordinate(first) - laneCoordinate(second)) > 0f)
+        }
+        assertEquals(1, routes.map { it.gatePoint }.distinct().size)
+    }
+
+    @Test
+    fun `bottom collector does not reconnect to the right perimeter road`() {
+        val level = sameEdgeLevel()
+        val layout = GameLayout.create(720f, 1600f, level.board)
+        val routes = RoadDepartureLayout.create(level, layout)
+        val rightLaneX = layout.boardRight + RoadEnvironmentLayout.roadCenterlineOffset(layout)
+        val bottomLaneY = layout.boardBottom - RoadEnvironmentLayout.roadCenterlineOffset(layout)
+
+        assertTrue(
+            routes.filter { it.exit.side == ExitSide.BOTTOM }.all { route ->
+                route.centerline.none { point ->
+                    hypot(point.x - rightLaneX, point.y - bottomLaneY) <= route.roadWidth / 2f
+                }
+            },
+            "The bottom collector must remain disconnected from the right-side lane."
+        )
     }
 
     @Test
@@ -182,16 +336,10 @@ class RoadDepartureLayoutTest {
         moveTextMaxWidth = 0f
     )
 
-    private fun assertGateLaneAlignment(route: RoadDepartureRoute, path: ExitDrivePath) {
-        val roadLane = when (route.exit.side) {
-            ExitSide.LEFT, ExitSide.RIGHT -> route.departurePoint.second
-            ExitSide.TOP, ExitSide.BOTTOM -> route.departurePoint.first
-        }
-        val gateLane = when (route.exit.side) {
-            ExitSide.LEFT, ExitSide.RIGHT -> path.gatePoint.second
-            ExitSide.TOP, ExitSide.BOTTOM -> path.gatePoint.first
-        }
-        assertEquals(gateLane, roadLane, 0.01f)
+    private fun assertEntryLaneAlignment(route: RoadDepartureRoute, path: ExitDrivePath) {
+        val entry = route.centerline.first()
+        assertEquals(path.parkingAccessPoint.first, entry.x, 0.01f)
+        assertEquals(path.parkingAccessPoint.second, entry.y, 0.01f)
     }
 
     private fun assertDestinationIsOffscreen(
@@ -200,22 +348,22 @@ class RoadDepartureLayoutTest {
         layout: GameLayout
     ) {
         val halfBodyLength = vehicleLength * layout.cellSize * 0.425f
-        val beyondScreen = when (route.exit.side) {
-            ExitSide.LEFT -> -route.destination.first - halfBodyLength
-            ExitSide.RIGHT -> route.destination.first - layout.screenWidth - halfBodyLength
-            ExitSide.TOP -> route.destination.second - layout.screenHeight - halfBodyLength
-            ExitSide.BOTTOM -> -route.destination.second - halfBodyLength
-        }
+        val beyondScreen = maxOf(
+            -route.destination.first - halfBodyLength,
+            route.destination.first - layout.screenWidth - halfBodyLength,
+            -route.destination.second - halfBodyLength,
+            route.destination.second - layout.screenHeight - halfBodyLength
+        )
         assertTrue(beyondScreen >= layout.cellSize * 0.19f)
     }
 
     private fun assertProjectedDestinationIsOffscreen(
-        route: RoadDepartureRoute,
+        destination: Pair<Float, Float>,
         vehicleLength: Int,
         layout: GameLayout,
         projection: WorldProjection
     ) {
-        val center = projection.project(route.destination.first, route.destination.second)
+        val center = projection.project(destination.first, destination.second)
         val bodyLength = vehicleLength * layout.cellSize * 0.85f
         val radius = projection.projectedBoundsRadius(bodyLength / 2f, layout.cellSize / 2f)
         val entirelyOutside = center.x + radius.x < 0f ||
@@ -236,8 +384,8 @@ class RoadDepartureLayoutTest {
     }
 
     private fun laneCoordinate(route: RoadDepartureRoute): Float = when (route.exit.side) {
-        ExitSide.LEFT, ExitSide.RIGHT -> route.departurePoint.second
-        ExitSide.TOP, ExitSide.BOTTOM -> route.departurePoint.first
+        ExitSide.LEFT, ExitSide.RIGHT -> route.parkingAccessPoint.second
+        ExitSide.TOP, ExitSide.BOTTOM -> route.parkingAccessPoint.first
     }
 
     private fun vehicleCanUseExit(

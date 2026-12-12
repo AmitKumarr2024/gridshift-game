@@ -17,8 +17,12 @@ class CityDecorationRenderer(
     private var buildingShadows: List<DecorationBounds> = emptyList()
     private var entrancePaths: List<DecorationBounds> = emptyList()
 
-    fun resize(level: LevelDefinition, layout: GameLayout): List<CityDecorationPlacement> {
-        val candidates = CityDecorationLayout.create(level, layout)
+    fun resize(
+        level: LevelDefinition,
+        layout: GameLayout,
+        worldProjection: WorldProjection? = null
+    ): List<CityDecorationPlacement> {
+        val candidates = CityDecorationLayout.create(level, layout, worldProjection)
         val depthOrder = WorldProjection.backToFront(
             candidates.map { WorldPoint(it.anchorX, it.anchorY) }
         )

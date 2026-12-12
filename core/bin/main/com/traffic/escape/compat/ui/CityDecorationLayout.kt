@@ -1,9 +1,6 @@
 package com.traffic.escape.compat.ui
 
-import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
-import com.traffic.escape.compat.model.Orientation
-import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -83,19 +80,15 @@ object CityDecorationLayout {
         "city/decorations/flower-planters/flower-planter-pink.png"
     )
 
-    fun create(level: LevelDefinition, layout: GameLayout): List<CityDecorationPlacement> {
-        val roadTiles = RoadEnvironmentLayout.create(level, layout)
-        if (roadTiles.isEmpty()) return emptyList()
+    fun create(
+        level: LevelDefinition,
+        layout: GameLayout,
+        projection: WorldProjection? = null
+    ): List<CityDecorationPlacement> {
+        if (level.exits.isEmpty()) return emptyList()
 
         val sidewalkBounds = RoadEnvironmentLayout.cityBounds(layout).sidewalk
-        val roadBounds = roadTiles.map { tile ->
-            DecorationBounds(
-                tile.centerX - tile.width / 2f,
-                tile.centerY - tile.height / 2f,
-                tile.centerX + tile.width / 2f,
-                tile.centerY + tile.height / 2f
-            )
-        }
+        val roadBounds = RoadDepartureLayout.clearanceBounds(level, layout)
         val cell = layout.cellSize
         val margin = max(4f, cell * 0.12f)
         val roadGap = max(4f, cell * 0.18f)
@@ -137,17 +130,45 @@ object CityDecorationLayout {
             addAll(roadBounds)
             val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
             addAll(
-                listOf(
-                    controls.pause,
-                    controls.undo,
-                    controls.hint
-                ).map { DecorationBounds(it.left, it.bottom, it.right, it.top) }
+                listOf(controls.pause, controls.undo, controls.hint).map {
+                    DecorationBounds(it.left, it.bottom, it.right, it.top)
+                }
             )
-            addAll(exitCorridors(level, layout))
+        }
+        val screenProtectedBounds = buildList {
+            add(
+                DecorationBounds(
+                    layout.screenWidth * 0.4f,
+                    layout.screenHeight * 0.74f,
+                    layout.screenWidth * 0.6f,
+                    layout.screenHeight
+                )
+            )
+            add(
+                DecorationBounds(
+                    layout.restartLeft,
+                    layout.restartBottom,
+                    layout.restartLeft + layout.restartWidth,
+                    layout.restartBottom + layout.restartHeight
+                )
+            )
+            val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
+            addAll(
+                listOf(controls.pause, controls.undo, controls.hint).map {
+                    DecorationBounds(it.left, it.bottom, it.right, it.top)
+                }
+            )
         }
 
         val placements = mutableListOf<CityDecorationPlacement>()
-        addNearRoadBuildings(layout, sidewalkBounds, protectedBounds, placements)
+        addNearRoadBuildings(
+            layout,
+            sidewalkBounds,
+            protectedBounds,
+            screenProtectedBounds,
+            projection,
+            placements
+        )
         addBand(
             topBand,
             layout,
@@ -158,6 +179,8 @@ object CityDecorationLayout {
                 ColumnSlots(0.78f, 0.1f, topRightPrimary)
             ),
             protectedBounds,
+            screenProtectedBounds,
+            projection,
             placements
         )
         addBand(
@@ -168,11 +191,27 @@ object CityDecorationLayout {
                 ColumnSlots(0.78f, 0.1f, bottomRight)
             ),
             protectedBounds,
+            screenProtectedBounds,
+            projection,
             placements
         )
-        val connectedBuildings = connectBuildings(placements, sidewalkBounds, protectedBounds, layout)
+        val connectedBuildings = connectBuildings(
+            placements,
+            sidewalkBounds,
+            protectedBounds,
+            screenProtectedBounds,
+            projection,
+            layout
+        )
         val result = connectedBuildings.toMutableList()
-        addSidewalkInfrastructure(sidewalkBounds, protectedBounds, result, layout)
+        addSidewalkInfrastructure(
+            sidewalkBounds,
+            protectedBounds,
+            screenProtectedBounds,
+            projection,
+            result,
+            layout
+        )
         return result
     }
 
@@ -180,6 +219,8 @@ object CityDecorationLayout {
         placements: List<CityDecorationPlacement>,
         sidewalk: DecorationBounds,
         protectedBounds: List<DecorationBounds>,
+        screenProtectedBounds: List<DecorationBounds>,
+        projection: WorldProjection?,
         layout: GameLayout
     ): List<CityDecorationPlacement> {
         val entranceWidth = max(8f, layout.cellSize * 0.32f)
@@ -199,6 +240,7 @@ object CityDecorationLayout {
             val clear = entrance.left >= 0f && entrance.bottom >= 0f &&
                 entrance.right <= layout.screenWidth && entrance.top <= layout.screenHeight &&
                 protectedBounds.none(entrance::intersects) &&
+                isClearOnScreen(entrance, layout, screenProtectedBounds, projection) &&
                 placements.none { other -> other !== placement && entrance.intersects(other.bounds) }
             if (clear) placement.copy(entrancePaths = listOf(entrance)) else null
         }
@@ -208,9 +250,11 @@ object CityDecorationLayout {
         layout: GameLayout,
         sidewalk: DecorationBounds,
         protectedBounds: List<DecorationBounds>,
+        screenProtectedBounds: List<DecorationBounds>,
+        projection: WorldProjection?,
         placements: MutableList<CityDecorationPlacement>
     ) {
-        val setback = max(2f, layout.cellSize * 0.1f)
+        val setback = layout.cellSize * 0.08f
         buildingPaths.forEachIndexed { index, path ->
             val sprite = EnvironmentSpriteCatalog.sprite(path)
             val scale = min(
@@ -240,6 +284,7 @@ object CityDecorationLayout {
                 bounds.right <= layout.screenWidth && bounds.top <= layout.screenHeight &&
                 !bounds.intersects(sidewalk) &&
                 protectedBounds.none(bounds::intersects) &&
+                isClearOnScreen(bounds, layout, screenProtectedBounds, projection) &&
                 placements.none { bounds.intersects(it.bounds) }
             if (clear) placements += candidate
         }
@@ -248,6 +293,8 @@ object CityDecorationLayout {
     private fun addSidewalkInfrastructure(
         sidewalk: DecorationBounds,
         protectedBounds: List<DecorationBounds>,
+        screenProtectedBounds: List<DecorationBounds>,
+        projection: WorldProjection?,
         placements: MutableList<CityDecorationPlacement>,
         layout: GameLayout
     ) {
@@ -288,6 +335,7 @@ object CityDecorationLayout {
             val clear = bounds.left >= 0f && bounds.bottom >= 0f &&
                 bounds.right <= layout.screenWidth && bounds.top <= layout.screenHeight &&
                 protectedBounds.none(bounds::intersects) &&
+                isClearOnScreen(bounds, layout, screenProtectedBounds, projection) &&
                 placements.none { other -> bounds.intersects(other.bounds) } &&
                 entrancePaths.none(bounds::intersects)
             if (clear) placements += placement
@@ -299,6 +347,8 @@ object CityDecorationLayout {
         layout: GameLayout,
         columns: List<ColumnSlots>,
         protectedBounds: List<DecorationBounds>,
+        screenProtectedBounds: List<DecorationBounds>,
+        projection: WorldProjection?,
         placements: MutableList<CityDecorationPlacement>
     ) {
         val bandHeight = band.height
@@ -336,62 +386,24 @@ object CityDecorationLayout {
                         bounds.right <= layout.screenWidth && bounds.top <= layout.screenHeight
                 ) { "Decoration '$path' extends outside the screen." }
                 if (protectedBounds.any(bounds::intersects)) return@forEach
+                if (!isClearOnScreen(bounds, layout, screenProtectedBounds, projection)) return@forEach
                 if (placements.any { bounds.intersects(it.bounds) }) return@forEach
                 placements += candidate
             }
         }
     }
 
-    private fun exitCorridors(
-        level: LevelDefinition,
-        layout: GameLayout
-    ): List<DecorationBounds> {
-        val target = level.vehicles.firstOrNull { it.id == level.targetVehicleId }
-            ?: error("Level '${level.id}' has no target vehicle for decoration placement.")
-        return level.exits
-            .filter { exit ->
-                when (exit.side) {
-                    ExitSide.LEFT, ExitSide.RIGHT -> target.orientation == Orientation.HORIZONTAL
-                    ExitSide.TOP, ExitSide.BOTTOM -> target.orientation == Orientation.VERTICAL
-                }
-            }
-            .map { exit ->
-                val routeVehicle = target.copy(frontSide = exit.side)
-                val path = ExitDrivePath.create(level, layout, exit, routeVehicle, target.initialPosition())
-                val horizontal = abs(path.departureDirection.first) >=
-                    abs(path.departureDirection.second)
-                val roadTile = RoadTileCatalog.definition(
-                    if (horizontal) {
-                        "roads/straight/road-horizontal.png"
-                    } else {
-                        "roads/straight/road-vertical.png"
-                    }
-                )
-                val roadScale = RoadEnvironmentLayout.loopBounds(layout).tileScale
-                val roadWidth = if (horizontal) roadTile.height else roadTile.width
-                val halfWidth = max(cellWidth(layout) * 0.62f, roadWidth * roadScale / 2f)
-                val (turnStartX, turnStartY) = path.loopExitPoint
-                val (turnEndX, turnEndY) = path.departurePoint
-                val (destinationX, destinationY) = path.destination
-                listOf(
-                    DecorationBounds(
-                        left = min(turnStartX, turnEndX) - halfWidth,
-                        bottom = min(turnStartY, turnEndY) - halfWidth,
-                        right = max(turnStartX, turnEndX) + halfWidth,
-                        top = max(turnStartY, turnEndY) + halfWidth
-                    ),
-                    DecorationBounds(
-                        left = min(turnEndX, destinationX) - halfWidth,
-                        bottom = min(turnEndY, destinationY) - halfWidth,
-                        right = max(turnEndX, destinationX) + halfWidth,
-                        top = max(turnEndY, destinationY) + halfWidth
-                    )
-                )
-            }
-            .flatten()
+    private fun isClearOnScreen(
+        bounds: DecorationBounds,
+        layout: GameLayout,
+        protectedBounds: List<DecorationBounds>,
+        projection: WorldProjection?
+    ): Boolean {
+        val screenBounds = projection?.project(bounds) ?: bounds
+        return screenBounds.left >= 0f && screenBounds.bottom >= 0f &&
+            screenBounds.right <= layout.screenWidth && screenBounds.top <= layout.screenHeight &&
+            protectedBounds.none(screenBounds::intersects)
     }
-
-    private fun cellWidth(layout: GameLayout) = layout.cellSize
 
     private data class ColumnSlots(
         val centerRatio: Float,

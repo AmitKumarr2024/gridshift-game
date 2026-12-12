@@ -23,7 +23,8 @@ data class Vehicle(
     val frontSide: ExitSide = when (orientation) {
         Orientation.HORIZONTAL -> ExitSide.RIGHT
         Orientation.VERTICAL -> ExitSide.TOP
-    }
+    },
+    val skinId: String = id
 ) {
     fun initialPosition() = Position(row, column)
 }
@@ -34,6 +35,8 @@ data class Exit(val side: ExitSide, val index: Int) {
     val position: Int
         get() = index
 }
+
+data class SharedExitGate(val side: ExitSide, val centerColumn: Float)
 
 data class LevelDefinition(
     val id: String,
@@ -47,6 +50,12 @@ data class LevelDefinition(
 ) {
     val exit: Exit
         get() = exits.first()
+
+    val parkingAccesses: List<Exit>
+        get() = exits
+
+    val sharedExitGate: SharedExitGate
+        get() = SharedExitGate(ExitSide.TOP, board.columns / 2f)
 
     constructor(
         id: String,

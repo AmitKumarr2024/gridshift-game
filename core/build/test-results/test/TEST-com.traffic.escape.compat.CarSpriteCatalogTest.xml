@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CarSpriteCatalogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T02:47:47.629Z" hostname="ASUS-TUF-AMIT" time="0.015">
+<testsuite name="com.traffic.escape.compat.CarSpriteCatalogTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:25.895Z" hostname="ASUS-TUF-AMIT" time="0.033">
   <properties/>
-  <testcase name="target and blocker use identifiable deterministic sprites()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.004"/>
-  <testcase name="sprite fit fills two and three cell footprints in either orientation()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.005"/>
-  <testcase name="catalog contains all fifteen distinct car textures()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.002"/>
+  <testcase name="front cues support all four travel directions()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.007"/>
+  <testcase name="visual catalog uses unique stable keys and supported vehicle types()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.011"/>
+  <testcase name="vehicle identity maps consistently to catalog skins and missing skins fall back safely()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.003"/>
+  <testcase name="vehicle fit respects every footprint length and orientation without stretching()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.007"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

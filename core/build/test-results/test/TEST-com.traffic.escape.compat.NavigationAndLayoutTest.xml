@@ -1,30 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.NavigationAndLayoutTest" tests="6" skipped="0" failures="1" errors="0" timestamp="2026-12-12T02:47:48.124Z" hostname="ASUS-TUF-AMIT" time="0.029">
+<testsuite name="com.traffic.escape.compat.NavigationAndLayoutTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:26.590Z" hostname="ASUS-TUF-AMIT" time="0.03">
   <properties/>
-  <testcase name="fixed camera keeps the board road and sidewalk inside portrait and landscape screens()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.005">
-    <failure message="org.opentest4j.AssertionFailedError: Expected value to be true." type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Expected value to be true.
-	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
-	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
-	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
-	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue$default(Assertions.kt:42)
-	at app//kotlin.test.AssertionsKt.assertTrue$default(Unknown Source)
-	at app//com.traffic.escape.compat.NavigationAndLayoutTest.fixed camera keeps the board road and sidewalk inside portrait and landscape screens(NavigationAndLayoutTest.kt:94)
-	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-</failure>
-  </testcase>
-  <testcase name="navigation stack returns to the previous route and can reset home()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.004"/>
-  <testcase name="level completion preserves best stars and unlocks the following available level()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.007"/>
+  <testcase name="coin balance defaults to zero without granting coins()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.008"/>
+  <testcase name="navigation stack returns to the previous route and can reset home()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.008"/>
+  <testcase name="level completion preserves best stars and unlocks the following available level()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="saved coin balance survives level selection and repository recreation()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.002"/>
   <testcase name="level grid swipes scroll in the finger direction and clamp to content()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.003"/>
+  <testcase name="fixed camera keeps the board and city sidewalk inside portrait and landscape screens()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.002"/>
   <testcase name="fixed camera keeps board cells directly touchable in portrait and landscape()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
-  <testcase name="undo hint restart and pause controls remain inside the fixed gameplay viewport()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="undo hint restart and pause controls remain inside the fixed gameplay viewport()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

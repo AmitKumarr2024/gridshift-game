@@ -14,8 +14,10 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport
 import com.traffic.escape.compat.audio.AudioCue
 import com.traffic.escape.compat.audio.GameAudioManager
 import com.traffic.escape.compat.audio.MusicTrack
+import com.traffic.escape.compat.data.LevelProgressRepository
 import com.traffic.escape.compat.engine.ClearanceTimer
 import com.traffic.escape.compat.engine.CollisionTracker
+import com.traffic.escape.compat.engine.LevelVictoryTrigger
 import com.traffic.escape.compat.engine.MoveCounter
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.engine.TapExitController
@@ -36,6 +38,7 @@ import com.traffic.escape.compat.ui.GameFont
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.GameUiLayout
+import com.traffic.escape.compat.ui.VehicleCollisionShake
 import com.traffic.escape.compat.ui.WorldProjection
 import com.traffic.escape.compat.ui.PedestrianFrameSet
 import com.traffic.escape.compat.ui.PedestrianRenderer
@@ -50,6 +53,7 @@ class GameScreen(
     private val pedestrianFrames: PedestrianFrameSet,
     private val audioManager: GameAudioManager,
     private val uiTextures: Map<String, Texture>,
+    private val progress: LevelProgressRepository,
     private val optimalMoveCount: Int,
     private val onPauseRequest: () -> Unit,
     private val onVictory: (LevelCompletionStats) -> Unit
@@ -58,6 +62,7 @@ class GameScreen(
     private val moveCounter = MoveCounter()
     private val collisionTracker = CollisionTracker()
     private val tapExitController = TapExitController(engine, collisionTracker)
+    private val victoryTrigger = LevelVictoryTrigger()
     private val clearanceTimer = ClearanceTimer()
     private val worldCamera = OrthographicCamera()
     private val uiCamera = OrthographicCamera()
@@ -80,8 +85,9 @@ class GameScreen(
 
     private var state: BoardState = engine.initialState
     private val exitDrives = linkedMapOf<String, ActiveExit>()
-    private var blockedTimer = 0f
-    private var winVisible = false
+    private val collisionShake = VehicleCollisionShake()
+    private val winVisible: Boolean
+        get() = victoryTrigger.isTriggered
     private var selectedVehicleId: String? = null
     private var selectionTimer = 0f
     private var screenPaused = false
@@ -123,17 +129,17 @@ class GameScreen(
         layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight, level.board)
         uiLayout = GameUiLayout.create(layout, Gdx.graphics.density.coerceAtLeast(1f))
         controls = GameControlsLayout.create(uiViewport.worldWidth, uiViewport.worldHeight)
-        val decorations = cityRenderer.resize(level, layout)
-        pedestrianRenderer.resize(level, layout, uiLayout, decorations)
         worldProjection = WorldProjection.fit(
             WorldProjection.sceneBounds(layout),
             WorldProjection.safeViewport(layout.screenWidth, layout.screenHeight)
         )
+        val decorations = cityRenderer.resize(level, layout, worldProjection)
+        pedestrianRenderer.resize(level, layout, uiLayout, decorations, worldProjection)
         val worldMatrix = viewport.camera.combined.cpy().mul(worldProjection.matrix())
         boardRenderer.projection = worldMatrix
         roadRenderer.projection = worldMatrix
         roadRenderer.backgroundProjection = viewport.camera.combined
-        cityRenderer.projection = viewport.camera.combined
+        cityRenderer.projection = worldMatrix
         pedestrianRenderer.projection = worldMatrix
         if (::effectsRenderer.isInitialized) {
             effectsRenderer.projection = worldMatrix
@@ -149,7 +155,6 @@ class GameScreen(
         val dt = delta.coerceAtMost(0.05f)
         updateAnimation(dt)
         clearanceTimer.advance(dt, winVisible)
-        blockedTimer = (blockedTimer - dt).coerceAtLeast(0f)
         selectionTimer = (selectionTimer - dt).coerceAtLeast(0f)
         if (selectionTimer == 0f) selectedVehicleId = null
 
@@ -170,9 +175,9 @@ class GameScreen(
             level,
             layout,
             renderedPositions(),
-            blockedTimer,
             hiddenVehicleIds,
-            selectedVehicleId?.takeIf { it !in exitDrives }
+            selectedVehicleId?.takeIf { it !in exitDrives },
+            collisionShake
         )
         val activeMotions = activeExits.map { (vehicleId, active) ->
             ExitMotion(vehicleId, active.vehicle, active.sequence.pose)
@@ -204,7 +209,7 @@ class GameScreen(
             engine.vehicles.size,
             collisionTracker.collisions,
             collisionTracker.livesRemaining,
-            engine.clearedVehicleCount(state) * COINS_PER_CLEARED_CAR
+            progress.coinBalance()
         )
         if (winVisible) {
             hud.drawWinOverlay(completionStats(), layout, uiLayout)
@@ -229,10 +234,12 @@ class GameScreen(
         screenPaused = true
         if (Gdx.input.inputProcessor is GameInput) Gdx.input.inputProcessor = null
         selectedVehicleId = null
+        collisionShake.reset()
     }
 
     override fun pause() {
         screenPaused = true
+        collisionShake.reset()
     }
 
     override fun resume() {
@@ -246,6 +253,7 @@ class GameScreen(
     }
 
     private fun updateAnimation(delta: Float) {
+        collisionShake.advance(delta)
         ExitDriveSafety.advance(
             exitDrives.map { (vehicleId, active) ->
                 ActiveExitDrive(vehicleId, active.vehicle, active.sequence)
@@ -262,16 +270,19 @@ class GameScreen(
             }
             if (active.sequence.isComplete) {
                 check(active.parkingCleared) {
-                    "Vehicle '$vehicleId' completed its route without reaching the loop."
+                    "Vehicle '$vehicleId' completed its route without clearing the parking area."
                 }
                 state = tapExitController.completeExit(state, vehicleId)
+                progress.addCoins(COINS_PER_CLEARED_CAR)
                 iterator.remove()
             }
         }
-        if (engine.isLevelComplete(state) && exitDrives.isEmpty() &&
-            !winVisible && !collisionTracker.gameOver
+        if (victoryTrigger.tryTrigger(
+                levelComplete = engine.isLevelComplete(state),
+                hasActiveDepartures = exitDrives.isNotEmpty(),
+                gameOver = collisionTracker.gameOver
+            )
         ) {
-            winVisible = true
             audioManager.play(AudioCue.LEVEL_COMPLETE)
             audioManager.playMusic(MusicTrack.VICTORY)
             victoryNotificationPending = true
@@ -318,8 +329,8 @@ class GameScreen(
         clearanceTimer.reset()
         tapExitController.reset()
         exitDrives.clear()
-        blockedTimer = 0f
-        winVisible = false
+        collisionShake.reset()
+        victoryTrigger.reset()
         victoryNotificationPending = false
         selectedVehicleId = null
         selectionTimer = 0f
@@ -370,13 +381,13 @@ class GameScreen(
                 audioManager.play(AudioCue.TARGET_EXIT)
             }
             is TapExitResult.Blocked -> {
-                blockedTimer = COLLISION_FEEDBACK_SECONDS
+                collisionShake.start(vehicleId)
                 hintText = "Collision! ${result.status.livesRemaining} lives left"
                 hintTimer = COLLISION_FEEDBACK_SECONDS
                 audioManager.play(AudioCue.INVALID_MOVE)
             }
             is TapExitResult.Waiting -> {
-                blockedTimer = BLOCKED_FEEDBACK_SECONDS
+                collisionShake.start(vehicleId)
             }
             TapExitResult.Ignored -> Unit
         }
@@ -452,7 +463,6 @@ class GameScreen(
         const val COINS_PER_CLEARED_CAR = 10
         const val HINT_DISPLAY_SECONDS = 3f
         const val COLLISION_FEEDBACK_SECONDS = 1.6f
-        const val BLOCKED_FEEDBACK_SECONDS = 0.22f
         const val SELECTION_FEEDBACK_SECONDS = 0.25f
     }
 }

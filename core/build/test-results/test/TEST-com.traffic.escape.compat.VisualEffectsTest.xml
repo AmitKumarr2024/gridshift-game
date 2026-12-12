@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.VisualEffectsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-12T02:47:48.463Z" hostname="ASUS-TUF-AMIT" time="0.019">
+<testsuite name="com.traffic.escape.compat.VisualEffectsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:27.230Z" hostname="ASUS-TUF-AMIT" time="0.016">
   <properties/>
-  <testcase name="vehicle effect center follows horizontal and vertical vehicle placement()" classname="com.traffic.escape.compat.VisualEffectsTest" time="0.005"/>
+  <testcase name="vehicle effect center follows horizontal and vertical vehicle placement()" classname="com.traffic.escape.compat.VisualEffectsTest" time="0.006"/>
   <testcase name="exit indicators are positioned beyond the matching board edge()" classname="com.traffic.escape.compat.VisualEffectsTest" time="0.005"/>
-  <testcase name="victory effects start only after exit completion and expire by delta time()" classname="com.traffic.escape.compat.VisualEffectsTest" time="0.003"/>
-  <testcase name="movement trail follows slide timing and fades after movement()" classname="com.traffic.escape.compat.VisualEffectsTest" time="0.003"/>
+  <testcase name="victory effects start only after exit completion and expire by delta time()" classname="com.traffic.escape.compat.VisualEffectsTest" time="0.002"/>
+  <testcase name="movement trail follows slide timing and fades after movement()" classname="com.traffic.escape.compat.VisualEffectsTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

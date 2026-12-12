@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.ParkingBoardGeometryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:26.623Z" hostname="ASUS-TUF-AMIT" time="0.014">
+  <properties/>
+  <testcase name="perimeter curbs stay in bounds and leave every exit lane open()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

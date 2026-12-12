@@ -10,6 +10,8 @@ interface LevelProgressStore {
     fun saveBestTimeMillis(levelId: String, timeMillis: Long)
     fun currentLevelId(): String?
     fun saveCurrentLevelId(levelId: String)
+    fun coinBalance(): Int
+    fun saveCoinBalance(balance: Int)
 }
 
 class PreferencesLevelProgressStore(
@@ -42,12 +44,22 @@ class PreferencesLevelProgressStore(
         preferences.flush()
     }
 
+    override fun coinBalance(): Int =
+        preferences.getInteger(COIN_BALANCE_KEY, 0).coerceAtLeast(0)
+
+    override fun saveCoinBalance(balance: Int) {
+        require(balance >= 0)
+        preferences.putInteger(COIN_BALANCE_KEY, balance)
+        preferences.flush()
+    }
+
     private fun starsKey(levelId: String) = "stars.$levelId"
     private fun bestTimeKey(levelId: String) = "best-time.$levelId"
 
     private companion object {
         const val PREFERENCES_NAME = "gridshift-progress"
         const val CURRENT_LEVEL_KEY = "current-level"
+        const val COIN_BALANCE_KEY = "coins"
         const val MAX_STARS = 3
     }
 }
@@ -55,6 +67,15 @@ class PreferencesLevelProgressStore(
 class LevelProgressRepository(private val store: LevelProgressStore) {
     fun stars(levelId: String): Int = store.stars(levelId).coerceIn(0, MAX_STARS)
     fun bestTimeMillis(levelId: String): Long = store.bestTimeMillis(levelId)
+
+    fun coinBalance(): Int = store.coinBalance().coerceAtLeast(0)
+
+    fun addCoins(amount: Int): Int {
+        require(amount > 0) { "A coin reward must be positive." }
+        val updatedBalance = Math.addExact(coinBalance(), amount)
+        store.saveCoinBalance(updatedBalance)
+        return updatedBalance
+    }
 
     fun recordCompletion(levelId: String, stars: Int) {
         require(levelId.isNotBlank())

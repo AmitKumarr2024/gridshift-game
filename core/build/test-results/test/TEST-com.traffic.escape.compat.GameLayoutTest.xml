@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.GameLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T02:47:47.823Z" hostname="ASUS-TUF-AMIT" time="0.018">
+<testsuite name="com.traffic.escape.compat.GameLayoutTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:26.377Z" hostname="ASUS-TUF-AMIT" time="0.009">
   <properties/>
-  <testcase name="configured rectangular boards retain square cells in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.002"/>
-  <testcase name="default rectangular board fits and stays centered in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.007"/>
-  <testcase name="restart button bounds are usable in both orientations()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.004"/>
+  <testcase name="configured rectangular boards retain square cells in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.001"/>
+  <testcase name="default rectangular board fits and stays centered in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.004"/>
+  <testcase name="every logical cell center remains touch-mapped on the 8 by 12 board()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.001"/>
+  <testcase name="restart button bounds are usable in both orientations()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

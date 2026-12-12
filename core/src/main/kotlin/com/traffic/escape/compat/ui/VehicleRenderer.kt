@@ -42,7 +42,8 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
         cellSize: Float,
         left: Float,
         top: Float,
-        targetFacingExit: ExitSide? = null
+        targetFacingExit: ExitSide? = null,
+        collisionShake: VehicleCollisionShake? = null
     ) {
         val horizontal = vehicle.orientation == Orientation.HORIZONTAL
         val footprintWidth = if (horizontal) vehicle.length * cellSize else cellSize
@@ -60,7 +61,8 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
             cellSize,
             bodyWidth,
             bodyHeight,
-            VehicleSpriteLayout.rotationForExit(facing)
+            VehicleSpriteLayout.rotationForExit(facing),
+            collisionShake?.horizontalOffsetFor(vehicle.id, cellSize) ?: 0f
         )
     }
 
@@ -96,8 +98,18 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
         cellSize: Float,
         left: Float,
         top: Float,
-        targetFacingExit: ExitSide? = null
-    ) = drawSprite(vehicle, targetVehicleId, position, cellSize, left, top, targetFacingExit)
+        targetFacingExit: ExitSide? = null,
+        collisionShake: VehicleCollisionShake? = null
+    ) = drawSprite(
+        vehicle,
+        targetVehicleId,
+        position,
+        cellSize,
+        left,
+        top,
+        targetFacingExit,
+        collisionShake
+    )
 
     private fun drawVehicle(
         vehicle: Vehicle,
@@ -107,7 +119,8 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
         cellSize: Float,
         footprintWidth: Float,
         footprintLength: Float,
-        rotationDegrees: Float
+        rotationDegrees: Float,
+        horizontalOffset: Float = 0f
     ) {
         val skin = CarSpriteCatalog.skinFor(vehicle, targetVehicleId)
         val fit = VehicleSpriteLayout.fit(
@@ -135,7 +148,7 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
 
         previousTransform.set(shapes.transformMatrix)
         transform.idt()
-            .translate(centerX, centerY, 0f)
+            .translate(centerX + horizontalOffset, centerY, 0f)
             .rotate(0f, 0f, 1f, rotationDegrees)
         shapes.setTransformMatrix(transform)
 

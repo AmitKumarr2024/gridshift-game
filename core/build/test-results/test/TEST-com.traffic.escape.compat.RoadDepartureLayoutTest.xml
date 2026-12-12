@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.RoadDepartureLayoutTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:26.843Z" hostname="ASUS-TUF-AMIT" time="0.361">
+  <properties/>
+  <testcase name="projected departure roads and vehicle sprites avoid HUD across supported layouts()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.293"/>
+  <testcase name="every packaged vehicle follows its access lane to the common gate and offscreen()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.01"/>
+  <testcase name="projected departure destinations clear the viewport across aspect ratios()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.017"/>
+  <testcase name="HUD-safe same-edge routes converge at one shared gate()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.003"/>
+  <testcase name="bottom collector does not reconnect to the right perimeter road()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.002"/>
+  <testcase name="pedestrian routes leave clearance around every departure road()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.009"/>
+  <testcase name="same edge parking access lanes remain distinct and decorations avoid the shared road network()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.012"/>
+  <testcase name="every packaged parking access joins the same top gate and offscreen outbound road()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

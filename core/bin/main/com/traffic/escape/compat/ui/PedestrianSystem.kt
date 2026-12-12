@@ -196,7 +196,8 @@ object PedestrianLayout {
         level: LevelDefinition,
         layout: GameLayout,
         ui: GameUiLayout,
-        decorations: List<CityDecorationPlacement>
+        decorations: List<CityDecorationPlacement>,
+        projection: WorldProjection? = null
     ): List<PedestrianRoute> {
         val spriteHeight = min(layout.cellSize * 0.52f, 44f)
         val spriteWidth = spriteHeight * PedestrianAssetCatalog.FRAME_WIDTH /
@@ -204,18 +205,11 @@ object PedestrianLayout {
 
         val city = RoadEnvironmentLayout.cityBounds(layout)
         val board = DecorationBounds(layout.boardLeft, layout.boardBottom, layout.boardRight, layout.boardTop)
-        val roadTiles = RoadEnvironmentLayout.create(level, layout).map { tile ->
-            DecorationBounds(
-                tile.centerX - tile.width / 2f,
-                tile.centerY - tile.height / 2f,
-                tile.centerX + tile.width / 2f,
-                tile.centerY + tile.height / 2f
-            )
-        }
+        val departureRoads = RoadDepartureLayout.clearanceBounds(level, layout)
         val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
         val restricted = buildList {
             add(board)
-            addAll(roadTiles)
+            addAll(departureRoads)
             addAll(decorations.map { it.bounds })
             add(DecorationBounds(
                 layout.screenWidth * 0.4f,
@@ -237,16 +231,64 @@ object PedestrianLayout {
                     controls.hint.copy(bottom = controls.hint.bottom - 22f)
                 ).map { DecorationBounds(it.left, it.bottom, it.right, it.top) }
             )
-            addAll(RoadDepartureLayout.clearanceBounds(level, layout))
         }
         val routes = routesAround(city.pedestrianPath, restricted, spriteWidth, spriteHeight)
         val selected = mutableListOf<PedestrianRoute>()
         routes.sortedByDescending { it.length }.forEach { route ->
-            if (selected.none { it.bounds.expanded(ROUTE_CLEARANCE).intersects(route.bounds) }) {
+            if (isClearOnScreen(route, layout, ui, projection) &&
+                selected.none { it.bounds.expanded(ROUTE_CLEARANCE).intersects(route.bounds) }
+            ) {
                 selected += route
             }
         }
         return selected.take(MAX_WALKERS)
+    }
+
+    private fun isClearOnScreen(
+        route: PedestrianRoute,
+        layout: GameLayout,
+        ui: GameUiLayout,
+        projection: WorldProjection?
+    ): Boolean {
+        if (projection == null) return true
+
+        val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
+        val protectedBounds = buildList {
+            add(DecorationBounds(
+                layout.screenWidth * 0.4f,
+                layout.screenHeight * 0.74f,
+                layout.screenWidth * 0.6f,
+                layout.screenHeight
+            ))
+            add(DecorationBounds(
+                layout.restartLeft,
+                layout.restartBottom,
+                layout.restartLeft + layout.restartWidth,
+                layout.restartBottom + layout.restartHeight
+            ))
+            add(DecorationBounds(
+                ui.restartButton.left,
+                ui.restartButton.bottom,
+                ui.restartButton.right,
+                ui.restartButton.top
+            ))
+            addAll(listOf(controls.pause, controls.undo, controls.hint).map {
+                DecorationBounds(it.left, it.bottom, it.right, it.top)
+            })
+        }
+        val screen = DecorationBounds(0f, 0f, layout.screenWidth, layout.screenHeight)
+        return route.points.zipWithNext().all { (start, end) ->
+            val segment = DecorationBounds(
+                min(start.first, end.first) - route.spriteWidth / 2f,
+                min(start.second, end.second) - route.spriteHeight / 2f,
+                max(start.first, end.first) + route.spriteWidth / 2f,
+                max(start.second, end.second) + route.spriteHeight / 2f
+            )
+            val projected = projection.project(segment)
+            projected.left >= screen.left && projected.bottom >= screen.bottom &&
+                projected.right <= screen.right && projected.top <= screen.top &&
+                protectedBounds.none(projected::intersects)
+        }
     }
 
     private fun routesAround(
@@ -370,9 +412,10 @@ class PedestrianRenderer(
         level: LevelDefinition,
         layout: GameLayout,
         ui: GameUiLayout,
-        decorations: List<CityDecorationPlacement>
+        decorations: List<CityDecorationPlacement>,
+        projection: WorldProjection? = null
     ) {
-        val routes = PedestrianLayout.create(level, layout, ui, decorations)
+        val routes = PedestrianLayout.create(level, layout, ui, decorations, projection)
         system = PedestrianSystem(
             routes.mapIndexed { index, route ->
                 PedestrianWalker(

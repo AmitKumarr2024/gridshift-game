@@ -19,12 +19,11 @@ class BoardRenderer(
         level: LevelDefinition,
         layout: GameLayout,
         positions: Map<String, RenderPosition>,
-        blockedPulse: Float,
         hiddenVehicleIds: Set<String> = emptySet(),
-        selectedVehicleId: String? = null
+        selectedVehicleId: String? = null,
+        collisionShake: VehicleCollisionShake? = null
     ) {
-        val offset = if (blockedPulse > 0f) kotlin.math.sin(blockedPulse * 55f) * blockedPulse * 3f else 0f
-        val left = layout.boardLeft + offset
+        val left = layout.boardLeft
         val bottom = layout.boardBottom
         val width = layout.boardWidth
         val height = layout.boardHeight
@@ -118,7 +117,8 @@ class BoardRenderer(
                     cell,
                     left,
                     bottom + height,
-                    targetFacingExit
+                    targetFacingExit,
+                    collisionShake
                 )
             } else {
                 vehicleRenderer.drawFallback(
@@ -128,7 +128,8 @@ class BoardRenderer(
                     cell,
                     left,
                     bottom + height,
-                    targetFacingExit
+                    targetFacingExit,
+                    collisionShake
                 )
             }
         }

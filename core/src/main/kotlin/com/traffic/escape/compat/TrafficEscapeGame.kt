@@ -175,6 +175,7 @@ class TrafficEscapeGame : Game() {
             pedestrianFrames = pedestrianFrames,
             audioManager = audioManager,
             uiTextures = uiTextures,
+            progress = progress,
             optimalMoveCount = optimalMoves,
             onPauseRequest = { showPause() },
             onVictory = { completion -> showVictory(level, completion, optimalMoves) }

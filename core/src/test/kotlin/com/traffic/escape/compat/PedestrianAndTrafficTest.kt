@@ -9,7 +9,6 @@ import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.CityDecorationPlacement
 import com.traffic.escape.compat.ui.DecorationBounds
-import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameUiLayout
 import com.traffic.escape.compat.ui.PedestrianAnimator
@@ -20,7 +19,8 @@ import com.traffic.escape.compat.ui.PedestrianSystem
 import com.traffic.escape.compat.ui.PedestrianWalker
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
-import com.traffic.escape.compat.ui.RoadTileCatalog
+import com.traffic.escape.compat.ui.RoadDepartureLayout
+import com.traffic.escape.compat.ui.WorldProjection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -117,12 +117,17 @@ class PedestrianAndTrafficTest {
                 for (side in ExitSide.entries) {
                     val layout = GameLayout.create(width, height, board)
                     val level = levelFor(board, side)
-                    val decorations = CityDecorationLayout.create(level, layout)
+                    val projection = WorldProjection.fit(
+                        WorldProjection.sceneBounds(layout),
+                        WorldProjection.safeViewport(width, height)
+                    )
+                    val decorations = CityDecorationLayout.create(level, layout, projection)
                     val routes = PedestrianLayout.create(
                         level,
                         layout,
                         GameUiLayout.create(layout, 1f),
-                        decorations
+                        decorations,
+                        projection
                     )
                     assertTrue(routes.isNotEmpty())
                     assertTrue(routes.size <= 4)
@@ -132,14 +137,7 @@ class PedestrianAndTrafficTest {
                         layout.boardRight,
                         layout.boardTop
                     )
-                    val roadTiles = RoadEnvironmentLayout.create(level, layout).map { tile ->
-                        DecorationBounds(
-                            tile.centerX - tile.width / 2f,
-                            tile.centerY - tile.height / 2f,
-                            tile.centerX + tile.width / 2f,
-                            tile.centerY + tile.height / 2f
-                        )
-                    }
+                    val roadTiles = RoadDepartureLayout.clearanceBounds(level, layout, projection)
                     val ui = GameUiLayout.create(layout, 1f)
                     val controls = GameControlsLayout.create(width, height)
                     val controlClearances = listOf(
@@ -162,30 +160,23 @@ class PedestrianAndTrafficTest {
                             controls.hint.top
                         )
                     )
-                    val target = level.vehicles.first { it.id == level.targetVehicleId }
-                    val departureCorridors = level.exits.filter { exit ->
-                        when (exit.side) {
-                            ExitSide.LEFT, ExitSide.RIGHT -> target.orientation == Orientation.HORIZONTAL
-                            ExitSide.TOP, ExitSide.BOTTOM -> target.orientation == Orientation.VERTICAL
-                        }
-                    }.flatMap { exit ->
-                        val drive = ExitDrivePath.create(level, layout, exit, target, target.initialPosition())
-                        val horizontal = kotlin.math.abs(drive.departureDirection.first) >=
-                            kotlin.math.abs(drive.departureDirection.second)
-                        val road = RoadTileCatalog.definition(
-                            if (horizontal) "roads/straight/road-horizontal.png"
-                            else "roads/straight/road-vertical.png"
-                        )
-                        val halfWidth = maxOf(
-                            layout.cellSize * 0.62f,
-                            (if (horizontal) road.height else road.width) *
-                                RoadEnvironmentLayout.loopBounds(layout).tileScale / 2f
-                        )
-                        listOf(
-                            segmentBounds(drive.loopExitPoint, drive.departurePoint, halfWidth),
-                            segmentBounds(drive.departurePoint, drive.destination, halfWidth)
-                        )
-                    }
+                    val departureCorridors = RoadDepartureLayout.clearanceBounds(
+                        level,
+                        layout,
+                        projection
+                    )
+                    val projectedTopHud = DecorationBounds(
+                        width * 0.4f,
+                        height * 0.74f,
+                        width * 0.6f,
+                        height
+                    )
+                    val projectedRestart = DecorationBounds(
+                        layout.restartLeft,
+                        layout.restartBottom,
+                        layout.restartLeft + layout.restartWidth,
+                        layout.restartBottom + layout.restartHeight
+                    )
 
                     routes.forEach { route ->
                         assertTrue(route.length > 0f)
@@ -225,9 +216,18 @@ class PedestrianAndTrafficTest {
                         }
                         route.points.zipWithNext().forEach { (start, end) ->
                             val segmentBounds = segmentBounds(start, end, route.spriteWidth, route.spriteHeight)
+                            val projectedSegmentBounds = projection.project(segmentBounds)
                             assertTrue(segmentBounds.left >= 0f && segmentBounds.bottom >= 0f)
                             assertTrue(segmentBounds.right <= width && segmentBounds.top <= height)
                             assertTrue(!segmentBounds.intersects(boardBounds))
+                            assertTrue(projectedSegmentBounds.left >= 0f && projectedSegmentBounds.bottom >= 0f)
+                            assertTrue(projectedSegmentBounds.right <= width && projectedSegmentBounds.top <= height)
+                            assertTrue(!projectedSegmentBounds.intersects(projectedTopHud))
+                            assertTrue(!projectedSegmentBounds.intersects(projectedRestart))
+                            assertTrue(
+                                controlClearances.none(projectedSegmentBounds::intersects),
+                                "Projected pedestrian segments must clear gameplay controls."
+                            )
                             val overlappingRoadTile = roadTiles.firstOrNull(segmentBounds::intersects)
                             assertTrue(
                                 overlappingRoadTile == null,

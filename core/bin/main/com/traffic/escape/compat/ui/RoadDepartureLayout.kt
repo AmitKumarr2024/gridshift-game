@@ -9,12 +9,37 @@ import com.traffic.escape.compat.model.Vehicle
 data class RoadDepartureRoute(
     val exit: Exit,
     val vehicleLength: Int,
-    val entryCenterline: List<RoadCenterlinePoint>,
     val centerline: List<RoadCenterlinePoint>,
-    val departurePoint: Pair<Float, Float>,
+    val parkingAccessPoint: Pair<Float, Float>,
+    val gatePoint: Pair<Float, Float>,
     val destination: Pair<Float, Float>,
+    val departureDirection: Pair<Float, Float>,
     val roadWidth: Float
 )
+
+data class SharedExitGateGeometry(
+    val topRoadY: Float,
+    val queuePoint: Pair<Float, Float>,
+    val gatePoint: Pair<Float, Float>,
+    val turnPoint: Pair<Float, Float>
+)
+
+object SharedExitGateLayout {
+    fun create(level: LevelDefinition, layout: GameLayout): SharedExitGateGeometry {
+        val centerX = layout.boardLeft + level.sharedExitGate.centerColumn * layout.cellSize
+        val topRoadY = layout.boardTop + RoadEnvironmentLayout.roadCenterlineOffset(layout)
+        val gatePoint = centerX to (topRoadY + layout.cellSize * GATE_OFFSET_CELL_RATIO)
+        return SharedExitGateGeometry(
+            topRoadY = topRoadY,
+            queuePoint = centerX to topRoadY,
+            gatePoint = gatePoint,
+            turnPoint = centerX to (gatePoint.second + layout.cellSize * TURN_OFFSET_CELL_RATIO)
+        )
+    }
+
+    private const val GATE_OFFSET_CELL_RATIO = 0.35f
+    private const val TURN_OFFSET_CELL_RATIO = 0.45f
+}
 
 object RoadDepartureLayout {
     fun create(
@@ -22,9 +47,9 @@ object RoadDepartureLayout {
         layout: GameLayout,
         projection: WorldProjection? = null
     ): List<RoadDepartureRoute> {
-        val roadWidth = RoadEnvironmentLayout.loopBounds(layout).roadWidth
+        val roadWidth = RoadEnvironmentLayout.roadMetrics(layout).roadWidth
         return buildList {
-            level.exits.forEach { exit ->
+            level.parkingAccesses.forEach { exit ->
                 level.vehicles.asSequence()
                     .filter { vehicle -> vehicleCanUseExit(level, vehicle, exit) }
                     .distinctBy { it.length }
@@ -41,10 +66,11 @@ object RoadDepartureLayout {
                             RoadDepartureRoute(
                                 exit = exit,
                                 vehicleLength = vehicle.length,
-                                entryCenterline = path.entryRoadPoints(layout.cellSize * SAMPLE_STEP_CELLS),
-                                centerline = path.departureRoadPoints(layout.cellSize * SAMPLE_STEP_CELLS),
-                                departurePoint = path.departurePoint,
+                                centerline = path.roadCenterlinePoints(layout.cellSize * SAMPLE_STEP_CELLS),
+                                parkingAccessPoint = path.parkingAccessPoint,
+                                gatePoint = path.gatePoint,
                                 destination = path.destination,
+                                departureDirection = path.departureDirection,
                                 roadWidth = roadWidth
                             )
                         )
@@ -53,16 +79,26 @@ object RoadDepartureLayout {
         }
     }
 
-    fun clearanceBounds(level: LevelDefinition, layout: GameLayout): List<DecorationBounds> =
-        create(level, layout).map { route ->
-            val halfWidth = maxOf(layout.cellSize * ROUTE_CLEARANCE_CELLS, route.roadWidth / 2f)
-            val points = route.entryCenterline + route.centerline
-            val left = points.minOf { it.x } - halfWidth
-            val right = points.maxOf { it.x } + halfWidth
-            val bottom = points.minOf { it.y } - halfWidth
-            val top = points.maxOf { it.y } + halfWidth
-            DecorationBounds(left, bottom, right, top)
-        }
+    fun clearanceBounds(
+        level: LevelDefinition,
+        layout: GameLayout,
+        projection: WorldProjection? = null
+    ): List<DecorationBounds> =
+        create(level, layout, projection).flatMap { route ->
+            val metrics = RoadEnvironmentLayout.roadMetrics(layout)
+            val clearance = maxOf(
+                layout.cellSize * ROUTE_CLEARANCE_CELLS,
+                route.roadWidth / 2f + metrics.curbWidth + metrics.sidewalkWidth
+            )
+            route.centerline.zipWithNext().map { (start, end) ->
+                DecorationBounds(
+                    minOf(start.x, end.x) - clearance,
+                    minOf(start.y, end.y) - clearance,
+                    maxOf(start.x, end.x) + clearance,
+                    maxOf(start.y, end.y) + clearance
+                )
+            }
+        }.distinct()
 
     private fun vehicleCanUseExit(
         level: LevelDefinition,

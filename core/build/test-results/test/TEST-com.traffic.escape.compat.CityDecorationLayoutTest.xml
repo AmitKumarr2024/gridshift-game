@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-12T02:47:47.657Z" hostname="ASUS-TUF-AMIT" time="0.148">
+<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:25.934Z" hostname="ASUS-TUF-AMIT" time="0.152">
   <properties/>
-  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.148"/>
+  <testcase name="city placement is deterministic for the live board layout()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.004"/>
+  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.147"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

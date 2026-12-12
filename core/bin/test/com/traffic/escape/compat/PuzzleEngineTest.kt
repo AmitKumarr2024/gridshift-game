@@ -1,13 +1,17 @@
 package com.traffic.escape.compat
 
+import com.badlogic.gdx.files.FileHandle
+import java.io.File
 import com.traffic.escape.compat.engine.BoardValidator
 import com.traffic.escape.compat.engine.ClearanceTimer
 import com.traffic.escape.compat.engine.CollisionTracker
+import com.traffic.escape.compat.engine.LevelVictoryTrigger
 import com.traffic.escape.compat.engine.MoveCounter
 import com.traffic.escape.compat.engine.MoveResult
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.engine.TapExitController
 import com.traffic.escape.compat.engine.TapExitResult
+import com.traffic.escape.compat.data.LevelRepository
 import com.traffic.escape.compat.model.BoardSize
 import com.traffic.escape.compat.model.Exit
 import com.traffic.escape.compat.model.ExitSide
@@ -370,6 +374,29 @@ class PuzzleEngineTest {
     }
 
     @Test
+    fun `level one distinguishes the blocked vertical tap from a clear left exit`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val level = LevelRepository()
+            .loadAll(FileHandle(File(source.toURI()).parentFile))
+            .single { it.id == "level-1" }
+        val engine = PuzzleEngine(level)
+        val collisions = CollisionTracker()
+        val controller = TapExitController(engine, collisions)
+        val state = engine.initialState
+
+        assertEquals("v-1-1", engine.occupiedCells(state)[Position(3, 1)])
+        assertEquals("h-0-left", engine.blockingVehicle(state, "v-1-1", -1))
+        val blocked = assertIs<TapExitResult.Blocked>(controller.tap(state, "v-1-1"))
+        assertEquals("h-0-left", blocked.blockerId)
+        assertTrue(blocked.status.counted)
+
+        assertTrue(engine.exitMoves(state).any { it.vehicleId == "h-4-left" })
+        assertTrue(engine.canVehicleExit(state, "h-4-left", Exit(ExitSide.LEFT, 4)))
+        assertIs<TapExitResult.Started>(controller.tap(state, "h-4-left"))
+        assertEquals(1, collisions.collisions)
+    }
+
+    @Test
     fun `simultaneous exit routes that cross are serialized`() {
         val level = tapLevel(
             listOf(
@@ -397,6 +424,83 @@ class PuzzleEngineTest {
         }
         assertTrue(engine.isLevelComplete(state))
         assertEquals(engine.vehicles.size, engine.clearedVehicleCount(state))
+    }
+
+    @Test
+    fun `level one completes at 33 cleared vehicles and triggers victory exactly once`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val level = LevelRepository()
+            .loadAll(FileHandle(File(source.toURI()).parentFile))
+            .single { it.id == "level-1" }
+        val engine = PuzzleEngine(level)
+        val controller = TapExitController(engine, CollisionTracker())
+        val victoryTrigger = LevelVictoryTrigger()
+        var state = engine.initialState
+        var completedExits = 0
+
+        assertEquals(33, engine.vehicles.size)
+        assertFalse(victoryTrigger.tryTrigger(true, true, false))
+
+        while (!engine.isLevelComplete(state)) {
+            val move = engine.exitMoves(state).first()
+            val started = assertIs<TapExitResult.Started>(controller.tap(state, move.vehicleId))
+            assertEquals(move, started.move)
+            assertFalse(engine.isLevelComplete(state))
+            assertEquals(
+                engine.vehicles.filterNot {
+                    engine.isVehicleCleared(state, it.id) || it.id in state.departingVehicleIds
+                }.sumOf { it.length },
+                engine.occupiedCells(state).size
+            )
+
+            state = controller.markDeparting(state, move.vehicleId)
+            assertEquals(setOf(move.vehicleId), controller.movingVehicleIds)
+            assertFalse(engine.isLevelComplete(state))
+            assertEquals(
+                engine.vehicles.filterNot {
+                    engine.isVehicleCleared(state, it.id) || it.id in state.departingVehicleIds
+                }.sumOf { it.length },
+                engine.occupiedCells(state).size
+            )
+
+            state = controller.completeExit(state, move.vehicleId)
+            completedExits++
+            assertTrue(controller.movingVehicleIds.isEmpty())
+            assertEquals(completedExits, engine.clearedVehicleCount(state))
+            assertEquals(
+                engine.vehicles.filterNot { engine.isVehicleCleared(state, it.id) }
+                    .sumOf { it.length },
+                engine.occupiedCells(state).size
+            )
+            assertEquals(
+                completedExits == 33,
+                victoryTrigger.tryTrigger(
+                    levelComplete = engine.isLevelComplete(state),
+                    hasActiveDepartures = controller.movingVehicleIds.isNotEmpty(),
+                    gameOver = false
+                )
+            )
+        }
+
+        assertEquals(33, completedExits)
+        assertEquals(33, engine.clearedVehicleCount(state))
+        assertTrue(engine.isLevelComplete(state))
+        assertTrue(engine.occupiedCells(state).isEmpty())
+        assertFalse(victoryTrigger.tryTrigger(true, false, false))
+        victoryTrigger.reset()
+        assertFalse(victoryTrigger.isTriggered)
+        assertTrue(victoryTrigger.tryTrigger(true, false, false))
+    }
+
+    @Test
+    fun `victory waits for all departures and is suppressed after game over`() {
+        val victoryTrigger = LevelVictoryTrigger()
+
+        assertFalse(victoryTrigger.tryTrigger(false, false, false))
+        assertFalse(victoryTrigger.tryTrigger(true, true, false))
+        assertFalse(victoryTrigger.tryTrigger(true, false, true))
+        assertTrue(victoryTrigger.tryTrigger(true, false, false))
+        assertFalse(victoryTrigger.tryTrigger(true, false, false))
     }
 
     @Test

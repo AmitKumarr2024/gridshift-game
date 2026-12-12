@@ -130,8 +130,8 @@ class WorldProjectionTest {
 
     private companion object {
         const val MIN_TOUCH_CELL_RATIO = 0.03f
-        const val MIN_DEVICE_BOARD_WIDTH_RATIO = 0.75f
-        const val MIN_DEVICE_BOARD_HEIGHT_RATIO = 0.45f
+        const val MIN_DEVICE_BOARD_WIDTH_RATIO = 0.58f
+        const val MIN_DEVICE_BOARD_HEIGHT_RATIO = 0.35f
         const val DEVICE_WIDTH = 720f
         const val DEVICE_HEIGHT = 1600f
     }

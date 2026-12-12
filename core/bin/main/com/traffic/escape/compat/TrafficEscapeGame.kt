@@ -20,16 +20,17 @@ import com.traffic.escape.compat.screens.SettingsScreen
 import com.traffic.escape.compat.screens.VictoryScreen
 import com.traffic.escape.compat.solver.BfsSolver
 import com.traffic.escape.compat.solver.SolverResult
-import com.traffic.escape.compat.ui.CarSpriteCatalog
 import com.traffic.escape.compat.ui.EffectAssetCatalog
 import com.traffic.escape.compat.ui.EnvironmentSpriteCatalog
+import com.traffic.escape.compat.ui.PedestrianAssetCatalog
+import com.traffic.escape.compat.ui.PedestrianFrameSet
 import com.traffic.escape.compat.ui.UiAssetCatalog
 
 class TrafficEscapeGame : Game() {
     private lateinit var assetManager: AssetManager
-    private lateinit var carTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var effectTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var environmentTextures: Map<String, com.badlogic.gdx.graphics.Texture>
+    private lateinit var pedestrianFrames: PedestrianFrameSet
     private lateinit var uiTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var levels: List<LevelDefinition>
     private lateinit var progress: LevelProgressRepository
@@ -41,15 +42,17 @@ class TrafficEscapeGame : Game() {
     override fun create() {
         assetManager = AssetManager()
         AudioAssetCatalog.queue(assetManager)
-        CarSpriteCatalog.queue(assetManager)
         EffectAssetCatalog.queue(assetManager)
         EnvironmentSpriteCatalog.queue(assetManager)
+        PedestrianAssetCatalog.queue(assetManager)
         UiAssetCatalog.queue(assetManager)
         assetManager.finishLoading()
         audioManager = GameAudioManager(assetManager, PreferencesAudioSettingsStore())
-        carTextures = CarSpriteCatalog.loadedTextures(assetManager)
         effectTextures = EffectAssetCatalog.loadedTextures(assetManager)
         environmentTextures = EnvironmentSpriteCatalog.loadedTextures(assetManager)
+        pedestrianFrames = PedestrianAssetCatalog.frameRegions(
+            PedestrianAssetCatalog.loadedTextures(assetManager)
+        )
         uiTextures = UiAssetCatalog.loadedTextures(assetManager)
         levels = LevelRepository().loadAll(Gdx.files.internal("levels"))
         progress = LevelProgressRepository(PreferencesLevelProgressStore())
@@ -89,7 +92,6 @@ class TrafficEscapeGame : Game() {
             HomeScreen(
                 uiTextures,
                 environmentTextures,
-                carTextures,
                 onPlay = { openCurrentLevel() },
                 onLevels = { showLevels() },
                 onSettings = { showSettings() }
@@ -104,7 +106,6 @@ class TrafficEscapeGame : Game() {
             LevelSelectionScreen(
                 uiTextures,
                 environmentTextures,
-                carTextures,
                 levels,
                 progress,
                 onSelect = { startLevel(it) },
@@ -117,7 +118,7 @@ class TrafficEscapeGame : Game() {
     private fun showSettings(push: Boolean = true) {
         showScreen(
             ScreenRoute.SETTINGS,
-            SettingsScreen(uiTextures, environmentTextures, carTextures, audioManager) { returnToPreviousRoute() },
+            SettingsScreen(uiTextures, environmentTextures, audioManager) { returnToPreviousRoute() },
             push
         )
     }
@@ -129,7 +130,6 @@ class TrafficEscapeGame : Game() {
             PauseScreen(
                 uiTextures,
                 environmentTextures,
-                carTextures,
                 onResume = { resumeGame() },
                 onRestart = {
                     resumeGame()
@@ -170,10 +170,12 @@ class TrafficEscapeGame : Game() {
         check(optimalMoves > 0) { "Level '${level.id}' has an empty solution." }
         val game = GameScreen(
             level = level,
-            carTextures = carTextures,
             effectTextures = effectTextures,
+            environmentTextures = environmentTextures,
+            pedestrianFrames = pedestrianFrames,
             audioManager = audioManager,
             uiTextures = uiTextures,
+            progress = progress,
             optimalMoveCount = optimalMoves,
             onPauseRequest = { showPause() },
             onVictory = { completion -> showVictory(level, completion, optimalMoves) }
@@ -201,7 +203,6 @@ class TrafficEscapeGame : Game() {
             VictoryScreen(
                 uiTextures,
                 environmentTextures,
-                carTextures,
                 level,
                 completion,
                 bestTimeMillis,

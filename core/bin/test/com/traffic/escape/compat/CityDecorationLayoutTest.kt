@@ -9,12 +9,13 @@ import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.DecorationBounds
 import com.traffic.escape.compat.ui.EnvironmentSpriteCatalog
-import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
-import com.traffic.escape.compat.ui.RoadTileCatalog
+import com.traffic.escape.compat.ui.RoadDepartureLayout
+import com.traffic.escape.compat.ui.WorldProjection
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CityDecorationLayoutTest {
@@ -24,14 +25,22 @@ class CityDecorationLayoutTest {
         val exitSides = ExitSide.entries
 
         screenSizes.forEach { (width, height) ->
-            listOf(BoardSize(6, 6), BoardSize(12, 8), BoardSize(12, 12)).forEach { board ->
+            listOf(BoardSize(6, 6), BoardSize(8, 12), BoardSize(12, 8), BoardSize(12, 12)).forEach { board ->
                 exitSides.forEach { side ->
                     val layout = GameLayout.create(width, height, board)
-                    val (level, target) = levelFor(board, side)
-                    val decorations = CityDecorationLayout.create(level, layout)
+                    val projection = WorldProjection.fit(
+                        WorldProjection.sceneBounds(layout),
+                        WorldProjection.safeViewport(width, height)
+                    )
+                    val (level, _) = levelFor(board, side)
+                    val decorations = CityDecorationLayout.create(level, layout, projection)
                     assertTrue(decorations.isNotEmpty(), "Expected decorations for $width x $height, $side.")
 
-                    val roadTiles = RoadEnvironmentLayout.create(level, layout)
+                    val departureRoadBounds = RoadDepartureLayout.clearanceBounds(
+                        level,
+                        layout,
+                        projection
+                    )
                     val boardBounds = DecorationBounds(
                         layout.boardLeft,
                         layout.boardBottom,
@@ -50,52 +59,17 @@ class CityDecorationLayoutTest {
                         layout.restartLeft + layout.restartWidth,
                         layout.restartBottom + layout.restartHeight
                     )
-                    val path = ExitDrivePath.create(
-                        level,
-                        layout,
-                        level.exit,
-                        target,
-                        target.initialPosition()
-                    )
-                    val horizontal = kotlin.math.abs(path.departureDirection.first) >=
-                        kotlin.math.abs(path.departureDirection.second)
-                    val roadTile = RoadTileCatalog.definition(
-                        if (horizontal) {
-                            "roads/straight/road-horizontal.png"
-                        } else {
-                            "roads/straight/road-vertical.png"
-                        }
-                    )
-                    val roadScale = RoadEnvironmentLayout.loopBounds(layout).tileScale
-                    val lateralWidth = if (horizontal) roadTile.height else roadTile.width
-                    val halfRouteWidth = maxOf(
-                        layout.cellSize * 0.62f,
-                        lateralWidth * roadScale / 2f
-                    )
-                    val routeBounds = listOf(
-                        DecorationBounds(
-                            minOf(path.loopExitPoint.first, path.departurePoint.first) - halfRouteWidth,
-                            minOf(path.loopExitPoint.second, path.departurePoint.second) - halfRouteWidth,
-                            maxOf(path.loopExitPoint.first, path.departurePoint.first) + halfRouteWidth,
-                            maxOf(path.loopExitPoint.second, path.departurePoint.second) + halfRouteWidth
-                        ),
-                        DecorationBounds(
-                            minOf(path.departurePoint.first, path.destination.first) - halfRouteWidth,
-                            minOf(path.departurePoint.second, path.destination.second) - halfRouteWidth,
-                            maxOf(path.departurePoint.first, path.destination.first) + halfRouteWidth,
-                            maxOf(path.departurePoint.second, path.destination.second) + halfRouteWidth
-                        )
-                    )
+                    val routeBounds = departureRoadBounds
                     val city = RoadEnvironmentLayout.cityBounds(layout)
                     val sidewalk = city.sidewalk
-                    val roadGeometry = RoadEnvironmentLayout.loopBounds(layout)
+                    val roadGeometry = RoadEnvironmentLayout.roadMetrics(layout)
                     assertTrue(
-                        abs(city.curb.right - city.road.right - roadGeometry.curbWidth) < 0.01f,
-                        "The curb must directly continue from the loop-road edge."
+                        abs(city.sidewalk.right - city.pedestrianPath.right - roadGeometry.sidewalkWidth / 2f) < 0.01f,
+                        "The city sidewalk must stay aligned with the pedestrian path."
                     )
                     assertTrue(
-                        abs(city.sidewalk.right - city.curb.right - roadGeometry.sidewalkWidth) < 0.01f,
-                        "The sidewalk must directly continue from the curb."
+                        roadGeometry.roadWidth > 0f && roadGeometry.curbWidth > 0f,
+                        "Direct road surfaces must have measurable road and curb widths."
                     )
                     val controls = com.traffic.escape.compat.ui.GameControlsLayout.create(width, height)
                     val controlBounds = listOf(controls.pause, controls.undo, controls.hint).map {
@@ -124,10 +98,25 @@ class CityDecorationLayoutTest {
 
                     decorations.forEach { decoration ->
                         val bounds = decoration.bounds
+                        val projectedBounds = projection.project(bounds)
                         assertTrue(
                             bounds.left >= 0f && bounds.bottom >= 0f &&
                                 bounds.right <= width && bounds.top <= height,
                             "Decoration '${decoration.path}' must remain on-screen."
+                        )
+                        assertTrue(
+                            projectedBounds.left >= 0f && projectedBounds.bottom >= 0f &&
+                                projectedBounds.right <= width && projectedBounds.top <= height,
+                            "Projected decoration '${decoration.path}' must remain on-screen: $projectedBounds."
+                        )
+                        assertTrue(!projectedBounds.intersects(topHudBounds), "Projected decorations must clear the HUD.")
+                        assertTrue(
+                            controlBounds.none(projectedBounds::intersects),
+                            "Projected decorations must clear gameplay controls."
+                        )
+                        assertTrue(
+                            !projectedBounds.intersects(restartBounds),
+                            "Projected decorations must clear restart."
                         )
                         assertTrue(!bounds.intersects(boardBounds), "Decorations must not cover the board.")
                         if (decoration.path !in sidewalkFixturePaths) {
@@ -137,37 +126,28 @@ class CityDecorationLayoutTest {
                         assertTrue(controlBounds.none(bounds::intersects), "Decorations must not cover gameplay controls.")
                         assertTrue(!bounds.intersects(restartBounds), "Decorations must not cover restart.")
                         assertTrue(
-                            roadTiles.none { tile ->
-                                bounds.intersects(
-                                    DecorationBounds(
-                                        tile.centerX - tile.width / 2f,
-                                        tile.centerY - tile.height / 2f,
-                                        tile.centerX + tile.width / 2f,
-                                        tile.centerY + tile.height / 2f
-                                    )
-                                )
-                            },
-                            "Decorations must not cover road tiles."
+                            routeBounds.none(bounds::intersects),
+                            "Decorations must not cover direct departure roads."
                         )
                         assertTrue(
                             routeBounds.none(bounds::intersects),
                             "Decorations must not cover the $side exit route."
                         )
                         decoration.entrancePaths.forEach { entrance ->
+                            val projectedEntrance = projection.project(entrance)
+                            assertTrue(
+                                projectedEntrance.left >= 0f && projectedEntrance.bottom >= 0f &&
+                                    projectedEntrance.right <= width && projectedEntrance.top <= height,
+                                "Projected building entrances must remain on-screen."
+                            )
+                            assertTrue(!projectedEntrance.intersects(topHudBounds))
+                            assertTrue(controlBounds.none(projectedEntrance::intersects))
+                            assertTrue(!projectedEntrance.intersects(restartBounds))
                             assertTrue(!entrance.intersects(boardBounds), "Entrance paths must stay off the board.")
                             assertTrue(!entrance.intersects(topHudBounds), "Entrance paths must stay clear of the HUD.")
                             assertTrue(
-                                roadTiles.none { tile ->
-                                    entrance.intersects(
-                                        DecorationBounds(
-                                            tile.centerX - tile.width / 2f,
-                                            tile.centerY - tile.height / 2f,
-                                            tile.centerX + tile.width / 2f,
-                                            tile.centerY + tile.height / 2f
-                                        )
-                                    )
-                                },
-                                "Entrance paths must not cover roads."
+                                routeBounds.none(entrance::intersects),
+                                "Entrance paths must not cover direct departure roads."
                             )
                             assertTrue(routeBounds.none(entrance::intersects), "Entrance paths must stay clear of exit routes.")
                         }
@@ -182,7 +162,10 @@ class CityDecorationLayoutTest {
                                 abs(entrance.width - maxOf(8f, layout.cellSize * 0.32f)) < 0.001f
                             )
                             assertTrue(abs(entrance.left + entrance.width / 2f - decoration.anchorX) < 0.001f)
-                            assertTrue(entrance.height <= layout.cellSize * 0.15f)
+                            assertTrue(
+                                entrance.height <= layout.cellSize * 0.15f,
+                                "Entrance for '${decoration.path}' is too long: $entrance."
+                            )
                             if (decoration.bounds.bottom >= sidewalk.top) {
                                 assertTrue(abs(entrance.top - decoration.bounds.bottom) < 0.001f)
                             } else {
@@ -201,6 +184,17 @@ class CityDecorationLayoutTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `city placement is deterministic for the live board layout`() {
+        val layout = GameLayout.create(400f, 800f, BoardSize(8, 12))
+        val (level, _) = levelFor(BoardSize(8, 12), ExitSide.RIGHT)
+
+        assertEquals(
+            CityDecorationLayout.create(level, layout),
+            CityDecorationLayout.create(level, layout)
+        )
     }
 
     private fun levelFor(board: BoardSize, side: ExitSide): Pair<LevelDefinition, Vehicle> {

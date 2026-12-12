@@ -5,17 +5,18 @@ import com.traffic.escape.compat.model.Exit
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
-import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.model.Vehicle
+import com.traffic.escape.compat.ui.ActiveExitDrive
 import com.traffic.escape.compat.ui.DriveCollision
 import com.traffic.escape.compat.ui.DrivePose
-import com.traffic.escape.compat.ui.ActiveExitDrive
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.ExitDrivePhase
 import com.traffic.escape.compat.ui.ExitDriveSafety
 import com.traffic.escape.compat.ui.ExitDriveSequence
 import com.traffic.escape.compat.ui.GameLayout
+import com.traffic.escape.compat.ui.WorldProjection
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -23,7 +24,7 @@ import kotlin.test.assertTrue
 
 class ExitDrivePathTest {
     @Test
-    fun `cars follow the connected loop and depart completely beyond every screen edge`() {
+    fun `all parking access sides converge on one top gate before crossing the screen boundary`() {
         ExitSide.entries.forEach { side ->
             val level = level(BoardSize(6, 6), side)
             val layout = GameLayout.create(400f, 800f, level.board)
@@ -31,61 +32,48 @@ class ExitDrivePathTest {
             val path = ExitDrivePath.create(
                 level,
                 layout,
-                level.exits.single(),
+                level.exit,
                 vehicle,
                 vehicle.initialPosition()
             )
+            val direction = direction(side)
+            val initialPose = path.poseAt(0f)
+            val gatePose = path.poseAt(path.gateDistance)
+            val roadPoints = path.roadCenterlinePoints(layout.cellSize * 0.2f)
 
-            assertTrue(path.parkingClearDistance <= path.entryDistance)
-            assertFalse(
-                DriveCollision.overlapsRectangle(
-                    path.poseAt(path.parkingClearDistance),
-                    vehicle,
-                    layout.cellSize,
-                    layout.boardLeft,
-                    layout.boardBottom,
-                    layout.boardRight,
-                    layout.boardTop
-                )
-            )
-            assertEquals(1f, path.loopCompletionRatio, 0.0001f)
-            assertTrue(path.loopDistance > layout.cellSize * 6f)
-            assertEquals(path.fullLoopDistance, path.loopDistance, 0.01f)
-            assertEquals(path.entryPoint.first, path.poseAt(path.entryDistance).x, 0.01f)
-            assertEquals(path.entryPoint.second, path.poseAt(path.entryDistance).y, 0.01f)
-            assertEquals(path.loopExitPoint.first, path.poseAt(path.loopExitDistance).x, 0.01f)
-            assertEquals(path.loopExitPoint.second, path.poseAt(path.loopExitDistance).y, 0.01f)
-            assertEquals(path.entryPoint.first, path.loopExitPoint.first, 0.01f)
-            assertEquals(path.entryPoint.second, path.loopExitPoint.second, 0.01f)
-            val departureLane = when (side) {
-                ExitSide.LEFT, ExitSide.RIGHT -> path.departurePoint.second
-                ExitSide.TOP, ExitSide.BOTTOM -> path.departurePoint.first
-            }
-            val gateLane = when (side) {
-                ExitSide.LEFT, ExitSide.RIGHT -> path.gatePoint.second
-                ExitSide.TOP, ExitSide.BOTTOM -> path.gatePoint.first
-            }
-            assertEquals(gateLane, departureLane, 0.01f)
+            assertEquals(side, path.exitSide)
+            assertEquals(path.parkingAccessPoint.first, roadPoints.first().x, 0.01f)
+            assertEquals(path.parkingAccessPoint.second, roadPoints.first().y, 0.01f)
+            assertEquals(path.gatePoint.first, gatePose.x, 0.01f)
+            assertEquals(path.gatePoint.second, gatePose.y, 0.01f)
+            assertEquals(1f, path.departureDirection.first, 0.001f)
+            assertEquals(0f, path.departureDirection.second, 0.001f)
+            assertTrue(abs(shortestAngleDelta(expectedRotation(side), initialPose.rotationDegrees)) < 0.1f)
+            assertTrue(path.parkingClearDistance > path.parkingAccessDistance)
+            assertTrue(path.parkingClearDistance < path.gateDistance)
+            assertTrue(path.parkingClearDistance < path.totalDistance)
+            assertEquals(path.destination.first, roadPoints.last().x, 0.01f)
+            assertEquals(path.destination.second, roadPoints.last().y, 0.01f)
+
+            val poses = (0..1000).map { path.poseAt(path.totalDistance * it / 1000f) }
+            assertTrue(poses.zipWithNext().all { (first, second) ->
+                abs(second.x - first.x) + abs(second.y - first.y) < layout.cellSize * 0.1f
+            }, "$side route must remain continuous through its turns.")
+            assertTrue(abs(shortestAngleDelta(-90f, poses.last().rotationDegrees)) < 0.1f)
 
             val end = path.poseAt(path.totalDistance)
             val halfLength = vehicle.length * layout.cellSize * 0.425f
-            val beyondScreen = when (side) {
-                ExitSide.LEFT -> -end.x - halfLength
-                ExitSide.RIGHT -> end.x - layout.screenWidth - halfLength
-                ExitSide.TOP -> end.y - layout.screenHeight - halfLength
-                ExitSide.BOTTOM -> -end.y - halfLength
-            }
-            assertTrue(beyondScreen >= layout.cellSize * 0.19f)
-            assertEquals(expectedRotation(side), end.rotationDegrees, 0.1f)
+            val clearance = layout.cellSize * 0.19f
+            val beyondBoundary = end.x - layout.screenWidth - halfLength
+            assertTrue(beyondBoundary >= clearance, "$side vehicle must fully clear the viewport.")
             assertEquals(ExitDrivePhase.CAR_ENTERING_ROAD, path.phaseAt(0f))
-            assertEquals(ExitDrivePhase.CAR_COMPLETING_LOOP, path.phaseAt(path.entryDistance))
-            assertEquals(ExitDrivePhase.CAR_DEPARTING, path.phaseAt(path.loopExitDistance))
+            assertEquals(ExitDrivePhase.CAR_DEPARTING, path.phaseAt(path.gateDistance))
             assertEquals(ExitDrivePhase.LEVEL_COMPLETE, path.phaseAt(path.totalDistance))
         }
     }
 
     @Test
-    fun `legacy level can use an exit that differs from the vehicle front`() {
+    fun `legacy level can use a direct exit opposite the configured vehicle front`() {
         val board = BoardSize(8, 8)
         val vehicle = Vehicle("target", Orientation.HORIZONTAL, 2, 3, 1, ExitSide.RIGHT)
         val exit = Exit(ExitSide.LEFT, 3)
@@ -102,12 +90,14 @@ class ExitDrivePathTest {
 
         val path = ExitDrivePath.create(level, layout, exit, vehicle, vehicle.initialPosition())
 
-        assertEquals(1f, path.loopCompletionRatio, 0.0001f)
         assertEquals(ExitSide.LEFT, path.exitSide)
+        assertEquals(1f, path.departureDirection.first)
+        assertEquals(0f, path.departureDirection.second)
+        assertTrue(path.destination.first > path.gatePoint.first)
     }
 
     @Test
-    fun `loop path remains continuous through rounded turns`() {
+    fun `shared exit paths turn smoothly from the parking heading to the outbound lane`() {
         ExitSide.entries.forEach { side ->
             val level = level(BoardSize(8, 8), side)
             val layout = GameLayout.create(400f, 800f, level.board)
@@ -116,20 +106,61 @@ class ExitDrivePathTest {
             val poses = (0..4000).map { path.poseAt(path.totalDistance * it / 4000f) }
 
             assertTrue(poses.all { it.x.isFinite() && it.y.isFinite() && it.rotationDegrees.isFinite() })
+            assertTrue(abs(shortestAngleDelta(expectedRotation(side), poses.first().rotationDegrees)) < 0.1f)
+            assertTrue(abs(shortestAngleDelta(-90f, poses.last().rotationDegrees)) < 0.1f)
             assertTrue(poses.zipWithNext().all { (first, second) ->
                 abs(first.x - second.x) + abs(first.y - second.y) < layout.cellSize * 0.1f
             })
-            val largestAngleStep = poses.zipWithNext().mapIndexed { index, (first, second) ->
-                index to abs(shortestAngleDelta(first.rotationDegrees, second.rotationDegrees))
-            }.maxBy { it.second }
-            val distanceAtLargestStep = path.totalDistance * largestAngleStep.first / 4000f
-            val firstPose = poses[largestAngleStep.first]
-            val secondPose = poses[largestAngleStep.first + 1]
+            assertTrue(poses.zipWithNext().all { (first, second) ->
+                abs(shortestAngleDelta(first.rotationDegrees, second.rotationDegrees)) < 8f
+            }, "$side route must steer continuously through its turns.")
+        }
+    }
+
+    @Test
+    fun `HUD-safe departure bends stay continuous and end with the road direction`() {
+        ExitSide.entries.forEach { side ->
+            val level = level(BoardSize(8, 8), side)
+            val layout = GameLayout.create(400f, 800f, level.board)
+            val projection = WorldProjection.fit(
+                WorldProjection.sceneBounds(layout),
+                WorldProjection.safeViewport(layout.screenWidth, layout.screenHeight)
+            )
+            val vehicle = level.vehicles.single()
+            val path = ExitDrivePath.create(
+                level,
+                layout,
+                level.exit,
+                vehicle,
+                vehicle.initialPosition(),
+                projection
+            )
+            val poses = (0..4000).map { path.poseAt(path.totalDistance * it / 4000f) }
+            val largestAngleStep = poses.zipWithNext().map { (first, second) ->
+                abs(shortestAngleDelta(first.rotationDegrees, second.rotationDegrees))
+            }.maxOrNull() ?: 0f
+            val screenDestination = projection.project(path.destination.first, path.destination.second)
+            val vehicleRadius = projection.projectedBoundsRadius(
+                vehicle.length * layout.cellSize * 0.425f,
+                layout.cellSize * 0.425f
+            )
+            val expectedDepartureRotation = Math.toDegrees(
+                atan2(
+                    path.departureDirection.second.toDouble(),
+                    path.departureDirection.first.toDouble()
+                )
+            ).toFloat() - 90f
+
+            assertTrue(largestAngleStep < 8f, "$side route has a discontinuous turn.")
             assertTrue(
-                largestAngleStep.second < 8f,
-                "$side path changed heading by ${largestAngleStep.second} degrees at " +
-                    "$distanceAtLargestStep (${path.phaseAt(distanceAtLargestStep)}): " +
-                    "$firstPose -> $secondPose."
+                abs(shortestAngleDelta(expectedDepartureRotation, poses.last().rotationDegrees)) < 0.1f
+            )
+            assertTrue(
+                screenDestination.x + vehicleRadius.x < 0f ||
+                    screenDestination.x - vehicleRadius.x > layout.screenWidth ||
+                    screenDestination.y + vehicleRadius.y < 0f ||
+                    screenDestination.y - vehicleRadius.y > layout.screenHeight,
+                "$side vehicle must fully clear the projected viewport."
             )
         }
     }
@@ -188,15 +219,224 @@ class ExitDrivePathTest {
     }
 
     @Test
-    fun `independent exit drives advance concurrently without car overlaps`() {
-        val board = BoardSize(8, 8)
-        val rightCar = Vehicle("right", Orientation.HORIZONTAL, 3, 5, 0, ExitSide.RIGHT)
-        val bottomCar = Vehicle("bottom", Orientation.VERTICAL, 2, 1, 6, ExitSide.BOTTOM)
+    fun `vehicles sharing one exit lane queue without collisions or deadlock`() {
+        val board = BoardSize(12, 8)
+        val exits = listOf(
+            Exit(ExitSide.BOTTOM, 1),
+            Exit(ExitSide.BOTTOM, 5),
+            Exit(ExitSide.BOTTOM, 9)
+        )
+        val vehicles = listOf(
+            Vehicle("bottom-left", Orientation.VERTICAL, 3, 9, 1, ExitSide.BOTTOM),
+            Vehicle("bottom-middle", Orientation.VERTICAL, 3, 9, 5, ExitSide.BOTTOM),
+            Vehicle("bottom-right", Orientation.VERTICAL, 3, 9, 9, ExitSide.BOTTOM)
+        )
         val level = LevelDefinition(
-            id = "concurrent-loop-drives",
-            title = "Concurrent Loop Drives",
+            id = "shared-bottom-exit",
+            title = "Shared Bottom Exit",
             board = board,
-            exits = listOf(Exit(ExitSide.RIGHT, 5), Exit(ExitSide.BOTTOM, 6)),
+            exits = exits,
+            targetVehicleId = vehicles.last().id,
+            vehicles = vehicles,
+            schemaVersion = 3
+        )
+        val layout = GameLayout.create(720f, 1600f, board)
+        val drives = vehicles.mapIndexed { index, vehicle ->
+            ActiveExitDrive(
+                vehicle.id,
+                vehicle,
+                ExitDriveSequence(
+                    ExitDrivePath.create(
+                        level,
+                        layout,
+                        exits[index],
+                        vehicle,
+                        vehicle.initialPosition()
+                    ),
+                    layout.cellSize * 10f
+                )
+            )
+        }
+        val queueLeader = drives.minBy { it.sequence.path.queueDistanceToGate }
+        val followers = drives.filter { it !== queueLeader }
+
+        for (frame in 0 until 20_000) {
+            if (drives.all { it.sequence.isComplete }) break
+            ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
+            if (frame == 0) {
+                assertTrue(queueLeader.sequence.distanceTravelled > 0f)
+                followers.forEach { follower ->
+                    val corridor = requireNotNull(
+                        follower.sequence.path.sharedCorridor(queueLeader.sequence.path, layout.cellSize)
+                    )
+                    assertTrue(
+                        follower.sequence.distanceTravelled <
+                            corridor.thisStartDistance,
+                        "A queued vehicle entered the shared road before the leader cleared it."
+                    )
+                }
+            }
+            for (first in drives.indices) {
+                for (second in first + 1 until drives.size) {
+                    if (!drives[first].sequence.isComplete && !drives[second].sequence.isComplete) {
+                        assertFalse(
+                            DriveCollision.overlaps(
+                                drives[first].sequence.pose,
+                                drives[first].vehicle,
+                                drives[second].sequence.pose,
+                                drives[second].vehicle,
+                                layout.cellSize
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        assertTrue(
+            drives.all { it.sequence.isComplete },
+            drives.joinToString { "${it.vehicleId}=${it.sequence.distanceTravelled}/${it.sequence.path.totalDistance},queue=${it.sequence.path.queueDistanceToGate}" } +
+                "; corridor=${drives[0].sequence.path.sharedCorridor(drives[1].sequence.path, layout.cellSize)}"
+        )
+    }
+
+    @Test
+    fun `vehicles merging from adjacent exits reserve the shared departure corridor`() {
+        val board = BoardSize(12, 8)
+        val vehicles = listOf(
+            Vehicle("bottom-left", Orientation.VERTICAL, 3, 9, 0, ExitSide.BOTTOM),
+            Vehicle("bottom-next", Orientation.VERTICAL, 3, 9, 1, ExitSide.BOTTOM)
+        )
+        val exits = listOf(Exit(ExitSide.BOTTOM, 0), Exit(ExitSide.BOTTOM, 1))
+        val level = LevelDefinition(
+            id = "shared-departure-corridor",
+            title = "Shared Departure Corridor",
+            board = board,
+            exits = exits,
+            targetVehicleId = vehicles.first().id,
+            vehicles = vehicles,
+            schemaVersion = 3
+        )
+        val layout = GameLayout.create(720f, 1600f, board)
+        val projection = WorldProjection.fit(
+            WorldProjection.sceneBounds(layout),
+            WorldProjection.safeViewport(layout.screenWidth, layout.screenHeight)
+        )
+        val drives = vehicles.mapIndexed { index, vehicle ->
+            ActiveExitDrive(
+                vehicle.id,
+                vehicle,
+                ExitDriveSequence(
+                    ExitDrivePath.create(
+                        level,
+                        layout,
+                        exits[index],
+                        vehicle,
+                        vehicle.initialPosition(),
+                        projection
+                    ),
+                    layout.cellSize * 10f
+                )
+            )
+        }
+
+        assertTrue(
+            drives[0].sequence.path.sharesDepartureCorridor(
+                drives[1].sequence.path,
+                layout.cellSize
+            )
+        )
+        val queueLeader = drives.minBy { it.sequence.path.queueDistanceToGate }
+        val follower = drives.single { it !== queueLeader }
+
+        for (frame in 0 until 20_000) {
+            if (drives.all { it.sequence.isComplete }) break
+            ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
+            if (frame == 0) {
+                assertTrue(queueLeader.sequence.distanceTravelled > 0f)
+                val shared = requireNotNull(
+                    follower.sequence.path.sharedCorridor(
+                        queueLeader.sequence.path,
+                        layout.cellSize
+                    )
+                )
+                assertTrue(follower.sequence.distanceTravelled < shared.thisStartDistance)
+            }
+            if (drives.none { it.sequence.isComplete }) {
+                assertFalse(
+                    DriveCollision.overlaps(
+                        drives[0].sequence.pose,
+                        drives[0].vehicle,
+                        drives[1].sequence.pose,
+                        drives[1].vehicle,
+                        layout.cellSize
+                    ),
+                    "Collision at frame $frame: ${drives[0].sequence.pose}/${drives[1].sequence.pose}; " +
+                        "distances=${drives[0].sequence.distanceTravelled},${drives[1].sequence.distanceTravelled}; " +
+                        "corridor=${drives[0].sequence.path.sharedCorridor(drives[1].sequence.path, layout.cellSize)}."
+                )
+            }
+        }
+
+        assertTrue(
+            drives.all { it.sequence.isComplete },
+            drives.joinToString { "${it.vehicleId}=${it.sequence.distanceTravelled}/${it.sequence.path.totalDistance},queue=${it.sequence.path.queueDistanceToGate}" } +
+                "; corridor=${drives[0].sequence.path.sharedCorridor(drives[1].sequence.path, layout.cellSize)}"
+        )
+    }
+
+    @Test
+    fun `separate lanes on the same edge depart concurrently`() {
+        val board = BoardSize(12, 8)
+        val vehicles = listOf(
+            Vehicle("bottom-left", Orientation.VERTICAL, 3, 9, 0, ExitSide.BOTTOM),
+            Vehicle("bottom-right", Orientation.VERTICAL, 3, 9, 9, ExitSide.BOTTOM)
+        )
+        val exits = listOf(Exit(ExitSide.BOTTOM, 0), Exit(ExitSide.BOTTOM, 9))
+        val level = LevelDefinition(
+            id = "independent-same-edge-exits",
+            title = "Independent Same-edge Exits",
+            board = board,
+            exits = exits,
+            targetVehicleId = vehicles.first().id,
+            vehicles = vehicles,
+            schemaVersion = 3
+        )
+        val layout = GameLayout.create(720f, 1600f, board)
+        val drives = vehicles.mapIndexed { index, vehicle ->
+            ActiveExitDrive(
+                vehicle.id,
+                vehicle,
+                ExitDriveSequence(
+                    ExitDrivePath.create(
+                        level,
+                        layout,
+                        exits[index],
+                        vehicle,
+                        vehicle.initialPosition()
+                    ),
+                    layout.cellSize * 10f
+                )
+            )
+        }
+
+        repeat(30) {
+            ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
+        }
+
+        assertTrue(drives.all { it.sequence.distanceTravelled > 0f })
+    }
+
+    @Test
+    fun `independent direct exits advance concurrently without car overlaps`() {
+        val board = BoardSize(8, 8)
+        val rightCar = Vehicle("right", Orientation.HORIZONTAL, 3, 1, 0, ExitSide.RIGHT)
+        val bottomCar = Vehicle("bottom", Orientation.VERTICAL, 2, 6, 6, ExitSide.BOTTOM)
+        val level = LevelDefinition(
+            id = "independent-direct-drives",
+            title = "Independent Direct Drives",
+            board = board,
+            exits = listOf(Exit(ExitSide.RIGHT, 1), Exit(ExitSide.BOTTOM, 6)),
             targetVehicleId = rightCar.id,
             vehicles = listOf(rightCar, bottomCar),
             schemaVersion = 3
@@ -221,161 +461,27 @@ class ExitDrivePathTest {
             )
         )
 
-        repeat(20_000) {
+        repeat(20_000) { frame ->
             if (drives.all { drive -> drive.sequence.isComplete }) return@repeat
             ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
-            assertFalse(
-                DriveCollision.overlaps(
-                    drives[0].sequence.pose,
-                    rightCar,
-                    drives[1].sequence.pose,
-                    bottomCar,
-                    layout.cellSize
-                )
-            )
-        }
-
-        assertTrue(drives.all { drive -> drive.sequence.isComplete })
-    }
-
-    @Test
-    fun `same-edge exits queue safely instead of colliding or deadlocking`() {
-        val board = BoardSize(12, 8)
-        val vehicles = (0 until board.columns).map { column ->
-            Vehicle("bottom-$column", Orientation.VERTICAL, 3, 9, column, ExitSide.BOTTOM)
-        }
-        val level = LevelDefinition(
-            id = "bottom-edge-queue",
-            title = "Bottom Edge Queue",
-            board = board,
-            exits = (0 until board.columns).map { Exit(ExitSide.BOTTOM, it) },
-            targetVehicleId = vehicles.first().id,
-            vehicles = vehicles,
-            schemaVersion = 3
-        )
-        val layout = GameLayout.create(720f, 1600f, board)
-        val drives = vehicles.mapIndexed { index, vehicle ->
-            ActiveExitDrive(
-                vehicle.id,
-                vehicle,
-                ExitDriveSequence(
-                    ExitDrivePath.create(
-                        level,
-                        layout,
-                        level.exits[index],
-                        vehicle,
-                        vehicle.initialPosition()
+            if (drives.none { it.sequence.isComplete }) {
+                assertFalse(
+                    DriveCollision.overlaps(
+                        drives[0].sequence.pose,
+                        rightCar,
+                        drives[1].sequence.pose,
+                        bottomCar,
+                        layout.cellSize
                     ),
-                    layout.cellSize * 10f
+                    "Collision at frame $frame: ${drives[0].sequence.pose} / ${drives[1].sequence.pose}; " +
+                        "distances=${drives[0].sequence.distanceTravelled},${drives[1].sequence.distanceTravelled}; " +
+                        "queues=${drives[0].sequence.path.queueDistanceToGate},${drives[1].sequence.path.queueDistanceToGate}; " +
+                        "corridor=${drives[0].sequence.path.sharedCorridor(drives[1].sequence.path, layout.cellSize)}."
                 )
-            )
-        }
-        val queueLeader = drives.maxBy { it.sequence.path.loopOrder }
-        val queueFollowers = drives.filter { it !== queueLeader }
-        var queueProgressedAfterLeadCleared = false
-
-        for (frame in 0 until 20_000) {
-            if (drives.all { it.sequence.isComplete }) break
-            ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
-            if (frame == 0) {
-                assertTrue(queueLeader.sequence.distanceTravelled > 0f)
-                assertTrue(queueFollowers.all { it.sequence.distanceTravelled == 0f })
-            }
-            if (queueLeader.sequence.hasLeftParking &&
-                queueFollowers.any { it.sequence.distanceTravelled > 0f }
-            ) {
-                queueProgressedAfterLeadCleared = true
-            }
-            for (first in drives.indices) {
-                for (second in first + 1 until drives.size) {
-                    if (!drives[first].sequence.isComplete &&
-                        !drives[second].sequence.isComplete
-                    ) {
-                        assertFalse(
-                            DriveCollision.overlaps(
-                                drives[first].sequence.pose,
-                                drives[first].vehicle,
-                                drives[second].sequence.pose,
-                                drives[second].vehicle,
-                                layout.cellSize
-                            )
-                        )
-                    }
-                }
             }
         }
 
-        assertTrue(queueProgressedAfterLeadCleared, "The same-edge queue did not release a follower.")
-        assertTrue(
-            drives.all { it.sequence.isComplete },
-            drives.joinToString { drive ->
-                "${drive.vehicleId}:${drive.sequence.distanceTravelled}/" +
-                    "${drive.sequence.path.mergeHoldDistance}/${drive.sequence.path.entryDistance}/" +
-                    "${drive.sequence.phase}/${drive.sequence.pose}/" +
-                        "blockers=${drives.filter { other -> other != drive &&
-                            DriveCollision.overlaps(
-                                drive.sequence.previewPose(1f / 60f),
-                                drive.vehicle,
-                                other.sequence.pose,
-                                other.vehicle,
-                                layout.cellSize
-                            )
-                        }.map { it.vehicleId }}" +
-                    "order=${drive.sequence.path.loopOrder}"
-            }
-        )
-    }
-
-    @Test
-    fun `same-edge queue does not serialize an independent exit`() {
-        val board = BoardSize(12, 8)
-        val leader = Vehicle("bottom-left", Orientation.VERTICAL, 3, 9, 0, ExitSide.BOTTOM)
-        val follower = Vehicle("bottom-next", Orientation.VERTICAL, 3, 9, 1, ExitSide.BOTTOM)
-        val independent = Vehicle("right-side", Orientation.HORIZONTAL, 2, 4, 5, ExitSide.RIGHT)
-        val exits = listOf(
-            Exit(ExitSide.BOTTOM, 0),
-            Exit(ExitSide.BOTTOM, 1),
-            Exit(ExitSide.RIGHT, 4)
-        )
-        val level = LevelDefinition(
-            id = "independent-exit-queue",
-            title = "Independent Exit Queue",
-            board = board,
-            exits = exits,
-            targetVehicleId = leader.id,
-            vehicles = listOf(leader, follower, independent),
-            schemaVersion = 3
-        )
-        val layout = GameLayout.create(720f, 1600f, board)
-        fun drive(vehicle: Vehicle, exit: Exit) = ActiveExitDrive(
-            vehicle.id,
-            vehicle,
-            ExitDriveSequence(
-                ExitDrivePath.create(level, layout, exit, vehicle, vehicle.initialPosition()),
-                layout.cellSize * 10f
-            )
-        )
-        val queuedFollower = drive(follower, exits[1])
-        val independentDrive = drive(independent, exits[2])
-        val queueLeaderDrive = drive(leader, exits[0])
-        val drives = listOf(queuedFollower, independentDrive, queueLeaderDrive)
-
-        repeat(30) {
-            ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
-            assertFalse(
-                DriveCollision.overlaps(
-                    queueLeaderDrive.sequence.pose,
-                    leader,
-                    queuedFollower.sequence.pose,
-                    follower,
-                    layout.cellSize
-                )
-            )
-        }
-
-        assertTrue(queueLeaderDrive.sequence.distanceTravelled > 0f)
-        assertEquals(0f, queuedFollower.sequence.distanceTravelled)
-        assertTrue(independentDrive.sequence.distanceTravelled > 0f)
+        assertTrue(drives.all { it.sequence.isComplete })
     }
 
     private fun level(board: BoardSize, side: ExitSide): LevelDefinition {
@@ -398,15 +504,26 @@ class ExitDrivePathTest {
         )
     }
 
+    private fun direction(side: ExitSide): Pair<Float, Float> = when (side) {
+        ExitSide.LEFT -> -1f to 0f
+        ExitSide.RIGHT -> 1f to 0f
+        ExitSide.TOP -> 0f to 1f
+        ExitSide.BOTTOM -> 0f to -1f
+    }
+
     private fun expectedRotation(side: ExitSide): Float = when (side) {
         ExitSide.LEFT -> 90f
         ExitSide.RIGHT -> -90f
         ExitSide.TOP -> 0f
-        ExitSide.BOTTOM -> -180f
+        ExitSide.BOTTOM -> 180f
     }
 
     private fun shortestAngleDelta(from: Float, to: Float): Float {
         val difference = (to - from) % 360f
-        return if (difference > 180f) difference - 360f else if (difference < -180f) difference + 360f else difference
+        return when {
+            difference > 180f -> difference - 360f
+            difference < -180f -> difference + 360f
+            else -> difference
+        }
     }
 }

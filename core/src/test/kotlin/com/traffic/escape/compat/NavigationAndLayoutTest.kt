@@ -1,5 +1,7 @@
 package com.traffic.escape.compat
 
+import com.badlogic.gdx.Preferences
+import com.traffic.escape.compat.data.PreferencesLevelProgressStore
 import com.traffic.escape.compat.data.LevelProgressRepository
 import com.traffic.escape.compat.data.LevelProgressStore
 import com.traffic.escape.compat.screens.levelSelectionScrollOffset
@@ -60,6 +62,29 @@ class NavigationAndLayoutTest {
     }
 
     @Test
+    fun `saved coin balance survives level selection and repository recreation`() {
+        val preferences = MemoryPreferences()
+        preferences.putInteger("coins", 20)
+        val initialProgress = LevelProgressRepository(PreferencesLevelProgressStore(preferences))
+
+        assertEquals(20, initialProgress.coinBalance())
+        assertEquals(30, initialProgress.addCoins(10))
+        initialProgress.selectLevel("level-1")
+
+        val restartedProgress = LevelProgressRepository(PreferencesLevelProgressStore(preferences))
+
+        assertEquals(30, restartedProgress.coinBalance())
+        assertEquals(30, preferences.getInteger("coins", 0))
+    }
+
+    @Test
+    fun `coin balance defaults to zero without granting coins`() {
+        val progress = LevelProgressRepository(PreferencesLevelProgressStore(MemoryPreferences()))
+
+        assertEquals(0, progress.coinBalance())
+    }
+
+    @Test
     fun `fixed camera keeps board cells directly touchable in portrait and landscape`() {
         listOf(320f to 720f, 400f to 800f, 800f to 400f, 1280f to 720f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(12, 8))
@@ -76,21 +101,10 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `fixed camera keeps the board road and sidewalk inside portrait and landscape screens`() {
+    fun `fixed camera keeps the board and city sidewalk inside portrait and landscape screens`() {
         listOf(320f to 720f, 400f to 800f, 800f to 400f, 1280f to 720f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(12, 8))
             val sidewalk = RoadEnvironmentLayout.cityBounds(layout).sidewalk
-            val roads = RoadEnvironmentLayout.create(
-                level = LevelDefinition(
-                    id = "fixed-camera-test",
-                    title = "Fixed Camera Test",
-                    board = BoardSize(12, 8),
-                    exits = emptyList(),
-                    targetVehicleId = "target",
-                    vehicles = listOf(Vehicle("target", Orientation.HORIZONTAL, 2, 0, 0))
-                ),
-                layout = layout
-            )
             assertTrue(
                 sidewalk.left >= 0f && sidewalk.right <= width,
                 "Sidewalk was clipped by the horizontal viewport at ${width}x$height: $sidewalk"
@@ -98,20 +112,6 @@ class NavigationAndLayoutTest {
             assertTrue(
                 sidewalk.bottom >= 0f && sidewalk.top <= height,
                 "Sidewalk was clipped by the vertical viewport at ${width}x$height: $sidewalk"
-            )
-            assertTrue(
-                roads.all {
-                    it.centerX - it.width / 2f >= 0f &&
-                        it.centerX + it.width / 2f <= width &&
-                        it.centerY - it.height / 2f >= 0f &&
-                        it.centerY + it.height / 2f <= height
-                },
-                "Road tile was clipped at ${width}x$height: ${roads.firstOrNull {
-                    it.centerX - it.width / 2f < 0f ||
-                        it.centerX + it.width / 2f > width ||
-                        it.centerY - it.height / 2f < 0f ||
-                        it.centerY + it.height / 2f > height
-                }}"
             )
         }
     }
@@ -155,6 +155,7 @@ class NavigationAndLayoutTest {
         private val savedStars = mutableMapOf<String, Int>()
         private val savedBestTimes = mutableMapOf<String, Long>()
         private var selectedLevel: String? = null
+        private var savedCoins = 0
 
         override fun stars(levelId: String): Int = savedStars[levelId] ?: 0
 
@@ -172,6 +173,50 @@ class NavigationAndLayoutTest {
 
         override fun saveCurrentLevelId(levelId: String) {
             selectedLevel = levelId
+        }
+
+        override fun coinBalance(): Int = savedCoins
+
+        override fun saveCoinBalance(balance: Int) {
+            savedCoins = balance
+        }
+    }
+
+    private class MemoryPreferences : Preferences {
+        private val values = mutableMapOf<String, Any?>()
+
+        override fun putBoolean(key: String, value: Boolean): Preferences = putValue(key, value)
+        override fun putInteger(key: String, value: Int): Preferences = putValue(key, value)
+        override fun putLong(key: String, value: Long): Preferences = putValue(key, value)
+        override fun putFloat(key: String, value: Float): Preferences = putValue(key, value)
+        override fun putString(key: String, value: String): Preferences = putValue(key, value)
+        override fun put(values: MutableMap<String, *>): Preferences {
+            this.values.putAll(values)
+            return this
+        }
+
+        override fun getBoolean(key: String): Boolean = getBoolean(key, false)
+        override fun getInteger(key: String): Int = getInteger(key, 0)
+        override fun getLong(key: String): Long = getLong(key, 0L)
+        override fun getFloat(key: String): Float = getFloat(key, 0f)
+        override fun getString(key: String): String = getString(key, "")
+        override fun getBoolean(key: String, defValue: Boolean): Boolean = values[key] as? Boolean ?: defValue
+        override fun getInteger(key: String, defValue: Int): Int = values[key] as? Int ?: defValue
+        override fun getLong(key: String, defValue: Long): Long = values[key] as? Long ?: defValue
+        override fun getFloat(key: String, defValue: Float): Float = values[key] as? Float ?: defValue
+        override fun getString(key: String, defValue: String): String = values[key] as? String ?: defValue
+        override fun get(): MutableMap<String, *> = values.toMutableMap()
+        override fun contains(key: String): Boolean = values.containsKey(key)
+        override fun clear() = values.clear()
+        override fun remove(key: String) {
+            values.remove(key)
+        }
+
+        override fun flush() = Unit
+
+        private fun putValue(key: String, value: Any): Preferences {
+            values[key] = value
+            return this
         }
     }
 }

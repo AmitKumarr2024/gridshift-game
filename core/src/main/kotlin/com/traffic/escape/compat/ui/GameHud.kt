@@ -10,6 +10,79 @@ import com.traffic.escape.compat.model.LevelCompletionStats
 import kotlin.math.max
 import kotlin.math.min
 
+data class GameHudLayout(
+    val levelPanel: UiBounds,
+    val movePanel: UiBounds,
+    val coinPanel: UiBounds,
+    val timerPanel: UiBounds,
+    val livesPanel: UiBounds,
+    val pauseButton: UiBounds,
+    val undoButton: UiBounds,
+    val hintButton: UiBounds,
+    val restartButton: UiBounds
+) {
+    val reservedBounds: List<UiBounds>
+        get() = listOf(
+            levelPanel,
+            movePanel,
+            coinPanel,
+            timerPanel,
+            livesPanel,
+            pauseButton,
+            undoButton,
+            hintButton,
+            restartButton
+        )
+
+    companion object {
+        fun create(screen: GameLayout, controls: GameControlsLayout): GameHudLayout {
+            val panelHeight = min(42f, screen.screenHeight * 0.065f)
+            val panelBottom = screen.screenHeight * 0.91f
+            return GameHudLayout(
+                levelPanel = UiBounds(
+                    screen.screenWidth * 0.04f,
+                    panelBottom,
+                    screen.screenWidth * 0.34f,
+                    panelHeight
+                ),
+                movePanel = UiBounds(
+                    screen.screenWidth * 0.41f,
+                    panelBottom,
+                    screen.screenWidth * 0.19f,
+                    panelHeight
+                ),
+                coinPanel = UiBounds(
+                    screen.screenWidth * 0.63f,
+                    panelBottom,
+                    screen.screenWidth * 0.18f,
+                    panelHeight
+                ),
+                timerPanel = UiBounds(
+                    screen.screenWidth * 0.04f,
+                    screen.screenHeight * 0.835f,
+                    screen.screenWidth * 0.55f,
+                    panelHeight
+                ),
+                livesPanel = UiBounds(
+                    screen.screenWidth * 0.62f,
+                    screen.screenHeight * 0.835f,
+                    screen.screenWidth * 0.25f,
+                    panelHeight
+                ),
+                pauseButton = controls.pause,
+                undoButton = controls.undo,
+                hintButton = controls.hint,
+                restartButton = UiBounds(
+                    screen.restartLeft,
+                    screen.restartBottom,
+                    screen.restartWidth,
+                    screen.restartHeight
+                )
+            )
+        }
+    }
+}
+
 class GameHud(
     private val batch: SpriteBatch,
     private val shapes: ShapeRenderer,
@@ -33,56 +106,40 @@ class GameHud(
         livesRemaining: Int,
         coins: Int
     ) {
+        val hud = GameHudLayout.create(screen, controls)
         val panelHeight = min(42f, screen.screenHeight * 0.065f)
-        val panelBottom = screen.screenHeight * 0.91f
-        val levelPanel = UiBounds(screen.screenWidth * 0.04f, panelBottom, screen.screenWidth * 0.34f, panelHeight)
-        val movePanel = UiBounds(screen.screenWidth * 0.41f, panelBottom, screen.screenWidth * 0.19f, panelHeight)
-        val coinPanel = UiBounds(screen.screenWidth * 0.63f, panelBottom, screen.screenWidth * 0.18f, panelHeight)
-        val timerPanel = UiBounds(
-            screen.screenWidth * 0.04f,
-            screen.screenHeight * 0.835f,
-            screen.screenWidth * 0.55f,
-            panelHeight
-        )
-        val livesPanel = UiBounds(
-            screen.screenWidth * 0.62f,
-            screen.screenHeight * 0.835f,
-            screen.screenWidth * 0.25f,
-            panelHeight
-        )
-        drawHudPanel(levelPanel)
-        drawHudPanel(movePanel)
-        drawHudPanel(coinPanel)
-        drawHudPanel(timerPanel)
-        drawHudPanel(livesPanel)
+        drawHudPanel(hud.levelPanel)
+        drawHudPanel(hud.movePanel)
+        drawHudPanel(hud.coinPanel)
+        drawHudPanel(hud.timerPanel)
+        drawHudPanel(hud.livesPanel)
         drawFittedText(
             levelTitle,
-            levelPanel.left + levelPanel.width / 2f,
-            levelPanel.bottom + panelHeight * 0.62f,
+            hud.levelPanel.left + hud.levelPanel.width / 2f,
+            hud.levelPanel.bottom + panelHeight * 0.62f,
             TEXT_COLOR,
-            levelPanel.width * 0.88f
+            hud.levelPanel.width * 0.88f
         )
         drawFittedText(
             "MOVES $moves",
-            movePanel.left + movePanel.width / 2f,
-            movePanel.bottom + panelHeight * 0.62f,
+            hud.movePanel.left + hud.movePanel.width / 2f,
+            hud.movePanel.bottom + panelHeight * 0.62f,
             TEXT_COLOR,
-            movePanel.width * 0.88f
+            hud.movePanel.width * 0.88f
         )
-        drawCoinCounter(coinPanel, coins)
+        drawCoinCounter(hud.coinPanel, coins)
         drawFittedText(
             "TIME ${formatElapsedTime(elapsedMillis)}  CARS $carsCleared/$totalCars  HITS $collisions",
-            timerPanel.left + timerPanel.width / 2f,
-            timerPanel.bottom + panelHeight * 0.62f,
+            hud.timerPanel.left + hud.timerPanel.width / 2f,
+            hud.timerPanel.bottom + panelHeight * 0.62f,
             TEXT_COLOR,
-            timerPanel.width * 0.92f
+            hud.timerPanel.width * 0.92f
         )
-        drawLifePips(livesPanel, livesRemaining)
-        drawSpriteFit("ui/buttons/pause-button.png", controls.pause)
-        drawHudButton(controls.undo, "UNDO", "ui/buttons/back-button.png", canUndo)
-        drawHudButton(controls.hint, "HINT", "ui/buttons/hint-button.png", true)
-        val restartBounds = UiBounds(screen.restartLeft, screen.restartBottom, screen.restartWidth, screen.restartHeight)
-        drawHudButton(restartBounds, "RESTART", "ui/buttons/restart-button.png", true)
+        drawLifePips(hud.livesPanel, livesRemaining)
+        drawSpriteFit("ui/buttons/pause-button.png", hud.pauseButton)
+        drawHudButton(hud.undoButton, "UNDO", "ui/buttons/back-button.png", canUndo)
+        drawHudButton(hud.hintButton, "HINT", "ui/buttons/hint-button.png", true)
+        drawHudButton(hud.restartButton, "RESTART", "ui/buttons/restart-button.png", true)
         if (hint != null) {
             val hintBounds = UiBounds(screen.screenWidth * 0.18f, screen.screenHeight * 0.2f, screen.screenWidth * 0.64f, 36f)
             drawHudPanel(hintBounds)

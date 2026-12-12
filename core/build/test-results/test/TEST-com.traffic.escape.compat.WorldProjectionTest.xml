@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.WorldProjectionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:27.249Z" hostname="ASUS-TUF-AMIT" time="0.016">
+  <properties/>
+  <testcase name="depth order draws distant world anchors before nearer ones()" classname="com.traffic.escape.compat.WorldProjectionTest" time="0.004"/>
+  <testcase name="projected board cells remain accurately touchable across aspect ratios()" classname="com.traffic.escape.compat.WorldProjectionTest" time="0.004"/>
+  <testcase name="world and screen transforms round trip and agree with the render matrix()" classname="com.traffic.escape.compat.WorldProjectionTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
