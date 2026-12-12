@@ -54,5 +54,19 @@ class GameLayoutTest {
                 )
             }
         }
+
+        @Test
+        fun `every logical cell center remains touch-mapped on the 8 by 12 board`() {
+            val board = BoardSize(rows = 12, columns = 8)
+            val layout = GameLayout.create(400f, 800f, board)
+
+            for (row in 0 until board.rows) {
+                for (column in 0 until board.columns) {
+                    val position = Position(row, column)
+                    val center = layout.cellCenter(position)
+                    assertEquals(position, layout.boardPositionAt(center.x, center.y))
+                }
+            }
+        }
     }
 }
