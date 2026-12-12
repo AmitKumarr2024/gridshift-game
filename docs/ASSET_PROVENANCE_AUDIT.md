@@ -10,7 +10,7 @@ The checker found **318 manifest output-file references; all 318 resolve**. It f
 
 | Category | Manifest inventory | Runtime status |
 |---|---:|---|
-| Cars | 15 sprites | `CarSpriteCatalog` loads car textures; `BoardRenderer` delegates to `VehicleRenderer` for gameplay and animated departures. |
+| Cars | 15 source sprites | Gameplay and UI use the original procedural vehicle renderer. The existing raster sprites are retained in the source tree for provenance review, but are no longer loaded or packaged by Android. |
 | Roads | 34 tiles | `RoadTileCatalog`/road-layout metadata exist, but `TrafficEscapeGame` does not queue the road tile images. `RoadRenderer` draws the gameplay loop and exit connectors with `ShapeRenderer`. |
 | City | 39 objects | Environment textures are loaded and used by menu backdrops and the gameplay `CityDecorationRenderer`; gameplay placements use the existing selected city/nature sprites. |
 | Nature | 29 objects | Environment textures are available to screens; selected nature sprites are composed around gameplay roads and sidewalks. |
@@ -24,6 +24,7 @@ The menu's environment backdrop is not evidence that the city-decoration layer i
 ## Provenance and licensing evidence
 
 - The car manifest declares its source as `Pasted Image.png`; that file does not exist in the manifest's expected directory. The source of the car artwork therefore cannot be traced from the current manifest.
+- Phase 6 replaces runtime vehicle artwork with procedural shapes defined in `VehicleRenderer` and `CarSpriteCatalog`. The 15 raster car images remain in the repository as unverified source assets; the Android packaging task no longer copies them into the app. No license or creator claim is made for those retained files.
 - The road, city, nature, pedestrian, effects, and UI manifests point to source sheets under `assets/source/`, and those six references resolve. Their manifests document crop geometry and/or alpha handling, but do not establish creator identity, acquisition terms, or redistribution rights.
 - The UI manifest records a SHA-256 for its source sheet. The audio manifest records file hashes. These integrity values do not establish copyright ownership or permission.
 - No asset manifest provides a license or copyright grant for the image or audio collections. This is an evidence gap, not a determination that the assets are unlicensed or infringing.

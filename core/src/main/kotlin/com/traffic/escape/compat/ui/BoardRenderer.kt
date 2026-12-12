@@ -1,8 +1,6 @@
 package com.traffic.escape.compat.ui
 
 import com.badlogic.gdx.graphics.Color
-import com.badlogic.gdx.graphics.Texture
-import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
@@ -10,11 +8,9 @@ import com.traffic.escape.compat.model.Orientation
 
 class BoardRenderer(
     private val shapes: ShapeRenderer,
-    private val batch: SpriteBatch,
-    carTextures: Map<String, Texture>,
     private val renderVehiclesAsSprites: Boolean = true
 ) {
-    private val vehicleRenderer = VehicleRenderer(shapes, batch, carTextures)
+    private val vehicleRenderer = VehicleRenderer(shapes)
     private var cachedLevel: LevelDefinition? = null
     private var cachedLayout: GameLayout? = null
     private var curbSegments: List<ParkingCurbSegment> = emptyList()
@@ -65,6 +61,12 @@ class BoardRenderer(
             height - curbThickness * 2f,
             cell
         )
+        drawParkingStallCues(
+            level,
+            left + curbThickness,
+            bottom + curbThickness,
+            cell
+        )
         drawCurbs(left, bottom, width, height, curbThickness, cell)
         shapes.end()
 
@@ -79,7 +81,7 @@ class BoardRenderer(
             }
         }?.side
         val visibleVehicles = level.vehicles.filterNot { it.id in hiddenVehicleIds }
-        val depthOrder = IsometricProjection.backToFront(
+        val depthOrder = WorldProjection.backToFront(
             visibleVehicles.map { vehicle ->
                 val position = positions.getValue(vehicle.id)
                 val horizontal = vehicle.orientation == Orientation.HORIZONTAL
@@ -91,7 +93,7 @@ class BoardRenderer(
                     position.row +
                         if (horizontal) 0.5f else vehicle.length / 2f
                     ) * cell
-                IsometricPoint(centerX, centerY)
+                WorldPoint(centerX, centerY)
             }
         )
         selectedVehicleId?.let { selectedId ->
@@ -104,12 +106,11 @@ class BoardRenderer(
                 drawHighlight(x, y, vehicleWidth, vehicleHeight)
             }
         }
-        if (renderVehiclesAsSprites) {
-            batch.projectionMatrix = projection
-            batch.begin()
-            depthOrder.forEach { index ->
-                val vehicle = visibleVehicles[index]
-                val position = positions.getValue(vehicle.id)
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        depthOrder.forEach { index ->
+            val vehicle = visibleVehicles[index]
+            val position = positions.getValue(vehicle.id)
+            if (renderVehiclesAsSprites) {
                 vehicleRenderer.drawSprite(
                     vehicle,
                     level.targetVehicleId,
@@ -119,16 +120,51 @@ class BoardRenderer(
                     bottom + height,
                     targetFacingExit
                 )
+            } else {
+                vehicleRenderer.drawFallback(
+                    vehicle,
+                    level.targetVehicleId,
+                    position,
+                    cell,
+                    left,
+                    bottom + height,
+                    targetFacingExit
+                )
             }
-            batch.end()
-        } else {
-            shapes.begin(ShapeRenderer.ShapeType.Filled)
-            depthOrder.forEach { index ->
-                val vehicle = visibleVehicles[index]
-                val position = positions.getValue(vehicle.id)
-                vehicleRenderer.drawFallback(vehicle, position, cell, left, bottom + height)
+        }
+        shapes.end()
+    }
+
+    private fun drawParkingStallCues(
+        level: LevelDefinition,
+        surfaceLeft: Float,
+        surfaceBottom: Float,
+        cellSize: Float
+    ) {
+        val surfaceWidth = level.board.columns * cellSize - cellSize * CURB_THICKNESS_RATIO * 2f
+        val surfaceHeight = level.board.rows * cellSize - cellSize * CURB_THICKNESS_RATIO * 2f
+        val lineWidth = maxOf(1f, cellSize * STALL_MARKING_THICKNESS_RATIO)
+        val markLength = cellSize * STALL_MARKING_LENGTH_RATIO
+        shapes.color = STALL_MARKING
+
+        for (column in 0 until level.board.columns step STALL_MARKING_CELL_STEP) {
+            val x = surfaceLeft + column * cellSize + cellSize * STALL_MARKING_OFFSET_RATIO
+            if (level.exits.none { it.side == ExitSide.TOP && it.position == column }) {
+                shapes.rect(x, surfaceBottom + surfaceHeight - markLength, lineWidth, markLength)
             }
-            shapes.end()
+            if (level.exits.none { it.side == ExitSide.BOTTOM && it.position == column }) {
+                shapes.rect(x, surfaceBottom, lineWidth, markLength)
+            }
+        }
+        for (row in 0 until level.board.rows step STALL_MARKING_CELL_STEP) {
+            val y = surfaceBottom + surfaceHeight - (row + 1) * cellSize +
+                cellSize * STALL_MARKING_OFFSET_RATIO
+            if (level.exits.none { it.side == ExitSide.LEFT && it.position == row }) {
+                shapes.rect(surfaceLeft, y, markLength, lineWidth)
+            }
+            if (level.exits.none { it.side == ExitSide.RIGHT && it.position == row }) {
+                shapes.rect(surfaceLeft + surfaceWidth - markLength, y, markLength, lineWidth)
+            }
         }
     }
 
@@ -150,8 +186,8 @@ class BoardRenderer(
                 vehicleHeight
             )
         }
-        batch.projectionMatrix = projection
-        batch.begin()
+        shapes.projectionMatrix = projection
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
         vehicleRenderer.drawAnimatedSprite(
             vehicle,
             level.targetVehicleId,
@@ -160,7 +196,7 @@ class BoardRenderer(
             cellSize,
             pose.rotationDegrees
         )
-        batch.end()
+        shapes.end()
     }
 
     private fun drawHighlight(x: Float, y: Float, width: Float, height: Float) {
@@ -282,13 +318,18 @@ class BoardRenderer(
         const val GRAIN_LENGTH_RANGE_RATIO = 0.045f
         const val GRAIN_THICKNESS_RATIO = 0.02f
         const val GRAIN_DARK_FREQUENCY = 5
+        const val STALL_MARKING_CELL_STEP = 2
+        const val STALL_MARKING_THICKNESS_RATIO = 0.018f
+        const val STALL_MARKING_LENGTH_RATIO = 0.28f
+        const val STALL_MARKING_OFFSET_RATIO = 0.1f
         const val NOISE_MULTIPLIER_ONE = 0x7feb352d
         const val NOISE_MULTIPLIER_TWO = 0x5bd1e995
         val BOARD_SHADOW = Color(0.015f, 0.025f, 0.032f, 0.72f)
         val BOARD_EDGE = Color(0.11f, 0.14f, 0.15f, 1f)
-        val BOARD = Color(0.19f, 0.22f, 0.23f, 1f)
+        val BOARD = Color(0.27f, 0.29f, 0.28f, 1f)
         val CURB = Color(0.30f, 0.32f, 0.31f, 1f)
         val CURB_MARKING = Color(0.66f, 0.56f, 0.33f, 0.72f)
+        val STALL_MARKING = Color(0.78f, 0.76f, 0.68f, 0.42f)
         val GRAIN_LIGHT = Color(0.48f, 0.52f, 0.51f, 0.12f)
         val GRAIN_DARK = Color(0.035f, 0.052f, 0.058f, 0.2f)
         val SELECTION = Color(1f, 0.9f, 0.44f, 0.88f)

@@ -13,7 +13,7 @@ import com.traffic.escape.compat.ui.DecorationBounds
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameUiLayout
-import com.traffic.escape.compat.ui.IsometricProjection
+import com.traffic.escape.compat.ui.WorldProjection
 import com.traffic.escape.compat.ui.PedestrianLayout
 import com.traffic.escape.compat.ui.RoadDepartureLayout
 import com.traffic.escape.compat.ui.RoadDepartureRoute
@@ -213,7 +213,7 @@ class RoadDepartureLayoutTest {
         route: RoadDepartureRoute,
         vehicleLength: Int,
         layout: GameLayout,
-        projection: IsometricProjection
+        projection: WorldProjection
     ) {
         val center = projection.project(route.destination.first, route.destination.second)
         val bodyLength = vehicleLength * layout.cellSize * 0.85f
@@ -228,11 +228,10 @@ class RoadDepartureLayoutTest {
         )
     }
 
-    private fun projectionFor(level: LevelDefinition, layout: GameLayout): IsometricProjection {
-        val decorations = CityDecorationLayout.create(level, layout)
-        return IsometricProjection.fit(
-            IsometricProjection.sceneBounds(layout, decorations),
-            IsometricProjection.safeViewport(layout.screenWidth, layout.screenHeight)
+    private fun projectionFor(level: LevelDefinition, layout: GameLayout): WorldProjection {
+        return WorldProjection.fit(
+            WorldProjection.sceneBounds(layout),
+            WorldProjection.safeViewport(layout.screenWidth, layout.screenHeight)
         )
     }
 

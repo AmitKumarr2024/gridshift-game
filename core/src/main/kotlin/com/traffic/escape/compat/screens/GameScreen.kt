@@ -36,7 +36,7 @@ import com.traffic.escape.compat.ui.GameFont
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.GameUiLayout
-import com.traffic.escape.compat.ui.IsometricProjection
+import com.traffic.escape.compat.ui.WorldProjection
 import com.traffic.escape.compat.ui.PedestrianFrameSet
 import com.traffic.escape.compat.ui.PedestrianRenderer
 import com.traffic.escape.compat.ui.RenderPosition
@@ -45,7 +45,6 @@ import com.traffic.escape.compat.ui.VisualEffectsRenderer
 
 class GameScreen(
     private val level: LevelDefinition,
-    private val carTextures: Map<String, Texture>,
     private val effectTextures: Map<String, Texture>,
     private val environmentTextures: Map<String, Texture>,
     private val pedestrianFrames: PedestrianFrameSet,
@@ -77,7 +76,7 @@ class GameScreen(
     private lateinit var layout: GameLayout
     private lateinit var uiLayout: GameUiLayout
     private lateinit var controls: GameControlsLayout
-    private lateinit var worldProjection: IsometricProjection
+    private lateinit var worldProjection: WorldProjection
 
     private var state: BoardState = engine.initialState
     private val exitDrives = linkedMapOf<String, ActiveExit>()
@@ -108,7 +107,7 @@ class GameScreen(
             effectsRenderer = VisualEffectsRenderer(batch, effectTextures)
             cityRenderer = CityDecorationRenderer(batch, environmentTextures, shapes)
             pedestrianRenderer = PedestrianRenderer(batch, pedestrianFrames)
-            boardRenderer = BoardRenderer(shapes, batch, carTextures)
+            boardRenderer = BoardRenderer(shapes)
             viewport.unitsPerPixel = 1f / Gdx.graphics.density.coerceAtLeast(1f)
             uiViewport.unitsPerPixel = viewport.unitsPerPixel
             hud = GameHud(batch, shapes, font, uiTextures, uiViewport.unitsPerPixel)
@@ -126,15 +125,15 @@ class GameScreen(
         controls = GameControlsLayout.create(uiViewport.worldWidth, uiViewport.worldHeight)
         val decorations = cityRenderer.resize(level, layout)
         pedestrianRenderer.resize(level, layout, uiLayout, decorations)
-        worldProjection = IsometricProjection.fit(
-            IsometricProjection.sceneBounds(layout, decorations),
-            IsometricProjection.safeViewport(layout.screenWidth, layout.screenHeight)
+        worldProjection = WorldProjection.fit(
+            WorldProjection.sceneBounds(layout),
+            WorldProjection.safeViewport(layout.screenWidth, layout.screenHeight)
         )
         val worldMatrix = viewport.camera.combined.cpy().mul(worldProjection.matrix())
         boardRenderer.projection = worldMatrix
         roadRenderer.projection = worldMatrix
         roadRenderer.backgroundProjection = viewport.camera.combined
-        cityRenderer.projection = worldMatrix
+        cityRenderer.projection = viewport.camera.combined
         pedestrianRenderer.projection = worldMatrix
         if (::effectsRenderer.isInitialized) {
             effectsRenderer.projection = worldMatrix

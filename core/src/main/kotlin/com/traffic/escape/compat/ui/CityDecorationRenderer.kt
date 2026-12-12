@@ -19,8 +19,8 @@ class CityDecorationRenderer(
 
     fun resize(level: LevelDefinition, layout: GameLayout): List<CityDecorationPlacement> {
         val candidates = CityDecorationLayout.create(level, layout)
-        val depthOrder = IsometricProjection.backToFront(
-            candidates.map { IsometricPoint(it.anchorX, it.anchorY) }
+        val depthOrder = WorldProjection.backToFront(
+            candidates.map { WorldPoint(it.anchorX, it.anchorY) }
         )
         placements = depthOrder.map(candidates::get)
         entrancePaths = placements.flatMap { it.entrancePaths }

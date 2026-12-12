@@ -12,7 +12,6 @@ val nativeConfigurations = mapOf(
     "x86" to configurations.create("nativesX86"),
     "x86_64" to configurations.create("nativesX8664")
 )
-val packagedCarAssets = layout.buildDirectory.dir("generated/carAssets")
 val packagedRoadAssets = layout.buildDirectory.dir("generated/roadAssets")
 val packagedEnvironmentAssets = layout.buildDirectory.dir("generated/environmentAssets")
 val packagedUiAssets = layout.buildDirectory.dir("generated/uiAssetsRedesign")
@@ -21,13 +20,6 @@ val packagedPedestrianAssets = layout.buildDirectory.dir("generated/pedestrianAs
 val packagedAudioAssets = layout.buildDirectory.dir("generated/audioAssets")
 val packagedFontAssets = layout.buildDirectory.dir("generated/fontAssets")
 
-val copyCarAssets by tasks.registering(Copy::class) {
-    from(rootProject.file("assets/cars")) {
-        include("**/*.png")
-        exclude("preview.png")
-    }
-    into(packagedCarAssets)
-}
 val copyRoadAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets")) {
         include("roads/**/*.png")
@@ -149,7 +141,6 @@ android {
     }
 
     sourceSets.getByName("main").apply {
-        assets.srcDir(packagedCarAssets)
         assets.srcDir(packagedRoadAssets)
         assets.srcDir(packagedEnvironmentAssets)
         assets.srcDir(packagedUiAssets)
@@ -194,7 +185,6 @@ tasks.configureEach {
 }
 
 tasks.named("preBuild").configure {
-    dependsOn(copyCarAssets)
     dependsOn(copyRoadAssets)
     dependsOn(copyEnvironmentAssets)
     dependsOn(copyUiAssets)

@@ -71,10 +71,10 @@ data class ExitRoadConnector(
 )
 
 object RoadEnvironmentLayout {
-    private const val ROAD_OFFSET_CELL_RATIO = 1.5f
-    private const val ROAD_WIDTH_CELL_RATIO = 0.72f
-    private const val CURB_WIDTH_CELL_RATIO = 0.08f
-    private const val SIDEWALK_WIDTH_CELL_RATIO = 0.75f
+    private const val ROAD_OFFSET_CELL_RATIO = 0.22f
+    private const val ROAD_WIDTH_CELL_RATIO = 0.35f
+    private const val CURB_WIDTH_CELL_RATIO = 0.05f
+    private const val SIDEWALK_WIDTH_CELL_RATIO = 0.62f
 
     fun loopBounds(layout: GameLayout): RoadLoopBounds {
         val offset = layout.cellSize * ROAD_OFFSET_CELL_RATIO
@@ -115,6 +115,38 @@ object RoadEnvironmentLayout {
             curb = curbBounds,
             sidewalk = curbBounds.expanded(road.sidewalkWidth),
             pedestrianPath = roadBounds.expanded(road.curbWidth + road.sidewalkWidth * 0.5f)
+        )
+    }
+
+    fun sidewalkSegments(layout: GameLayout): List<DecorationBounds> {
+        val bounds = loopBounds(layout)
+        val sidewalkExtension = bounds.roadWidth / 2f + bounds.curbWidth + bounds.sidewalkWidth
+        val curbExtension = bounds.roadWidth / 2f + bounds.curbWidth
+        return listOf(
+            DecorationBounds(
+                bounds.left - sidewalkExtension,
+                bounds.top + curbExtension,
+                bounds.right + sidewalkExtension,
+                bounds.top + sidewalkExtension
+            ),
+            DecorationBounds(
+                bounds.left - sidewalkExtension,
+                bounds.bottom - sidewalkExtension,
+                bounds.right + sidewalkExtension,
+                bounds.bottom - curbExtension
+            ),
+            DecorationBounds(
+                bounds.left - sidewalkExtension,
+                bounds.bottom - sidewalkExtension,
+                bounds.left - curbExtension,
+                bounds.top + sidewalkExtension
+            ),
+            DecorationBounds(
+                bounds.right + curbExtension,
+                bounds.bottom - sidewalkExtension,
+                bounds.right + sidewalkExtension,
+                bounds.top + sidewalkExtension
+            )
         )
     }
 

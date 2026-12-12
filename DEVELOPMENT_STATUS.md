@@ -2,7 +2,16 @@
 
 > Sections headed "Historical" and dated phases below preserve prior implementation/device records. They are not fresh verification of the current source.
 
-## Current Source Snapshot — Phase 5 Isometric-Style Rendering
+## Current Source Snapshot — Phase 6 Premium Vehicle Graphics
+
+- **Scope and rendering:** Gameplay and UI vehicles use original procedural compact/sedan/SUV/van artwork with stable catalog IDs, deterministic fallback, configurable level `skinId`, direction cues, windows, lights, wheels, and shadows. Render geometry stays within existing length-2/3 logical footprints. Phase 5's shared fixed-camera projection, screen-space HUD, and 2D puzzle state remain unchanged. See [VEHICLE_GRAPHICS.md](docs/VEHICLE_GRAPHICS.md).
+- **Asset provenance:** The 15 raster car sprites remain in `assets/cars/`, but are no longer loaded or packaged because their source/redistribution rights cannot be verified; the manifest's source image is missing. Other asset-category provenance gaps remain open; see [the audit](docs/ASSET_PROVENANCE_AUDIT.md).
+- **Tests and builds:** `.\gradlew.bat --no-daemon :core:test --tests com.traffic.escape.compat.CarSpriteCatalogTest --tests com.traffic.escape.compat.LevelRepositoryTest` passed (exit 0). `.\gradlew.bat --no-daemon :core:test :core:build :android:assembleDebug` passed (exit 0): 96 tests, 0 failures, 0 errors, 0 skips. Gradle reported SDK XML compatibility and native-configuration performance warnings. Debug APK: 21,312,789 bytes; SHA-256 `E74B63220ECCF8C51C7A44FE3613B1D0ED02E5E942E551AC844C35F8A0DFB397`. APK inspection verified zero packaged car image entries.
+- **Device verification:** Installed and launched on the Samsung Galaxy M12 (`SM_M127G`, Android 13, 720×1600). Gameplay showed the new procedural cars; tapping the projected target incremented Moves to 1 and began its road departure. The app stayed alive, with no matching fatal exception or `GL_INVALID` entries in the checked recent log. Landscape, all-direction physical interaction, and reliable frame-time measurement remain unverified.
+- **Generated outputs:** Gradle modified tracked caches and build outputs; these are being restored separately from Phase 5/6 source and documentation changes.
+- **Next phase is not started:** Phase 6 verification is complete; awaiting approval before any later phase.
+
+## Historical Source Snapshot — Phase 5 Isometric-Style Rendering
 
 - **Scope:** Gameplay uses one fixed-camera affine dimetric projection for the board and surrounding world. The 8-column × 12-row board, level coordinates/schema, solver, occupancy, puzzle rules, and saved progress are unchanged. The HUD stays screen-space; no 3D engine, pan, or zoom was added. See [ISOMETRIC_RENDERING.md](docs/ISOMETRIC_RENDERING.md).
 - **Rendering and input:** Board, roads, vehicles, buildings, pedestrians, and exit motion share the same world matrix. Board taps are inverse-projected before logical cell lookup; world objects use `x + y` depth ordering. Exit destinations and road strips are extended together to keep the projected vehicle off-screen.

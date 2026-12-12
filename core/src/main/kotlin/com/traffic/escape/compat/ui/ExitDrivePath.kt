@@ -264,7 +264,7 @@ class ExitDrivePath private constructor(
             exit: Exit,
             vehicle: Vehicle,
             startPosition: Position,
-            projection: IsometricProjection? = null
+            projection: WorldProjection? = null
         ): ExitDrivePath {
             require(exit in level.exits) { "Exit must belong to this level." }
             require(level.schemaVersion < 3 || exit.side == vehicle.frontSide) {
@@ -548,7 +548,7 @@ class ExitDrivePath private constructor(
             start: Pair<Float, Float>,
             direction: Pair<Float, Float>,
             vehicle: Vehicle,
-            projection: IsometricProjection?
+            projection: WorldProjection?
         ): Pair<Float, Float> {
             val bodyLength = vehicle.length * layout.cellSize * (1f - 2f * VEHICLE_INSET_RATIO)
             val margin = bodyLength / 2f + layout.cellSize * DESTINATION_MARGIN_CELLS

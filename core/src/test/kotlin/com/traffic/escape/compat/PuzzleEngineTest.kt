@@ -1,5 +1,7 @@
 package com.traffic.escape.compat
 
+import com.badlogic.gdx.files.FileHandle
+import java.io.File
 import com.traffic.escape.compat.engine.BoardValidator
 import com.traffic.escape.compat.engine.ClearanceTimer
 import com.traffic.escape.compat.engine.CollisionTracker
@@ -8,6 +10,7 @@ import com.traffic.escape.compat.engine.MoveResult
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.engine.TapExitController
 import com.traffic.escape.compat.engine.TapExitResult
+import com.traffic.escape.compat.data.LevelRepository
 import com.traffic.escape.compat.model.BoardSize
 import com.traffic.escape.compat.model.Exit
 import com.traffic.escape.compat.model.ExitSide
@@ -367,6 +370,29 @@ class PuzzleEngineTest {
         assertTrue(engine.occupiedCells(afterBlocker).keys.none { it.column == 4 && it.row in 1..2 })
         assertIs<TapExitResult.Started>(controller.tap(afterBlocker, "target"))
         assertEquals(2, collisions.collisions)
+    }
+
+    @Test
+    fun `level one distinguishes the blocked vertical tap from a clear left exit`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val level = LevelRepository()
+            .loadAll(FileHandle(File(source.toURI()).parentFile))
+            .single { it.id == "level-1" }
+        val engine = PuzzleEngine(level)
+        val collisions = CollisionTracker()
+        val controller = TapExitController(engine, collisions)
+        val state = engine.initialState
+
+        assertEquals("v-1-1", engine.occupiedCells(state)[Position(3, 1)])
+        assertEquals("h-0-left", engine.blockingVehicle(state, "v-1-1", -1))
+        val blocked = assertIs<TapExitResult.Blocked>(controller.tap(state, "v-1-1"))
+        assertEquals("h-0-left", blocked.blockerId)
+        assertTrue(blocked.status.counted)
+
+        assertTrue(engine.exitMoves(state).any { it.vehicleId == "h-4-left" })
+        assertTrue(engine.canVehicleExit(state, "h-4-left", Exit(ExitSide.LEFT, 4)))
+        assertIs<TapExitResult.Started>(controller.tap(state, "h-4-left"))
+        assertEquals(1, collisions.collisions)
     }
 
     @Test

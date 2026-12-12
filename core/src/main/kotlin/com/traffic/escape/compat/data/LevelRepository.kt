@@ -70,7 +70,8 @@ class LevelRepository {
                             Orientation.HORIZONTAL -> ExitSide.RIGHT
                             Orientation.VERTICAL -> ExitSide.TOP
                         }
-                    }
+                    },
+                    skinId = item.optionalString("skinId") ?: item.requiredString("id")
                 )
             },
             schemaVersion = schemaVersion,
@@ -95,6 +96,12 @@ class LevelRepository {
     private fun JsonValue.requiredString(name: String): String =
         get(name)?.takeIf { it.isString }?.asString()
             ?: throw IllegalArgumentException("Missing or invalid string '$name'.")
+
+    private fun JsonValue.optionalString(name: String): String? =
+        get(name)?.let { value ->
+            value.takeIf { it.isString }?.asString()
+                ?: throw IllegalArgumentException("Invalid string '$name'.")
+        }
 
     private fun JsonValue.requiredInt(name: String): Int =
         get(name)?.takeIf { it.isNumber }?.asInt()

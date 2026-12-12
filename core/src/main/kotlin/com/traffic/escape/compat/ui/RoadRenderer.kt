@@ -19,7 +19,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
     fun resize(
         level: LevelDefinition,
         layout: GameLayout,
-        worldProjection: IsometricProjection? = null
+        worldProjection: WorldProjection? = null
     ) {
         screenWidth = layout.screenWidth
         screenHeight = layout.screenHeight
@@ -32,7 +32,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
     fun draw() {
         shapes.projectionMatrix = backgroundProjection
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.color = PARKING_SURFACE
+        shapes.color = GROUND_SURFACE
         shapes.rect(0f, 0f, screenWidth, screenHeight)
         shapes.end()
 
@@ -304,7 +304,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
     }
 
     private companion object {
-        val PARKING_SURFACE = Color(0.19f, 0.2f, 0.21f, 1f)
+        val GROUND_SURFACE = Color(0.22f, 0.32f, 0.24f, 1f)
         val ROAD_SURFACE = Color(0.13f, 0.14f, 0.16f, 1f)
         val LANE_MARKING = Color(0.68f, 0.64f, 0.47f, 0.9f)
         val CURB_SURFACE = Color(0.29f, 0.3f, 0.3f, 1f)

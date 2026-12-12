@@ -23,7 +23,8 @@ data class Vehicle(
     val frontSide: ExitSide = when (orientation) {
         Orientation.HORIZONTAL -> ExitSide.RIGHT
         Orientation.VERTICAL -> ExitSide.TOP
-    }
+    },
+    val skinId: String = id
 ) {
     fun initialPosition() = Position(row, column)
 }

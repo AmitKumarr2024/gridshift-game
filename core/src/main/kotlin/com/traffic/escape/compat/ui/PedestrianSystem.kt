@@ -395,10 +395,10 @@ class PedestrianRenderer(
         batch.projectionMatrix = projection
         batch.setColor(1f, 1f, 1f, 1f)
         batch.begin()
-        val depthOrder = IsometricProjection.backToFront(
+        val depthOrder = WorldProjection.backToFront(
             (0 until system.size).map { index ->
                 val walker = system.walker(index)
-                IsometricPoint(walker.x, walker.y)
+                WorldPoint(walker.x, walker.y)
             }
         )
         depthOrder.forEach { index ->

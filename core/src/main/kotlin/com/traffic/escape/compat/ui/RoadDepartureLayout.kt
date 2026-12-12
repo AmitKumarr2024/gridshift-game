@@ -20,7 +20,7 @@ object RoadDepartureLayout {
     fun create(
         level: LevelDefinition,
         layout: GameLayout,
-        projection: IsometricProjection? = null
+        projection: WorldProjection? = null
     ): List<RoadDepartureRoute> {
         val roadWidth = RoadEnvironmentLayout.loopBounds(layout).roadWidth
         return buildList {

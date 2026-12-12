@@ -25,6 +25,7 @@ import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.LevelCompletionStats
 import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.ui.BoardRenderer
+import com.traffic.escape.compat.ui.CityDecorationRenderer
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.ExitDriveSequence
 import com.traffic.escape.compat.ui.ActiveExitDrive
@@ -35,14 +36,18 @@ import com.traffic.escape.compat.ui.GameFont
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.GameUiLayout
+import com.traffic.escape.compat.ui.WorldProjection
+import com.traffic.escape.compat.ui.PedestrianFrameSet
+import com.traffic.escape.compat.ui.PedestrianRenderer
 import com.traffic.escape.compat.ui.RenderPosition
 import com.traffic.escape.compat.ui.RoadRenderer
 import com.traffic.escape.compat.ui.VisualEffectsRenderer
 
 class GameScreen(
     private val level: LevelDefinition,
-    private val carTextures: Map<String, Texture>,
     private val effectTextures: Map<String, Texture>,
+    private val environmentTextures: Map<String, Texture>,
+    private val pedestrianFrames: PedestrianFrameSet,
     private val audioManager: GameAudioManager,
     private val uiTextures: Map<String, Texture>,
     private val optimalMoveCount: Int,
@@ -65,10 +70,13 @@ class GameScreen(
     private lateinit var boardRenderer: BoardRenderer
     private lateinit var effectsRenderer: VisualEffectsRenderer
     private lateinit var roadRenderer: RoadRenderer
+    private lateinit var cityRenderer: CityDecorationRenderer
+    private lateinit var pedestrianRenderer: PedestrianRenderer
     private lateinit var hud: GameHud
     private lateinit var layout: GameLayout
     private lateinit var uiLayout: GameUiLayout
     private lateinit var controls: GameControlsLayout
+    private lateinit var worldProjection: WorldProjection
 
     private var state: BoardState = engine.initialState
     private val exitDrives = linkedMapOf<String, ActiveExit>()
@@ -97,7 +105,9 @@ class GameScreen(
             font.data.setScale(GameFont.atlasScale(0.92f))
             roadRenderer = RoadRenderer(shapes)
             effectsRenderer = VisualEffectsRenderer(batch, effectTextures)
-            boardRenderer = BoardRenderer(shapes, batch, carTextures)
+            cityRenderer = CityDecorationRenderer(batch, environmentTextures, shapes)
+            pedestrianRenderer = PedestrianRenderer(batch, pedestrianFrames)
+            boardRenderer = BoardRenderer(shapes)
             viewport.unitsPerPixel = 1f / Gdx.graphics.density.coerceAtLeast(1f)
             uiViewport.unitsPerPixel = viewport.unitsPerPixel
             hud = GameHud(batch, shapes, font, uiTextures, uiViewport.unitsPerPixel)
@@ -113,15 +123,26 @@ class GameScreen(
         layout = GameLayout.create(viewport.worldWidth, viewport.worldHeight, level.board)
         uiLayout = GameUiLayout.create(layout, Gdx.graphics.density.coerceAtLeast(1f))
         controls = GameControlsLayout.create(uiViewport.worldWidth, uiViewport.worldHeight)
-        boardRenderer.projection = viewport.camera.combined
-        roadRenderer.projection = viewport.camera.combined
+        val decorations = cityRenderer.resize(level, layout)
+        pedestrianRenderer.resize(level, layout, uiLayout, decorations)
+        worldProjection = WorldProjection.fit(
+            WorldProjection.sceneBounds(layout),
+            WorldProjection.safeViewport(layout.screenWidth, layout.screenHeight)
+        )
+        val worldMatrix = viewport.camera.combined.cpy().mul(worldProjection.matrix())
+        boardRenderer.projection = worldMatrix
+        roadRenderer.projection = worldMatrix
+        roadRenderer.backgroundProjection = viewport.camera.combined
+        cityRenderer.projection = viewport.camera.combined
+        pedestrianRenderer.projection = worldMatrix
         if (::effectsRenderer.isInitialized) {
-            effectsRenderer.projection = viewport.camera.combined
+            effectsRenderer.projection = worldMatrix
+            effectsRenderer.uiProjection = uiViewport.camera.combined
             effectsRenderer.resize(layout)
         }
-        shapes.projectionMatrix = viewport.camera.combined
-        batch.projectionMatrix = viewport.camera.combined
-        if (::roadRenderer.isInitialized) roadRenderer.resize(level, layout)
+        shapes.projectionMatrix = worldMatrix
+        batch.projectionMatrix = worldMatrix
+        roadRenderer.resize(level, layout, worldProjection)
     }
 
     override fun render(delta: Float) {
@@ -135,8 +156,13 @@ class GameScreen(
         Gdx.gl.glClearColor(0.035f, 0.055f, 0.095f, 1f)
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
 
-        val activeExits = exitDrives.toList()
+        val activeExits = exitDrives.toList().sortedByDescending { (_, active) ->
+            active.sequence.pose.x + active.sequence.pose.y
+        }
         roadRenderer.draw()
+        cityRenderer.draw()
+        pedestrianRenderer.update(dt, screenPaused || winVisible || collisionTracker.gameOver)
+        pedestrianRenderer.draw()
         val hiddenVehicleIds = engine.vehicles
             .filter { engine.isVehicleCleared(state, it.id) || it.id in exitDrives }
             .mapTo(mutableSetOf()) { it.id }
@@ -324,7 +350,14 @@ class GameScreen(
             is TapExitResult.Started -> {
                 val vehicle = engine.vehicles.first { it.id == vehicleId }
                 val position = state.positions[engine.vehicles.indexOf(vehicle)]
-                val path = ExitDrivePath.create(level, layout, result.exit, vehicle, position)
+                val path = ExitDrivePath.create(
+                    level,
+                    layout,
+                    result.exit,
+                    vehicle,
+                    position,
+                    worldProjection
+                )
                 val applied = engine.applyMove(state, result.move)
                 check(applied is com.traffic.escape.compat.engine.MoveResult.Success) {
                     "Tap controller accepted an exit move the engine rejected."
@@ -375,7 +408,8 @@ class GameScreen(
                 return true
             }
             if (engine.isLevelComplete(state)) return true
-            val cell = layout.boardPositionAt(world.x, world.y) ?: return false
+            val logical = worldProjection.unproject(world.x, world.y)
+            val cell = layout.boardPositionAt(logical.x, logical.y) ?: return false
             val vehicleId = engine.occupiedCells(state)[cell] ?: return false
             tapVehicle(vehicleId)
             return true

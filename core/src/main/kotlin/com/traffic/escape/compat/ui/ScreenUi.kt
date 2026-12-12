@@ -36,8 +36,7 @@ enum class UiBackdrop {
 
 class ScreenUi(
     private val textures: Map<String, Texture>,
-    private val environmentTextures: Map<String, Texture> = emptyMap(),
-    private val carTextures: Map<String, Texture> = emptyMap()
+    private val environmentTextures: Map<String, Texture> = emptyMap()
 ) {
     val viewport = ScreenViewport()
     private val batch = SpriteBatch()
@@ -81,13 +80,14 @@ class ScreenUi(
         val height = min(viewport.worldHeight * 0.2f, width * 0.52f)
         val panel = UiBounds(centerX - width / 2f, bottom, width, height)
         fillRoundRect(panel, height * 0.18f, BRAND_SHADOW)
-        batch.projectionMatrix = viewport.camera.combined
-        batch.begin()
-        drawCar(
-            "sedan/red-sedan.png",
-            UiBounds(centerX - width * 0.12f, bottom + height * 0.55f, width * 0.24f, height * 0.43f)
+        drawPromoCar(
+            UiBounds(
+                centerX - width * 0.12f,
+                bottom + height * 0.55f,
+                width * 0.24f,
+                height * 0.43f
+            )
         )
-        batch.end()
         drawText("Grid", centerX - width * 0.16f, bottom + height * 0.35f, BRAND_BLUE, scale * 1.9f, width * 0.43f)
         drawText("Shift", centerX + width * 0.2f, bottom + height * 0.35f, GOLD, scale * 1.9f, width * 0.43f)
         drawText(
@@ -282,10 +282,7 @@ class ScreenUi(
     }
 
     fun drawCarSprite(path: String, bounds: UiBounds) {
-        batch.projectionMatrix = viewport.camera.combined
-        batch.begin()
-        drawCar(path, bounds)
-        batch.end()
+        drawPromoCar(bounds)
     }
 
     fun drawSlider(bounds: UiBounds, value: Float) {
@@ -443,13 +440,10 @@ class ScreenUi(
             "nature/flower-beds/flower-bed-purple.png",
             UiBounds(width * 0.63f, height * 0.34f, width * 0.37f, height * 0.09f)
         )
-        if (backdrop == UiBackdrop.HOME) {
-            drawCar(
-                "sedan/red-sedan.png",
-                UiBounds(width * 0.35f, height * 0.02f, width * 0.3f, height * 0.2f)
-            )
-        }
         batch.end()
+        if (backdrop == UiBackdrop.HOME) {
+            drawPromoCar(UiBounds(width * 0.35f, height * 0.02f, width * 0.3f, height * 0.2f))
+        }
     }
 
     private fun drawEnvironment(path: String, bounds: UiBounds) {
@@ -457,9 +451,53 @@ class ScreenUi(
         drawTextureFit(texture, bounds)
     }
 
-    private fun drawCar(path: String, bounds: UiBounds) {
-        val texture = carTextures[path] ?: return
-        drawTextureFit(texture, bounds)
+    private fun drawPromoCar(bounds: UiBounds) {
+        val centerX = bounds.left + bounds.width / 2f
+        val centerY = bounds.bottom + bounds.height / 2f
+        val bodyWidth = bounds.width * PROMO_BODY_WIDTH_RATIO
+        val bodyHeight = bounds.height * PROMO_BODY_LENGTH_RATIO
+        val left = centerX - bodyWidth / 2f
+        val bottom = centerY - bodyHeight / 2f
+
+        shapes.projectionMatrix = viewport.camera.combined
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = PROMO_SHADOW
+        shapes.rect(left - bounds.width * PROMO_SHADOW_GROWTH, bottom - bounds.height * PROMO_SHADOW_OFFSET,
+            bodyWidth + bounds.width * PROMO_SHADOW_GROWTH * 2f,
+            bodyHeight + bounds.height * PROMO_SHADOW_GROWTH)
+        shapes.color = PROMO_WHEEL
+        val wheelWidth = bodyWidth * PROMO_WHEEL_WIDTH_RATIO
+        val wheelHeight = bodyHeight * PROMO_WHEEL_LENGTH_RATIO
+        val wheelX = left - wheelWidth * PROMO_WHEEL_OVERHANG
+        val wheelY = bottom + bodyHeight * PROMO_WHEEL_AXLE_RATIO
+        shapes.rect(wheelX, wheelY, wheelWidth, wheelHeight)
+        shapes.rect(wheelX + bodyWidth, wheelY, wheelWidth, wheelHeight)
+        shapes.rect(wheelX, bottom + bodyHeight * (1f - PROMO_WHEEL_AXLE_RATIO) - wheelHeight,
+            wheelWidth, wheelHeight)
+        shapes.rect(wheelX + bodyWidth, bottom + bodyHeight * (1f - PROMO_WHEEL_AXLE_RATIO) - wheelHeight,
+            wheelWidth, wheelHeight)
+        shapes.color = PROMO_RED
+        shapes.rect(left, bottom, bodyWidth, bodyHeight)
+        shapes.color = PROMO_GLASS
+        shapes.rect(
+            left + bodyWidth * PROMO_WINDOW_INSET,
+            bottom + bodyHeight * PROMO_REAR_WINDOW_Y,
+            bodyWidth * (1f - PROMO_WINDOW_INSET * 2f),
+            bodyHeight * PROMO_WINDOW_LENGTH
+        )
+        shapes.rect(
+            left + bodyWidth * PROMO_WINDOW_INSET,
+            bottom + bodyHeight * PROMO_FRONT_WINDOW_Y,
+            bodyWidth * (1f - PROMO_WINDOW_INSET * 2f),
+            bodyHeight * PROMO_WINDOW_LENGTH
+        )
+        shapes.color = PROMO_LIGHT
+        val lampWidth = bodyWidth * PROMO_LAMP_WIDTH
+        shapes.rect(left + bodyWidth * PROMO_LAMP_X, bottom + bodyHeight * PROMO_FRONT_LAMP_Y,
+            lampWidth, bodyHeight * PROMO_LAMP_LENGTH)
+        shapes.rect(left + bodyWidth * (1f - PROMO_LAMP_X) - lampWidth,
+            bottom + bodyHeight * PROMO_FRONT_LAMP_Y, lampWidth, bodyHeight * PROMO_LAMP_LENGTH)
+        shapes.end()
     }
 
     private fun drawTextureFit(texture: Texture, bounds: UiBounds) {
@@ -558,6 +596,27 @@ class ScreenUi(
         private val BUTTON_SHADOW = Color(0.02f, 0.09f, 0.17f, 0.92f)
         private val SYMBOL_COLOR = Color.WHITE
         private val BRAND_SHADOW = Color(0.03f, 0.12f, 0.24f, 0.88f)
+        private val PROMO_SHADOW = Color(0.02f, 0.08f, 0.12f, 0.5f)
+        private val PROMO_WHEEL = Color(0.035f, 0.055f, 0.075f, 1f)
+        private val PROMO_RED = Color(0.84f, 0.16f, 0.2f, 1f)
+        private val PROMO_GLASS = Color(0.16f, 0.31f, 0.43f, 1f)
+        private val PROMO_LIGHT = Color(1f, 0.91f, 0.62f, 1f)
+        const val PROMO_BODY_WIDTH_RATIO = 0.42f
+        const val PROMO_BODY_LENGTH_RATIO = 0.88f
+        const val PROMO_SHADOW_GROWTH = 0.025f
+        const val PROMO_SHADOW_OFFSET = 0.02f
+        const val PROMO_WHEEL_WIDTH_RATIO = 0.14f
+        const val PROMO_WHEEL_LENGTH_RATIO = 0.15f
+        const val PROMO_WHEEL_OVERHANG = 0.72f
+        const val PROMO_WHEEL_AXLE_RATIO = 0.25f
+        const val PROMO_WINDOW_INSET = 0.16f
+        const val PROMO_REAR_WINDOW_Y = 0.17f
+        const val PROMO_FRONT_WINDOW_Y = 0.58f
+        const val PROMO_WINDOW_LENGTH = 0.21f
+        const val PROMO_LAMP_WIDTH = 0.14f
+        const val PROMO_LAMP_X = 0.21f
+        const val PROMO_FRONT_LAMP_Y = 0.89f
+        const val PROMO_LAMP_LENGTH = 0.055f
         private val BRAND_BLUE = Color(0.25f, 0.85f, 1f, 1f)
         private val CARD_GREEN = Color(0.07f, 0.56f, 0.26f, 1f)
         private val CARD_YELLOW = Color(0.94f, 0.67f, 0.12f, 1f)

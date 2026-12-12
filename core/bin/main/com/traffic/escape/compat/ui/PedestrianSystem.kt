@@ -3,9 +3,7 @@ package com.traffic.escape.compat.ui
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.math.Matrix4
-import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
-import com.traffic.escape.compat.model.Orientation
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -239,7 +237,7 @@ object PedestrianLayout {
                     controls.hint.copy(bottom = controls.hint.bottom - 22f)
                 ).map { DecorationBounds(it.left, it.bottom, it.right, it.top) }
             )
-            addAll(exitCorridors(level, layout))
+            addAll(RoadDepartureLayout.clearanceBounds(level, layout))
         }
         val routes = routesAround(city.pedestrianPath, restricted, spriteWidth, spriteHeight)
         val selected = mutableListOf<PedestrianRoute>()
@@ -349,44 +347,6 @@ object PedestrianLayout {
         }
     }
 
-    private fun exitCorridors(level: LevelDefinition, layout: GameLayout): List<DecorationBounds> {
-        val target = level.vehicles.firstOrNull { it.id == level.targetVehicleId }
-            ?: error("Level '${level.id}' has no target vehicle for pedestrian layout.")
-        return level.exits.filter { exit ->
-            when (exit.side) {
-                ExitSide.LEFT, ExitSide.RIGHT -> target.orientation == Orientation.HORIZONTAL
-                ExitSide.TOP, ExitSide.BOTTOM -> target.orientation == Orientation.VERTICAL
-            }
-        }.flatMap { exit ->
-            val routeVehicle = target.copy(frontSide = exit.side)
-            val route = ExitDrivePath.create(level, layout, exit, routeVehicle, target.initialPosition())
-            val horizontal = abs(route.departureDirection.first) >= abs(route.departureDirection.second)
-            val roadTile = RoadTileCatalog.definition(
-                if (horizontal) "roads/straight/road-horizontal.png" else "roads/straight/road-vertical.png"
-            )
-            val scale = RoadEnvironmentLayout.loopBounds(layout).tileScale
-            val halfWidth = max(
-                layout.cellSize * 0.62f,
-                (if (horizontal) roadTile.height else roadTile.width) * scale / 2f
-            )
-            listOf(
-                segmentBounds(route.loopExitPoint, route.departurePoint, halfWidth),
-                segmentBounds(route.departurePoint, route.destination, halfWidth)
-            )
-        }
-    }
-
-    private fun segmentBounds(
-        start: Pair<Float, Float>,
-        end: Pair<Float, Float>,
-        halfWidth: Float
-    ) = DecorationBounds(
-        min(start.first, end.first) - halfWidth,
-        min(start.second, end.second) - halfWidth,
-        max(start.first, end.first) + halfWidth,
-        max(start.second, end.second) + halfWidth
-    )
-
     private data class PerimeterSide(
         val startDistance: Float,
         val length: Float,
@@ -435,7 +395,13 @@ class PedestrianRenderer(
         batch.projectionMatrix = projection
         batch.setColor(1f, 1f, 1f, 1f)
         batch.begin()
-        repeat(system.size) { index ->
+        val depthOrder = WorldProjection.backToFront(
+            (0 until system.size).map { index ->
+                val walker = system.walker(index)
+                WorldPoint(walker.x, walker.y)
+            }
+        )
+        depthOrder.forEach { index ->
             val walker = system.walker(index)
             val characterId = PedestrianAssetCatalog.characterIds[walker.characterIndex]
             val characterFrames = frames[characterId]

@@ -1,59 +1,71 @@
 package com.traffic.escape.compat.ui
 
-import com.badlogic.gdx.assets.AssetManager
-import com.badlogic.gdx.assets.loaders.TextureLoader
-import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.Color
+import com.traffic.escape.compat.model.Vehicle
+
+enum class VehicleVisualType {
+    COMPACT,
+    SEDAN,
+    SUV,
+    VAN
+}
+
+data class VehicleSkin(
+    val id: String,
+    val type: VehicleVisualType,
+    val body: Color,
+    val accent: Color,
+    val glass: Color
+)
 
 object CarSpriteCatalog {
-    val assetPaths = listOf(
-        "sedan/red-sedan.png",
-        "sedan/blue-sedan.png",
-        "taxi/yellow-taxi.png",
-        "sedan/green-sedan.png",
-        "sports/orange-striped-sports.png",
-        "sports/purple-sports.png",
-        "suv/white-suv.png",
-        "sedan/black-sedan.png",
-        "compact/cyan-compact.png",
-        "hatchback/pink-hatchback.png",
-        "van/yellow-van.png",
-        "suv/blue-pickup.png",
-        "sports/lime-sports.png",
-        "van/white-van.png",
-        "hatchback/orange-hatchback.png"
+    val skins = listOf(
+        skin("sedan.red", VehicleVisualType.SEDAN, "D64B52", "F2B84B"),
+        skin("sedan.blue", VehicleVisualType.SEDAN, "367FC0", "7BD0DF"),
+        skin("sedan.yellow", VehicleVisualType.SEDAN, "D7A928", "F6DC75"),
+        skin("sedan.green", VehicleVisualType.SEDAN, "3E9870", "9DE0A0"),
+        skin("compact.orange", VehicleVisualType.COMPACT, "E07838", "FFD078"),
+        skin("compact.purple", VehicleVisualType.COMPACT, "865CC1", "C5A3F1"),
+        skin("suv.white", VehicleVisualType.SUV, "D7DFE6", "F7FAFC"),
+        skin("sedan.charcoal", VehicleVisualType.SEDAN, "485665", "A8BBCB"),
+        skin("compact.cyan", VehicleVisualType.COMPACT, "26AFC0", "8BE4E4"),
+        skin("compact.rose", VehicleVisualType.COMPACT, "D96891", "F7B1C5"),
+        skin("van.amber", VehicleVisualType.VAN, "D6A225", "F4D568"),
+        skin("suv.blue", VehicleVisualType.SUV, "3174B6", "78B5E5"),
+        skin("compact.lime", VehicleVisualType.COMPACT, "70AD39", "C4E76D"),
+        skin("van.pearl", VehicleVisualType.VAN, "CFD8DE", "FAFCFC"),
+        skin("compact.tangerine", VehicleVisualType.COMPACT, "DB7339", "FFC37A")
     )
 
-    private val targetSpritePath = assetPaths.first()
-    private val nonTargetSpritePaths = assetPaths.drop(1)
+    private val byId = skins.associateBy(VehicleSkin::id)
+    private val fallbackSkin = requireNotNull(byId["sedan.charcoal"])
+    private val selectableSkinIds = skins.drop(1).map(VehicleSkin::id)
 
     init {
-        require(assetPaths.size == 15 && assetPaths.distinct().size == assetPaths.size)
+        require(skins.map(VehicleSkin::id).distinct().size == skins.size)
     }
 
-    fun queue(manager: AssetManager) {
-        assetPaths.forEach { path ->
-            val parameters = TextureLoader.TextureParameter().apply {
-                minFilter = Texture.TextureFilter.Linear
-                magFilter = Texture.TextureFilter.Linear
-                wrapU = Texture.TextureWrap.ClampToEdge
-                wrapV = Texture.TextureWrap.ClampToEdge
-            }
-            manager.load(path, Texture::class.java, parameters)
-        }
+    fun skinIdFor(vehicleId: String, targetVehicleId: String): String = when (vehicleId) {
+        targetVehicleId -> "sedan.red"
+        "blocker" -> "sedan.blue"
+        else -> selectableSkinIds[Math.floorMod(vehicleId.hashCode(), selectableSkinIds.size)]
     }
 
-    fun loadedTextures(manager: AssetManager): Map<String, Texture> =
-        assetPaths.associateWith { path ->
-            check(manager.isLoaded(path, Texture::class.java)) {
-                "Car texture '$path' was not loaded."
-            }
-            manager.get(path, Texture::class.java)
-        }
+    fun skinFor(vehicle: Vehicle, targetVehicleId: String): VehicleSkin =
+        byId[vehicle.skinId]
+            ?: byId[skinIdFor(vehicle.id, targetVehicleId)]
+            ?: fallbackSkin
 
-    fun pathFor(vehicleId: String, targetVehicleId: String): String {
-        if (vehicleId == targetVehicleId) return targetSpritePath
-        if (vehicleId == "blocker") return nonTargetSpritePaths.first()
-        val index = Math.floorMod(vehicleId.hashCode(), nonTargetSpritePaths.size)
-        return nonTargetSpritePaths[index]
-    }
+    private fun skin(
+        id: String,
+        type: VehicleVisualType,
+        bodyHex: String,
+        accentHex: String
+    ) = VehicleSkin(
+        id = id,
+        type = type,
+        body = Color.valueOf(bodyHex),
+        accent = Color.valueOf(accentHex),
+        glass = Color.valueOf("31485C")
+    )
 }

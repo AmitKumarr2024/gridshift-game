@@ -26,6 +26,12 @@
         android:label="Traffic Escape - Prototype"
         android:theme="@android:style/Theme.Material.Light.NoActionBar" >
         <activity
+            android:name="com.traffic.escape.compat.VehiclePreviewActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
             android:name="com.traffic.escape.compat.AndroidLauncher"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
             android:exported="true" >

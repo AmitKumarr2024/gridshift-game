@@ -25,6 +25,11 @@ data class DrivePose(
     val rotationDegrees: Float
 )
 
+data class RoadCenterlinePoint(
+    val x: Float,
+    val y: Float
+)
+
 object DriveCollision {
     fun overlaps(
         firstPose: DrivePose,
@@ -35,10 +40,14 @@ object DriveCollision {
     ): Boolean {
         val firstAngle = Math.toRadians((firstPose.rotationDegrees + 90f).toDouble())
         val secondAngle = Math.toRadians((secondPose.rotationDegrees + 90f).toDouble())
-        val firstLong = kotlin.math.cos(firstAngle).toFloat() to kotlin.math.sin(firstAngle).toFloat()
-        val firstWide = -firstLong.second to firstLong.first
-        val secondLong = kotlin.math.cos(secondAngle).toFloat() to kotlin.math.sin(secondAngle).toFloat()
-        val secondWide = -secondLong.second to secondLong.first
+        val firstLongX = kotlin.math.cos(firstAngle).toFloat()
+        val firstLongY = kotlin.math.sin(firstAngle).toFloat()
+        val firstWideX = -firstLongY
+        val firstWideY = firstLongX
+        val secondLongX = kotlin.math.cos(secondAngle).toFloat()
+        val secondLongY = kotlin.math.sin(secondAngle).toFloat()
+        val secondWideX = -secondLongY
+        val secondWideY = secondLongX
         val firstHalfLength = firstVehicle.length * cellSize * (1f - 2f * VEHICLE_INSET_RATIO) / 2f
         val firstHalfWidth = cellSize * (1f - 2f * VEHICLE_INSET_RATIO) / 2f
         val secondHalfLength = secondVehicle.length * cellSize * (1f - 2f * VEHICLE_INSET_RATIO) / 2f
@@ -46,14 +55,34 @@ object DriveCollision {
         val dx = secondPose.x - firstPose.x
         val dy = secondPose.y - firstPose.y
 
-        return listOf(firstLong, firstWide, secondLong, secondWide).none { axis ->
-            val distance = kotlin.math.abs(dx * axis.first + dy * axis.second)
-            val firstRadius = firstHalfLength * kotlin.math.abs(firstLong.first * axis.first + firstLong.second * axis.second) +
-                firstHalfWidth * kotlin.math.abs(firstWide.first * axis.first + firstWide.second * axis.second)
-            val secondRadius = secondHalfLength * kotlin.math.abs(secondLong.first * axis.first + secondLong.second * axis.second) +
-                secondHalfWidth * kotlin.math.abs(secondWide.first * axis.first + secondWide.second * axis.second)
-            distance >= firstRadius + secondRadius
-        }
+        return !separatedOnAxis(
+            firstLongX, firstLongY, dx, dy,
+            firstLongX, firstLongY, firstWideX, firstWideY,
+            firstHalfLength, firstHalfWidth,
+            secondLongX, secondLongY, secondWideX, secondWideY,
+            secondHalfLength, secondHalfWidth
+        ) &&
+            !separatedOnAxis(
+                firstWideX, firstWideY, dx, dy,
+                firstLongX, firstLongY, firstWideX, firstWideY,
+                firstHalfLength, firstHalfWidth,
+                secondLongX, secondLongY, secondWideX, secondWideY,
+                secondHalfLength, secondHalfWidth
+            ) &&
+            !separatedOnAxis(
+                secondLongX, secondLongY, dx, dy,
+                firstLongX, firstLongY, firstWideX, firstWideY,
+                firstHalfLength, firstHalfWidth,
+                secondLongX, secondLongY, secondWideX, secondWideY,
+                secondHalfLength, secondHalfWidth
+            ) &&
+            !separatedOnAxis(
+                secondWideX, secondWideY, dx, dy,
+                firstLongX, firstLongY, firstWideX, firstWideY,
+                firstHalfLength, firstHalfWidth,
+                secondLongX, secondLongY, secondWideX, secondWideY,
+                secondHalfLength, secondHalfWidth
+            )
     }
 
     fun overlapsRectangle(
@@ -87,11 +116,40 @@ object DriveCollision {
         }
     }
 
+    private fun separatedOnAxis(
+        axisX: Float,
+        axisY: Float,
+        dx: Float,
+        dy: Float,
+        firstLongX: Float,
+        firstLongY: Float,
+        firstWideX: Float,
+        firstWideY: Float,
+        firstHalfLength: Float,
+        firstHalfWidth: Float,
+        secondLongX: Float,
+        secondLongY: Float,
+        secondWideX: Float,
+        secondWideY: Float,
+        secondHalfLength: Float,
+        secondHalfWidth: Float
+    ): Boolean {
+        val distance = kotlin.math.abs(dx * axisX + dy * axisY)
+        val firstRadius = firstHalfLength *
+            kotlin.math.abs(firstLongX * axisX + firstLongY * axisY) +
+            firstHalfWidth * kotlin.math.abs(firstWideX * axisX + firstWideY * axisY)
+        val secondRadius = secondHalfLength *
+            kotlin.math.abs(secondLongX * axisX + secondLongY * axisY) +
+            secondHalfWidth * kotlin.math.abs(secondWideX * axisX + secondWideY * axisY)
+        return distance >= firstRadius + secondRadius
+    }
+
     private const val VEHICLE_INSET_RATIO = 0.075f
 }
 
 class ExitDrivePath private constructor(
     private val samples: List<PathSample>,
+    val exitSide: ExitSide,
     val mergeHoldDistance: Float,
     val entryDistance: Float,
     val parkingClearDistance: Float,
@@ -137,14 +195,55 @@ class ExitDrivePath private constructor(
         } else {
             0f
         }
-        val heading = Math.toDegrees(
-            atan2((end.y - start.y).toDouble(), (end.x - start.x).toDouble())
-        ).toFloat()
+        val currentHeading = headingBetween(start, end)
+        val previousHeading = if (low > 0) {
+            headingBetween(samples[low - 1], start)
+        } else {
+            currentHeading
+        }
+        val nextHeading = if (high < samples.lastIndex) {
+            headingBetween(end, samples[high + 1])
+        } else {
+            currentHeading
+        }
+        val startHeading = interpolateHeading(previousHeading, currentHeading, 0.5f)
+        val endHeading = interpolateHeading(currentHeading, nextHeading, 0.5f)
+        val heading = interpolateHeading(startHeading, endHeading, progress)
         return DrivePose(
             x = start.x + (end.x - start.x) * progress,
             y = start.y + (end.y - start.y) * progress,
             rotationDegrees = heading - 90f
         )
+    }
+
+    private fun headingBetween(start: PathSample, end: PathSample): Float =
+        Math.toDegrees(atan2((end.y - start.y).toDouble(), (end.x - start.x).toDouble())).toFloat()
+
+    private fun interpolateHeading(from: Float, to: Float, progress: Float): Float {
+        var delta = (to - from) % 360f
+        if (delta > 180f) delta -= 360f
+        if (delta < -180f) delta += 360f
+        return from + delta * progress
+    }
+
+    fun entryRoadPoints(maxStepDistance: Float): List<RoadCenterlinePoint> =
+        roadPointsBetween(mergeHoldDistance, entryDistance, maxStepDistance)
+
+    fun departureRoadPoints(maxStepDistance: Float): List<RoadCenterlinePoint> =
+        roadPointsBetween(loopExitDistance, totalDistance, maxStepDistance)
+
+    private fun roadPointsBetween(
+        startDistance: Float,
+        endDistance: Float,
+        maxStepDistance: Float
+    ): List<RoadCenterlinePoint> {
+        require(maxStepDistance > 0f)
+        val distance = endDistance - startDistance
+        val steps = maxOf(1, ceil(distance / maxStepDistance).toInt())
+        return (0..steps).map { step ->
+            val pose = poseAt(startDistance + distance * step / steps)
+            RoadCenterlinePoint(pose.x, pose.y)
+        }
     }
 
     internal data class PathSample(val x: Float, val y: Float, val distance: Float)
@@ -154,8 +253,9 @@ class ExitDrivePath private constructor(
         private const val CURVE_SAMPLES = 48
         private const val DESTINATION_MARGIN_CELLS = 0.2f
         private const val VEHICLE_INSET_RATIO = 0.075f
-        private const val LOOP_COMPLETION_RATIO = 0.93f
-        private const val DEPARTURE_TURN_RADIUS_CELLS = 0.75f
+        private const val LOOP_COMPLETION_RATIO = 1f
+        private const val ENTRY_NORMAL_CONTROL_RATIO = 0.24f
+        private const val ENTRY_TANGENT_CONTROL_RATIO = 0.66f
         private const val DIRECTION_EPSILON = 0.0001f
 
         fun create(
@@ -163,10 +263,13 @@ class ExitDrivePath private constructor(
             layout: GameLayout,
             exit: Exit,
             vehicle: Vehicle,
-            startPosition: Position
+            startPosition: Position,
+            projection: WorldProjection? = null
         ): ExitDrivePath {
             require(exit in level.exits) { "Exit must belong to this level." }
-            require(exit.side == vehicle.frontSide) { "A vehicle must leave through its front." }
+            require(level.schemaVersion < 3 || exit.side == vehicle.frontSide) {
+                "A vehicle must leave through its configured front."
+            }
             val geometry = RoadEnvironmentLayout.loopBounds(layout)
             val (normalX, normalY, tangentX, tangentY) = directions(exit.side)
             val gate = exitPoint(layout, exit, geometry)
@@ -181,27 +284,30 @@ class ExitDrivePath private constructor(
                 ExitSide.LEFT, ExitSide.RIGHT -> gate.first
                 ExitSide.TOP, ExitSide.BOTTOM -> gate.second
             }
+            val approachDistance = kotlin.math.abs(gateCoordinate - boardEdge)
             val maxTurnRadius = (
-                kotlin.math.abs(gateCoordinate - boardEdge) - halfBodyLength - layout.cellSize * 0.08f
+                approachDistance - halfBodyLength - layout.cellSize * 0.08f
                 ).coerceAtLeast(layout.cellSize * 0.04f)
             val turnRadius = min(
                 loopTurnRadius(exit.side, gate, geometry, layout.cellSize),
                 maxTurnRadius
             )
-            val approachStart = gate.first - normalX * turnRadius to
-                gate.second - normalY * turnRadius
-            val loopEntry = gate.first + tangentX * turnRadius to
-                gate.second + tangentY * turnRadius
+            val approachStart = gate.first - normalX * approachDistance to
+                gate.second - normalY * approachDistance
+            val loopEntry = gate.first - tangentX * turnRadius to
+                gate.second - tangentY * turnRadius
             val start = vehicleCenter(layout, vehicle, startPosition)
             val builder = PathBuilder(start.first, start.second, layout.cellSize)
 
             builder.lineTo(approachStart.first, approachStart.second)
             val mergeHoldDistance = builder.distance
+            val entryNormalControlDistance = approachDistance * ENTRY_NORMAL_CONTROL_RATIO
+            val entryTangentControlDistance = approachDistance * ENTRY_TANGENT_CONTROL_RATIO
             builder.cubicTo(
-                control1X = approachStart.first + normalX * turnRadius * BEZIER_CONTROL_RATIO,
-                control1Y = approachStart.second + normalY * turnRadius * BEZIER_CONTROL_RATIO,
-                control2X = loopEntry.first - tangentX * turnRadius * BEZIER_CONTROL_RATIO,
-                control2Y = loopEntry.second - tangentY * turnRadius * BEZIER_CONTROL_RATIO,
+                control1X = approachStart.first + normalX * entryNormalControlDistance,
+                control1Y = approachStart.second + normalY * entryNormalControlDistance,
+                control2X = loopEntry.first - tangentX * entryTangentControlDistance,
+                control2Y = loopEntry.second - tangentY * entryTangentControlDistance,
                 endX = loopEntry.first,
                 endY = loopEntry.second
             )
@@ -209,7 +315,8 @@ class ExitDrivePath private constructor(
 
             appendOneCircuit(builder, exit.side, loopEntry, geometry)
             val fullLoopDistance = builder.distance - entryDistance
-            val loopExitDistance = entryDistance + fullLoopDistance * LOOP_COMPLETION_RATIO
+            val loopExitDistance = (entryDistance + fullLoopDistance * LOOP_COMPLETION_RATIO)
+                .coerceAtMost(builder.distance)
             builder.truncateAt(loopExitDistance)
             val loopExitPoint = builder.lastPoint()
             val loopExitDirection = builder.lastDirection()
@@ -219,9 +326,15 @@ class ExitDrivePath private constructor(
                 loopExitPoint,
                 loopExitDirection,
                 departureDirection,
-                layout.cellSize
+                turnRadius
             )
-            val destination = offScreenDestination(layout, departurePoint, departureDirection, vehicle)
+            val destination = offScreenDestination(
+                layout,
+                departurePoint,
+                departureDirection,
+                vehicle,
+                projection
+            )
             builder.lineTo(destination.first, destination.second)
 
             val (samples, totalDistance) = builder.build()
@@ -243,6 +356,7 @@ class ExitDrivePath private constructor(
             val loopOrder = clockwiseLoopOrder(exit.side, loopEntry, geometry)
             return ExitDrivePath(
                 samples = samples,
+                exitSide = exit.side,
                 mergeHoldDistance = mergeHoldDistance,
                 entryDistance = entryDistance,
                 parkingClearDistance = parkingClearDistance,
@@ -266,9 +380,9 @@ class ExitDrivePath private constructor(
             start: Pair<Float, Float>,
             incomingDirection: Pair<Float, Float>,
             departureDirection: Pair<Float, Float>,
-            cellSize: Float
+            turnRadius: Float
         ): Pair<Float, Float> {
-            val radius = cellSize * DEPARTURE_TURN_RADIUS_CELLS
+            val radius = turnRadius
             val endX = start.first + incomingDirection.first * radius + departureDirection.first * radius
             val endY = start.second + incomingDirection.second * radius + departureDirection.second * radius
             val controlDistance = radius * BEZIER_CONTROL_RATIO
@@ -433,7 +547,8 @@ class ExitDrivePath private constructor(
             layout: GameLayout,
             start: Pair<Float, Float>,
             direction: Pair<Float, Float>,
-            vehicle: Vehicle
+            vehicle: Vehicle,
+            projection: WorldProjection?
         ): Pair<Float, Float> {
             val bodyLength = vehicle.length * layout.cellSize * (1f - 2f * VEHICLE_INSET_RATIO)
             val margin = bodyLength / 2f + layout.cellSize * DESTINATION_MARGIN_CELLS
@@ -451,7 +566,32 @@ class ExitDrivePath private constructor(
                     (-margin - start.second) / direction.second
                 else -> Float.POSITIVE_INFINITY
             }
-            val distance = min(horizontalDistance, verticalDistance)
+            val worldDistance = min(horizontalDistance, verticalDistance)
+            val projectedDistance = projection?.let {
+                val projectedStart = it.project(start.first, start.second)
+                val projectedDirection = it.projectDirection(direction.first, direction.second)
+                val projectedRadius = it.projectedBoundsRadius(bodyLength / 2f, layout.cellSize / 2f)
+                val projectedMarginX = projectedRadius.x +
+                    it.fitScale * layout.cellSize * DESTINATION_MARGIN_CELLS
+                val projectedMarginY = projectedRadius.y +
+                    it.fitScale * layout.cellSize * DESTINATION_MARGIN_CELLS
+                val distanceToHorizontalEdge = when {
+                    projectedDirection.x > DIRECTION_EPSILON ->
+                        (layout.screenWidth + projectedMarginX - projectedStart.x) / projectedDirection.x
+                    projectedDirection.x < -DIRECTION_EPSILON ->
+                        (-projectedMarginX - projectedStart.x) / projectedDirection.x
+                    else -> Float.POSITIVE_INFINITY
+                }
+                val distanceToVerticalEdge = when {
+                    projectedDirection.y > DIRECTION_EPSILON ->
+                        (layout.screenHeight + projectedMarginY - projectedStart.y) / projectedDirection.y
+                    projectedDirection.y < -DIRECTION_EPSILON ->
+                        (-projectedMarginY - projectedStart.y) / projectedDirection.y
+                    else -> Float.POSITIVE_INFINITY
+                }
+                min(distanceToHorizontalEdge, distanceToVerticalEdge)
+            } ?: 0f
+            val distance = maxOf(worldDistance, projectedDistance)
             require(distance.isFinite() && distance > 0f) {
                 "The road exit direction must lead toward a screen edge."
             }
@@ -631,24 +771,65 @@ data class ActiveExitDrive(
 object ExitDriveSafety {
     fun advance(drives: List<ActiveExitDrive>, deltaSeconds: Float, cellSize: Float) {
         require(deltaSeconds >= 0f)
-        val poses = drives.map { it.sequence.pose }.toMutableList()
-        drives.forEachIndexed { index, drive ->
+        var index = 0
+        while (index < drives.size) {
+            val drive = drives[index]
             val sequence = drive.sequence
+            val leaderIndex = queueLeaderIndex(drives, index)
+            if (leaderIndex >= 0) {
+                val leader = drives[leaderIndex]
+                if (!leader.sequence.isComplete) {
+                    index++
+                    continue
+                }
+            }
             val candidateDistance = sequence.previewDistance(deltaSeconds)
             val candidatePose = sequence.path.poseAt(candidateDistance)
-            val collision = drives.indices.any { otherIndex ->
-                otherIndex != index && DriveCollision.overlaps(
-                    candidatePose,
-                    drive.vehicle,
-                    poses[otherIndex],
-                    drives[otherIndex].vehicle,
-                    cellSize
-                )
+            var collision = false
+            var otherIndex = 0
+            while (otherIndex < drives.size && !collision) {
+                if (otherIndex != index && !drives[otherIndex].sequence.isComplete) {
+                    val other = drives[otherIndex]
+                    collision = DriveCollision.overlaps(
+                        candidatePose,
+                        drive.vehicle,
+                        other.sequence.pose,
+                        other.vehicle,
+                        cellSize
+                    )
+                }
+                otherIndex++
             }
             if (!collision) {
                 sequence.advanceToDistance(candidateDistance)
-                poses[index] = candidatePose
             }
+            index++
         }
     }
+
+    private fun queueLeaderIndex(drives: List<ActiveExitDrive>, followerIndex: Int): Int {
+        val follower = drives[followerIndex]
+        var leaderIndex = -1
+        var index = 0
+        while (index < drives.size) {
+            if (index != followerIndex) {
+                val candidate = drives[index]
+                if (candidate.sequence.path.exitSide == follower.sequence.path.exitSide &&
+                    precedes(candidate, follower)
+                ) {
+                    if (leaderIndex < 0 || precedes(drives[leaderIndex], candidate)) {
+                        leaderIndex = index
+                    }
+                }
+            }
+            index++
+        }
+        return leaderIndex
+    }
+
+    private fun precedes(first: ActiveExitDrive, second: ActiveExitDrive): Boolean {
+        val order = first.sequence.path.loopOrder.compareTo(second.sequence.path.loopOrder)
+        return order > 0 || (order == 0 && first.vehicleId < second.vehicleId)
+    }
+
 }

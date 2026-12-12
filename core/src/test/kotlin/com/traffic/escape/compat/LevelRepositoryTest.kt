@@ -92,6 +92,17 @@ class LevelRepositoryTest {
     }
 
     @Test
+    fun `parses optional vehicle skin ids and defaults them to stable vehicle ids`() {
+        val json = LEVEL_JSON.replace(
+            "\"id\": \"target\", \"orientation\": \"HORIZONTAL\"",
+            "\"id\": \"target\", \"skinId\": \"sedan.red\", \"orientation\": \"HORIZONTAL\""
+        )
+        val level = LevelRepository().parse(json)
+        assertEquals("sedan.red", level.vehicles.first().skinId)
+        assertEquals("blocker", level.vehicles.last().skinId)
+    }
+
+    @Test
     fun `loads level files in numeric order and ignores non-json files`() {
         val directory = Files.createTempDirectory("gridshift-levels").toFile()
         try {
