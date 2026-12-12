@@ -12,9 +12,9 @@ The checker found **318 manifest output-file references; all 318 resolve**. It f
 |---|---:|---|
 | Cars | 15 sprites | `CarSpriteCatalog` loads car textures; `BoardRenderer` delegates to `VehicleRenderer` for gameplay and animated departures. |
 | Roads | 34 tiles | `RoadTileCatalog`/road-layout metadata exist, but `TrafficEscapeGame` does not queue the road tile images. `RoadRenderer` draws the gameplay loop and exit connectors with `ShapeRenderer`. |
-| City | 39 objects | Environment textures are loaded and used by menu backdrops. `CityDecorationRenderer` exists but is not instantiated by `GameScreen`. |
-| Nature | 29 objects | Environment textures are available to screens; nature assets are not composed into the gameplay board. |
-| Pedestrians | 8 sheets and 128 frames | `PedestrianLayout`, `PedestrianSystem`, and `PedestrianRenderer` exist, but gameplay does not instantiate the renderer or queue its frame assets. |
+| City | 39 objects | Environment textures are loaded and used by menu backdrops and the gameplay `CityDecorationRenderer`; gameplay placements use the existing selected city/nature sprites. |
+| Nature | 29 objects | Environment textures are available to screens; selected nature sprites are composed around gameplay roads and sidewalks. |
+| Pedestrians | 8 sheets and 128 frames | The shared asset manager queues the existing sprite sheets; gameplay uses `PedestrianRenderer` for at most four walkers on clear sidewalk routes. |
 | UI | 27 assets | `UiAssetCatalog` loads the collection; screens and `GameHud` render UI textures. |
 | Effects | 22 assets | `EffectAssetCatalog` is queued; `VisualEffectsRenderer` is instantiated by `GameScreen` and uses effect textures. |
 | Audio | 16 MP3 files | `AudioAssetCatalog` and `GameAudioManager` are wired into the game lifecycle and event flow. No audible-purpose match or current device playback was verified in this audit. |
@@ -32,9 +32,9 @@ The menu's environment backdrop is not evidence that the city-decoration layer i
 
 ## Startup, ownership, performance, and architecture
 
-- `TrafficEscapeGame.create()` creates a shared libGDX `AssetManager`, queues the audio, car, effects, environment, and UI catalogs, calls `finishLoading()`, and passes loaded resources to screens. This is synchronous startup loading; startup latency and peak texture/audio memory were not measured.
+- `TrafficEscapeGame.create()` creates a shared libGDX `AssetManager`, queues the audio, car, effects, environment, pedestrian, and UI catalogs, calls `finishLoading()`, and passes loaded resources to screens. Pedestrian regions are derived from the eight existing sheets. This is synchronous startup loading; startup latency and peak texture/audio memory were not measured.
 - `TrafficEscapeGame.dispose()` disposes the current screens, audio manager, and shared `AssetManager`. Gameplay creates and disposes its screen-owned `SpriteBatch`, `ShapeRenderer`, and font; shared textures remain owned by the game-level manager.
-- `GameScreen` composes `RoadRenderer`, `BoardRenderer`, and `VisualEffectsRenderer`. `CityDecorationRenderer` and `PedestrianRenderer` are separate renderer paths with associated layout/system code but are not part of that composition. `RoadTileCatalog` describes sprite assets while the gameplay road is independently drawn procedurally. Decide explicitly whether these inactive paths are to be integrated or retained before expanding the renderer architecture.
+- `GameScreen` composes the procedural `RoadRenderer`, `CityDecorationRenderer`, `PedestrianRenderer`, `BoardRenderer`, and `VisualEffectsRenderer`. City entrances draw over the sidewalk; walkers draw on clear sidewalk routes and pause while gameplay is hidden, won, or over. The board remains above these environment layers. `RoadTileCatalog` still describes sprite assets while the gameplay road is independently drawn procedurally; no moving traffic was added.
 - `BoardRenderer` has both sprite and procedural vehicle-rendering paths. The procedural path is a fallback; avoid making asset ownership or draw-order changes without checking both paths.
 - No dependency or Gradle configuration change was made. The project configuration specifies Kotlin Gradle plugins 2.2.21, libGDX 1.14.2, Gradle Wrapper 8.13, Android Gradle Plugin 8.11.1, and Java 17.
 - Frame time, GPU/texture memory, startup cost, screen-transition resource retention, and hardware audio behavior were not measured during this audit.
@@ -42,7 +42,7 @@ The menu's environment backdrop is not evidence that the city-decoration layer i
 ## Risks and follow-up
 
 1. Establish asset ownership/licensing evidence before release or redistribution; first resolve the missing car source reference.
-2. Keep the existing gameplay rendering paths explicit. A future road-tile/city/pedestrian integration should define draw order, asset selection, screen lifecycle ownership, and performance bounds before wiring renderers into `GameScreen`.
+2. Keep the current composition and bounds explicit if the environment grows: gameplay uses existing selected city assets and at most four sidewalk walkers. A standalone detached-house sprite is not present in the selected environment catalog; the residential frontage uses the existing apartment-building sprite.
 3. If Gradle validation is approved, first agree on how to preserve the tracked generated outputs. This audit deliberately did not run Gradle.
 4. No Phase 2 implementation was started.
 
@@ -53,5 +53,5 @@ This is a candidate sequence only; no later phase is approved or started.
 1. **Make validation safe first.** Agree how to preserve the tracked Gradle/build outputs without cleanup or Git repair. No source file needs to change for this prerequisite.
 2. **Triage the recorded test failures.** Start with `core/src/test/kotlin/com/traffic/escape/compat/ExitDrivePathTest.kt`, `NavigationAndLayoutTest.kt`, and `PedestrianAndTrafficTest.kt`. Change production code only when a failure's root cause is established; likely implementation touchpoints are `core/src/main/kotlin/com/traffic/escape/compat/ui/ExitDrivePath.kt`, `GameLayout.kt`, or `PedestrianSystem.kt`, respectively.
 3. **Resolve asset rights/source gaps before adding packaged art.** Obtain provenance for car artwork and licensing evidence for the image/audio collections. This is a prerequisite to expanding redistribution, not a reason to modify assets now.
-4. **If renderer integration is separately approved,** define the target scene and resource ownership before editing `core/src/main/kotlin/com/traffic/escape/compat/TrafficEscapeGame.kt`, `screens/GameScreen.kt`, `ui/RoadRenderer.kt`, `ui/CityDecorationRenderer.kt`, or `ui/PedestrianSystem.kt`; update the relevant asset catalog/Gradle staging only where the chosen renderer requires it. Add focused tests for the accepted integration behavior.
+4. **Gameplay city integration is complete.** The current renderer draw order and sidewalk/pedestrian bounds are covered by core tests; new city or pedestrian asset use still requires separate provenance review because image rights remain unverified.
 5. **If Undo or BFS-based Hint is separately approved,** scope its behavior first; likely touchpoints are `screens/GameScreen.kt`, `ui/GameHud.kt`, the appropriate engine/progress API, and focused input/control tests. Neither feature is implemented by this audit.

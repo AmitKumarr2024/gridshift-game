@@ -15,6 +15,7 @@ import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import com.traffic.escape.compat.ui.RoadTileCatalog
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CityDecorationLayoutTest {
@@ -24,7 +25,7 @@ class CityDecorationLayoutTest {
         val exitSides = ExitSide.entries
 
         screenSizes.forEach { (width, height) ->
-            listOf(BoardSize(6, 6), BoardSize(12, 8), BoardSize(12, 12)).forEach { board ->
+            listOf(BoardSize(6, 6), BoardSize(8, 12), BoardSize(12, 8), BoardSize(12, 12)).forEach { board ->
                 exitSides.forEach { side ->
                     val layout = GameLayout.create(width, height, board)
                     val (level, target) = levelFor(board, side)
@@ -201,6 +202,17 @@ class CityDecorationLayoutTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `city placement is deterministic for the live board layout`() {
+        val layout = GameLayout.create(400f, 800f, BoardSize(8, 12))
+        val (level, _) = levelFor(BoardSize(8, 12), ExitSide.RIGHT)
+
+        assertEquals(
+            CityDecorationLayout.create(level, layout),
+            CityDecorationLayout.create(level, layout)
+        )
     }
 
     private fun levelFor(board: BoardSize, side: ExitSide): Pair<LevelDefinition, Vehicle> {

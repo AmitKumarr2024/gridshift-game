@@ -25,6 +25,7 @@ import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.LevelCompletionStats
 import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.ui.BoardRenderer
+import com.traffic.escape.compat.ui.CityDecorationRenderer
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.ExitDriveSequence
 import com.traffic.escape.compat.ui.ActiveExitDrive
@@ -35,6 +36,8 @@ import com.traffic.escape.compat.ui.GameFont
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.GameUiLayout
+import com.traffic.escape.compat.ui.PedestrianFrameSet
+import com.traffic.escape.compat.ui.PedestrianRenderer
 import com.traffic.escape.compat.ui.RenderPosition
 import com.traffic.escape.compat.ui.RoadRenderer
 import com.traffic.escape.compat.ui.VisualEffectsRenderer
@@ -43,6 +46,8 @@ class GameScreen(
     private val level: LevelDefinition,
     private val carTextures: Map<String, Texture>,
     private val effectTextures: Map<String, Texture>,
+    private val environmentTextures: Map<String, Texture>,
+    private val pedestrianFrames: PedestrianFrameSet,
     private val audioManager: GameAudioManager,
     private val uiTextures: Map<String, Texture>,
     private val optimalMoveCount: Int,
@@ -65,6 +70,8 @@ class GameScreen(
     private lateinit var boardRenderer: BoardRenderer
     private lateinit var effectsRenderer: VisualEffectsRenderer
     private lateinit var roadRenderer: RoadRenderer
+    private lateinit var cityRenderer: CityDecorationRenderer
+    private lateinit var pedestrianRenderer: PedestrianRenderer
     private lateinit var hud: GameHud
     private lateinit var layout: GameLayout
     private lateinit var uiLayout: GameUiLayout
@@ -97,6 +104,8 @@ class GameScreen(
             font.data.setScale(GameFont.atlasScale(0.92f))
             roadRenderer = RoadRenderer(shapes)
             effectsRenderer = VisualEffectsRenderer(batch, effectTextures)
+            cityRenderer = CityDecorationRenderer(batch, environmentTextures, shapes)
+            pedestrianRenderer = PedestrianRenderer(batch, pedestrianFrames)
             boardRenderer = BoardRenderer(shapes, batch, carTextures)
             viewport.unitsPerPixel = 1f / Gdx.graphics.density.coerceAtLeast(1f)
             uiViewport.unitsPerPixel = viewport.unitsPerPixel
@@ -115,6 +124,8 @@ class GameScreen(
         controls = GameControlsLayout.create(uiViewport.worldWidth, uiViewport.worldHeight)
         boardRenderer.projection = viewport.camera.combined
         roadRenderer.projection = viewport.camera.combined
+        cityRenderer.projection = viewport.camera.combined
+        pedestrianRenderer.projection = viewport.camera.combined
         if (::effectsRenderer.isInitialized) {
             effectsRenderer.projection = viewport.camera.combined
             effectsRenderer.resize(layout)
@@ -122,6 +133,10 @@ class GameScreen(
         shapes.projectionMatrix = viewport.camera.combined
         batch.projectionMatrix = viewport.camera.combined
         if (::roadRenderer.isInitialized) roadRenderer.resize(level, layout)
+        if (::cityRenderer.isInitialized && ::pedestrianRenderer.isInitialized) {
+            val decorations = cityRenderer.resize(level, layout)
+            pedestrianRenderer.resize(level, layout, uiLayout, decorations)
+        }
     }
 
     override fun render(delta: Float) {
@@ -137,6 +152,9 @@ class GameScreen(
 
         val activeExits = exitDrives.toList()
         roadRenderer.draw()
+        cityRenderer.draw()
+        pedestrianRenderer.update(dt, screenPaused || winVisible || collisionTracker.gameOver)
+        pedestrianRenderer.draw()
         val hiddenVehicleIds = engine.vehicles
             .filter { engine.isVehicleCleared(state, it.id) || it.id in exitDrives }
             .mapTo(mutableSetOf()) { it.id }

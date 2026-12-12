@@ -304,6 +304,19 @@ class PedestrianAndTrafficTest {
         assertEquals(0, PedestrianSystem(emptyList()).size)
     }
 
+    @Test
+    fun `pedestrian routes are deterministic and remain capped on the live board`() {
+        val layout = GameLayout.create(400f, 800f, BoardSize(8, 12))
+        val level = levelFor(BoardSize(8, 12), ExitSide.RIGHT)
+        val decorations = CityDecorationLayout.create(level, layout)
+        val ui = GameUiLayout.create(layout, 1f)
+
+        val routes = PedestrianLayout.create(level, layout, ui, decorations)
+
+        assertTrue(routes.size <= 4)
+        assertEquals(routes, PedestrianLayout.create(level, layout, ui, decorations))
+    }
+
     private fun levelFor(board: BoardSize, side: ExitSide): LevelDefinition {
         val position = board.rows / 2
         val orientation = when (side) {

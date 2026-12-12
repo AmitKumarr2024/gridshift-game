@@ -118,6 +118,38 @@ object RoadEnvironmentLayout {
         )
     }
 
+    fun sidewalkSegments(layout: GameLayout): List<DecorationBounds> {
+        val bounds = loopBounds(layout)
+        val sidewalkExtension = bounds.roadWidth / 2f + bounds.curbWidth + bounds.sidewalkWidth
+        val curbExtension = bounds.roadWidth / 2f + bounds.curbWidth
+        return listOf(
+            DecorationBounds(
+                bounds.left - sidewalkExtension,
+                bounds.top + curbExtension,
+                bounds.right + sidewalkExtension,
+                bounds.top + sidewalkExtension
+            ),
+            DecorationBounds(
+                bounds.left - sidewalkExtension,
+                bounds.bottom - sidewalkExtension,
+                bounds.right + sidewalkExtension,
+                bounds.bottom - curbExtension
+            ),
+            DecorationBounds(
+                bounds.left - sidewalkExtension,
+                bounds.bottom - sidewalkExtension,
+                bounds.left - curbExtension,
+                bounds.top + sidewalkExtension
+            ),
+            DecorationBounds(
+                bounds.right + curbExtension,
+                bounds.bottom - sidewalkExtension,
+                bounds.right + sidewalkExtension,
+                bounds.top + sidewalkExtension
+            )
+        )
+    }
+
     fun exitRoadConnectors(level: LevelDefinition, layout: GameLayout): List<ExitRoadConnector> {
         val connectorLength = (
             layout.cellSize * ROAD_OFFSET_CELL_RATIO - loopBounds(layout).roadWidth / 2f

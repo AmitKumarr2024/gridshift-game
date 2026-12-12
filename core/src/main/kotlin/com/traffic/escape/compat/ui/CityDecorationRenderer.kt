@@ -15,8 +15,9 @@ class CityDecorationRenderer(
     var projection = Matrix4()
     private var placements: List<CityDecorationPlacement> = emptyList()
 
-    fun resize(level: LevelDefinition, layout: GameLayout) {
+    fun resize(level: LevelDefinition, layout: GameLayout): List<CityDecorationPlacement> {
         placements = CityDecorationLayout.create(level, layout)
+        return placements
     }
 
     fun draw() {

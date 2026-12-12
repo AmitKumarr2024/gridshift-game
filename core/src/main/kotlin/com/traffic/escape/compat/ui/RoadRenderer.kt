@@ -11,6 +11,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
     private var screenWidth = 0f
     private var screenHeight = 0f
     private var loop: RoadLoopBounds? = null
+    private var sidewalkSegments: List<DecorationBounds> = emptyList()
     private var exits: List<ExitRoadConnector> = emptyList()
     private var departureRoutes: List<RoadDepartureRoute> = emptyList()
 
@@ -18,6 +19,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
         screenWidth = layout.screenWidth
         screenHeight = layout.screenHeight
         loop = RoadEnvironmentLayout.loopBounds(layout)
+        sidewalkSegments = RoadEnvironmentLayout.sidewalkSegments(layout)
         exits = RoadEnvironmentLayout.exitRoadConnectors(level, layout)
         departureRoutes = RoadDepartureLayout.create(level, layout)
     }
@@ -27,7 +29,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color = PARKING_SURFACE
         shapes.rect(0f, 0f, screenWidth, screenHeight)
-        loop?.let(::drawLoopSurroundings)
+        loop?.let { drawLoopSurroundings(it, sidewalkSegments) }
         loop?.let(::drawLoop)
         exits.forEach(::drawExitConnector)
         departureRoutes.forEach { route ->
@@ -38,38 +40,19 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
         shapes.end()
     }
 
-    private fun drawLoopSurroundings(bounds: RoadLoopBounds) {
+    private fun drawLoopSurroundings(
+        bounds: RoadLoopBounds,
+        sidewalkSegments: List<DecorationBounds>
+    ) {
         val halfRoadWidth = bounds.roadWidth / 2f
-        val sidewalkExtension = halfRoadWidth + bounds.curbWidth + bounds.sidewalkWidth
         val curbExtension = halfRoadWidth + bounds.curbWidth
         val spanX = bounds.right - bounds.left
         val spanY = bounds.top - bounds.bottom
 
         shapes.color = SIDEWALK_SURFACE
-        shapes.rect(
-            bounds.left - sidewalkExtension,
-            bounds.top + curbExtension,
-            spanX + sidewalkExtension * 2f,
-            bounds.sidewalkWidth
-        )
-        shapes.rect(
-            bounds.left - sidewalkExtension,
-            bounds.bottom - sidewalkExtension,
-            spanX + sidewalkExtension * 2f,
-            bounds.sidewalkWidth
-        )
-        shapes.rect(
-            bounds.left - sidewalkExtension,
-            bounds.bottom - sidewalkExtension,
-            bounds.sidewalkWidth,
-            spanY + sidewalkExtension * 2f
-        )
-        shapes.rect(
-            bounds.right + curbExtension,
-            bounds.bottom - sidewalkExtension,
-            bounds.sidewalkWidth,
-            spanY + sidewalkExtension * 2f
-        )
+        sidewalkSegments.forEach { sidewalk ->
+            shapes.rect(sidewalk.left, sidewalk.bottom, sidewalk.width, sidewalk.height)
+        }
 
         shapes.color = CURB_SURFACE
         shapes.rect(

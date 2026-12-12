@@ -23,6 +23,8 @@ import com.traffic.escape.compat.solver.SolverResult
 import com.traffic.escape.compat.ui.CarSpriteCatalog
 import com.traffic.escape.compat.ui.EffectAssetCatalog
 import com.traffic.escape.compat.ui.EnvironmentSpriteCatalog
+import com.traffic.escape.compat.ui.PedestrianAssetCatalog
+import com.traffic.escape.compat.ui.PedestrianFrameSet
 import com.traffic.escape.compat.ui.UiAssetCatalog
 
 class TrafficEscapeGame : Game() {
@@ -30,6 +32,7 @@ class TrafficEscapeGame : Game() {
     private lateinit var carTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var effectTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var environmentTextures: Map<String, com.badlogic.gdx.graphics.Texture>
+    private lateinit var pedestrianFrames: PedestrianFrameSet
     private lateinit var uiTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var levels: List<LevelDefinition>
     private lateinit var progress: LevelProgressRepository
@@ -44,12 +47,16 @@ class TrafficEscapeGame : Game() {
         CarSpriteCatalog.queue(assetManager)
         EffectAssetCatalog.queue(assetManager)
         EnvironmentSpriteCatalog.queue(assetManager)
+        PedestrianAssetCatalog.queue(assetManager)
         UiAssetCatalog.queue(assetManager)
         assetManager.finishLoading()
         audioManager = GameAudioManager(assetManager, PreferencesAudioSettingsStore())
         carTextures = CarSpriteCatalog.loadedTextures(assetManager)
         effectTextures = EffectAssetCatalog.loadedTextures(assetManager)
         environmentTextures = EnvironmentSpriteCatalog.loadedTextures(assetManager)
+        pedestrianFrames = PedestrianAssetCatalog.frameRegions(
+            PedestrianAssetCatalog.loadedTextures(assetManager)
+        )
         uiTextures = UiAssetCatalog.loadedTextures(assetManager)
         levels = LevelRepository().loadAll(Gdx.files.internal("levels"))
         progress = LevelProgressRepository(PreferencesLevelProgressStore())
@@ -172,6 +179,8 @@ class TrafficEscapeGame : Game() {
             level = level,
             carTextures = carTextures,
             effectTextures = effectTextures,
+            environmentTextures = environmentTextures,
+            pedestrianFrames = pedestrianFrames,
             audioManager = audioManager,
             uiTextures = uiTextures,
             optimalMoveCount = optimalMoves,

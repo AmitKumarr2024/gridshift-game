@@ -135,6 +135,37 @@ class RoadEnvironmentLayoutTest {
         }
     }
 
+    @Test
+    fun `sidewalk segments form a connected perimeter within the viewport`() {
+        listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
+            val layout = GameLayout.create(width, height, BoardSize(8, 12))
+            val sidewalks = RoadEnvironmentLayout.sidewalkSegments(layout)
+            assertEquals(4, sidewalks.size)
+
+            val connected = mutableSetOf(0)
+            var changed = true
+            while (changed) {
+                changed = false
+                sidewalks.indices.filter { it in connected }.forEach { current ->
+                    sidewalks.indices.forEach { candidate ->
+                        if (candidate !in connected && sidewalks[current].intersects(sidewalks[candidate])) {
+                            connected += candidate
+                            changed = true
+                        }
+                    }
+                }
+            }
+
+            assertEquals(sidewalks.indices.toSet(), connected, "Sidewalk slabs must join at all corners.")
+            assertTrue(
+                sidewalks.all {
+                    it.left >= 0f && it.bottom >= 0f && it.right <= width && it.top <= height
+                },
+                "Sidewalks must remain in the viewport."
+            )
+        }
+    }
+
     private fun assertConnected(
         first: RoadTilePlacement,
         firstPort: RoadPort,
