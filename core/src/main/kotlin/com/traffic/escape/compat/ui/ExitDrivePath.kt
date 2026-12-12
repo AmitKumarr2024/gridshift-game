@@ -263,7 +263,8 @@ class ExitDrivePath private constructor(
             layout: GameLayout,
             exit: Exit,
             vehicle: Vehicle,
-            startPosition: Position
+            startPosition: Position,
+            projection: IsometricProjection? = null
         ): ExitDrivePath {
             require(exit in level.exits) { "Exit must belong to this level." }
             require(level.schemaVersion < 3 || exit.side == vehicle.frontSide) {
@@ -327,7 +328,13 @@ class ExitDrivePath private constructor(
                 departureDirection,
                 turnRadius
             )
-            val destination = offScreenDestination(layout, departurePoint, departureDirection, vehicle)
+            val destination = offScreenDestination(
+                layout,
+                departurePoint,
+                departureDirection,
+                vehicle,
+                projection
+            )
             builder.lineTo(destination.first, destination.second)
 
             val (samples, totalDistance) = builder.build()
@@ -540,7 +547,8 @@ class ExitDrivePath private constructor(
             layout: GameLayout,
             start: Pair<Float, Float>,
             direction: Pair<Float, Float>,
-            vehicle: Vehicle
+            vehicle: Vehicle,
+            projection: IsometricProjection?
         ): Pair<Float, Float> {
             val bodyLength = vehicle.length * layout.cellSize * (1f - 2f * VEHICLE_INSET_RATIO)
             val margin = bodyLength / 2f + layout.cellSize * DESTINATION_MARGIN_CELLS
@@ -558,7 +566,32 @@ class ExitDrivePath private constructor(
                     (-margin - start.second) / direction.second
                 else -> Float.POSITIVE_INFINITY
             }
-            val distance = min(horizontalDistance, verticalDistance)
+            val worldDistance = min(horizontalDistance, verticalDistance)
+            val projectedDistance = projection?.let {
+                val projectedStart = it.project(start.first, start.second)
+                val projectedDirection = it.projectDirection(direction.first, direction.second)
+                val projectedRadius = it.projectedBoundsRadius(bodyLength / 2f, layout.cellSize / 2f)
+                val projectedMarginX = projectedRadius.x +
+                    it.fitScale * layout.cellSize * DESTINATION_MARGIN_CELLS
+                val projectedMarginY = projectedRadius.y +
+                    it.fitScale * layout.cellSize * DESTINATION_MARGIN_CELLS
+                val distanceToHorizontalEdge = when {
+                    projectedDirection.x > DIRECTION_EPSILON ->
+                        (layout.screenWidth + projectedMarginX - projectedStart.x) / projectedDirection.x
+                    projectedDirection.x < -DIRECTION_EPSILON ->
+                        (-projectedMarginX - projectedStart.x) / projectedDirection.x
+                    else -> Float.POSITIVE_INFINITY
+                }
+                val distanceToVerticalEdge = when {
+                    projectedDirection.y > DIRECTION_EPSILON ->
+                        (layout.screenHeight + projectedMarginY - projectedStart.y) / projectedDirection.y
+                    projectedDirection.y < -DIRECTION_EPSILON ->
+                        (-projectedMarginY - projectedStart.y) / projectedDirection.y
+                    else -> Float.POSITIVE_INFINITY
+                }
+                min(distanceToHorizontalEdge, distanceToVerticalEdge)
+            } ?: 0f
+            val distance = maxOf(worldDistance, projectedDistance)
             require(distance.isFinite() && distance > 0f) {
                 "The road exit direction must lead toward a screen edge."
             }

@@ -17,7 +17,11 @@ data class RoadDepartureRoute(
 )
 
 object RoadDepartureLayout {
-    fun create(level: LevelDefinition, layout: GameLayout): List<RoadDepartureRoute> {
+    fun create(
+        level: LevelDefinition,
+        layout: GameLayout,
+        projection: IsometricProjection? = null
+    ): List<RoadDepartureRoute> {
         val roadWidth = RoadEnvironmentLayout.loopBounds(layout).roadWidth
         return buildList {
             level.exits.forEach { exit ->
@@ -30,7 +34,8 @@ object RoadDepartureLayout {
                             layout,
                             exit,
                             vehicle,
-                            vehicle.initialPosition()
+                            vehicle.initialPosition(),
+                            projection
                         )
                         add(
                             RoadDepartureRoute(

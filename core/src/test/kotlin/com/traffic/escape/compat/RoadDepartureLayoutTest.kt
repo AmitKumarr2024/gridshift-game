@@ -13,6 +13,7 @@ import com.traffic.escape.compat.ui.DecorationBounds
 import com.traffic.escape.compat.ui.ExitDrivePath
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameUiLayout
+import com.traffic.escape.compat.ui.IsometricProjection
 import com.traffic.escape.compat.ui.PedestrianLayout
 import com.traffic.escape.compat.ui.RoadDepartureLayout
 import com.traffic.escape.compat.ui.RoadDepartureRoute
@@ -36,7 +37,8 @@ class RoadDepartureLayoutTest {
         assertTrue(levels.isNotEmpty())
         levels.forEach { level ->
             val layout = GameLayout.create(720f, 1600f, level.board)
-            val routes = RoadDepartureLayout.create(level, layout)
+            val projection = projectionFor(level, layout)
+            val routes = RoadDepartureLayout.create(level, layout, projection)
 
             level.exits.forEach { exit ->
                 val compatibleLengths = level.vehicles
@@ -60,7 +62,8 @@ class RoadDepartureLayoutTest {
                     layout,
                     route.exit,
                     vehicle,
-                    vehicle.initialPosition()
+                    vehicle.initialPosition(),
+                    projection
                 )
                 val entryStart = path.poseAt(path.mergeHoldDistance)
                 assertEquals(entryStart.x, route.entryCenterline.first().x, 0.01f)
@@ -82,6 +85,29 @@ class RoadDepartureLayoutTest {
                 assertEquals(path.entryPoint.second, path.loopExitPoint.second, 0.01f)
                 assertGateLaneAlignment(route, path)
                 assertDestinationIsOffscreen(route, vehicle.length, layout)
+                assertProjectedDestinationIsOffscreen(route, vehicle.length, layout, projection)
+            }
+        }
+    }
+
+    @Test
+    fun `projected departure destinations clear the viewport across aspect ratios`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val levels = LevelRepository().loadAll(FileHandle(File(source.toURI()).parentFile))
+        val screenSizes = listOf(320f to 720f, 720f to 1600f, 800f to 400f, 1280f to 720f)
+
+        levels.forEach { level ->
+            screenSizes.forEach { (width, height) ->
+                val layout = GameLayout.create(width, height, level.board)
+                val projection = projectionFor(level, layout)
+                RoadDepartureLayout.create(level, layout, projection).forEach { route ->
+                    assertProjectedDestinationIsOffscreen(
+                        route,
+                        route.vehicleLength,
+                        layout,
+                        projection
+                    )
+                }
             }
         }
     }
@@ -181,6 +207,33 @@ class RoadDepartureLayoutTest {
             ExitSide.BOTTOM -> -route.destination.second - halfBodyLength
         }
         assertTrue(beyondScreen >= layout.cellSize * 0.19f)
+    }
+
+    private fun assertProjectedDestinationIsOffscreen(
+        route: RoadDepartureRoute,
+        vehicleLength: Int,
+        layout: GameLayout,
+        projection: IsometricProjection
+    ) {
+        val center = projection.project(route.destination.first, route.destination.second)
+        val bodyLength = vehicleLength * layout.cellSize * 0.85f
+        val radius = projection.projectedBoundsRadius(bodyLength / 2f, layout.cellSize / 2f)
+        val entirelyOutside = center.x + radius.x < 0f ||
+            center.x - radius.x > layout.screenWidth ||
+            center.y + radius.y < 0f ||
+            center.y - radius.y > layout.screenHeight
+        assertTrue(
+            entirelyOutside,
+            "Projected vehicle at $center remains visible for ${layout.screenWidth}x${layout.screenHeight}."
+        )
+    }
+
+    private fun projectionFor(level: LevelDefinition, layout: GameLayout): IsometricProjection {
+        val decorations = CityDecorationLayout.create(level, layout)
+        return IsometricProjection.fit(
+            IsometricProjection.sceneBounds(layout, decorations),
+            IsometricProjection.safeViewport(layout.screenWidth, layout.screenHeight)
+        )
     }
 
     private fun laneCoordinate(route: RoadDepartureRoute): Float = when (route.exit.side) {

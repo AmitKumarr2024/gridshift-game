@@ -395,7 +395,13 @@ class PedestrianRenderer(
         batch.projectionMatrix = projection
         batch.setColor(1f, 1f, 1f, 1f)
         batch.begin()
-        repeat(system.size) { index ->
+        val depthOrder = IsometricProjection.backToFront(
+            (0 until system.size).map { index ->
+                val walker = system.walker(index)
+                IsometricPoint(walker.x, walker.y)
+            }
+        )
+        depthOrder.forEach { index ->
             val walker = system.walker(index)
             val characterId = PedestrianAssetCatalog.characterIds[walker.characterIndex]
             val characterFrames = frames[characterId]

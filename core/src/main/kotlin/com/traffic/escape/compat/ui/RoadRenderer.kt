@@ -8,6 +8,7 @@ import com.traffic.escape.compat.model.LevelDefinition
 
 class RoadRenderer(private val shapes: ShapeRenderer) {
     var projection: Matrix4 = Matrix4()
+    var backgroundProjection: Matrix4 = Matrix4()
     private var screenWidth = 0f
     private var screenHeight = 0f
     private var loop: RoadLoopBounds? = null
@@ -15,20 +16,28 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
     private var exits: List<ExitRoadConnector> = emptyList()
     private var departureRoutes: List<RoadDepartureRoute> = emptyList()
 
-    fun resize(level: LevelDefinition, layout: GameLayout) {
+    fun resize(
+        level: LevelDefinition,
+        layout: GameLayout,
+        worldProjection: IsometricProjection? = null
+    ) {
         screenWidth = layout.screenWidth
         screenHeight = layout.screenHeight
         loop = RoadEnvironmentLayout.loopBounds(layout)
         sidewalkSegments = RoadEnvironmentLayout.sidewalkSegments(layout)
         exits = RoadEnvironmentLayout.exitRoadConnectors(level, layout)
-        departureRoutes = RoadDepartureLayout.create(level, layout)
+        departureRoutes = RoadDepartureLayout.create(level, layout, worldProjection)
     }
 
     fun draw() {
-        shapes.projectionMatrix = projection
+        shapes.projectionMatrix = backgroundProjection
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color = PARKING_SURFACE
         shapes.rect(0f, 0f, screenWidth, screenHeight)
+        shapes.end()
+
+        shapes.projectionMatrix = projection
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
         loop?.let { drawLoopSurroundings(it, sidewalkSegments) }
         loop?.let(::drawLoop)
         exits.forEach(::drawExitConnector)

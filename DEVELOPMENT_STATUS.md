@@ -2,9 +2,18 @@
 
 > Sections headed "Historical" and dated phases below preserve prior implementation/device records. They are not fresh verification of the current source.
 
-## Current Source Snapshot — Phase 4 Connected City Environment
+## Current Source Snapshot — Phase 5 Isometric-Style Rendering
 
-- **Scope:** Gameplay now composes the existing city/nature decorations and pedestrian system around the connected road network. The 8-column × 12-row board, level coordinates, schema, puzzle rules, and saved progress are unchanged.
+- **Scope:** Gameplay uses one fixed-camera affine dimetric projection for the board and surrounding world. The 8-column × 12-row board, level coordinates/schema, solver, occupancy, puzzle rules, and saved progress are unchanged. The HUD stays screen-space; no 3D engine, pan, or zoom was added. See [ISOMETRIC_RENDERING.md](docs/ISOMETRIC_RENDERING.md).
+- **Rendering and input:** Board, roads, vehicles, buildings, pedestrians, and exit motion share the same world matrix. Board taps are inverse-projected before logical cell lookup; world objects use `x + y` depth ordering. Exit destinations and road strips are extended together to keep the projected vehicle off-screen.
+- **Tests and builds:** `.\gradlew.bat --no-daemon :core:test --tests com.traffic.escape.compat.IsometricProjectionTest --tests com.traffic.escape.compat.NavigationAndLayoutTest --tests com.traffic.escape.compat.RoadDepartureLayoutTest` passed (focused tests). `.\gradlew.bat --no-daemon :core:test :core:build :android:assembleDebug` passed: 94 tests, 0 failures, 0 errors, 0 skips. Debug APK: 21,313,916 bytes; SHA-256 `B6507EA030B30D5FF14A8E13C9E488A5058D00917E164700DFDA030769AD8564`. Gradle emitted an SDK XML version warning and native-configuration performance warnings.
+- **Device verification:** Installed and launched on the Samsung Galaxy M12 (`SM-M127G`, Android 13, 720×1600). A gameplay screenshot showed the projected board and unchanged HUD; tapping the projected target incremented Moves to 1 and started its road animation. Physical landscape and other aspect ratios were not tested. `dumpsys gfxinfo` did not provide usable frame-time samples, so no performance benchmark is claimed.
+- **Generated outputs:** Tracked Gradle caches and build outputs were restored to `HEAD`, enumerated untracked build outputs were removed, and `core/build/libs/traffic-escape-core.jar` matches `HEAD`. No generated build changes remain.
+- **Next phase is not started:** Phase 5 is implemented and automated verification is complete; awaiting approval before any later phase.
+
+## Historical Source Snapshot — Phase 4 Connected City Environment
+
+- **Scope:** Gameplay composes the existing city/nature decorations and pedestrian system around the connected road network. The 8-column × 12-row board, level coordinates, schema, puzzle rules, and saved progress are unchanged.
 - **City and sidewalks:** Existing cafe, convenience-store, office, and apartment sprites provide frontages; the apartment is the available residential sprite because the selected catalog has no standalone house. Existing landscaping and sidewalk furniture remain deterministic and are placed clear of the board, exits, roads, controls, and HUD. Building entrances are paved paths that meet the continuous sidewalk. Sidewalk rectangles are now shared layout geometry and tested for corner connectivity and viewport bounds.
 - **Runtime and lifecycle:** The shared asset manager queues the existing pedestrian sheets. `GameScreen` draws road, city/entrance, pedestrian, board/effects, then HUD layers. Pedestrians follow clear, deterministic sidewalk routes, are capped at four, and pause while gameplay is hidden, won, or over. No moving traffic or new assets were added.
 - **Levels and provenance:** `android/src/main/assets/levels/level-1.json` remains schema 3 with 33 vehicles and `optimalMoves: 33`; schema-v1/v2 exit behavior remains supported. Existing image-license and source-provenance gaps remain flagged in [the asset provenance audit](docs/ASSET_PROVENANCE_AUDIT.md).

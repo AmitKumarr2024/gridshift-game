@@ -79,6 +79,21 @@ class BoardRenderer(
             }
         }?.side
         val visibleVehicles = level.vehicles.filterNot { it.id in hiddenVehicleIds }
+        val depthOrder = IsometricProjection.backToFront(
+            visibleVehicles.map { vehicle ->
+                val position = positions.getValue(vehicle.id)
+                val horizontal = vehicle.orientation == Orientation.HORIZONTAL
+                val centerX = left + (
+                    position.column +
+                        if (horizontal) vehicle.length / 2f else 0.5f
+                    ) * cell
+                val centerY = bottom + height - (
+                    position.row +
+                        if (horizontal) 0.5f else vehicle.length / 2f
+                    ) * cell
+                IsometricPoint(centerX, centerY)
+            }
+        )
         selectedVehicleId?.let { selectedId ->
             visibleVehicles.firstOrNull { it.id == selectedId }?.let { vehicle ->
                 val position = positions.getValue(vehicle.id)
@@ -92,7 +107,8 @@ class BoardRenderer(
         if (renderVehiclesAsSprites) {
             batch.projectionMatrix = projection
             batch.begin()
-            visibleVehicles.forEach { vehicle ->
+            depthOrder.forEach { index ->
+                val vehicle = visibleVehicles[index]
                 val position = positions.getValue(vehicle.id)
                 vehicleRenderer.drawSprite(
                     vehicle,
@@ -107,7 +123,8 @@ class BoardRenderer(
             batch.end()
         } else {
             shapes.begin(ShapeRenderer.ShapeType.Filled)
-            visibleVehicles.forEach { vehicle ->
+            depthOrder.forEach { index ->
+                val vehicle = visibleVehicles[index]
                 val position = positions.getValue(vehicle.id)
                 vehicleRenderer.drawFallback(vehicle, position, cell, left, bottom + height)
             }
