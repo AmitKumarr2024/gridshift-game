@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "levelId": "level-1",
   "title": "Level 1",
   "optimalMoves": 33,
@@ -63,5 +63,25 @@
     { "id": "v-9-5", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 5, "frontSide": "BOTTOM" },
     { "id": "v-9-6", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 6, "frontSide": "BOTTOM" },
     { "id": "v-9-7", "orientation": "VERTICAL", "length": 3, "row": 9, "column": 7, "frontSide": "BOTTOM" }
-  ]
+  ],
+  "pedestrianNavigation": {
+    "populationLimit": 3,
+    "randomSeed": 442,
+    "minimumSpeedCellsPerSecond": 0.35,
+    "maximumSpeedCellsPerSecond": 0.45,
+    "spawnIntervalSeconds": 2.8,
+    "walkableAreas": ["SIDEWALK", "PARKING_CORRIDOR"],
+    "crossings": [
+      { "id": "west-midblock", "side": "LEFT", "fraction": 0.35 },
+      { "id": "east-midblock", "side": "RIGHT", "fraction": 0.65 }
+    ],
+    "routes": [
+      {
+        "id": "market-loop",
+        "spawn": { "area": "SIDEWALK", "side": "TOP", "fraction": 0.12 },
+        "destination": { "area": "SIDEWALK", "side": "BOTTOM", "fraction": 0.88 },
+        "crossings": ["west-midblock", "east-midblock"]
+      }
+    ]
+  }
 }

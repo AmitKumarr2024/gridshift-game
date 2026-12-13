@@ -36,8 +36,6 @@ data class Exit(val side: ExitSide, val index: Int) {
         get() = index
 }
 
-data class SharedExitGate(val side: ExitSide, val centerColumn: Float)
-
 data class LevelDefinition(
     val id: String,
     val title: String,
@@ -46,16 +44,14 @@ data class LevelDefinition(
     val targetVehicleId: String,
     val vehicles: List<Vehicle>,
     val schemaVersion: Int = 2,
-    val optimalMoveCount: Int? = null
+    val optimalMoveCount: Int? = null,
+    val pedestrianNavigation: PedestrianNavigationConfig? = null
 ) {
     val exit: Exit
         get() = exits.first()
 
     val parkingAccesses: List<Exit>
         get() = exits
-
-    val sharedExitGate: SharedExitGate
-        get() = SharedExitGate(ExitSide.TOP, board.columns / 2f)
 
     constructor(
         id: String,
@@ -87,4 +83,39 @@ data class LevelCompletionStats(
     val carsCleared: Int,
     val collisions: Int,
     val livesRemaining: Int
+)
+
+enum class PedestrianArea {
+    SIDEWALK,
+    PARKING_CORRIDOR
+}
+
+data class PedestrianAnchor(
+    val area: PedestrianArea,
+    val side: ExitSide,
+    val fraction: Float
+)
+
+data class PedestrianCrossing(
+    val id: String,
+    val side: ExitSide,
+    val fraction: Float
+)
+
+data class PedestrianRouteDefinition(
+    val id: String,
+    val spawn: PedestrianAnchor,
+    val destination: PedestrianAnchor,
+    val crossings: List<String>
+)
+
+data class PedestrianNavigationConfig(
+    val populationLimit: Int,
+    val randomSeed: Long,
+    val minimumSpeedCellsPerSecond: Float,
+    val maximumSpeedCellsPerSecond: Float,
+    val spawnIntervalSeconds: Float,
+    val walkableAreas: Set<PedestrianArea>,
+    val crossings: List<PedestrianCrossing>,
+    val routes: List<PedestrianRouteDefinition>
 )

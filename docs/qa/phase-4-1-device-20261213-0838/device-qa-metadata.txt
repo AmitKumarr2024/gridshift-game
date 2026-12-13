@@ -1,0 +1,13 @@
+Device=Samsung SM-M127G
+Manufacturer=Samsung
+Android=13 (SDK 33)
+Resolution=720x1600
+Physical density=300 dpi
+Override density=280 dpi
+APK=android-debug-phase4-1-device-qa-20261213-002927.apk
+APK bytes=17952255
+APK SHA-256=86B744B3D88BD407D8E55158208F1CDD40957465A63F2943911B87A11AEEE594
+Install=Success
+Launch=Success
+Process PID=18510
+Observed game interaction=Hint responded; h-4-left tapped, moves 1, cars 1/33; pause/resume responded

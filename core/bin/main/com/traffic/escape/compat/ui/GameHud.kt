@@ -12,10 +12,10 @@ import kotlin.math.min
 
 data class GameHudLayout(
     val levelPanel: UiBounds,
-    val movePanel: UiBounds,
-    val coinPanel: UiBounds,
-    val timerPanel: UiBounds,
+    val levelText: UiBounds,
     val livesPanel: UiBounds,
+    val movePanel: UiBounds,
+    val carsPanel: UiBounds,
     val pauseButton: UiBounds,
     val undoButton: UiBounds,
     val hintButton: UiBounds,
@@ -24,10 +24,9 @@ data class GameHudLayout(
     val reservedBounds: List<UiBounds>
         get() = listOf(
             levelPanel,
-            movePanel,
-            coinPanel,
-            timerPanel,
             livesPanel,
+            movePanel,
+            carsPanel,
             pauseButton,
             undoButton,
             hintButton,
@@ -36,51 +35,86 @@ data class GameHudLayout(
 
     companion object {
         fun create(screen: GameLayout, controls: GameControlsLayout): GameHudLayout {
-            val panelHeight = min(42f, screen.screenHeight * 0.065f)
-            val panelBottom = screen.screenHeight * 0.91f
+            val width = screen.screenWidth
+            val landscape = width > screen.screenHeight
+            val headerGap = min(8f, width * 0.025f)
+            val sidePanelWidth = if (landscape) {
+                min(width * 0.16f, 128f)
+            } else {
+                min(width * 0.26f, 100f)
+            }
+            val sidePanelGap = min(6f, width * 0.02f)
+            val centralLeft = if (landscape) {
+                controls.pause.right + sidePanelGap + sidePanelWidth + headerGap
+            } else {
+                controls.pause.right + headerGap
+            }
+            val levelWidth = min(
+                width * 0.48f,
+                width - centralLeft * 2f
+            ).coerceAtLeast(0f)
+            val levelPanel = UiBounds(
+                (width - levelWidth) / 2f,
+                controls.pause.bottom,
+                levelWidth,
+                controls.pause.height
+            )
+            val sidePanelHeight = min(48f, screen.screenHeight * 0.12f)
+            val sidePanelBottom = if (landscape) {
+                screen.screenHeight - sidePanelHeight - min(12f, screen.screenHeight * 0.045f)
+            } else {
+                controls.pause.bottom - sidePanelGap - sidePanelHeight
+            }
+            val heartSize = min(14f, levelPanel.height * 0.3f)
+            val heartGap = min(4f, width * 0.01f)
+            val livesWidth = heartSize * 3f + heartGap * 2f
+            val livesPanel = UiBounds(
+                levelPanel.right - livesWidth - headerGap,
+                levelPanel.bottom + (levelPanel.height - heartSize) / 2f,
+                livesWidth,
+                heartSize
+            )
+            val levelText = UiBounds(
+                levelPanel.left + headerGap,
+                levelPanel.bottom,
+                (livesPanel.left - levelPanel.left - headerGap * 2f).coerceAtLeast(0f),
+                levelPanel.height
+            )
+
             return GameHudLayout(
-                levelPanel = UiBounds(
-                    screen.screenWidth * 0.04f,
-                    panelBottom,
-                    screen.screenWidth * 0.34f,
-                    panelHeight
-                ),
+                levelPanel = levelPanel,
+                levelText = levelText,
+                livesPanel = livesPanel,
                 movePanel = UiBounds(
-                    screen.screenWidth * 0.41f,
-                    panelBottom,
-                    screen.screenWidth * 0.19f,
-                    panelHeight
+                    if (landscape) controls.pause.right + sidePanelGap else controls.pause.left,
+                    sidePanelBottom,
+                    sidePanelWidth,
+                    sidePanelHeight
                 ),
-                coinPanel = UiBounds(
-                    screen.screenWidth * 0.63f,
-                    panelBottom,
-                    screen.screenWidth * 0.18f,
-                    panelHeight
-                ),
-                timerPanel = UiBounds(
-                    screen.screenWidth * 0.04f,
-                    screen.screenHeight * 0.835f,
-                    screen.screenWidth * 0.55f,
-                    panelHeight
-                ),
-                livesPanel = UiBounds(
-                    screen.screenWidth * 0.62f,
-                    screen.screenHeight * 0.835f,
-                    screen.screenWidth * 0.25f,
-                    panelHeight
+                carsPanel = UiBounds(
+                    if (landscape) {
+                        controls.restart.left - sidePanelGap - sidePanelWidth
+                    } else {
+                        controls.restart.right - sidePanelWidth
+                    },
+                    sidePanelBottom,
+                    sidePanelWidth,
+                    sidePanelHeight
                 ),
                 pauseButton = controls.pause,
+                restartButton = controls.restart,
                 undoButton = controls.undo,
-                hintButton = controls.hint,
-                restartButton = UiBounds(
-                    screen.restartLeft,
-                    screen.restartBottom,
-                    screen.restartWidth,
-                    screen.restartHeight
-                )
+                hintButton = controls.hint
             )
         }
     }
+}
+
+private enum class HudGlyph {
+    Pause,
+    Restart,
+    Undo,
+    Hint
 }
 
 class GameHud(
@@ -97,51 +131,32 @@ class GameHud(
         moves: Int,
         screen: GameLayout,
         controls: GameControlsLayout,
-        canUndo: Boolean,
         hint: String?,
         elapsedMillis: Long,
         carsCleared: Int,
         totalCars: Int,
         collisions: Int,
-        livesRemaining: Int,
-        coins: Int
+        livesRemaining: Int
     ) {
         val hud = GameHudLayout.create(screen, controls)
-        val panelHeight = min(42f, screen.screenHeight * 0.065f)
         drawHudPanel(hud.levelPanel)
         drawHudPanel(hud.movePanel)
-        drawHudPanel(hud.coinPanel)
-        drawHudPanel(hud.timerPanel)
-        drawHudPanel(hud.livesPanel)
-        drawFittedText(
-            levelTitle,
-            hud.levelPanel.left + hud.levelPanel.width / 2f,
-            hud.levelPanel.bottom + panelHeight * 0.62f,
-            TEXT_COLOR,
-            hud.levelPanel.width * 0.88f
-        )
-        drawFittedText(
-            "MOVES $moves",
-            hud.movePanel.left + hud.movePanel.width / 2f,
-            hud.movePanel.bottom + panelHeight * 0.62f,
-            TEXT_COLOR,
-            hud.movePanel.width * 0.88f
-        )
-        drawCoinCounter(hud.coinPanel, coins)
-        drawFittedText(
-            "TIME ${formatElapsedTime(elapsedMillis)}  CARS $carsCleared/$totalCars  HITS $collisions",
-            hud.timerPanel.left + hud.timerPanel.width / 2f,
-            hud.timerPanel.bottom + panelHeight * 0.62f,
-            TEXT_COLOR,
-            hud.timerPanel.width * 0.92f
-        )
-        drawLifePips(hud.livesPanel, livesRemaining)
-        drawSpriteFit("ui/buttons/pause-button.png", hud.pauseButton)
-        drawHudButton(hud.undoButton, "UNDO", "ui/buttons/back-button.png", canUndo)
-        drawHudButton(hud.hintButton, "HINT", "ui/buttons/hint-button.png", true)
-        drawHudButton(hud.restartButton, "RESTART", "ui/buttons/restart-button.png", true)
+        drawHudPanel(hud.carsPanel)
+        drawLevelTitle(levelTitle, hud.levelText)
+        drawLifeIndicators(livesRemaining, hud.livesPanel)
+        drawMovesPanel(hud.movePanel, moves, elapsedMillis)
+        drawCarsPanel(hud.carsPanel, carsCleared, totalCars)
+        drawTopIconButton(hud.pauseButton, HudGlyph.Pause, "PAUSE")
+        drawTopIconButton(hud.restartButton, HudGlyph.Restart, "RESTART")
+        drawActionButton(hud.undoButton, "UNDO", HudGlyph.Undo, false)
+        drawActionButton(hud.hintButton, "HINT", HudGlyph.Hint, true)
         if (hint != null) {
-            val hintBounds = UiBounds(screen.screenWidth * 0.18f, screen.screenHeight * 0.2f, screen.screenWidth * 0.64f, 36f)
+            val hintBounds = UiBounds(
+                screen.screenWidth * 0.16f,
+                screen.screenHeight * 0.17f,
+                screen.screenWidth * 0.68f,
+                min(38f, screen.screenHeight * 0.05f)
+            )
             drawHudPanel(hintBounds)
             drawFittedText(
                 hint,
@@ -151,6 +166,280 @@ class GameHud(
                 hintBounds.width * 0.9f
             )
         }
+    }
+
+    private fun drawLevelTitle(title: String, bounds: UiBounds) {
+        val number = title.trim().substringAfterLast(' ').toIntOrNull()
+        val centerX = bounds.left + bounds.width / 2f
+        if (number == null) {
+            drawFittedText(title.trim().uppercase(), centerX, bounds.bottom + bounds.height * 0.64f, TEXT_COLOR, bounds.width)
+            return
+        }
+        drawFittedText(
+            "LEVEL", centerX, bounds.bottom + bounds.height * 0.82f,
+            LABEL_COLOR, bounds.width, 0.65f
+        )
+        drawFittedText(
+            number.toString().padStart(2, '0'), centerX, bounds.bottom + bounds.height * 0.54f,
+            AMBER, bounds.width, 1.12f
+        )
+    }
+
+    private fun drawLifeIndicators(livesRemaining: Int, bounds: UiBounds) {
+        val heartSize = min(bounds.height * 0.86f, bounds.width / 3.8f)
+        val gap = (bounds.width - heartSize * 3f) / 2f
+        repeat(3) { index ->
+            val centerX = bounds.left + heartSize / 2f + index * (heartSize + gap)
+            drawHeart(
+                centerX,
+                bounds.bottom + bounds.height / 2f,
+                heartSize,
+                if (index < livesRemaining.coerceIn(0, 3)) HEART_RED else HEART_EMPTY
+            )
+        }
+    }
+
+    private fun drawMovesPanel(bounds: UiBounds, moves: Int, elapsedMillis: Long) {
+        val centerY = bounds.bottom + bounds.height * 0.61f
+        drawMoveArrows(
+            bounds.left + bounds.width * 0.2f,
+            centerY,
+            bounds.height * 0.38f,
+            Color.WHITE
+        )
+        drawFittedText(
+            "MOVES",
+            bounds.left + bounds.width * 0.67f,
+            bounds.bottom + bounds.height * 0.86f,
+            LABEL_COLOR,
+            bounds.width * 0.56f,
+            0.65f
+        )
+        drawFittedText(
+            moves.toString(),
+            bounds.left + bounds.width * 0.67f,
+            bounds.bottom + bounds.height * 0.6f,
+            TEXT_COLOR,
+            bounds.width * 0.56f,
+            1.2f
+        )
+        drawFittedText(
+            "TIME ${formatElapsedTime(elapsedMillis)}",
+            bounds.left + bounds.width / 2f,
+            bounds.bottom + bounds.height * 0.22f,
+            LABEL_COLOR,
+            bounds.width * 0.9f,
+            0.62f
+        )
+    }
+
+    private fun drawCarsPanel(bounds: UiBounds, cleared: Int, total: Int) {
+        val centerY = bounds.bottom + bounds.height * 0.61f
+        drawCarIcon(
+            bounds.left + bounds.width * 0.2f,
+            centerY,
+            bounds.height * 0.48f,
+            Color.WHITE
+        )
+        drawFittedText(
+            "CARS",
+            bounds.left + bounds.width * 0.68f,
+            bounds.bottom + bounds.height * 0.86f,
+            LABEL_COLOR,
+            bounds.width * 0.56f,
+            0.65f
+        )
+        drawFittedText(
+            "$cleared/$total",
+            bounds.left + bounds.width * 0.68f,
+            bounds.bottom + bounds.height * 0.58f,
+            TEXT_COLOR,
+            bounds.width * 0.58f,
+            1.2f
+        )
+    }
+
+    private fun drawTopIconButton(bounds: UiBounds, glyph: HudGlyph, label: String) {
+        drawHudPanel(bounds)
+        drawGlyph(glyph, bounds.left + bounds.width / 2f, bounds.bottom + bounds.height * 0.64f, bounds.height * 0.35f, Color.WHITE)
+        drawFittedText(label, bounds.left + bounds.width / 2f, bounds.bottom + bounds.height * 0.32f, Color.WHITE, bounds.width * 0.85f, 0.55f)
+    }
+
+    private fun drawActionButton(bounds: UiBounds, label: String, glyph: HudGlyph, enabled: Boolean) {
+        val width = min(128f, bounds.width)
+        val panel = UiBounds(bounds.left + (bounds.width - width) / 2f, bounds.bottom, width, bounds.height)
+        val radius = panel.height * 0.36f
+        fillRoundRect(UiBounds(panel.left, panel.bottom - 3f, panel.width, panel.height), radius, BUTTON_SHADOW)
+        fillRoundRect(panel, radius, if (enabled) BUTTON_BORDER else BUTTON_DISABLED)
+        fillRoundRect(
+            UiBounds(panel.left + 2f, panel.bottom + 2f, panel.width - 4f, panel.height - 4f),
+            max(1f, radius - 2f),
+            PANEL_COLOR
+        )
+        val iconSize = min(panel.height * 0.48f, panel.width * 0.18f)
+        drawGlyph(
+            glyph,
+            panel.left + panel.width * 0.27f,
+            panel.bottom + panel.height / 2f,
+            iconSize,
+            if (enabled) if (glyph == HudGlyph.Hint) AMBER else Color.WHITE else LABEL_DISABLED
+        )
+        drawFittedText(
+            label,
+            panel.left + panel.width * 0.65f,
+            panel.bottom + panel.height * 0.6f,
+            if (enabled) Color.WHITE else LABEL_DISABLED,
+            panel.width * 0.47f,
+            0.8f
+        )
+    }
+
+    private fun drawGlyph(glyph: HudGlyph, centerX: Float, centerY: Float, size: Float, color: Color) {
+        when (glyph) {
+            HudGlyph.Pause -> {
+                shapes.begin(ShapeRenderer.ShapeType.Filled)
+                shapes.color = color
+                val barWidth = size * 0.23f
+                val barHeight = size * 0.9f
+                shapes.rect(centerX - size * 0.34f, centerY - barHeight / 2f, barWidth, barHeight)
+                shapes.rect(centerX + size * 0.11f, centerY - barHeight / 2f, barWidth, barHeight)
+                shapes.end()
+            }
+            HudGlyph.Restart -> drawRestartGlyph(centerX, centerY, size, color)
+            HudGlyph.Undo -> drawUndoGlyph(centerX, centerY, size, color)
+            HudGlyph.Hint -> drawHintGlyph(centerX, centerY, size, color)
+        }
+    }
+
+    private fun drawHeart(centerX: Float, centerY: Float, size: Float, color: Color) {
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = color
+        val lobeRadius = size * 0.24f
+        val lobeY = centerY + size * 0.12f
+        shapes.circle(centerX - lobeRadius * 0.78f, lobeY, lobeRadius, 16)
+        shapes.circle(centerX + lobeRadius * 0.78f, lobeY, lobeRadius, 16)
+        shapes.triangle(
+            centerX - size * 0.4f,
+            lobeY,
+            centerX + size * 0.4f,
+            lobeY,
+            centerX,
+            centerY - size * 0.48f
+        )
+        shapes.end()
+    }
+
+    private fun drawMoveArrows(centerX: Float, centerY: Float, size: Float, color: Color = Color.WHITE) {
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = color
+        val lineWidth = size * 0.72f
+        val thickness = max(1.4f, size * 0.1f)
+        val head = size * 0.24f
+        val offset = size * 0.2f
+        shapes.rect(centerX - lineWidth / 2f + head * 0.6f, centerY + offset - thickness / 2f, lineWidth - head * 0.6f, thickness)
+        shapes.triangle(
+            centerX - lineWidth / 2f,
+            centerY + offset,
+            centerX - lineWidth / 2f + head,
+            centerY + offset + head * 0.55f,
+            centerX - lineWidth / 2f + head,
+            centerY + offset - head * 0.55f
+        )
+        shapes.rect(centerX - lineWidth / 2f, centerY - offset - thickness / 2f, lineWidth - head * 0.6f, thickness)
+        shapes.triangle(
+            centerX + lineWidth / 2f,
+            centerY - offset,
+            centerX + lineWidth / 2f - head,
+            centerY - offset + head * 0.55f,
+            centerX + lineWidth / 2f - head,
+            centerY - offset - head * 0.55f
+        )
+        shapes.end()
+    }
+
+    private fun drawCarIcon(centerX: Float, centerY: Float, size: Float, color: Color) {
+        val halfWidth = size * 0.48f
+        val bodyBottom = centerY - size * 0.2f
+        val bodyTop = centerY + size * 0.06f
+        val roofBottom = bodyTop
+        val roofTop = centerY + size * 0.34f
+        shapes.begin(ShapeRenderer.ShapeType.Line)
+        shapes.color = color
+        shapes.line(centerX - halfWidth, bodyBottom, centerX - halfWidth * 0.85f, bodyTop)
+        shapes.line(centerX - halfWidth * 0.85f, bodyTop, centerX - halfWidth * 0.48f, roofTop)
+        shapes.line(centerX - halfWidth * 0.48f, roofTop, centerX + halfWidth * 0.48f, roofTop)
+        shapes.line(centerX + halfWidth * 0.48f, roofTop, centerX + halfWidth * 0.85f, bodyTop)
+        shapes.line(centerX + halfWidth * 0.85f, bodyTop, centerX + halfWidth, bodyBottom)
+        shapes.line(centerX + halfWidth, bodyBottom, centerX - halfWidth, bodyBottom)
+        shapes.line(centerX - halfWidth * 0.2f, roofBottom, centerX - halfWidth * 0.1f, roofTop)
+        shapes.line(centerX + halfWidth * 0.2f, roofBottom, centerX + halfWidth * 0.1f, roofTop)
+        shapes.end()
+
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = color
+        val wheelRadius = size * 0.1f
+        shapes.circle(centerX - halfWidth * 0.55f, bodyBottom, wheelRadius, 12)
+        shapes.circle(centerX + halfWidth * 0.55f, bodyBottom, wheelRadius, 12)
+        shapes.end()
+    }
+
+    private fun drawUndoGlyph(centerX: Float, centerY: Float, size: Float, color: Color) {
+        shapes.begin(ShapeRenderer.ShapeType.Line)
+        shapes.color = color
+        shapes.line(centerX - size * 0.42f, centerY + size * 0.12f, centerX + size * 0.14f, centerY + size * 0.12f)
+        shapes.line(centerX + size * 0.14f, centerY + size * 0.12f, centerX + size * 0.34f, centerY - size * 0.08f)
+        shapes.line(centerX + size * 0.34f, centerY - size * 0.08f, centerX + size * 0.34f, centerY - size * 0.34f)
+        shapes.end()
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = color
+        shapes.triangle(
+            centerX - size * 0.42f,
+            centerY + size * 0.12f,
+            centerX - size * 0.12f,
+            centerY + size * 0.38f,
+            centerX - size * 0.12f,
+            centerY - size * 0.14f
+        )
+        shapes.end()
+    }
+
+    private fun drawHintGlyph(centerX: Float, centerY: Float, size: Float, color: Color) {
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = color
+        shapes.circle(centerX, centerY + size * 0.08f, size * 0.28f, 16)
+        shapes.rect(centerX - size * 0.16f, centerY - size * 0.18f, size * 0.32f, size * 0.12f)
+        shapes.rect(centerX - size * 0.11f, centerY - size * 0.31f, size * 0.22f, size * 0.07f)
+        shapes.end()
+    }
+
+    private fun drawRestartGlyph(centerX: Float, centerY: Float, size: Float, color: Color) {
+        val radius = size * 0.36f
+        val startDegrees = -42.0
+        val sweepDegrees = 286.0
+        shapes.begin(ShapeRenderer.ShapeType.Line)
+        shapes.color = color
+        var previousX = centerX + radius * kotlin.math.cos(Math.toRadians(startDegrees)).toFloat()
+        var previousY = centerY + radius * kotlin.math.sin(Math.toRadians(startDegrees)).toFloat()
+        for (step in 1..10) {
+            val angle = Math.toRadians(startDegrees + sweepDegrees * step / 10f)
+            val nextX = centerX + radius * kotlin.math.cos(angle).toFloat()
+            val nextY = centerY + radius * kotlin.math.sin(angle).toFloat()
+            shapes.line(previousX, previousY, nextX, nextY)
+            previousX = nextX
+            previousY = nextY
+        }
+        shapes.end()
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = color
+        shapes.triangle(
+            previousX,
+            previousY,
+            previousX - size * 0.25f,
+            previousY + size * 0.12f,
+            previousX - size * 0.12f,
+            previousY + size * 0.25f
+        )
+        shapes.end()
     }
 
     fun drawWinOverlay(stats: LevelCompletionStats, screen: GameLayout, ui: GameUiLayout) {
@@ -240,13 +529,15 @@ class GameHud(
         centerX: Float,
         baselineY: Float,
         color: Color,
-        maxWidth: Float
+        maxWidth: Float,
+        preferredScale: Float = 1f
     ) {
-        layout.setText(font, text)
         val originalScaleX = font.data.scaleX
         val originalScaleY = font.data.scaleY
+        font.data.setScale(originalScaleX * preferredScale, originalScaleY * preferredScale)
+        layout.setText(font, text)
         val scale = if (layout.width > maxWidth) maxWidth / layout.width else 1f
-        font.data.setScale(originalScaleX * scale, originalScaleY * scale)
+        font.data.setScale(originalScaleX * preferredScale * scale, originalScaleY * preferredScale * scale)
         drawText(text, centerX, baselineY, color)
         font.data.setScale(originalScaleX, originalScaleY)
     }
@@ -275,28 +566,6 @@ class GameHud(
         )
     }
 
-    private fun drawHudButton(bounds: UiBounds, label: String, iconPath: String, enabled: Boolean) {
-        val radius = min(bounds.height * 0.42f, bounds.width * 0.14f)
-        fillRoundRect(UiBounds(bounds.left, bounds.bottom - 3f, bounds.width, bounds.height), radius, BUTTON_SHADOW)
-        fillRoundRect(bounds, radius, BUTTON_BORDER)
-        fillRoundRect(
-            UiBounds(bounds.left + 2f, bounds.bottom + 2f, bounds.width - 4f, bounds.height - 4f),
-            max(1f, radius - 2f),
-            if (enabled) BUTTON_COLOR else BUTTON_DISABLED
-        )
-        val iconSize = min(bounds.height * 0.58f, bounds.width * 0.27f)
-        drawSpriteFit(
-            iconPath,
-            UiBounds(
-                bounds.left + bounds.width * 0.08f,
-                bounds.bottom + (bounds.height - iconSize) / 2f,
-                iconSize,
-                iconSize
-            )
-        )
-        drawText(label, bounds.left + bounds.width * 0.64f, bounds.bottom + bounds.height * 0.62f, if (enabled) TEXT_COLOR else Color.GRAY)
-    }
-
     private fun drawHudPanel(bounds: UiBounds) {
         val radius = min(bounds.height * 0.42f, bounds.width * 0.12f)
         fillRoundRect(UiBounds(bounds.left, bounds.bottom - 2f, bounds.width, bounds.height), radius, BUTTON_SHADOW)
@@ -306,53 +575,6 @@ class GameHud(
             max(1f, radius - 2f),
             PANEL_COLOR
         )
-    }
-
-    private fun drawCoinCounter(bounds: UiBounds, coins: Int) {
-        val iconSize = min(bounds.height * 0.56f, bounds.width * 0.28f)
-        drawSpriteFit(
-            ScreenUi.COIN_ICON_PATH,
-            UiBounds(
-                bounds.left + bounds.width * 0.08f,
-                bounds.bottom + (bounds.height - iconSize) / 2f,
-                iconSize,
-                iconSize
-            )
-        )
-        drawFittedText(
-            "COINS $coins",
-            bounds.left + bounds.width * 0.63f,
-            bounds.bottom + bounds.height * 0.62f,
-            COIN_TEXT_COLOR,
-            bounds.width * 0.62f
-        )
-    }
-
-    private fun drawLifePips(bounds: UiBounds, livesRemaining: Int) {
-        drawText(
-            "LIVES",
-            bounds.left + bounds.width * 0.27f,
-            bounds.bottom + bounds.height * 0.62f,
-            TEXT_COLOR
-        )
-        val radius = bounds.height * 0.14f
-        val spacing = bounds.width * 0.17f
-        val centerX = bounds.left + bounds.width * 0.57f
-        val centerY = bounds.bottom + bounds.height * 0.52f
-        shapes.begin(ShapeRenderer.ShapeType.Filled)
-        repeat(3) { index ->
-            val x = centerX + index * spacing
-            val alive = index < livesRemaining.coerceIn(0, 3)
-            shapes.color = LIFE_OUTLINE
-            shapes.circle(x, centerY, radius + 1.5f, 18)
-            shapes.color = if (alive) LIFE_ACTIVE else LIFE_INACTIVE
-            shapes.circle(x, centerY, radius, 18)
-            if (alive) {
-                shapes.color = LIFE_HIGHLIGHT
-                shapes.circle(x - radius * 0.28f, centerY + radius * 0.3f, radius * 0.22f, 12)
-            }
-        }
-        shapes.end()
     }
 
     private fun drawStars(count: Int, centerX: Float, centerY: Float, size: Float) {
@@ -387,17 +609,17 @@ class GameHud(
             return "%02d:%02d".format(seconds / 60L, seconds % 60L)
         }
 
-        val TEXT_COLOR = Color(0.93f, 0.96f, 1f, 1f)
-        val COIN_TEXT_COLOR = Color(1f, 0.9f, 0.48f, 1f)
-        val BUTTON_COLOR = Color(0.16f, 0.38f, 0.62f, 1f)
-        val BUTTON_BORDER = Color(1f, 0.84f, 0.43f, 1f)
-        val BUTTON_SHADOW = Color(0.02f, 0.07f, 0.16f, 0.92f)
-        val BUTTON_DISABLED = Color(0.24f, 0.31f, 0.4f, 1f)
-        val PANEL_COLOR = Color(0.055f, 0.16f, 0.27f, 1f)
-        val LIFE_OUTLINE = Color(0.02f, 0.07f, 0.14f, 1f)
-        val LIFE_ACTIVE = Color(1f, 0.28f, 0.39f, 1f)
-        val LIFE_INACTIVE = Color(0.35f, 0.4f, 0.48f, 1f)
-        val LIFE_HIGHLIGHT = Color(1f, 0.8f, 0.78f, 0.9f)
+        val TEXT_COLOR = Color.WHITE
+        val LABEL_COLOR = Color.valueOf("20B9D2")
+        val AMBER = Color.valueOf("FFB547")
+        val HEART_RED = Color.valueOf("EF3340")
+        val HEART_EMPTY = Color(0.25f, 0.34f, 0.4f, 1f)
+        val LABEL_DISABLED = Color(0.48f, 0.54f, 0.59f, 1f)
+        val BUTTON_COLOR = Color.valueOf("20B9D2")
+        val BUTTON_BORDER = Color.valueOf("20B9D2")
+        val BUTTON_SHADOW = Color(0.02f, 0.06f, 0.1f, 0.68f)
+        val BUTTON_DISABLED = Color(0.22f, 0.3f, 0.36f, 1f)
+        val PANEL_COLOR = Color.valueOf("102D46")
         val VICTORY_RED = Color(0.92f, 0.18f, 0.26f, 1f)
     }
 }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.files.FileHandle
 import com.traffic.escape.compat.data.LevelRepository
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.model.Orientation
+import com.traffic.escape.compat.model.PedestrianArea
 import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.solver.BfsSolver
 import com.traffic.escape.compat.solver.SolverResult
@@ -92,6 +93,32 @@ class LevelRepositoryTest {
     }
 
     @Test
+    fun `parses configured pedestrian routes crossings and bounds`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val level = LevelRepository().load(FileHandle(File(source.toURI())))
+        val navigation = requireNotNull(level.pedestrianNavigation)
+
+        assertEquals(4, level.schemaVersion)
+        assertEquals(3, navigation.populationLimit)
+        assertEquals(442L, navigation.randomSeed)
+        assertEquals(setOf(PedestrianArea.SIDEWALK, PedestrianArea.PARKING_CORRIDOR), navigation.walkableAreas)
+        assertEquals(listOf("west-midblock", "east-midblock"), navigation.routes.single().crossings)
+    }
+
+    @Test
+    fun `rejects pedestrian route whose configured crossings do not reach its destination`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val level = LevelRepository().load(FileHandle(File(source.toURI())))
+        val navigation = requireNotNull(level.pedestrianNavigation)
+        val invalidRoute = navigation.routes.single().copy(crossings = listOf("west-midblock"))
+        val validation = com.traffic.escape.compat.engine.BoardValidator.validate(
+            level.copy(pedestrianNavigation = navigation.copy(routes = listOf(invalidRoute)))
+        )
+
+        assertTrue(validation.errors.any { it.contains("crossing count does not connect") })
+    }
+
+    @Test
     fun `parses optional vehicle skin ids and defaults them to stable vehicle ids`() {
         val json = LEVEL_JSON.replace(
             "\"id\": \"target\", \"orientation\": \"HORIZONTAL\"",
@@ -129,7 +156,7 @@ class LevelRepositoryTest {
 
     @Test
     fun `rejects unsupported level schema versions`() {
-        val unsupported = LEVEL_JSON.replace("\"schemaVersion\": 1", "\"schemaVersion\": 4")
+        val unsupported = LEVEL_JSON.replace("\"schemaVersion\": 1", "\"schemaVersion\": 5")
         val error = assertFailsWith<IllegalArgumentException> {
             LevelRepository().parse(unsupported)
         }

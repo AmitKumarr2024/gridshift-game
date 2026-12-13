@@ -1,0 +1,327 @@
+12-13 08:39:34.034   829   829 D Zygote  : Forked child process 18510
+12-13 08:39:34.050  1216  1250 I ActivityManager: Start proc 18510:com.traffic.escape.compat/u0a326 for next-top-activity {com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+12-13 08:39:34.066 18510 18510 I c.escape.compat: Late-enabling -Xcheck:jni
+12-13 08:39:34.139 18510 18510 I c.escape.compat: Using generational CollectorTypeCC GC.
+12-13 08:39:34.164 16825 16836 I adbd    : jdwp connection from 18510
+12-13 08:39:34.293 18510 18510 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-13 08:39:34.320 18510 18510 D ActivityThread: setConscryptValidator
+12-13 08:39:34.323 18510 18510 D ActivityThread: setConscryptValidator - put
+12-13 08:39:34.600 21377 21390 I SAMSUNGWALLET: [Hint_ProcessStatusChange] fg Change, pid : 18510 , isNotify : true , isForeground : true , fg list : [11204, 18510]
+12-13 08:39:34.702 18510 18510 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10326; state: ENABLED
+12-13 08:39:35.033 18510 18510 D nativeloader: Configuring clns-4 for other apk /data/app/~~by2Z5rOcI28sHc4Z9H6P0g==/com.traffic.escape.compat-o8kOc6kQYh0VwuBOxEAmEQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~by2Z5rOcI28sHc4Z9H6P0g==/com.traffic.escape.compat-o8kOc6kQYh0VwuBOxEAmEQ==/lib/arm64:/data/app/~~by2Z5rOcI28sHc4Z9H6P0g==/com.traffic.escape.compat-o8kOc6kQYh0VwuBOxEAmEQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.traffic.escape.compat
+12-13 08:39:35.067 18510 18510 D nativeloader: Load libframework-connectivity-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity.jar: ok
+12-13 08:39:35.094 18510 18510 V GraphicsEnvironment: ANGLE Developer option for 'com.traffic.escape.compat' set to: 'default'
+12-13 08:39:35.096 18510 18510 V GraphicsEnvironment: ANGLE GameManagerService for com.traffic.escape.compat: false
+12-13 08:39:35.096 18510 18510 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-13 08:39:35.167 18510 18510 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-13 08:39:35.491 18510 18510 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-13 08:39:35.572 18510 18604 D OpenGLRenderer: RenderThread::requireGlContext()
+12-13 08:39:35.590 18510 18604 E OpenGLRenderer: Device claims wide gamut support, cannot find matching config, error = EGL_SUCCESS
+12-13 08:39:35.608 18510 18604 D OpenGLRenderer: RenderThread::setGrContext()
+12-13 08:39:35.826 18510 18510 D nativeloader: Load /data/app/~~by2Z5rOcI28sHc4Z9H6P0g==/com.traffic.escape.compat-o8kOc6kQYh0VwuBOxEAmEQ==/base.apk!/lib/arm64-v8a/libgdx.so using class loader ns clns-4 (caller=/data/app/~~by2Z5rOcI28sHc4Z9H6P0g==/com.traffic.escape.compat-o8kOc6kQYh0VwuBOxEAmEQ==/base.apk): ok
+12-13 08:39:36.104 18510 18510 I DecorView: onImmersiveModeChanged: isStatusBarHidden=true
+12-13 08:39:36.110 18510 18510 I DecorView: [INFO] isPopOver=false config=true
+12-13 08:39:36.111 18510 18510 I DecorView: updateCaptionType: isFloating=false isApplication=true hasWindowDecorCaption=false this=DecorView@a568beb[]
+12-13 08:39:36.111 18510 18510 D DecorView: setCaptionType = 0, this = DecorView@a568beb[]
+12-13 08:39:36.165 18510 18510 I DecorView: getCurrentDensityDpi: from real metrics. densityDpi=280 msg=resources_loaded
+12-13 08:39:36.166 18510 18510 I DecorView: setWindowBackground: isPopOver=false color=fffafafa d=android.graphics.drawable.ColorDrawable@23cd7e1
+12-13 08:39:36.262 18510 18510 D SensorManager: registerListener :: 16777217, LIS2DLC12 Accelerometer, 20000, 0, 
+12-13 08:39:36.263 18510 18510 I AndroidInput: sensor listener setup
+12-13 08:39:36.269 18510 18510 I MSHandlerLifeCycle: check: return. pkg=com.traffic.escape.compat parent=null callers=com.android.internal.policy.DecorView.setVisibility:4412 android.app.ActivityThread.handleResumeActivity:5476 android.app.servertransaction.ResumeActivityItem.execute:54 android.app.servertransaction.ActivityTransactionItem.execute:45 android.app.servertransaction.TransactionExecutor.executeLifecycleState:176 
+12-13 08:39:36.269 18510 18510 I MSHandlerLifeCycle: removeMultiSplitHandler: no exist. decor=DecorView@a568beb[]
+12-13 08:39:36.347 18510 18604 D NativeCustomFrequencyManager: [NativeCFMS] BpCustomFrequencyManager::BpCustomFrequencyManager()
+12-13 08:39:36.356 18510 18510 I DecorView: notifyKeepScreenOnChanged: keepScreenOn=false
+12-13 08:39:36.358 18510 18510 D InsetsSourceConsumer: setRequestedVisible: visible=false, type=23, host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher, from=android.view.InsetsSourceConsumer.hide:257 android.view.InsetsController.collectSourceControls:1310 android.view.InsetsController.controlAnimationUnchecked:1164 android.view.InsetsController.applyAnimation:1576 android.view.InsetsController.applyAnimation:1557 android.view.InsetsController.hide:1093 android.view.InsetsController.hide:1068 android.view.ViewRootImpl.controlInsetsForCompatibility:3339 android.view.ViewRootImpl.setView:1698 android.view.WindowManagerGlobal.addView:567 
+12-13 08:39:36.359 18510 18510 D InsetsSourceConsumer: setRequestedVisible: visible=false, type=22, host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher, from=android.view.InsetsSourceConsumer.hide:257 android.view.InsetsController.collectSourceControls:1310 android.view.InsetsController.controlAnimationUnchecked:1164 android.view.InsetsController.applyAnimation:1576 android.view.InsetsController.applyAnimation:1557 android.view.InsetsController.hide:1093 android.view.InsetsController.hide:1068 android.view.ViewRootImpl.controlInsetsForCompatibility:3339 android.view.ViewRootImpl.setView:1698 android.view.WindowManagerGlobal.addView:567 
+12-13 08:39:36.360 18510 18510 D InsetsSourceConsumer: setRequestedVisible: visible=false, type=21, host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher, from=android.view.InsetsSourceConsumer.hide:257 android.view.InsetsController.collectSourceControls:1310 android.view.InsetsController.controlAnimationUnchecked:1164 android.view.InsetsController.applyAnimation:1576 android.view.InsetsController.applyAnimation:1557 android.view.InsetsController.hide:1093 android.view.InsetsController.hide:1068 android.view.ViewRootImpl.controlInsetsForCompatibility:3339 android.view.ViewRootImpl.setView:1698 android.view.WindowManagerGlobal.addView:567 
+12-13 08:39:36.361 18510 18510 D InsetsSourceConsumer: setRequestedVisible: visible=false, type=20, host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher, from=android.view.InsetsSourceConsumer.hide:257 android.view.InsetsController.collectSourceControls:1310 android.view.InsetsController.controlAnimationUnchecked:1164 android.view.InsetsController.applyAnimation:1576 android.view.InsetsController.applyAnimation:1557 android.view.InsetsController.hide:1093 android.view.InsetsController.hide:1068 android.view.ViewRootImpl.controlInsetsForCompatibility:3339 android.view.ViewRootImpl.setView:1698 android.view.WindowManagerGlobal.addView:567 
+12-13 08:39:36.362 18510 18510 D InsetsSourceConsumer: setRequestedVisible: visible=false, type=1, host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher, from=android.view.InsetsSourceConsumer.hide:257 android.view.InsetsController.collectSourceControls:1310 android.view.InsetsController.controlAnimationUnchecked:1164 android.view.InsetsController.applyAnimation:1576 android.view.InsetsController.applyAnimation:1557 android.view.InsetsController.hide:1093 android.view.InsetsController.hide:1068 android.view.ViewRootImpl.controlInsetsForCompatibility:3339 android.view.ViewRootImpl.setView:1698 android.view.WindowManagerGlobal.addView:567 
+12-13 08:39:36.363 18510 18510 D InsetsSourceConsumer: setRequestedVisible: visible=false, type=0, host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher, from=android.view.InsetsSourceConsumer.hide:257 android.view.InsetsController.collectSourceControls:1310 android.view.InsetsController.controlAnimationUnchecked:1164 android.view.InsetsController.applyAnimation:1576 android.view.InsetsController.applyAnimation:1557 android.view.InsetsController.hide:1093 android.view.InsetsController.hide:1068 android.view.ViewRootImpl.controlInsetsForCompatibility:3339 android.view.ViewRootImpl.setView:1698 android.view.WindowManagerGlobal.addView:567 
+12-13 08:39:36.411 18510 18510 D InsetsController: onStateChanged: InsetsState: {mDisplayFrame=Rect(0, 0 - 720, 1600), mDisplayCutout=DisplayCutout{insets=Rect(0, 45 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(272, 0 - 448, 45), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=720 displayHeight=1600 physicalDisplayWidth=720 physicalDisplayHeight=1600 density={1.875} cutoutSpec={M 0,0 H -88 V 45 H 88 V 0 H 0 Z} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}}}, mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=56, center=Point(56, 56)}, RoundedCorner{position=TopRight, radius=56, center=Point(664, 56)}, RoundedCorner{position=BottomRight, radius=56, center=Point(664, 1544)}, RoundedCorner{position=BottomLeft, radius=56, center=Point(56, 1544)}]}  mRoundedCornerFrame=Rect(0, 0 - 720, 1600), mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(643, 0 - 720, 45) rotation=0}, mSources= { InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_NAVIGATION_BAR, mFrame=[0,1574][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_LEFT_GESTURES, mFrame=[0,0][87,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_RIGHT_GESTURES, mFrame=[633,0][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_MANDATORY_GESTURES, mFrame=[0,0][720,66], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_MANDATORY_GESTURES, mFrame=[0,1544][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_LEFT_DISPLAY_CUTOUT, mFrame=[0,0][-100000,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_DISPLAY_CUTOUT, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_RIGHT_DISPLAY_CUTOUT, mFrame=[100000,0][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_DISPLAY_CUTOUT, mFrame=[0,100000][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_TAPPABLE_ELEMENT, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_TAPPABLE_ELEMENT, mFrame=[0,0][0,0], mVisible=true, mInsetsRoundedCornerFrame=false} } host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher from=android.view.ViewRootImpl.setView:1732
+12-13 08:39:36.433 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: setView = com.android.internal.policy.DecorView@a568beb TM=true
+12-13 08:39:36.438 18510 18510 I MSHandlerLifeCycle: removeMultiSplitHandler: no exist. decor=DecorView@a568beb[AndroidLauncher]
+12-13 08:39:36.454 18510 18510 I SurfaceView@4c26173: onWindowVisibilityChanged(0) true com.badlogic.gdx.backends.android.surfaceview.GLSurfaceView20{4c26173 VFE...... .F....I. 0,0-0,0} of ViewRootImpl@8ce111d[AndroidLauncher]
+12-13 08:39:36.454 18510 18510 D SurfaceView@4c26173: updateSurface: has no frame
+12-13 08:39:36.497 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: performTraversals params={(0,0)(fillxfill) sim={adjust=pan forwardNavigation} ty=BASE_APPLICATION wanim=0x1030309 sysuil=true
+12-13 08:39:36.497 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   fl=81810500
+12-13 08:39:36.497 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   pfl=12020040
+12-13 08:39:36.497 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   vsysui=1706
+12-13 08:39:36.497 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   bhv=SHOW_TRANSIENT_BARS_BY_SWIPE
+12-13 08:39:36.497 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   fitSides= naviIconColor=0
+12-13 08:39:36.497 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   sfl=100000}
+12-13 08:39:36.508 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: performTraversals mFirst=true windowShouldResize=true viewVisibilityChanged=false mForceNextWindowRelayout=false params={(0,0)(fillxfill) sim={adjust=pan forwardNavigation} ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030309 sysuil=true
+12-13 08:39:36.508 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   fl=81810500
+12-13 08:39:36.508 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   pfl=12020040
+12-13 08:39:36.508 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   vsysui=1706
+12-13 08:39:36.508 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   bhv=SHOW_TRANSIENT_BARS_BY_SWIPE
+12-13 08:39:36.508 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   fitSides= naviIconColor=0
+12-13 08:39:36.508 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]:   sfl=100000}
+12-13 08:39:36.535  1216  3740 V WindowManager: Relayout hash=b65eb64, pid=18510, syncId=-1: mAttrs={(0,0)(fillxfill) sim={adjust=pan forwardNavigation} ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030309 sysuil=true
+12-13 08:39:36.540 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: updateBlastSurfaceIfNeeded mBlastBufferQueue=null isSameSurfaceControl=false
+12-13 08:39:36.541 18510 18510 I BLASTBufferQueue: new BLASTBufferQueue, mName= ViewRootImpl@8ce111d[AndroidLauncher] mNativeObject= 0xb400007e45706900 sc.mNativeObject= 0xb400007e457ac1e0 caller= android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:2909 android.view.ViewRootImpl.relayoutWindow:9847 android.view.ViewRootImpl.performTraversals:3884 android.view.ViewRootImpl.doTraversal:3116 android.view.ViewRootImpl$TraversalRunnable.run:10885 android.view.Choreographer$CallbackRecord.run:1301 android.view.Choreographer$CallbackRecord.run:1309 android.view.Choreographer.doCallbacks:923 android.view.Choreographer.doFrame:852 android.view.Choreographer$FrameDisplayEventReceiver.run:1283 
+12-13 08:39:36.542 18510 18510 I BLASTBufferQueue: update, w= 720 h= 1555 mName = ViewRootImpl@8ce111d[AndroidLauncher] mNativeObject= 0xb400007e45706900 sc.mNativeObject= 0xb400007e457ac1e0 format= -3 caller= android.graphics.BLASTBufferQueue.<init>:84 android.view.ViewRootImpl.updateBlastSurfaceIfNeeded:2909 android.view.ViewRootImpl.relayoutWindow:9847 android.view.ViewRootImpl.performTraversals:3884 android.view.ViewRootImpl.doTraversal:3116 android.view.ViewRootImpl$TraversalRunnable.run:10885 
+12-13 08:39:36.543 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: Relayout returned: old=(0,45,720,1600) new=(0,45,720,1600) req=(720,1555)0 dur=31 res=0x3 s={true 0xb400007e45785800} ch=true seqId=0
+12-13 08:39:36.572 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: mThreadedRenderer.initialize() mSurface={isValid=true 0xb400007e45785800} hwInitialized=true
+12-13 08:39:36.575 18510 18510 D SurfaceView@4c26173: updateSurface: has no frame
+12-13 08:39:36.575 18510 18604 D OpenGLRenderer: eglCreateWindowSurface
+12-13 08:39:36.576 18510 18510 I SurfaceView@4c26173: windowStopped(false) true com.badlogic.gdx.backends.android.surfaceview.GLSurfaceView20{4c26173 VFE...... .F....ID 0,0-720,1555} of ViewRootImpl@8ce111d[AndroidLauncher]
+12-13 08:39:36.577 18510 18510 D SurfaceView@4c26173: updateSurface: has no frame
+12-13 08:39:36.628 18510 18537 I ViewRootImpl@8ce111d[AndroidLauncher]: Resizing android.view.ViewRootImpl@2a6a878: frame = [0,45][720,1600] reportDraw = true forceLayout = false syncSeqId = 0
+12-13 08:39:36.660 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: reportNextDraw android.view.ViewRootImpl.performTraversals:4438 android.view.ViewRootImpl.doTraversal:3116 android.view.ViewRootImpl$TraversalRunnable.run:10885 android.view.Choreographer$CallbackRecord.run:1301 android.view.Choreographer$CallbackRecord.run:1309 
+12-13 08:39:36.661 18510 18510 I SurfaceView@4c26173: Changes: creating=true format=true size=true visible=true alpha=false hint=false mUseAlpha=false visible=true left=true top=true
+12-13 08:39:36.669 18510 18510 I BLASTBufferQueue: update, w= 720 h= 1555 mName = null mNativeObject= 0xb400007e45706c00 sc.mNativeObject= 0xb400007e457ac8c0 format= 4 caller= android.view.SurfaceView.createBlastSurfaceControls:1383 android.view.SurfaceView.updateSurface:1079 android.view.SurfaceView.lambda$new$0$android-view-SurfaceView:200 android.view.SurfaceView$$ExternalSyntheticLambda5.onPreDraw:2 android.view.ViewTreeObserver.dispatchOnPreDraw:1121 android.view.ViewRootImpl.performTraversals:4442 
+12-13 08:39:36.670 18510 18510 I SurfaceView@4c26173: 79847795 Cur surface: Surface(name=null)/@0xd659553
+12-13 08:39:36.670 18510 18510 I SurfaceView@4c26173: pST: sr = Rect(0, 0 - 720, 1555) sw = 720 sh = 1555
+12-13 08:39:36.674 18510 18510 D SurfaceView@4c26173: performSurfaceTransaction RenderWorker position = [0, 0, 720, 1555] surfaceSize = 720x1555
+12-13 08:39:36.674 18510 18510 I SurfaceView@4c26173: applyTransactionOnVriDraw: vri = ViewRootImpl@8ce111d[AndroidLauncher] fRS = false t = 0xb400007f04c09f00 android.view.SurfaceView.performSurfaceTransaction:959 android.view.SurfaceView.updateSurface:1105 android.view.SurfaceView.lambda$new$0$android-view-SurfaceView:200 
+12-13 08:39:36.675 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: applyTransactionOnDraw: mRemoved = false isHardwareEnabled = true t = 0xb400007f04c09f00android.view.SurfaceView.applyTransactionOnVriDraw:2048 android.view.SurfaceView.performSurfaceTransaction:959 android.view.SurfaceView.updateSurface:1105 android.view.SurfaceView.lambda$new$0$android-view-SurfaceView:200 android.view.SurfaceView$$ExternalSyntheticLambda5.onPreDraw:2 
+12-13 08:39:36.676 18510 18510 I SurfaceView@4c26173: updateSurface: mVisible = true mSurface.isValid() = true
+12-13 08:39:36.676 18510 18510 I SurfaceView@4c26173: updateSurface: mSurfaceCreated = false surfaceChanged = true visibleChanged = true
+12-13 08:39:36.676 18510 18510 I SurfaceView@4c26173: visibleChanged -- surfaceCreated
+12-13 08:39:36.676 18510 18510 I SurfaceView@4c26173: surfaceCreated 1 #8 com.badlogic.gdx.backends.android.surfaceview.GLSurfaceView20{4c26173 VFE...... .F....ID 0,0-720,1555}
+12-13 08:39:36.677 18510 18510 I SurfaceView@4c26173: surfaceChanged -- format=4 w=720 h=1555
+12-13 08:39:36.677 18510 18510 I SurfaceView@4c26173: surfaceChanged (720,1555) 1 #8 com.badlogic.gdx.backends.android.surfaceview.GLSurfaceView20{4c26173 VFE...... .F....ID 0,0-720,1555}
+12-13 08:39:36.677 18510 18510 I SurfaceView@4c26173: surfaceRedrawNeeded
+12-13 08:39:36.679 18510 18621 W GL2JNIView: creating OpenGL ES 2.0 context
+12-13 08:39:36.680 18510 18621 W GL2JNIView: Returning a GLES 2 context
+12-13 08:39:36.681 18510 18510 V SurfaceView@4c26173: Layout: x=0 y=0 w=720 h=1555, frame=Rect(0, 0 - 720, 1555)
+12-13 08:39:36.681 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: Setup new sync id=0
+12-13 08:39:36.682 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: Setting syncFrameCallback
+12-13 08:39:36.682 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: registerCallbacksForSync syncBuffer=false
+12-13 08:39:36.688 18510 18621 I AndroidGraphics: OGL renderer: Mali-G52
+12-13 08:39:36.689 18510 18621 I AndroidGraphics: OGL vendor: ARM
+12-13 08:39:36.689 18510 18621 I AndroidGraphics: OGL version: OpenGL ES 3.2 v1.r38p1-01bet0-mbs2v41_0.6d20ec041e51b2f2d25dfc265586ebe8
+12-13 08:39:36.689 18510 18621 I AndroidGraphics: OGL extensions: GL_EXT_debug_marker GL_ARM_rgba8 GL_ARM_mali_shader_binary GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_packed_depth_stencil GL_OES_rgb8_rgba8 GL_EXT_read_format_bgra GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_standard_derivatives GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_texture_npot GL_OES_vertex_half_float GL_OES_required_internalformat GL_OES_vertex_array_object GL_OES_mapbuffer GL_EXT_texture_format_BGRA8888 GL_EXT_texture_rg GL_EXT_texture_type_2_10_10_10_REV GL_OES_fbo_render_mipmap GL_OES_element_index_uint GL_EXT_shadow_samplers GL_OES_texture_compression_astc GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_hdr GL_KHR_texture_compression_astc_sliced_3d GL_EXT_texture_compression_astc_decode_mode GL_EXT_texture_compression_astc_decode_mode_rgb9e5 GL_KHR_debug GL_EXT_occlusion_query_boolean GL_EXT_disjoint_timer_query GL_EXT_blend_minmax GL_EXT_discard_framebuffer GL_OES_get_program_binary GL_OES_texture_3D GL_EXT_texture_storage GL_EXT_multisampled_render_to_texture GL_EXT_multisampled_render_to_texture2 GL_OES_surfaceless_context GL_OES_texture_stencil8 GL_EXT_shader_pixel_local_storage GL_ARM_shader_framebuffer_fetch GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ARM_mali_program_binary GL_EXT_sRGB GL_EXT_sRGB_write_control GL_EXT_texture_sRGB_decode GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_OES_texture_storage_multisample_2d_array GL_OES_shader_image_atomic GL_EXT_robustness GL_EXT_draw_buffers_indexed GL_OES_draw_buffers_indexed GL_EXT_texture_border_clamp GL_OES_texture_border_clamp GL_EXT_texture_cube_map_array GL_OES_texture_cube_map_array GL_OES_sample_variables GL_OES_sample_shading GL_OES_shader_multisample_interpolation GL_EXT_shader_io_blocks GL_OES_shader_io_blocks GL_EXT_tessellation_shader GL_OES_tessellation_shader GL_EXT_primitive_bounding_box GL_OES_primitive_bounding_box GL_EXT_geometry_shader GL_OES_geometry_shader GL_ANDROID_extension_pack_es31a GL_EXT_gpu_shader5 GL_OES_gpu_shader5 GL_EXT_texture_buffer GL_OES_texture_buffer GL_EXT_copy_image GL_OES_copy_image GL_EXT_shader_non_constant_global_initializers GL_EXT_color_buffer_half_float GL_EXT_unpack_subimage GL_EXT_color_buffer_float GL_EXT_YUV_target GL_OVR_multiview GL_OVR_multiview2 GL_OVR_multiview_multisampled_render_to_texture GL_KHR_robustness GL_KHR_robust_buffer_access_behavior GL_EXT_draw_elements_base_vertex GL_OES_draw_elements_base_vertex GL_EXT_protected_textures GL_EXT_buffer_storage GL_EXT_external_buffer GL_EXT_EGL_image_array GL_EXT_texture_filter_anisotropic GL_ARM_texture_unnormalized_coordinates GL_EXT_shader_framebuffer_fetch 
+12-13 08:39:36.689 18510 18621 I AndroidGraphics: framebuffer: (8, 8, 8, 8)
+12-13 08:39:36.689 18510 18621 I AndroidGraphics: depthbuffer: (24)
+12-13 08:39:36.689 18510 18621 I AndroidGraphics: stencilbuffer: (0)
+12-13 08:39:36.689 18510 18621 I AndroidGraphics: samples: (0)
+12-13 08:39:36.689 18510 18621 I AndroidGraphics: coverage sampling: (false)
+12-13 08:39:36.697 18510 18685 I ViewRootImpl@8ce111d[AndroidLauncher]: mWNT: t=0xb400007f04c09f00 mBlastBufferQueue=0xb400007e45706900 fn= 1 caller= android.view.ViewRootImpl.lambda$applyTransactionOnDraw$11$android-view-ViewRootImpl:12865 android.view.ViewRootImpl$$ExternalSyntheticLambda1.onFrameDraw:4 android.graphics.HardwareRenderer$FrameDrawingCallback.onFrameDraw:924 
+12-13 08:39:36.697 18510 18685 I ViewRootImpl@8ce111d[AndroidLauncher]: Received frameDrawingCallback syncResult=0 frameNum=1.
+12-13 08:39:36.698 18510 18685 I ViewRootImpl@8ce111d[AndroidLauncher]: Setting up sync and frameCommitCallback
+12-13 08:39:36.700 18510 18684 D SurfaceView@4c26173: updateSurfacePosition RenderWorker, frameNr = 1, position = [0, 0, 720, 1555] surfaceSize = 720x1555
+12-13 08:39:36.700 18510 18684 I SurfaceView@4c26173: uSP: rtp = Rect(0, 0 - 720, 1555) rtsw = 720 rtsh = 1555
+12-13 08:39:36.700 18510 18684 I SurfaceView@4c26173: onSSPAndSRT: pl = 0 pt = 0 sx = 1.0 sy = 1.0
+12-13 08:39:36.703 18510 18684 I SurfaceView@4c26173: aOrMT: ViewRootImpl@8ce111d[AndroidLauncher] t = android.view.SurfaceControl$Transaction@c008f45 fN = 1 android.view.SurfaceView.-$$Nest$mapplyOrMergeTransaction:0 android.view.SurfaceView$SurfaceViewPositionUpdateListener.positionChanged:1537 android.graphics.RenderNode$CompositePositionUpdateListener.positionChanged:373 
+12-13 08:39:36.704 18510 18684 I ViewRootImpl@8ce111d[AndroidLauncher]: mWNT: t=0xb400007e457d8000 mBlastBufferQueue=0xb400007e45706900 fn= 1 caller= android.view.SurfaceView.applyOrMergeTransaction:1455 android.view.SurfaceView.-$$Nest$mapplyOrMergeTransaction:0 android.view.SurfaceView$SurfaceViewPositionUpdateListener.positionChanged:1537 
+12-13 08:39:36.710 18510 18621 I AndroidGraphics: Managed meshes/app: { }
+12-13 08:39:36.710 18510 18621 I AndroidGraphics: Managed textures/app: { }
+12-13 08:39:36.710 18510 18621 I AndroidGraphics: Managed cubemap/app: { }
+12-13 08:39:36.711 18510 18621 I AndroidGraphics: Managed shaders/app: { }
+12-13 08:39:36.711 18510 18621 I AndroidGraphics: Managed buffers/app: { }
+12-13 08:39:36.723 18510 18604 I BLASTBufferQueue: [ViewRootImpl@8ce111d[AndroidLauncher]#0](f:0,a:0) onFrameAvailable the first frame is available
+12-13 08:39:36.725 18510 18604 I ViewRootImpl@8ce111d[AndroidLauncher]: Received frameCommittedCallback lastAttemptedDrawFrameNum=1 didProduceBuffer=true
+12-13 08:39:36.726 18510 18604 D OpenGLRenderer: CFMS:: SetUp Pid : 18510    Tid : 18604
+12-13 08:39:36.754 18510 18510 D InsetsController: onStateChanged: InsetsState: {mDisplayFrame=Rect(0, 0 - 720, 1600), mDisplayCutout=DisplayCutout{insets=Rect(0, 45 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(272, 0 - 448, 45), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=720 displayHeight=1600 physicalDisplayWidth=720 physicalDisplayHeight=1600 density={1.875} cutoutSpec={M 0,0 H -88 V 45 H 88 V 0 H 0 Z} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}}}, mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=56, center=Point(56, 56)}, RoundedCorner{position=TopRight, radius=56, center=Point(664, 56)}, RoundedCorner{position=BottomRight, radius=56, center=Point(664, 1544)}, RoundedCorner{position=BottomLeft, radius=56, center=Point(56, 1544)}]}  mRoundedCornerFrame=Rect(0, 0 - 720, 1600), mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(643, 0 - 720, 45) rotation=0}, mSources= { InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_NAVIGATION_BAR, mFrame=[0,1574][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_LEFT_GESTURES, mFrame=[0,0][87,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_RIGHT_GESTURES, mFrame=[633,0][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_MANDATORY_GESTURES, mFrame=[0,0][720,66], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_MANDATORY_GESTURES, mFrame=[0,1544][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_LEFT_DISPLAY_CUTOUT, mFrame=[0,0][-100000,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_DISPLAY_CUTOUT, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_RIGHT_DISPLAY_CUTOUT, mFrame=[100000,0][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_DISPLAY_CUTOUT, mFrame=[0,100000][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_TAPPABLE_ELEMENT, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_TAPPABLE_ELEMENT, mFrame=[0,0][0,0], mVisible=true, mInsetsRoundedCornerFrame=false} } host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher from=android.view.ViewRootImpl$ViewRootHandler.handleMessageImpl:6740
+12-13 08:39:36.759 18510 18510 D InsetsController: controlAnimationUnchecked: Added types=3 animType=1 host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher from=android.view.InsetsController.applyAnimation:1576 android.view.InsetsController.applyAnimation:1557 android.view.InsetsController.onControlsChanged:995 
+12-13 08:39:36.762 18510 18510 D InsetsController: onStateChanged: InsetsState: {mDisplayFrame=Rect(0, 0 - 720, 1600), mDisplayCutout=DisplayCutout{insets=Rect(0, 45 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(272, 0 - 448, 45), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=720 displayHeight=1600 physicalDisplayWidth=720 physicalDisplayHeight=1600 density={1.875} cutoutSpec={M 0,0 H -88 V 45 H 88 V 0 H 0 Z} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}}}, mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=56, center=Point(56, 56)}, RoundedCorner{position=TopRight, radius=56, center=Point(664, 56)}, RoundedCorner{position=BottomRight, radius=56, center=Point(664, 1544)}, RoundedCorner{position=BottomLeft, radius=56, center=Point(56, 1544)}]}  mRoundedCornerFrame=Rect(0, 0 - 720, 1600), mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(643, 0 - 720, 45) rotation=0}, mSources= { InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][720,45], mVisible=false, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_NAVIGATION_BAR, mFrame=[0,1574][720,1600], mVisible=false, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_LEFT_GESTURES, mFrame=[0,0][87,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_RIGHT_GESTURES, mFrame=[633,0][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_MANDATORY_GESTURES, mFrame=[0,0][720,66], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_MANDATORY_GESTURES, mFrame=[0,1544][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_LEFT_DISPLAY_CUTOUT, mFrame=[0,0][-100000,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_DISPLAY_CUTOUT, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_RIGHT_DISPLAY_CUTOUT, mFrame=[100000,0][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_DISPLAY_CUTOUT, mFrame=[0,100000][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_TAPPABLE_ELEMENT, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_TAPPABLE_ELEMENT, mFrame=[0,0][0,0], mVisible=true, mInsetsRoundedCornerFrame=false} } host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher from=android.view.ViewRootImpl$ViewRootHandler.handleMessageImpl:6727
+12-13 08:39:36.764 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: handleResized, msg = 5 frames=ClientWindowFrames{frame=[0,45][720,1600] display=[0,45][720,1600] parentFrame=[0,0][0,0] parentClippedByDisplayCutout=false} forceNextWindowRelayout=false displayId=0 resizeMode=-1 frameChanged=false displayFrameChanged=false configChanged=false displayChanged=false
+12-13 08:39:36.764 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: handleResized mSyncSeqId = 0
+12-13 08:39:36.765 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: reportNextDraw android.view.ViewRootImpl.handleResized:2450 android.view.ViewRootImpl.-$$Nest$mhandleResized:0 android.view.ViewRootImpl$ViewRootHandler.handleMessageImpl:6728 android.view.ViewRootImpl$ViewRootHandler.handleMessage:6697 android.os.Handler.dispatchMessage:106 
+12-13 08:39:36.773 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: Setup new sync id=1
+12-13 08:39:36.773 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: Setting syncFrameCallback
+12-13 08:39:36.773 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: registerCallbacksForSync syncBuffer=false
+12-13 08:39:36.776 18510 18685 I ViewRootImpl@8ce111d[AndroidLauncher]: Received frameDrawingCallback syncResult=0 frameNum=2.
+12-13 08:39:36.776 18510 18685 I ViewRootImpl@8ce111d[AndroidLauncher]: Setting up sync and frameCommitCallback
+12-13 08:39:36.777 18510 18604 I ViewRootImpl@8ce111d[AndroidLauncher]: Received frameCommittedCallback lastAttemptedDrawFrameNum=2 didProduceBuffer=false
+12-13 08:39:36.777 18510 18604 I BLASTBufferQueue: syncNextTransaction, mName= ViewRootImpl@8ce111d[AndroidLauncher] acquireSingleBuffer= true mNativeObject= 0xb400007e45706900 callback= null caller= android.graphics.BLASTBufferQueue.syncNextTransaction:147 android.view.ViewRootImpl$12.lambda$onFrameDraw$0$android-view-ViewRootImpl$12:13399 android.view.ViewRootImpl$12$$ExternalSyntheticLambda1.onFrameCommit:9 android.view.ThreadedRenderer$1.lambda$onFrameDraw$0:813 android.view.ThreadedRenderer$1$$ExternalSyntheticLambda0.onFrameCommit:2 <bottom of call stack> 
+12-13 08:39:36.777 18510 18604 I BLASTBufferQueue: [ViewRootImpl@8ce111d[AndroidLauncher]#0](f:0,a:1) syncNextTransaction callback: 0, acquireSingleBuffer: 1, mTransactionReadyCallback: 0
+12-13 08:39:36.778 18510 18604 I BLASTBufferQueue: gatherPendingTransactions, mName= ViewRootImpl@8ce111d[AndroidLauncher] mNativeObject= 0xb400007e45706900 frameNumber= 2 caller= android.view.ViewRootImpl$12.lambda$onFrameDraw$0$android-view-ViewRootImpl$12:13406 android.view.ViewRootImpl$12$$ExternalSyntheticLambda1.onFrameCommit:9 android.view.ThreadedRenderer$1.lambda$onFrameDraw$0:813 android.view.ThreadedRenderer$1$$ExternalSyntheticLambda0.onFrameCommit:2 <bottom of call stack> <bottom of call stack> 
+12-13 08:39:36.860 18510 18696 V MediaPlayer-JNI: native_setup
+12-13 08:39:36.863 18510 18696 V MediaPlayerNative: constructor
+12-13 08:39:36.865 18510 18696 V MediaPlayerNative: setListener
+12-13 08:39:36.874 18510 18696 V MediaPlayer-JNI: setParameter: key 1400
+12-13 08:39:36.874 18510 18696 V MediaPlayerNative: MediaPlayer::setParameter(1400)
+12-13 08:39:36.965 18510 18696 V MediaPlayer-JNI: setDataSourceFD: fd 109
+12-13 08:39:36.965 18510 18696 V MediaPlayerNative: setDataSource(109, 7811648, 1161926)
+12-13 08:39:36.980   984  1750 V MediaPlayerService: Create new client(575) from AttributionSourceState{pid: 18510, uid: 10326, packageName: com.traffic.escape.compat, attributionTag: (null), token: {no toString() implemented}, renouncedPermissions: [], next: []}, 
+12-13 08:39:36.995   984  1750 D NuPlayerDriver: NuPlayerDriver(0xebafa600) created, clientPid(18510)
+12-13 08:39:37.099 21377 21390 I SAMSUNGWALLET: [Hint_ProcessStatusChange] fg Change, pid : 11204 , isNotify : true , isForeground : false , fg list : [18510]
+12-13 08:39:37.107 18510 18696 V MediaPlayerNative: setVideoSurfaceTexture
+12-13 08:39:37.108 18510 18696 V MediaPlayerNative: prepare
+12-13 08:39:37.127 18510 18510 D InsetsController: cancelAnimation of types: 3, animType: 1, host: com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher, from:android.view.InsetsController.notifyFinished:1375 android.view.InsetsAnimationThreadControlRunner$1.lambda$notifyFinished$0$android-view-InsetsAnimationThreadControlRunner$1:84 android.view.InsetsAnimationThreadControlRunner$1$$ExternalSyntheticLambda1.run:4 
+12-13 08:39:37.354 18510 18537 V MediaPlayerNative: message received msg=200, ext1=10973, ext2=0
+12-13 08:39:37.354 18510 18537 W MediaPlayerNative: info/warning (10973, 0)
+12-13 08:39:37.356 18510 18537 V MediaPlayerNative: message received msg=1, ext1=0, ext2=0
+12-13 08:39:37.356 18510 18537 V MediaPlayerNative: MediaPlayer::notify() prepared
+12-13 08:39:37.356 18510 18537 V MediaPlayerNative: signal application thread
+12-13 08:39:37.357 18510 18696 V MediaPlayerNative: prepare complete - status=0
+12-13 08:39:37.360 18510 18510 V MediaPlayerNative: invoke 76
+12-13 08:39:37.362 18510 18696 V MediaPlayerNative: invoke 76
+12-13 08:39:37.369 18510 18696 V MediaPlayer-JNI: native_setup
+12-13 08:39:37.370 18510 18696 V MediaPlayerNative: constructor
+12-13 08:39:37.371 18510 18696 V MediaPlayerNative: setListener
+12-13 08:39:37.377 18510 18696 V MediaPlayer-JNI: setParameter: key 1400
+12-13 08:39:37.378 18510 18696 V MediaPlayerNative: MediaPlayer::setParameter(1400)
+12-13 08:39:37.386 18510 18696 V MediaPlayer-JNI: setDataSourceFD: fd 113
+12-13 08:39:37.386 18510 18696 V MediaPlayerNative: setDataSource(113, 8973640, 500715)
+12-13 08:39:37.387   984  1750 V MediaPlayerService: Create new client(576) from AttributionSourceState{pid: 18510, uid: 10326, packageName: com.traffic.escape.compat, attributionTag: (null), token: {no toString() implemented}, renouncedPermissions: [], next: []}, 
+12-13 08:39:37.387   984  1750 D NuPlayerDriver: NuPlayerDriver(0xebdee8c0) created, clientPid(18510)
+12-13 08:39:37.429 18510 18696 V MediaPlayerNative: setVideoSurfaceTexture
+12-13 08:39:37.429 18510 18696 V MediaPlayerNative: prepare
+12-13 08:39:37.448 18510 18537 V MediaPlayerNative: message received msg=200, ext1=10973, ext2=0
+12-13 08:39:37.448 18510 18537 W MediaPlayerNative: info/warning (10973, 0)
+12-13 08:39:37.458 18510 18537 V MediaPlayerNative: message received msg=1, ext1=0, ext2=0
+12-13 08:39:37.458 18510 18537 V MediaPlayerNative: MediaPlayer::notify() prepared
+12-13 08:39:37.458 18510 18537 V MediaPlayerNative: signal application thread
+12-13 08:39:37.458 18510 18696 V MediaPlayerNative: prepare complete - status=0
+12-13 08:39:37.468 18510 18696 V MediaPlayerNative: invoke 76
+12-13 08:39:37.469 18510 18510 V MediaPlayerNative: invoke 76
+12-13 08:39:38.251 18510 18516 I c.escape.compat: Compiler allocated 6260KB to compile void android.view.ViewRootImpl.performTraversals()
+12-13 08:39:38.347 18510 18621 D nativeloader: Load /data/app/~~by2Z5rOcI28sHc4Z9H6P0g==/com.traffic.escape.compat-o8kOc6kQYh0VwuBOxEAmEQ==/base.apk!/lib/arm64-v8a/libgdx-freetype.so using class loader ns clns-4 (caller=/data/app/~~by2Z5rOcI28sHc4Z9H6P0g==/com.traffic.escape.compat-o8kOc6kQYh0VwuBOxEAmEQ==/base.apk): ok
+12-13 08:39:38.979 18510 18621 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-13 08:39:38.979 18510 18621 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 08:39:39.049 18510 18621 I BLASTBufferQueue: [SurfaceView[com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher]@0#1](f:0,a:0) onFrameAvailable the first frame is available
+12-13 08:39:39.082 18510 18510 I SurfaceView@4c26173: finishedDrawing
+12-13 08:39:39.082 18510 18621 I ViewRootImpl@8ce111d[AndroidLauncher]: onSyncComplete
+12-13 08:39:39.087 18510 18621 I ViewRootImpl@8ce111d[AndroidLauncher]: setupSync seqId=0 mSyncId=-1 fn=2 caller=android.view.ViewRootImpl$$ExternalSyntheticLambda11.accept:6 android.window.SurfaceSyncer.lambda$setupSync$1$android-window-SurfaceSyncer:128 android.window.SurfaceSyncer$$ExternalSyntheticLambda1.accept:8 android.window.SurfaceSyncer$SyncSet.checkIfSyncIsComplete:382 android.window.SurfaceSyncer$SyncSet.lambda$merge$1$android-window-SurfaceSyncer$SyncSet:435 android.window.SurfaceSyncer$SyncSet$$ExternalSyntheticLambda0.accept:6 android.window.SurfaceSyncer$SyncSet.lambda$updateCallback$0:407 
+12-13 08:39:39.088 18510 18621 I ViewRootImpl@8ce111d[AndroidLauncher]: onSyncComplete
+12-13 08:39:39.088 18510 18621 I ViewRootImpl@8ce111d[AndroidLauncher]: setupSync seqId=0 mSyncId=-1 fn=2 caller=android.view.ViewRootImpl$$ExternalSyntheticLambda11.accept:6 android.window.SurfaceSyncer.lambda$setupSync$1$android-window-SurfaceSyncer:128 android.window.SurfaceSyncer$$ExternalSyntheticLambda1.accept:8 android.window.SurfaceSyncer$SyncSet.checkIfSyncIsComplete:382 android.window.SurfaceSyncer$SyncSet.lambda$merge$1$android-window-SurfaceSyncer$SyncSet:435 android.window.SurfaceSyncer$SyncSet$$ExternalSyntheticLambda0.accept:6 android.window.SurfaceSyncer$SyncSet.lambda$updateCallback$0:407 
+12-13 08:39:39.089 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: reportDrawFinished seqId=0 mSyncId=-1 fn=2 mSurfaceChangedTransaction=0xb400007f04c09c00
+12-13 08:39:39.091 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: reportDrawFinished seqId=0 mSyncId=-1 fn=2 mSurfaceChangedTransaction=0xb400007f04c09c00
+12-13 08:39:39.128 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: MSG_WINDOW_FOCUS_CHANGED 1 0
+12-13 08:39:39.129 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: mThreadedRenderer.initializeIfNeeded()#2 mSurface={isValid=true 0xb400007e45785800}
+12-13 08:39:39.132 18510 18510 D InputMethodManager: startInputInner - Id : 0
+12-13 08:39:39.150 18510 18510 I InputMethodManager: startInputInner - mService.startInputOrWindowGainedFocus
+12-13 08:39:39.169  1216  1239 I Pageboost: Launch time gathered : pid 18510 com.traffic.escape.compat 5444
+12-13 08:39:39.184  1216  1232 V InputMethodManagerService: Creating new session for client ClientState{6a666d1 uid=10326 pid=18510 displayId=0}
+12-13 08:39:39.202  3981  3981 I HBD     : HoneyBoardService [IMI] onStartInput - caller pid : 18510 , caller uid : 10326 
+12-13 08:39:39.207 18510 18510 D InputMethodManager: startInputInner - Id : 0
+12-13 08:39:39.218 18510 18510 D InsetsController: onStateChanged: InsetsState: {mDisplayFrame=Rect(0, 0 - 720, 1600), mDisplayCutout=DisplayCutout{insets=Rect(0, 45 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(272, 0 - 448, 45), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=720 displayHeight=1600 physicalDisplayWidth=720 physicalDisplayHeight=1600 density={1.875} cutoutSpec={M 0,0 H -88 V 45 H 88 V 0 H 0 Z} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}}}, mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=56, center=Point(56, 56)}, RoundedCorner{position=TopRight, radius=56, center=Point(664, 56)}, RoundedCorner{position=BottomRight, radius=56, center=Point(664, 1544)}, RoundedCorner{position=BottomLeft, radius=56, center=Point(56, 1544)}]}  mRoundedCornerFrame=Rect(0, 0 - 720, 1600), mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(643, 0 - 720, 45) rotation=0}, mSources= { InsetsSource: {mType=ITYPE_STATUS_BAR, mFrame=[0,0][720,45], mVisible=false, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_NAVIGATION_BAR, mFrame=[0,1574][720,1600], mVisible=false, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_LEFT_GESTURES, mFrame=[0,0][87,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_RIGHT_GESTURES, mFrame=[633,0][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_MANDATORY_GESTURES, mFrame=[0,0][720,66], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_MANDATORY_GESTURES, mFrame=[0,1544][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_LEFT_DISPLAY_CUTOUT, mFrame=[0,0][-100000,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_DISPLAY_CUTOUT, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_RIGHT_DISPLAY_CUTOUT, mFrame=[100000,0][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_DISPLAY_CUTOUT, mFrame=[0,100000][720,1600], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_TOP_TAPPABLE_ELEMENT, mFrame=[0,0][720,45], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_BOTTOM_TAPPABLE_ELEMENT, mFrame=[0,0][0,0], mVisible=true, mInsetsRoundedCornerFrame=false}, InsetsSource: {mType=ITYPE_IME, mFrame=[0,0][0,0], mVisible=false, mInsetsRoundedCornerFrame=false} } host=com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher from=android.view.ViewRootImpl$ViewRootHandler.handleMessageImpl:6740
+12-13 08:39:41.509 18510 18994 D ProfileInstaller: Installing profile for com.traffic.escape.compat
+12-13 08:39:54.824  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x0, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:39:54.837 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 0
+12-13 08:39:54.841  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x1, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:39:54.841 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 1
+12-13 08:39:54.862 18510 18621 V MediaPlayer-JNI: setLooping: 0
+12-13 08:39:54.862 18510 18621 V MediaPlayerNative: MediaPlayer::setLooping
+12-13 08:39:54.863 18510 18621 V MediaPlayer-JNI: setVolume: left 0.000000  right 0.000000
+12-13 08:39:54.863 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.000000, 0.000000)
+12-13 08:39:54.865 18510 18621 V MediaPlayer-JNI: start
+12-13 08:39:54.865 18510 18621 V MediaPlayerNative: start
+12-13 08:39:54.867  1216  1216 D AudioPlayerStateMonitor: Found a new active media playback. AudioPlaybackConfiguration piid:9407 deviceId:0 type:android.media.MediaPlayer u/pid:10326/18510 state:started attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null sessionId:0
+12-13 08:39:54.924   984 19074 I CCodec  : appPid(18510) width(0) height(0)
+12-13 08:39:54.998   984 19072 D AudioTrack: setVolume(0.000000, 0.000000) pid : 18510
+12-13 08:39:54.998   984 19072 D AudioTrack: setVolume(0.000000, 0.000000) pid : 18510
+12-13 08:39:55.065 18510 18537 V MediaPlayerNative: message received msg=10000, ext1=21, ext2=3
+12-13 08:39:55.066 18510 18537 V MediaPlayerNative: message received msg=6, ext1=0, ext2=0
+12-13 08:39:55.066 18510 18537 V MediaPlayerNative: Received media started message
+12-13 08:39:55.320 18510 18537 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 08:39:55.320 18510 18537 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 08:39:57.428 18510 18621 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-13 08:39:57.428 18510 18621 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 08:39:58.602 18510 18510 W c.escape.compat: Long monitor contention with owner GLThread 305 (18621) at void com.badlogic.gdx.backends.android.DefaultAndroidInput.setInputProcessor(com.badlogic.gdx.InputProcessor)(DefaultAndroidInput.java:411) waiters=0 in void com.badlogic.gdx.backends.android.AndroidTouchHandler.onTouch(android.view.MotionEvent, com.badlogic.gdx.backends.android.DefaultAndroidInput) for 3.759s
+12-13 08:39:58.602 18510 18621 V MediaPlayer-JNI: setVolume: left 0.032987  right 0.032987
+12-13 08:39:58.602 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.032987, 0.032987)
+12-13 08:39:58.602   984  1750 D AudioTrack: setVolume(0.032987, 0.032987) pid : 18510
+12-13 08:39:58.799 18510 18621 V MediaPlayer-JNI: setVolume: left 0.175844  right 0.175844
+12-13 08:39:58.799 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.175844, 0.175844)
+12-13 08:39:58.799   984  1750 D AudioTrack: setVolume(0.175844, 0.175844) pid : 18510
+12-13 08:39:58.972 18510 18621 V MediaPlayer-JNI: setVolume: left 0.318701  right 0.318701
+12-13 08:39:58.972 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.318701, 0.318701)
+12-13 08:39:58.973   984  1750 D AudioTrack: setVolume(0.318701, 0.318701) pid : 18510
+12-13 08:39:59.149 18510 18621 V MediaPlayer-JNI: setVolume: left 0.461558  right 0.461558
+12-13 08:39:59.149 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.461558, 0.461558)
+12-13 08:39:59.149   984  1750 D AudioTrack: setVolume(0.461558, 0.461558) pid : 18510
+12-13 08:39:59.325 18510 18621 V MediaPlayer-JNI: setVolume: left 0.604416  right 0.604416
+12-13 08:39:59.325 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.604416, 0.604416)
+12-13 08:39:59.326   984  1750 D AudioTrack: setVolume(0.604416, 0.604416) pid : 18510
+12-13 08:39:59.496 18510 18621 V MediaPlayer-JNI: setVolume: left 0.747273  right 0.747273
+12-13 08:39:59.496 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.747273, 0.747273)
+12-13 08:39:59.497   984  1750 D AudioTrack: setVolume(0.747273, 0.747273) pid : 18510
+12-13 08:39:59.655 18510 18621 V MediaPlayer-JNI: setVolume: left 0.890130  right 0.890130
+12-13 08:39:59.655 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.890130, 0.890130)
+12-13 08:39:59.655   984  1750 D AudioTrack: setVolume(0.890130, 0.890130) pid : 18510
+12-13 08:39:59.723 18510 18621 V MediaPlayer-JNI: setVolume: left 1.000000  right 1.000000
+12-13 08:39:59.723 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(1.000000, 1.000000)
+12-13 08:39:59.724   984  1750 D AudioTrack: setVolume(1.000000, 1.000000) pid : 18510
+12-13 08:39:59.724 18510 18621 V MediaPlayer-JNI: setVolume: left 1.000000  right 1.000000
+12-13 08:39:59.724 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(1.000000, 1.000000)
+12-13 08:39:59.725   984  1750 D AudioTrack: setVolume(1.000000, 1.000000) pid : 18510
+12-13 08:40:31.613 18510 18537 V MediaPlayerNative: message received msg=2, ext1=0, ext2=0
+12-13 08:40:31.613 18510 18537 V MediaPlayerNative: playback complete
+12-13 08:40:31.614 18510 18545 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 08:41:21.555  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x0, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:41:21.555 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 0
+12-13 08:41:21.558  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x1, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:41:21.558 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 1
+12-13 08:41:21.585 18510 18621 D AudioTrack: setVolume(1.000000, 1.000000) pid : 18510
+12-13 08:41:24.747 18510 18545 I c.escape.compat: Explicit concurrent copying GC freed 5782KB AllocSpace bytes, 1(20KB) LOS objects, 64% free, 3314KB/9458KB, paused 184us,215us total 32.063ms
+12-13 08:41:40.813  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x0, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:41:40.813 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 0
+12-13 08:41:40.816  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x1, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:41:40.816 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 1
+12-13 08:41:40.882 18510 18621 I AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST successful; frameCount 0 -> 173423
+12-13 08:41:40.883 18510 18621 D AudioTrack: setVolume(1.000000, 1.000000) pid : 18510
+12-13 08:41:45.822  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x0, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:41:45.823 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 0
+12-13 08:41:45.826  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x1, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:41:45.826 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 1
+12-13 08:41:45.837 18510 18621 D AudioTrack: setVolume(1.000000, 1.000000) pid : 18510
+12-13 08:41:46.015 18510 18621 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-13 08:41:46.015 18510 18621 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 08:42:08.883  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x0, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:42:08.883 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 0
+12-13 08:42:08.887  1216  1368 I InputDispatcher: Delivering touch to (18510): action: 0x1, f=0x0, d=0, 'b65eb64', t=1 +(0,-45)
+12-13 08:42:08.887 18510 18510 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 1
+12-13 08:42:08.895 18510 18621 V MediaPlayer-JNI: stop
+12-13 08:42:08.895 18510 18621 V MediaPlayerNative: stop
+12-13 08:42:08.895 18510 18545 V MediaPlayerNative: message received msg=8, ext1=0, ext2=0
+12-13 08:42:08.896 18510 18621 V MediaPlayer-JNI: setLooping: 0
+12-13 08:42:08.896 18510 18621 V MediaPlayerNative: MediaPlayer::setLooping
+12-13 08:42:08.897 18510 18621 V MediaPlayer-JNI: setVolume: left 0.000000  right 0.000000
+12-13 08:42:08.897 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.000000, 0.000000)
+12-13 08:42:08.898   984  1750 D AudioTrack: setVolume(0.000000, 0.000000) pid : 18510
+12-13 08:42:08.899 18510 18621 V MediaPlayerNative: setVideoSurfaceTexture
+12-13 08:42:08.899 18510 18621 V MediaPlayerNative: prepare
+12-13 08:42:08.902 18510 18545 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 08:42:08.906 18510 18545 V MediaPlayerNative: message received msg=1, ext1=0, ext2=0
+12-13 08:42:08.906 18510 18545 V MediaPlayerNative: MediaPlayer::notify() prepared
+12-13 08:42:08.906 18510 18545 V MediaPlayerNative: signal application thread
+12-13 08:42:08.907 18510 18621 V MediaPlayerNative: prepare complete - status=0
+12-13 08:42:08.907 18510 18621 V MediaPlayerNative: invoke 76
+12-13 08:42:08.915  1216  1216 D AudioPlayerStateMonitor: Found a new active media playback. AudioPlaybackConfiguration piid:9407 deviceId:0 type:android.media.MediaPlayer u/pid:10326/18510 state:started attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null sessionId:0
+12-13 08:42:08.915 18510 18621 V MediaPlayer-JNI: start
+12-13 08:42:08.916 18510 18621 V MediaPlayerNative: start
+12-13 08:42:08.918   984  1750 D AudioTrack: setVolume(0.000000, 0.000000) pid : 18510
+12-13 08:42:08.933   984 19072 D AudioTrack: setVolume(0.000000, 0.000000) pid : 18510
+12-13 08:42:08.933 18510 18621 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-13 08:42:08.933 18510 18621 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 08:42:08.949 18510 18545 V MediaPlayerNative: message received msg=10000, ext1=21, ext2=3
+12-13 08:42:08.949 18510 18545 V MediaPlayerNative: message received msg=6, ext1=0, ext2=0
+12-13 08:42:08.949 18510 18545 V MediaPlayerNative: Received media started message
+12-13 08:42:09.085 18510 18545 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 08:42:09.086 18510 18545 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 08:42:09.767 18510 18621 V MediaPlayer-JNI: setVolume: left 0.042935  right 0.042935
+12-13 08:42:09.767 18510 18510 W c.escape.compat: Long monitor contention with owner GLThread 305 (18621) at void com.badlogic.gdx.backends.android.DefaultAndroidInput.setInputProcessor(com.badlogic.gdx.InputProcessor)(DefaultAndroidInput.java:411) waiters=0 in void com.badlogic.gdx.backends.android.AndroidTouchHandler.onTouch(android.view.MotionEvent, com.badlogic.gdx.backends.android.DefaultAndroidInput) for 879ms
+12-13 08:42:09.767 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.042935, 0.042935)
+12-13 08:42:09.767   984  1750 D AudioTrack: setVolume(0.042935, 0.042935) pid : 18510
+12-13 08:42:09.769 18510 18510 V MediaPlayerNative: invoke 76
+12-13 08:42:09.822 18510 18621 V MediaPlayer-JNI: setVolume: left 0.185792  right 0.185792
+12-13 08:42:09.822 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.185792, 0.185792)
+12-13 08:42:09.823   984  1750 D AudioTrack: setVolume(0.185792, 0.185792) pid : 18510
+12-13 08:42:09.866 18510 18621 V MediaPlayer-JNI: setVolume: left 0.310916  right 0.310916
+12-13 08:42:09.866 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.310916, 0.310916)
+12-13 08:42:09.866   984  1750 D AudioTrack: setVolume(0.310916, 0.310916) pid : 18510
+12-13 08:42:09.909 18510 18621 V MediaPlayer-JNI: setVolume: left 0.433122  right 0.433122
+12-13 08:42:09.909 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.433122, 0.433122)
+12-13 08:42:09.909   984  1750 D AudioTrack: setVolume(0.433122, 0.433122) pid : 18510
+12-13 08:42:09.951 18510 18621 V MediaPlayer-JNI: setVolume: left 0.553869  right 0.553869
+12-13 08:42:09.951 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.553869, 0.553869)
+12-13 08:42:09.951   984  1750 D AudioTrack: setVolume(0.553869, 0.553869) pid : 18510
+12-13 08:42:09.993 18510 18621 V MediaPlayer-JNI: setVolume: left 0.674715  right 0.674715
+12-13 08:42:09.993 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.674715, 0.674715)
+12-13 08:42:09.994   984  1750 D AudioTrack: setVolume(0.674715, 0.674715) pid : 18510
+12-13 08:42:10.035 18510 18621 V MediaPlayer-JNI: setVolume: left 0.793988  right 0.793988
+12-13 08:42:10.035 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.793988, 0.793988)
+12-13 08:42:10.037   984  1750 D AudioTrack: setVolume(0.793988, 0.793988) pid : 18510
+12-13 08:42:10.079 18510 18621 V MediaPlayer-JNI: setVolume: left 0.919947  right 0.919947
+12-13 08:42:10.079 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(0.919947, 0.919947)
+12-13 08:42:10.080   984  1750 D AudioTrack: setVolume(0.919947, 0.919947) pid : 18510
+12-13 08:42:10.121 18510 18621 V MediaPlayer-JNI: setVolume: left 1.000000  right 1.000000
+12-13 08:42:10.122 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(1.000000, 1.000000)
+12-13 08:42:10.122   984  1750 D AudioTrack: setVolume(1.000000, 1.000000) pid : 18510
+12-13 08:42:10.123 18510 18621 V MediaPlayer-JNI: setVolume: left 1.000000  right 1.000000
+12-13 08:42:10.123 18510 18621 V MediaPlayerNative: MediaPlayer::setVolume(1.000000, 1.000000)
+12-13 08:42:10.123   984  1750 D AudioTrack: setVolume(1.000000, 1.000000) pid : 18510

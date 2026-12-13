@@ -62,7 +62,8 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
             bodyWidth,
             bodyHeight,
             VehicleSpriteLayout.rotationForExit(facing),
-            collisionShake?.horizontalOffsetFor(vehicle.id, cellSize) ?: 0f
+            collisionShake?.horizontalOffsetFor(vehicle.id, cellSize) ?: 0f,
+            collisionShake?.verticalOffsetFor(vehicle.id, cellSize) ?: 0f
         )
     }
 
@@ -72,7 +73,9 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
         centerX: Float,
         centerY: Float,
         cellSize: Float,
-        rotationDegrees: Float
+        rotationDegrees: Float,
+        offsetX: Float = 0f,
+        offsetY: Float = 0f
     ) {
         val horizontal = vehicle.orientation == Orientation.HORIZONTAL
         val bodyWidth = (if (horizontal) vehicle.length else 1) * cellSize *
@@ -87,7 +90,9 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
             cellSize,
             bodyWidth,
             bodyHeight,
-            rotationDegrees
+            rotationDegrees,
+            offsetX,
+            offsetY
         )
     }
 
@@ -120,7 +125,8 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
         footprintWidth: Float,
         footprintLength: Float,
         rotationDegrees: Float,
-        horizontalOffset: Float = 0f
+        offsetX: Float = 0f,
+        offsetY: Float = 0f
     ) {
         val skin = CarSpriteCatalog.skinFor(vehicle, targetVehicleId)
         val fit = VehicleSpriteLayout.fit(
@@ -148,7 +154,7 @@ class VehicleRenderer(private val shapes: ShapeRenderer) {
 
         previousTransform.set(shapes.transformMatrix)
         transform.idt()
-            .translate(centerX + horizontalOffset, centerY, 0f)
+            .translate(centerX + offsetX, centerY + offsetY, 0f)
             .rotate(0f, 0f, 1f, rotationDegrees)
         shapes.setTransformMatrix(transform)
 

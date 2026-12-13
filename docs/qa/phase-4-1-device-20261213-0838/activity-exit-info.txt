@@ -1,0 +1,68 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-13 08:37:35.580
+  package: com.traffic.escape.compat
+    Historical Process Exit for uid=10326
+        ApplicationExitInfo #0:
+          timestamp=2026-12-13 05:13:12.954 pid=17722 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=62MB rss=46MB description=remove task state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-13 00:08:49.404 pid=31924 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=99MB rss=114MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-12 23:12:19.592 pid=24891 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=95MB rss=104MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-12 22:25:17.007 pid=13714 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=99MB rss=115MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-12 21:49:22.750 pid=3086 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=110MB rss=162MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-12 21:43:17.495 pid=16791 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=78MB rss=101MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2026-12-12 20:58:05.002 pid=3042 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=87MB rss=97MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2026-12-12 20:34:46.510 pid=32138 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=103MB rss=154MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2026-12-12 20:08:49.642 pid=10823 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=0 (UNKNOWN) status=0
+          importance=400 pss=100MB rss=132MB description=remove task state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2026-12-12 19:41:54.915 pid=31764 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=76MB rss=71MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2026-12-12 19:10:20.060 pid=28953 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=100MB rss=155MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2026-12-12 18:50:53.714 pid=8731 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=67MB rss=76MB description=crash state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2026-12-12 18:05:29.162 pid=26623 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=61MB rss=56MB description=stop com.traffic.escape.compat due to installPackageLI state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2026-12-12 17:03:50.883 pid=7589 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=68MB rss=89MB description=stop com.traffic.escape.compat due to from pid 26605 state=empty trace=null
+        ApplicationExitInfo #14:
+          timestamp=2026-12-12 16:04:27.125 pid=3862 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=101MB rss=151MB description=stop com.traffic.escape.compat due to from pid 7552 state=empty trace=null
+        ApplicationExitInfo #15:
+          timestamp=2026-12-12 15:54:27.064 pid=1002 realUid=10326 packageUid=10326 definingUid=10326 user=0
+          process=com.traffic.escape.compat reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=69MB rss=119MB description=stop com.traffic.escape.compat due to from pid 3717 state=empty trace=null

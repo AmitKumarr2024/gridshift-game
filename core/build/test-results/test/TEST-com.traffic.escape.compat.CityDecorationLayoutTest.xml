@@ -1,8 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-12T18:26:25.934Z" hostname="ASUS-TUF-AMIT" time="0.152">
+<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="5" skipped="0" failures="3" errors="0" timestamp="2026-12-13T10:30:46.744Z" hostname="ASUS-TUF-AMIT" time="0.713">
   <properties/>
-  <testcase name="city placement is deterministic for the live board layout()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.004"/>
-  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.147"/>
+  <testcase name="roadside trees are dense deterministic and clear of roads pedestrians and HUD on M12()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.508">
+    <failure message="org.opentest4j.AssertionFailedError: Expected at least 26 roadside trees on Level 1; found 9 (top=1, bottom=1, left=4, right=3)." type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Expected at least 26 roadside trees on Level 1; found 9 (top=1, bottom=1, left=4, right=3).
+	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
+	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
+	at app//com.traffic.escape.compat.CityDecorationLayoutTest.roadside trees are dense deterministic and clear of roads pedestrians and HUD on M12(CityDecorationLayoutTest.kt:335)
+	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="dense live parking board retains visible buildings and landscaping()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.094">
+    <failure message="org.opentest4j.AssertionFailedError: The live board should compose several building frontages around its perimeter; found 4 in [city/buildings/apartment/apartment-building.png, city/buildings/convenience-store/convenience-store.png, city/buildings/cafe/cafe-building.png, city/buildings/office/office-building.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png] with layout GameLayout(screenWidth=411.42856, screenHeight=914.2857, boardLeft=89.248344, boardBottom=273.3011, boardWidth=232.93187, boardHeight=349.3978, restartLeft=268.7143, restartBottom=32.0, restartWidth=110.0, restartHeight=50.0, board=BoardSize(rows=12, columns=8))." type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: The live board should compose several building frontages around its perimeter; found 4 in [city/buildings/apartment/apartment-building.png, city/buildings/convenience-store/convenience-store.png, city/buildings/cafe/cafe-building.png, city/buildings/office/office-building.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png] with layout GameLayout(screenWidth=411.42856, screenHeight=914.2857, boardLeft=89.248344, boardBottom=273.3011, boardWidth=232.93187, boardHeight=349.3978, restartLeft=268.7143, restartBottom=32.0, restartWidth=110.0, restartHeight=50.0, board=BoardSize(rows=12, columns=8)).
+	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
+	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
+	at app//com.traffic.escape.compat.CityDecorationLayoutTest.dense live parking board retains visible buildings and landscaping(CityDecorationLayoutTest.kt:39)
+	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="city placement is deterministic for the live board layout()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.01"/>
+  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.026">
+    <failure message="org.opentest4j.AssertionFailedError: Expected roadside or sidewalk infrastructure for 400.0 x 800.0, BoardSize(rows=6, columns=6), LEFT." type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Expected roadside or sidewalk infrastructure for 400.0 x 800.0, BoardSize(rows=6, columns=6), LEFT.
+	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
+	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
+	at app//com.traffic.escape.compat.CityDecorationLayoutTest.decorations stay clear of puzzle roads HUD and all exit routes(CityDecorationLayoutTest.kt:165)
+	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="building frontages are at least one and a half times the previous scale and remain clear()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.068"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

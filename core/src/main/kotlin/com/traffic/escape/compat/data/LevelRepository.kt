@@ -9,6 +9,11 @@ import com.traffic.escape.compat.model.Exit
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
+import com.traffic.escape.compat.model.PedestrianAnchor
+import com.traffic.escape.compat.model.PedestrianArea
+import com.traffic.escape.compat.model.PedestrianCrossing
+import com.traffic.escape.compat.model.PedestrianNavigationConfig
+import com.traffic.escape.compat.model.PedestrianRouteDefinition
 import com.traffic.escape.compat.model.Vehicle
 
 class LevelRepository {
@@ -75,7 +80,12 @@ class LevelRepository {
                 )
             },
             schemaVersion = schemaVersion,
-            optimalMoveCount = if (schemaVersion >= 3) root.requiredInt("optimalMoves") else null
+            optimalMoveCount = if (schemaVersion >= 3) root.requiredInt("optimalMoves") else null,
+            pedestrianNavigation = if (schemaVersion >= 4) {
+                parsePedestrianNavigation(root.requiredObject("pedestrianNavigation"))
+            } else {
+                null
+            }
         )
         val validation = BoardValidator.validate(level)
         require(validation.isValid) {
@@ -83,6 +93,40 @@ class LevelRepository {
         }
         return level
     }
+
+    private fun parsePedestrianNavigation(json: JsonValue): PedestrianNavigationConfig =
+        PedestrianNavigationConfig(
+            populationLimit = json.requiredInt("populationLimit"),
+            randomSeed = json.requiredLong("randomSeed"),
+            minimumSpeedCellsPerSecond = json.requiredFloat("minimumSpeedCellsPerSecond"),
+            maximumSpeedCellsPerSecond = json.requiredFloat("maximumSpeedCellsPerSecond"),
+            spawnIntervalSeconds = json.requiredFloat("spawnIntervalSeconds"),
+            walkableAreas = json.requiredArray("walkableAreas")
+                .map { enumValueOf<PedestrianArea>(it.asString()) }
+                .toSet(),
+            crossings = json.requiredArray("crossings").map { item ->
+                PedestrianCrossing(
+                    id = item.requiredString("id"),
+                    side = enumValueOf<ExitSide>(item.requiredString("side")),
+                    fraction = item.requiredFloat("fraction")
+                )
+            },
+            routes = json.requiredArray("routes").map { item ->
+                PedestrianRouteDefinition(
+                    id = item.requiredString("id"),
+                    spawn = item.requiredObject("spawn").let(::parsePedestrianAnchor),
+                    destination = item.requiredObject("destination").let(::parsePedestrianAnchor),
+                    crossings = item.requiredArray("crossings").map { it.asString() }
+                )
+            }
+        )
+
+    private fun parsePedestrianAnchor(json: JsonValue): PedestrianAnchor =
+        PedestrianAnchor(
+            area = enumValueOf<PedestrianArea>(json.requiredString("area")),
+            side = enumValueOf<ExitSide>(json.requiredString("side")),
+            fraction = json.requiredFloat("fraction")
+        )
 
     private fun JsonValue.requiredObject(name: String): JsonValue =
         get(name)?.takeIf { it.isObject } ?: throw IllegalArgumentException("Missing or invalid object '$name'.")
@@ -107,8 +151,16 @@ class LevelRepository {
         get(name)?.takeIf { it.isNumber }?.asInt()
             ?: throw IllegalArgumentException("Missing or invalid integer '$name'.")
 
+    private fun JsonValue.requiredLong(name: String): Long =
+        get(name)?.takeIf { it.isNumber }?.asLong()
+            ?: throw IllegalArgumentException("Missing or invalid integer '$name'.")
+
+    private fun JsonValue.requiredFloat(name: String): Float =
+        get(name)?.takeIf { it.isNumber }?.asFloat()
+            ?: throw IllegalArgumentException("Missing or invalid number '$name'.")
+
     private companion object {
         const val MIN_SUPPORTED_SCHEMA_VERSION = 1
-        const val SUPPORTED_SCHEMA_VERSION = 3
+        const val SUPPORTED_SCHEMA_VERSION = 5
     }
 }

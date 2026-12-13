@@ -96,7 +96,9 @@ class PuzzleEngine(val level: LevelDefinition) {
             vehicleId in state.departingVehicleIds || exit !in level.exits
         ) return false
         val vehicle = vehicles[index]
-        if (allCarsMustExit && exit.side != vehicle.frontSide) return false
+        if (allCarsMustExit && level.schemaVersion < FLEXIBLE_EXIT_SCHEMA &&
+            exit.side != vehicle.frontSide
+        ) return false
         val anchor = state.positions[index]
         val aligned = when (exit.side) {
             ExitSide.LEFT, ExitSide.RIGHT ->
@@ -296,7 +298,9 @@ class PuzzleEngine(val level: LevelDefinition) {
             Orientation.HORIZONTAL -> if (move.deltaCells > 0) ExitSide.RIGHT else ExitSide.LEFT
             Orientation.VERTICAL -> if (move.deltaCells > 0) ExitSide.BOTTOM else ExitSide.TOP
         }
-        if (allCarsMustExit && side != vehicle.frontSide) return null
+        if (allCarsMustExit && level.schemaVersion < FLEXIBLE_EXIT_SCHEMA &&
+            side != vehicle.frontSide
+        ) return null
         return level.exits.firstOrNull { exit ->
             exit.side == side && when (side) {
                 ExitSide.LEFT, ExitSide.RIGHT -> anchor.row == exit.position
@@ -325,6 +329,7 @@ class PuzzleEngine(val level: LevelDefinition) {
 
     private companion object {
         const val ALL_CARS_SCHEMA_VERSION = 3
+        const val FLEXIBLE_EXIT_SCHEMA = 5
     }
 }
 

@@ -13,7 +13,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
     private var sidewalkSegments: List<DecorationBounds> = emptyList()
     private var roadMetrics: RoadSurfaceMetrics? = null
     private var departureRoutes: List<RoadDepartureRoute> = emptyList()
-    private var sharedGate: SharedExitGateGeometry? = null
+    private var perimeterCenterline: List<RoadCenterlinePoint> = emptyList()
 
     fun resize(
         level: LevelDefinition,
@@ -25,7 +25,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
         roadMetrics = RoadEnvironmentLayout.roadMetrics(layout)
         sidewalkSegments = RoadEnvironmentLayout.sidewalkSegments(layout)
         departureRoutes = RoadDepartureLayout.create(level, layout, worldProjection)
-        sharedGate = SharedExitGateLayout.create(level, layout)
+        perimeterCenterline = RoadNetworkLayout.perimeterCenterline(layout)
     }
 
     fun draw() {
@@ -39,6 +39,17 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         drawCitySidewalks()
         roadMetrics?.let { metrics ->
+            drawRoadStrip(
+                perimeterCenterline,
+                metrics.roadWidth + 2f * (metrics.curbWidth + metrics.sidewalkWidth),
+                SIDEWALK_SURFACE
+            )
+            drawRoadStrip(
+                perimeterCenterline,
+                metrics.roadWidth + 2f * metrics.curbWidth,
+                CURB_SURFACE
+            )
+            drawRoadStrip(perimeterCenterline, metrics.roadWidth, ROAD_SURFACE)
             departureRoutes.forEach { route ->
                 drawRoadStrip(
                     route.centerline,
@@ -57,67 +68,7 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
                 drawRoadStrip(route.centerline, route.roadWidth, ROAD_SURFACE)
             }
         }
-        departureRoutes.forEach(::drawDepartureMarkings)
-        roadMetrics?.let { metrics ->
-            sharedGate?.let { gate -> drawSharedExitGate(gate, metrics.roadWidth) }
-        }
         shapes.end()
-    }
-
-    private fun drawSharedExitGate(gate: SharedExitGateGeometry, roadWidth: Float) {
-        val halfRoadWidth = roadWidth / 2f
-        val gateBandHeight = roadWidth * GATE_BAND_HEIGHT_RATIO
-        val left = gate.gatePoint.first - halfRoadWidth
-        val bottom = gate.gatePoint.second - gateBandHeight / 2f
-        val stripeWidth = roadWidth / GATE_STRIPE_COUNT
-        repeat(GATE_STRIPE_COUNT) { index ->
-            shapes.color = if (index % 2 == 0) GATE_STRIPE_LIGHT else GATE_STRIPE_DARK
-            shapes.rect(
-                left + index * stripeWidth,
-                bottom,
-                stripeWidth,
-                gateBandHeight
-            )
-        }
-
-        val postSize = roadWidth * GATE_POST_SIZE_RATIO
-        val postCenterY = gate.gatePoint.second
-        shapes.color = GATE_POST
-        shapes.rect(
-            gate.gatePoint.first - halfRoadWidth - postSize,
-            postCenterY - postSize / 2f,
-            postSize,
-            postSize
-        )
-        shapes.rect(
-            gate.gatePoint.first + halfRoadWidth,
-            postCenterY - postSize / 2f,
-            postSize,
-            postSize
-        )
-
-        val armWidth = postSize * GATE_ARM_WIDTH_RATIO
-        val armLength = roadWidth * GATE_ARM_LENGTH_RATIO
-        shapes.color = GATE_ARM
-        shapes.rect(
-            gate.gatePoint.first - halfRoadWidth - postSize / 2f - armWidth / 2f,
-            postCenterY + postSize / 2f,
-            armWidth,
-            armLength
-        )
-        shapes.rect(
-            gate.gatePoint.first + halfRoadWidth + postSize / 2f - armWidth / 2f,
-            postCenterY + postSize / 2f,
-            armWidth,
-            armLength
-        )
-        shapes.color = GATE_STOP_LINE
-        shapes.rect(
-            left,
-            postCenterY - gateBandHeight * GATE_STOP_LINE_HEIGHT_RATIO / 2f,
-            roadWidth,
-            gateBandHeight * GATE_STOP_LINE_HEIGHT_RATIO
-        )
     }
 
     private fun drawCitySidewalks() {
@@ -190,64 +141,10 @@ class RoadRenderer(private val shapes: ShapeRenderer) {
         }
     }
 
-    private fun drawDepartureMarkings(route: RoadDepartureRoute) {
-        val lineWidth = route.roadWidth * 0.035f
-        val dashLength = route.roadWidth * 0.8f
-        val dashGap = route.roadWidth * 0.65f
-        shapes.color = LANE_MARKING
-        val totalLength = route.centerline.zipWithNext().sumOf { (start, end) ->
-            kotlin.math.hypot(end.x - start.x, end.y - start.y).toDouble()
-        }.toFloat()
-        var dashStart = 0f
-        while (dashStart < totalLength) {
-            val dashEnd = minOf(dashStart + dashLength, totalLength)
-            drawRoadStrip(
-                listOf(
-                    pointAtDistance(route.centerline, dashStart),
-                    pointAtDistance(route.centerline, dashEnd)
-                ),
-                lineWidth,
-                LANE_MARKING
-            )
-            dashStart += dashLength + dashGap
-        }
-    }
-
-    private fun pointAtDistance(
-        points: List<RoadCenterlinePoint>,
-        distance: Float
-    ): RoadCenterlinePoint {
-        var remaining = distance
-        points.zipWithNext().forEach { (start, end) ->
-            val segmentLength = kotlin.math.hypot(end.x - start.x, end.y - start.y)
-            if (remaining <= segmentLength) {
-                val progress = if (segmentLength == 0f) 0f else remaining / segmentLength
-                return RoadCenterlinePoint(
-                    start.x + (end.x - start.x) * progress,
-                    start.y + (end.y - start.y) * progress
-                )
-            }
-            remaining -= segmentLength
-        }
-        return points.last()
-    }
-
     private companion object {
-        val GROUND_SURFACE = Color(0.22f, 0.32f, 0.24f, 1f)
-        val ROAD_SURFACE = Color(0.13f, 0.14f, 0.16f, 1f)
-        val LANE_MARKING = Color(0.68f, 0.64f, 0.47f, 0.9f)
-        val CURB_SURFACE = Color(0.29f, 0.3f, 0.3f, 1f)
-        val SIDEWALK_SURFACE = Color(0.36f, 0.36f, 0.34f, 1f)
-        val GATE_STRIPE_LIGHT = Color(0.96f, 0.78f, 0.19f, 1f)
-        val GATE_STRIPE_DARK = Color(0.16f, 0.16f, 0.17f, 1f)
-        val GATE_POST = Color(0.9f, 0.22f, 0.12f, 1f)
-        val GATE_ARM = Color(0.96f, 0.9f, 0.78f, 1f)
-        val GATE_STOP_LINE = Color(0.95f, 0.89f, 0.69f, 1f)
-        const val GATE_STRIPE_COUNT = 8
-        const val GATE_BAND_HEIGHT_RATIO = 0.28f
-        const val GATE_POST_SIZE_RATIO = 0.2f
-        const val GATE_ARM_WIDTH_RATIO = 0.3f
-        const val GATE_ARM_LENGTH_RATIO = 0.5f
-        const val GATE_STOP_LINE_HEIGHT_RATIO = 0.12f
+        val GROUND_SURFACE = Color(0.66f, 0.61f, 0.51f, 1f)
+        val ROAD_SURFACE = Color(0.17f, 0.18f, 0.2f, 1f)
+        val CURB_SURFACE = Color(0.46f, 0.45f, 0.41f, 1f)
+        val SIDEWALK_SURFACE = Color(0.73f, 0.7f, 0.64f, 1f)
     }
 }

@@ -152,12 +152,12 @@ class ExitDrivePath private constructor(
     val exit: Exit,
     val exitSide: ExitSide,
     val parkingAccessDistance: Float,
-    val gateDistance: Float,
+    val networkDistance: Float,
     val parkingClearDistance: Float,
-    val queueDistanceToGate: Float,
+    val queueDistanceToNetwork: Float,
     val totalDistance: Float,
     val parkingAccessPoint: Pair<Float, Float>,
-    val gatePoint: Pair<Float, Float>,
+    val networkPoint: Pair<Float, Float>,
     val departureDirection: Pair<Float, Float>,
     val destination: Pair<Float, Float>,
     val roadWidth: Float
@@ -208,9 +208,9 @@ class ExitDrivePath private constructor(
             }
         }
         val shared = SharedCorridor(
-            thisStartDistance = minOf(thisStart ?: queueDistanceToGate, queueDistanceToGate),
+            thisStartDistance = minOf(thisStart ?: queueDistanceToNetwork, queueDistanceToNetwork),
             thisEndDistance = totalDistance,
-            otherStartDistance = minOf(otherStart ?: other.queueDistanceToGate, other.queueDistanceToGate),
+            otherStartDistance = minOf(otherStart ?: other.queueDistanceToNetwork, other.queueDistanceToNetwork),
             otherEndDistance = other.totalDistance
         )
         val result = CorridorResult(shared)
@@ -252,7 +252,6 @@ class ExitDrivePath private constructor(
     private data class CorridorResult(val corridor: SharedCorridor?)
 
     companion object {
-        private const val TURN_CONTROL_RATIO = 0.5522848f
         private const val DESTINATION_MARGIN_CELLS = 0.2f
         private const val HUD_CLEARANCE_CELLS = 0.2f
         private const val TURN_RADIUS_CELL_RATIO = 0.2f
@@ -318,43 +317,44 @@ class ExitDrivePath private constructor(
             projection: WorldProjection? = null
         ): ExitDrivePath {
             require(exit in level.parkingAccesses) { "Parking access must belong to this level." }
-            require(level.schemaVersion < 3 || exit.side == vehicle.frontSide) {
+            require(level.schemaVersion < 3 || level.schemaVersion >= 5 ||
+                exit.side == vehicle.frontSide
+            ) {
                 "A vehicle must leave through its configured front."
             }
             val access = parkingAccessPoint(layout, exit)
             val start = vehicleCenter(layout, vehicle, startPosition)
             val metrics = RoadEnvironmentLayout.roadMetrics(layout)
-            val gateLayout = SharedExitGateLayout.create(level, layout)
             val radius = min(
                 metrics.roadWidth * 0.25f,
                 layout.cellSize * TURN_RADIUS_CELL_RATIO
             )
-            val centerline = routeToSharedGate(layout, exit, access, gateLayout)
-            val builder = PathBuilder(start.first, start.second, layout.cellSize)
-            builder.roundedPolyline(listOf(start, access) + centerline, radius)
-            val parkingAccessDistance = builder.distanceAt(access)
-            val gateDistance = builder.distanceAt(gateLayout.gatePoint)
-            val queueDistanceToGate = builder.distanceAt(gateLayout.queuePoint)
-            val curveStart = gateLayout.turnPoint.first to
-                (gateLayout.turnPoint.second - radius)
-            builder.lineTo(curveStart.first, curveStart.second)
-            val curveEnd = (gateLayout.turnPoint.first + radius) to gateLayout.turnPoint.second
-            val controlDistance = radius * TURN_CONTROL_RATIO
-            builder.cubicTo(
-                control1X = curveStart.first,
-                control1Y = curveStart.second + controlDistance,
-                control2X = curveEnd.first - controlDistance,
-                control2Y = curveEnd.second,
-                endX = curveEnd.first,
-                endY = curveEnd.second
+            val routeToOutlet = RoadNetworkLayout.routeToOutlet(level, layout, exit)
+            val direction = when (RoadNetworkLayout.outletSide(exit, layout)) {
+                ExitSide.LEFT -> -1f to 0f
+                ExitSide.RIGHT -> 1f to 0f
+                ExitSide.TOP -> 0f to 1f
+                ExitSide.BOTTOM -> 0f to -1f
+            }
+            val outletJunction = routeToOutlet[routeToOutlet.lastIndex - 1]
+            val networkPoint = RoadCenterlinePoint(
+                outletJunction.x + direction.first * radius,
+                outletJunction.y + direction.second * radius
             )
             val destination = offScreenDestination(
                 layout,
-                curveEnd,
-                1f to 0f,
+                networkPoint.x to networkPoint.y,
+                direction,
                 vehicle,
                 projection
             )
+            val centerline = routeToOutlet.dropLast(1).map { it.x to it.y } +
+                listOf(destination)
+            val builder = PathBuilder(start.first, start.second, layout.cellSize)
+            builder.roundedPolyline(listOf(start) + centerline, radius)
+            val parkingAccessDistance = builder.distanceAt(access)
+            val networkDistance = builder.distanceAt(networkPoint.x to networkPoint.y)
+            val queueDistanceToNetwork = builder.distanceAt(networkPoint.x to networkPoint.y)
             builder.lineTo(destination.first, destination.second)
             val (samples, totalDistance) = builder.build()
             val candidate = PathCandidate(samples, parkingAccessDistance)
@@ -362,7 +362,7 @@ class ExitDrivePath private constructor(
                 projection == null ||
                     routeClearsHud(candidate, projection, layout, vehicle, metrics)
             ) {
-                "The route from parking access $exit to the shared exit overlaps the HUD at " +
+                "The route from parking access $exit overlaps the HUD at " +
                     "${layout.screenWidth}x${layout.screenHeight}."
             }
             val parkingClearDistance = samples.firstOrNull { sample ->
@@ -381,48 +381,16 @@ class ExitDrivePath private constructor(
                 exit = exit,
                 exitSide = exit.side,
                 parkingAccessDistance = parkingAccessDistance,
-                gateDistance = gateDistance,
+                networkDistance = networkDistance,
                 parkingClearDistance = parkingClearDistance,
-                queueDistanceToGate = queueDistanceToGate,
+                queueDistanceToNetwork = queueDistanceToNetwork,
                 totalDistance = totalDistance,
                 parkingAccessPoint = access,
-                gatePoint = gateLayout.gatePoint,
-                departureDirection = 1f to 0f,
+                networkPoint = networkPoint.x to networkPoint.y,
+                departureDirection = direction,
                 destination = destination,
                 roadWidth = metrics.roadWidth
             )
-        }
-
-        private fun routeToSharedGate(
-            layout: GameLayout,
-            exit: Exit,
-            access: Pair<Float, Float>,
-            gate: SharedExitGateGeometry
-        ): List<Pair<Float, Float>> {
-            val laneOffset = RoadEnvironmentLayout.roadCenterlineOffset(layout)
-            val leftLaneX = layout.boardLeft - laneOffset
-            val rightLaneX = layout.boardRight + laneOffset
-            val bottomLaneY = layout.boardBottom - laneOffset
-            val points = mutableListOf(access)
-            when (exit.side) {
-                ExitSide.LEFT -> {
-                    points += leftLaneX to access.second
-                    points += leftLaneX to gate.topRoadY
-                }
-                ExitSide.RIGHT -> {
-                    points += rightLaneX to access.second
-                    points += rightLaneX to gate.topRoadY
-                }
-                ExitSide.TOP -> points += access.first to gate.topRoadY
-                ExitSide.BOTTOM -> {
-                    points += access.first to bottomLaneY
-                    points += leftLaneX to bottomLaneY
-                    points += leftLaneX to gate.topRoadY
-                }
-            }
-            points += gate.queuePoint
-            points += gate.gatePoint
-            return points
         }
 
         private fun routeClearsHud(
@@ -829,8 +797,8 @@ object ExitDriveSafety {
     }
 
     private fun precedes(first: ActiveExitDrive, second: ActiveExitDrive): Boolean {
-        val distanceOrder = first.sequence.path.queueDistanceToGate.compareTo(
-            second.sequence.path.queueDistanceToGate
+        val distanceOrder = first.sequence.path.queueDistanceToNetwork.compareTo(
+            second.sequence.path.queueDistanceToNetwork
         )
         return distanceOrder < 0 || (distanceOrder == 0 && first.vehicleId < second.vehicleId)
     }

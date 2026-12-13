@@ -70,7 +70,7 @@ class WorldProjection private constructor(
     }
 
     companion object {
-        private const val ROTATION_DEGREES = -8f
+        private const val ROTATION_DEGREES = -14f
 
         fun fit(scene: DecorationBounds, viewport: DecorationBounds): WorldProjection {
             require(scene.width > 0f && scene.height > 0f) {
@@ -140,18 +140,12 @@ class WorldProjection private constructor(
                 layout.boardRight,
                 layout.boardTop
             )
-            val bounds = listOf(
-                RoadEnvironmentLayout.cityBounds(layout).sidewalk,
-                board.expanded(layout.cellSize * BOARD_SHADOW_RATIO)
+            val metrics = RoadEnvironmentLayout.roadMetrics(layout)
+            val roadEnvelope = RoadEnvironmentLayout.roadCenterlineOffset(layout) +
+                metrics.roadWidth / 2f + metrics.curbWidth + metrics.sidewalkWidth / 2f
+            return board.expanded(
+                roadEnvelope + max(1f, layout.cellSize * SCENE_MARGIN_RATIO)
             )
-            val union = DecorationBounds(
-                left = bounds.minOf { it.left },
-                bottom = bounds.minOf { it.bottom },
-                right = bounds.maxOf { it.right },
-                top = bounds.maxOf { it.top }
-            )
-            val margin = max(1f, layout.cellSize * SCENE_MARGIN_RATIO)
-            return union.expanded(margin)
         }
 
         private const val SAFE_LEFT_RATIO = 0.02f
@@ -160,7 +154,6 @@ class WorldProjection private constructor(
         private const val SAFE_TOP_RATIO = 0.96f
         private const val LANDSCAPE_SAFE_BOTTOM_RATIO = 0.12f
         private const val LANDSCAPE_SAFE_TOP_RATIO = 0.81f
-        private const val BOARD_SHADOW_RATIO = 0.08f
         private const val SCENE_MARGIN_RATIO = 0.08f
     }
 }

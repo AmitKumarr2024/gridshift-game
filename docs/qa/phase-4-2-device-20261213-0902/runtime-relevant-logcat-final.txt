@@ -1,0 +1,71 @@
+12-13 09:04:39.190 24754 24852 D AudioTrack: setVolume(1.000000, 1.000000) pid : 24754
+12-13 09:04:39.398 24754 24852 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-13 09:04:39.398 24754 24852 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 09:04:42.147  1216  1368 I InputDispatcher: Delivering touch to (24754): action: 0x0, f=0x0, d=0, 'ddff2b7', t=1 +(0,-45)
+12-13 09:04:42.148 24754 24754 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 0
+12-13 09:04:42.151  1216  1368 I InputDispatcher: Delivering touch to (24754): action: 0x1, f=0x0, d=0, 'ddff2b7', t=1 +(0,-45)
+12-13 09:04:42.152 24754 24754 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 1
+12-13 09:04:42.166 24754 24852 V MediaPlayer-JNI: stop
+12-13 09:04:42.166 24754 24852 V MediaPlayerNative: stop
+12-13 09:04:42.167 24754 24852 V MediaPlayer-JNI: setLooping: 0
+12-13 09:04:42.167 24754 24852 V MediaPlayerNative: MediaPlayer::setLooping
+12-13 09:04:42.168 24754 24852 V MediaPlayer-JNI: setVolume: left 0.000000  right 0.000000
+12-13 09:04:42.168 24754 24949 V MediaPlayerNative: message received msg=8, ext1=0, ext2=0
+12-13 09:04:42.168 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.000000, 0.000000)
+12-13 09:04:42.168   984  1750 D AudioTrack: setVolume(0.000000, 0.000000) pid : 24754
+12-13 09:04:42.169 24754 24852 V MediaPlayerNative: setVideoSurfaceTexture
+12-13 09:04:42.169 24754 24852 V MediaPlayerNative: prepare
+12-13 09:04:42.171 24754 24949 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 09:04:42.180 24754 24949 V MediaPlayerNative: message received msg=1, ext1=0, ext2=0
+12-13 09:04:42.180 24754 24949 V MediaPlayerNative: MediaPlayer::notify() prepared
+12-13 09:04:42.180 24754 24949 V MediaPlayerNative: signal application thread
+12-13 09:04:42.180 24754 24852 V MediaPlayerNative: prepare complete - status=0
+12-13 09:04:42.180 24754 24852 V MediaPlayerNative: invoke 76
+12-13 09:04:42.181 24754 24754 V MediaPlayerNative: invoke 76
+12-13 09:04:42.182  1216  1216 D AudioPlayerStateMonitor: Found a new active media playback. AudioPlaybackConfiguration piid:9503 deviceId:0 type:android.media.MediaPlayer u/pid:10326/24754 state:started attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null sessionId:0
+12-13 09:04:42.188 24754 24852 V MediaPlayer-JNI: start
+12-13 09:04:42.188 24754 24852 V MediaPlayerNative: start
+12-13 09:04:42.189   984 31828 D AudioTrack: setVolume(0.000000, 0.000000) pid : 24754
+12-13 09:04:42.189   984 25025 D AudioTrack: setVolume(0.000000, 0.000000) pid : 24754
+12-13 09:04:42.189 24754 24852 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-13 09:04:42.189 24754 24852 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 09:04:42.220 24754 24949 V MediaPlayerNative: message received msg=6, ext1=0, ext2=0
+12-13 09:04:42.220 24754 24949 V MediaPlayerNative: Received media started message
+12-13 09:04:42.221 24754 24949 V MediaPlayerNative: message received msg=10000, ext1=21, ext2=3
+12-13 09:04:42.223 24754 24949 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 09:04:42.357 24754 24949 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 09:04:42.357 24754 24949 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 09:04:42.357 24754 24949 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0
+12-13 09:04:42.839 24754 24852 V MediaPlayer-JNI: setVolume: left 0.047683  right 0.047683
+12-13 09:04:42.839 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.047683, 0.047683)
+12-13 09:04:42.839   984   984 D AudioTrack: setVolume(0.047683, 0.047683) pid : 24754
+12-13 09:04:42.891 24754 24852 V MediaPlayer-JNI: setVolume: left 0.190540  right 0.190540
+12-13 09:04:42.892 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.190540, 0.190540)
+12-13 09:04:42.892   984   984 D AudioTrack: setVolume(0.190540, 0.190540) pid : 24754
+12-13 09:04:42.947 24754 24852 V MediaPlayer-JNI: setVolume: left 0.333397  right 0.333397
+12-13 09:04:42.947 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.333397, 0.333397)
+12-13 09:04:42.947   984   984 D AudioTrack: setVolume(0.333397, 0.333397) pid : 24754
+12-13 09:04:42.992 24754 24852 V MediaPlayer-JNI: setVolume: left 0.462667  right 0.462667
+12-13 09:04:42.992 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.462667, 0.462667)
+12-13 09:04:42.992   984   984 D AudioTrack: setVolume(0.462667, 0.462667) pid : 24754
+12-13 09:04:43.042 24754 24852 V MediaPlayer-JNI: setVolume: left 0.605524  right 0.605524
+12-13 09:04:43.043 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.605524, 0.605524)
+12-13 09:04:43.043   984   984 D AudioTrack: setVolume(0.605524, 0.605524) pid : 24754
+12-13 09:04:43.089 24754 24852 V MediaPlayer-JNI: setVolume: left 0.738514  right 0.738514
+12-13 09:04:43.089 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.738514, 0.738514)
+12-13 09:04:43.089   984   984 D AudioTrack: setVolume(0.738514, 0.738514) pid : 24754
+12-13 09:04:43.131 24754 24852 V MediaPlayer-JNI: setVolume: left 0.859783  right 0.859783
+12-13 09:04:43.131 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.859783, 0.859783)
+12-13 09:04:43.132   984   984 D AudioTrack: setVolume(0.859783, 0.859783) pid : 24754
+12-13 09:04:43.179 24754 24852 V MediaPlayer-JNI: setVolume: left 0.996648  right 0.996648
+12-13 09:04:43.179 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(0.996648, 0.996648)
+12-13 09:04:43.180   984   984 D AudioTrack: setVolume(0.996648, 0.996648) pid : 24754
+12-13 09:04:43.222 24754 24852 V MediaPlayer-JNI: setVolume: left 1.000000  right 1.000000
+12-13 09:04:43.222 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(1.000000, 1.000000)
+12-13 09:04:43.222   984   984 D AudioTrack: setVolume(1.000000, 1.000000) pid : 24754
+12-13 09:04:43.223 24754 24852 V MediaPlayer-JNI: setVolume: left 1.000000  right 1.000000
+12-13 09:04:43.223 24754 24852 V MediaPlayerNative: MediaPlayer::setVolume(1.000000, 1.000000)
+12-13 09:04:43.224   984   984 D AudioTrack: setVolume(1.000000, 1.000000) pid : 24754
+12-13 09:05:18.650 24754 24770 V MediaPlayerNative: message received msg=2, ext1=0, ext2=0
+12-13 09:05:18.651 24754 24770 V MediaPlayerNative: playback complete
+12-13 09:05:18.651 24754 24770 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0

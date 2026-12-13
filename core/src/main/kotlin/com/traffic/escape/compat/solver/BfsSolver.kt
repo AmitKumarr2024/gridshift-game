@@ -53,7 +53,9 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
         if (engine.isLevelComplete(start)) {
             return SolverResult.Solved(emptyList(), 1, 0, 0)
         }
-        if (level.schemaVersion >= 3) return solveTapOnly(engine, start)
+        if (level.schemaVersion in LEGACY_TAP_ONLY_SCHEMA_RANGE) {
+            return solveTapOnly(engine, start)
+        }
         if (maxStates < 1) {
             return SolverResult.SearchLimitExceeded(0, 0, 0, maxStates)
         }
@@ -155,5 +157,6 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
 
     private companion object {
         const val DEFAULT_MAX_STATES = 250_000
+        val LEGACY_TAP_ONLY_SCHEMA_RANGE = 3..4
     }
 }

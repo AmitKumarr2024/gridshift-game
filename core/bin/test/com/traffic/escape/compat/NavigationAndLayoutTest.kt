@@ -123,14 +123,9 @@ class NavigationAndLayoutTest {
             val controls = GameControlsLayout.create(width, height)
             val gameplayControls = listOf(
                 controls.pause,
+                controls.restart,
                 controls.undo,
-                controls.hint,
-                com.traffic.escape.compat.ui.UiBounds(
-                    layout.restartLeft,
-                    layout.restartBottom,
-                    layout.restartWidth,
-                    layout.restartHeight
-                )
+                controls.hint
             )
             gameplayControls.forEach { bounds ->
                 assertTrue(bounds.left >= 0f && bounds.bottom >= 0f)
@@ -140,7 +135,8 @@ class NavigationAndLayoutTest {
             assertTrue(retry.left >= 0f && retry.bottom >= 0f)
             assertTrue(retry.right <= width && retry.top <= height)
             assertTrue(controls.undo.right < controls.hint.left)
-            assertTrue(controls.hint.right < layout.restartLeft)
+            assertTrue(controls.pause.right < controls.restart.left)
+            assertTrue(controls.pause.bottom > controls.undo.top)
         }
     }
 

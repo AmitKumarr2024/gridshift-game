@@ -20,7 +20,7 @@ import com.traffic.escape.compat.ui.PedestrianLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import com.traffic.escape.compat.ui.RoadDepartureLayout
 import com.traffic.escape.compat.ui.RoadDepartureRoute
-import com.traffic.escape.compat.ui.SharedExitGateLayout
+import com.traffic.escape.compat.ui.RoadNetworkLayout
 import com.traffic.escape.compat.ui.UiBounds
 import java.io.File
 import kotlin.math.abs
@@ -32,7 +32,7 @@ import kotlin.test.assertTrue
 
 class RoadDepartureLayoutTest {
     @Test
-    fun `every packaged parking access joins the same top gate and offscreen outbound road`() {
+    fun `every packaged parking access joins a connected side outlet`() {
         val source = requireNotNull(javaClass.classLoader.getResource("level-1.json")) {
             "Packaged level source files must be available to core tests."
         }
@@ -43,7 +43,7 @@ class RoadDepartureLayoutTest {
             val layout = GameLayout.create(720f, 1600f, level.board)
             val projection = projectionFor(level, layout)
             val routes = RoadDepartureLayout.create(level, layout, projection)
-            val sharedGate = SharedExitGateLayout.create(level, layout).gatePoint
+            val network = RoadNetworkLayout.create(level, layout)
 
             level.parkingAccesses.forEach { exit ->
                 val compatibleLengths = level.vehicles
@@ -72,8 +72,8 @@ class RoadDepartureLayoutTest {
                 )
                 assertEquals(path.parkingAccessPoint.first, route.centerline.first().x, 0.01f)
                 assertEquals(path.parkingAccessPoint.second, route.centerline.first().y, 0.01f)
-                assertEquals(sharedGate.first, route.gatePoint.first, 0.01f)
-                assertEquals(sharedGate.second, route.gatePoint.second, 0.01f)
+                assertEquals(path.networkPoint.first, route.networkPoint.first, 0.01f)
+                assertEquals(path.networkPoint.second, route.networkPoint.second, 0.01f)
                 assertEquals(path.destination.first, route.centerline.last().x, 0.01f)
                 assertEquals(path.destination.second, route.centerline.last().y, 0.01f)
                 assertTrue(route.centerline.size >= 2)
@@ -88,9 +88,34 @@ class RoadDepartureLayoutTest {
                     layout,
                     projection
                 )
+                assertTrue(
+                    network.isConnected(
+                        network.openings.getValue(route.exit),
+                        network.outlets.getValue(RoadNetworkLayout.outletSide(route.exit, layout))
+                    ),
+                    "${route.exit} must have a connected route to its side outlet."
+                )
             }
-            assertEquals(1, routes.map { it.gatePoint }.distinct().size)
-            assertTrue(routes.all { it.gatePoint.second > layout.boardTop })
+            assertEquals(4, network.outlets.size)
+        }
+    }
+
+    @Test
+    fun `perimeter road connects all four sides with rounded corners`() {
+        val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
+        val levels = LevelRepository().loadAll(FileHandle(File(source.toURI()).parentFile))
+
+        levels.forEach { level ->
+            val layout = GameLayout.create(720f / 1.75f, 1600f / 1.75f, level.board)
+            val centerline = RoadNetworkLayout.perimeterCenterline(layout)
+            val metrics = RoadEnvironmentLayout.roadMetrics(layout)
+            assertTrue(centerline.size > 20)
+            assertEquals(centerline.first(), centerline.last())
+            assertTrue(centerline.any { it.x < layout.boardLeft })
+            assertTrue(centerline.any { it.x > layout.boardRight })
+            assertTrue(centerline.any { it.y < layout.boardBottom })
+            assertTrue(centerline.any { it.y > layout.boardTop })
+            assertTrue(metrics.roadWidth > 0f && metrics.curbWidth > 0f)
         }
     }
 
@@ -117,15 +142,13 @@ class RoadDepartureLayoutTest {
     }
 
     @Test
-    fun `every packaged vehicle follows its access lane to the common gate and offscreen`() {
+    fun `every packaged vehicle follows its access lane to a connected side outlet`() {
         val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
         val levels = LevelRepository().loadAll(FileHandle(File(source.toURI()).parentFile))
 
         levels.forEach { level ->
             val layout = GameLayout.create(720f, 1600f, level.board)
             val projection = projectionFor(level, layout)
-            val sharedGate = SharedExitGateLayout.create(level, layout).gatePoint
-
             level.vehicles.forEach { vehicle ->
                 val access = level.parkingAccesses.firstOrNull { exit ->
                     vehicleCanUseExit(level, vehicle, exit)
@@ -140,15 +163,15 @@ class RoadDepartureLayoutTest {
                     projection
                 )
                 val accessPose = path.poseAt(path.parkingAccessDistance)
-                val gatePose = path.poseAt(path.gateDistance)
+                val networkPose = path.poseAt(path.networkDistance)
 
                 assertEquals(path.parkingAccessPoint.first, accessPose.x, 0.01f)
                 assertEquals(path.parkingAccessPoint.second, accessPose.y, 0.01f)
-                assertEquals(sharedGate.first, gatePose.x, 0.01f)
-                assertEquals(sharedGate.second, gatePose.y, 0.01f)
-                assertTrue(path.parkingAccessDistance < path.gateDistance)
-                assertTrue(path.gateDistance < path.totalDistance)
-                assertTrue(path.destination.first > sharedGate.first)
+                assertEquals(path.networkPoint.first, networkPose.x, 0.01f)
+                assertEquals(path.networkPoint.second, networkPose.y, 0.01f)
+                assertTrue(path.parkingAccessDistance < path.networkDistance)
+                assertTrue(path.networkDistance < path.totalDistance)
+                assertTrue(path.destination != path.networkPoint)
                 assertProjectedDestinationIsOffscreen(
                     path.destination,
                     vehicle.length,
@@ -224,7 +247,7 @@ class RoadDepartureLayoutTest {
                         assertTrue(
                             hudBounds.none { it.intersects(vehicleBounds) },
                             "Vehicle for ${route.exit} intersects HUD at $width x $height at " +
-                                "distance=${path.totalDistance * sample / sampleCount}/${path.gateDistance}, " +
+                                "distance=${path.totalDistance * sample / sampleCount}/${path.networkDistance}, " +
                                 "pose=$pose: $vehicleBounds."
                         )
                     }
@@ -251,7 +274,7 @@ class RoadDepartureLayoutTest {
 
         listOf(level, fourSideLevel()).forEach { testLevel ->
             val testLayout = GameLayout.create(720f, 1600f, testLevel.board)
-            val departureBounds = RoadDepartureLayout.clearanceBounds(testLevel, testLayout)
+            val departureBounds = RoadDepartureLayout.roadSurfaceBounds(testLevel, testLayout)
             val decorations = CityDecorationLayout.create(testLevel, testLayout)
             decorations.forEach { decoration ->
                 assertFalse(
@@ -263,7 +286,7 @@ class RoadDepartureLayoutTest {
     }
 
     @Test
-    fun `HUD-safe same-edge routes converge at one shared gate`() {
+    fun `same-edge routes converge on the corresponding perimeter outlet`() {
         val level = sameEdgeLevel()
         val layout = GameLayout.create(720f, 1600f, level.board)
         val projection = projectionFor(level, layout)
@@ -274,24 +297,21 @@ class RoadDepartureLayoutTest {
         routes.zipWithNext().forEach { (first, second) ->
             assertTrue(abs(laneCoordinate(first) - laneCoordinate(second)) > 0f)
         }
-        assertEquals(1, routes.map { it.gatePoint }.distinct().size)
+        assertEquals(2, routes.map { it.networkPoint }.distinct().size)
     }
 
     @Test
-    fun `bottom collector does not reconnect to the right perimeter road`() {
+    fun `bottom and right perimeter routes are connected around their corner`() {
         val level = sameEdgeLevel()
         val layout = GameLayout.create(720f, 1600f, level.board)
-        val routes = RoadDepartureLayout.create(level, layout)
-        val rightLaneX = layout.boardRight + RoadEnvironmentLayout.roadCenterlineOffset(layout)
-        val bottomLaneY = layout.boardBottom - RoadEnvironmentLayout.roadCenterlineOffset(layout)
+        val network = RoadNetworkLayout.create(level, layout)
 
         assertTrue(
-            routes.filter { it.exit.side == ExitSide.BOTTOM }.all { route ->
-                route.centerline.none { point ->
-                    hypot(point.x - rightLaneX, point.y - bottomLaneY) <= route.roadWidth / 2f
-                }
-            },
-            "The bottom collector must remain disconnected from the right-side lane."
+            network.isConnected(
+                network.outlets.getValue(ExitSide.BOTTOM),
+                network.outlets.getValue(ExitSide.RIGHT)
+            ),
+            "The bottom and right outlets must share a connected perimeter road."
         )
     }
 

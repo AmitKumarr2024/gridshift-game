@@ -21,7 +21,8 @@ class BoardRenderer(
         positions: Map<String, RenderPosition>,
         hiddenVehicleIds: Set<String> = emptySet(),
         selectedVehicleId: String? = null,
-        collisionShake: VehicleCollisionShake? = null
+        collisionShake: VehicleCollisionShake? = null,
+        elasticObstacleResponse: ElasticObstacleResponse? = null
     ) {
         val left = layout.boardLeft
         val bottom = layout.boardBottom
@@ -66,7 +67,7 @@ class BoardRenderer(
             bottom + curbThickness,
             cell
         )
-        drawCurbs(left, bottom, width, height, curbThickness, cell)
+        drawCurbs(left, bottom, width, height, curbThickness, cell, elasticObstacleResponse)
         shapes.end()
 
         val targetFacingExit = if (level.schemaVersion >= 3) null else level.exits.firstOrNull { exit ->
@@ -174,7 +175,8 @@ class BoardRenderer(
         vehicleId: String,
         cellSize: Float,
         pose: DrivePose,
-        highlighted: Boolean = false
+        highlighted: Boolean = false,
+        collisionShake: VehicleCollisionShake? = null
     ) {
         val vehicle = level.vehicles.first { it.id == vehicleId }
         if (highlighted) {
@@ -195,7 +197,9 @@ class BoardRenderer(
             pose.x,
             pose.y,
             cellSize,
-            pose.rotationDegrees
+            pose.rotationDegrees,
+            collisionShake?.horizontalOffsetFor(vehicleId, cellSize) ?: 0f,
+            collisionShake?.verticalOffsetFor(vehicleId, cellSize) ?: 0f
         )
         shapes.end()
     }
@@ -214,7 +218,8 @@ class BoardRenderer(
         width: Float,
         height: Float,
         curbThickness: Float,
-        cellSize: Float
+        cellSize: Float,
+        elasticObstacleResponse: ElasticObstacleResponse?
     ) {
         val markingThickness = maxOf(1f, cellSize * CURB_MARKING_THICKNESS_RATIO)
         curbSegments.forEach { segment ->
@@ -268,10 +273,12 @@ class BoardRenderer(
                     markingHeight = markingThickness
                 }
             }
+            val offsetX = elasticObstacleResponse?.horizontalOffsetFor(segment.id, cellSize) ?: 0f
+            val offsetY = elasticObstacleResponse?.verticalOffsetFor(segment.id, cellSize) ?: 0f
             shapes.color = CURB
-            shapes.rect(x, y, segmentWidth, segmentHeight)
+            shapes.rect(x + offsetX, y + offsetY, segmentWidth, segmentHeight)
             shapes.color = CURB_MARKING
-            shapes.rect(markingX, markingY, markingWidth, markingHeight)
+            shapes.rect(markingX + offsetX, markingY + offsetY, markingWidth, markingHeight)
         }
     }
 
@@ -326,13 +333,13 @@ class BoardRenderer(
         const val NOISE_MULTIPLIER_ONE = 0x7feb352d
         const val NOISE_MULTIPLIER_TWO = 0x5bd1e995
         val BOARD_SHADOW = Color(0.015f, 0.025f, 0.032f, 0.72f)
-        val BOARD_EDGE = Color(0.11f, 0.14f, 0.15f, 1f)
-        val BOARD = Color(0.27f, 0.29f, 0.28f, 1f)
-        val CURB = Color(0.30f, 0.32f, 0.31f, 1f)
-        val CURB_MARKING = Color(0.66f, 0.56f, 0.33f, 0.72f)
-        val STALL_MARKING = Color(0.78f, 0.76f, 0.68f, 0.42f)
-        val GRAIN_LIGHT = Color(0.48f, 0.52f, 0.51f, 0.12f)
-        val GRAIN_DARK = Color(0.035f, 0.052f, 0.058f, 0.2f)
+        val BOARD_EDGE = Color(0.23f, 0.25f, 0.25f, 1f)
+        val BOARD = Color(0.46f, 0.43f, 0.38f, 1f)
+        val CURB = Color(0.58f, 0.57f, 0.53f, 1f)
+        val CURB_MARKING = Color(0.9f, 0.82f, 0.58f, 0.72f)
+        val STALL_MARKING = Color(0.92f, 0.88f, 0.78f, 0.48f)
+        val GRAIN_LIGHT = Color(0.8f, 0.76f, 0.68f, 0.12f)
+        val GRAIN_DARK = Color(0.19f, 0.18f, 0.16f, 0.16f)
         val SELECTION = Color(1f, 0.9f, 0.44f, 0.88f)
     }
 }

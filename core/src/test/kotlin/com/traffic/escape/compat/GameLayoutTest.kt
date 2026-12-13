@@ -2,7 +2,12 @@ package com.traffic.escape.compat
 
 import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.model.BoardSize
+import com.traffic.escape.compat.ui.DecorationBounds
+import com.traffic.escape.compat.ui.GameControlsLayout
+import com.traffic.escape.compat.ui.GameHudLayout
 import com.traffic.escape.compat.ui.GameLayout
+import com.traffic.escape.compat.ui.RoadEnvironmentLayout
+import com.traffic.escape.compat.ui.WorldProjection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -21,6 +26,43 @@ class GameLayoutTest {
 
             val center = layout.cellCenter(Position(5, 3))
             assertEquals(Position(5, 3), layout.boardPositionAt(center.x, center.y))
+        }
+    }
+
+    @Test
+    fun `parking board clears the HUD and bottom touch controls across aspect ratios`() {
+        listOf(320f to 720f, 411f to 914f, 800f to 400f, 914f to 411f).forEach { (width, height) ->
+            val layout = GameLayout.create(width, height)
+            val controls = GameControlsLayout.create(width, height)
+            val hud = GameHudLayout.create(layout, controls)
+            val board = DecorationBounds(
+                layout.boardLeft,
+                layout.boardBottom,
+                layout.boardRight,
+                layout.boardTop
+            )
+            val projection = WorldProjection.fit(
+                WorldProjection.sceneBounds(layout),
+                WorldProjection.safeViewport(width, height)
+            )
+            val projectedBoard = projection.project(board)
+            val hudBounds = hud.reservedBounds
+
+            assertTrue(layout.boardLeft >= 0f && layout.boardRight <= width)
+            assertTrue(layout.boardBottom >= controls.undo.top)
+            hudBounds.forEach { bounds ->
+                assertTrue(
+                    board.right <= bounds.left || board.left >= bounds.right ||
+                        board.top <= bounds.bottom || board.bottom >= bounds.top,
+                    "The parking board must not overlap HUD bounds at ${width}x$height."
+                )
+                assertTrue(
+                    !projectedBoard.intersects(
+                        DecorationBounds(bounds.left, bounds.bottom, bounds.right, bounds.top)
+                    ),
+                    "The rendered parking board must not overlap HUD bounds at ${width}x$height."
+                )
+            }
         }
     }
 
@@ -69,5 +111,29 @@ class GameLayoutTest {
                 assertEquals(position, layout.boardPositionAt(center.x, center.y))
             }
         }
+    }
+
+    @Test
+    fun `portrait device composition gives the parking board a prominent viewport share`() {
+        val width = 720f / 1.75f
+        val height = 1600f / 1.75f
+        val layout = GameLayout.create(width, height, BoardSize(rows = 12, columns = 8))
+        val projection = WorldProjection.fit(
+            WorldProjection.sceneBounds(layout),
+            WorldProjection.safeViewport(width, height)
+        )
+        val projectedBoard = projection.project(
+            DecorationBounds(layout.boardLeft, layout.boardBottom, layout.boardRight, layout.boardTop)
+        )
+
+        assertTrue(
+            projectedBoard.width >= width * 0.58f,
+            "The projected board should use at least 58% of the portrait viewport width; " +
+                "got ${projectedBoard.width} of $width."
+        )
+        assertTrue(
+            RoadEnvironmentLayout.cityBounds(layout).sidewalk.left >= 0f &&
+                RoadEnvironmentLayout.cityBounds(layout).sidewalk.right <= width
+        )
     }
 }

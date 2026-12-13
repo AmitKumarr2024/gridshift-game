@@ -4,6 +4,7 @@ import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 
 data class ParkingCurbSegment(
+    val id: String,
     val side: ExitSide,
     val start: Float,
     val end: Float
@@ -45,10 +46,41 @@ object ParkingBoardGeometry {
             openings.forEach { (openingStart, openingEnd) ->
                 val boundedStart = openingStart.coerceIn(edgeStart, edgeEnd)
                 val boundedEnd = openingEnd.coerceIn(edgeStart, edgeEnd)
-                if (boundedStart > cursor) segments += ParkingCurbSegment(side, cursor, boundedStart)
+                if (boundedStart > cursor) {
+                    segments += ParkingCurbSegment(
+                        id = "${side.name.lowercase()}-${segments.size}",
+                        side = side,
+                        start = cursor,
+                        end = boundedStart
+                    )
+                }
                 cursor = maxOf(cursor, boundedEnd)
             }
-            if (cursor < edgeEnd) segments += ParkingCurbSegment(side, cursor, edgeEnd)
+            if (cursor < edgeEnd) {
+                segments += ParkingCurbSegment(
+                    id = "${side.name.lowercase()}-${segments.size}",
+                    side = side,
+                    start = cursor,
+                    end = edgeEnd
+                )
+            }
             segments
         }
+
+    fun curbSegmentId(
+        level: LevelDefinition,
+        layout: GameLayout,
+        side: ExitSide,
+        alongEdgePosition: Float
+    ): String? {
+        val segments = curbSegments(level, layout).filter { it.side == side }
+        return segments.minByOrNull { segment ->
+            when {
+                alongEdgePosition < segment.start -> segment.start - alongEdgePosition
+                alongEdgePosition > segment.end -> alongEdgePosition - segment.end
+                else -> 0f
+            }
+        }
+            ?.id
+    }
 }

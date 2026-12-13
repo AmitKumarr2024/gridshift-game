@@ -1,0 +1,9 @@
+12-13 09:03:29.135  1216  1368 I InputDispatcher: Delivering touch to (24754): action: 0x0, f=0x0, d=0, 'ddff2b7', t=1 +(0,-45)
+12-13 09:03:29.136 24754 24754 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 0
+12-13 09:03:29.139 24754 24754 I ViewRootImpl@8ce111d[AndroidLauncher]: ViewPostIme pointer 1
+12-13 09:03:29.140  1216  1368 I InputDispatcher: Delivering touch to (24754): action: 0x1, f=0x0, d=0, 'ddff2b7', t=1 +(0,-45)
+12-13 09:03:29.215 24754 24852 I AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST successful; frameCount 0 -> 173423
+12-13 09:03:29.216 24754 24852 D AudioTrack: setVolume(1.000000, 1.000000) pid : 24754
+12-13 09:03:32.001 24754 24873 V MediaPlayerNative: message received msg=2, ext1=0, ext2=0
+12-13 09:03:32.001 24754 24873 V MediaPlayerNative: playback complete
+12-13 09:03:32.002 24754 24949 V MediaPlayerNative: message received msg=211, ext1=0, ext2=0

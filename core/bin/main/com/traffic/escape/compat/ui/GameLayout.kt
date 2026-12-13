@@ -69,7 +69,7 @@ data class GameLayout(
                 screenWidth = width,
                 screenHeight = height,
                 boardLeft = (width - boardWidth) / 2f,
-                boardBottom = height * 0.49f - boardHeight / 2f,
+                boardBottom = height * BOARD_CENTER_RATIO - boardHeight / 2f,
                 boardWidth = boardWidth,
                 boardHeight = boardHeight,
                 restartLeft = groupLeft + 2f * (buttonWidth + gap),
@@ -80,8 +80,9 @@ data class GameLayout(
             )
         }
 
-        private const val CITY_ENVELOPE_CELLS = 2.8f
+        private const val CITY_ENVELOPE_CELLS = 2.5f
         private const val BOARD_ENVELOPE_WIDTH_RATIO = 0.92f
-        private const val BOARD_ENVELOPE_HEIGHT_RATIO = 0.72f
+        private const val BOARD_ENVELOPE_HEIGHT_RATIO = 0.74f
+        private const val BOARD_CENTER_RATIO = 0.49f
     }
 }
