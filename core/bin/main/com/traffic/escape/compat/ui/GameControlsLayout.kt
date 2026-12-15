@@ -29,11 +29,13 @@ data class GameControlsLayout(
             val landscape = width > height
             val margin = min(18f, width * 0.045f)
             val gap = min(14f, width * 0.04f)
-            val actionWidth = if (landscape) {
+            val availableActionWidth = if (landscape) {
                 min(96f, (width - margin * 2f - gap) / 2f)
             } else {
                 (width - margin * 2f - gap) / 2f
             }
+            val actionWidth = min(128f, availableActionWidth)
+            val actionInset = (availableActionWidth - actionWidth) / 2f
             val actionHeight = min(56f, max(44f, height * 0.075f))
             val bottom = if (landscape) {
                 min(8f, height * 0.02f)
@@ -45,9 +47,13 @@ data class GameControlsLayout(
             return GameControlsLayout(
                 pause = UiBounds(margin, top, pauseSize, pauseSize),
                 restart = UiBounds(width - margin - pauseSize, top, pauseSize, pauseSize),
-                undo = UiBounds(margin, bottom, actionWidth, actionHeight),
+                undo = UiBounds(margin + actionInset, bottom, actionWidth, actionHeight),
                 hint = UiBounds(
-                    if (landscape) width - margin - actionWidth else margin + actionWidth + gap,
+                    if (landscape) {
+                        width - margin - actionWidth
+                    } else {
+                        margin + availableActionWidth + gap + actionInset
+                    },
                     bottom,
                     actionWidth,
                     actionHeight

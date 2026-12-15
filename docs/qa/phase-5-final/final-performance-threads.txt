@@ -1,0 +1,40 @@
+﻿Threads: 35 total,   1 running,  34 sleeping,   0 stopped,   0 zombie
+  Mem:  3793624K total,  3661424K used,   132200K free,     1576K buffers
+ Swap:  4194300K total,  1693400K used,  2500900K free,   985880K cached
+800%cpu 191%user   0%nice  84%sys 522%idle   0%iow   0%irq   3%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+18436 u0_a326      20   0 6.5G 205M 166M R  100   5.5   5:28.97 GLThread 79     com.traffic.escape.compat
+16978 u0_a326       0 -20 6.5G 205M 166M S  3.1   5.5   0:01.13 mali-mem-purge  com.traffic.escape.compat
+16960 u0_a326      20   0 6.5G 205M 166M S  3.1   5.5   0:02.69 binder:16950_1  com.traffic.escape.compat
+16950 u0_a326      10 -10 6.5G 205M 165M S  3.1   5.5   0:07.82 c.escape.compat com.traffic.escape.compat
+23061 u0_a326       4 -16 6.5G 205M 166M S  0.0   5.5   0:00.00 AudioTrack      com.traffic.escape.compat
+21537 u0_a326      -3 -16 6.5G 205M 166M S  0.0   5.5   0:00.00 AudioTrack      com.traffic.escape.compat
+19975 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:11.29 hint-solver     com.traffic.escape.compat
+19935 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:00.00 AudioPortEventH com.traffic.escape.compat
+19716 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:05.41 city-layout-wor com.traffic.escape.compat
+18462 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:00.97 binder:16950_4  com.traffic.escape.compat
+18442 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:00.43 AssetManager    com.traffic.escape.compat
+17131 u0_a326      18  -2 6.5G 205M 166M S  0.0   5.5   0:00.02 queued-work-loo com.traffic.escape.compat
+17002 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:01.76 binder:16950_4  com.traffic.escape.compat
+17000 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:00.51 AssetManager    com.traffic.escape.compat
+16999 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:00.07 InsetsAnimation com.traffic.escape.compat
+16996 u0_a326      18  -2 6.5G 205M 166M S  0.0   5.5   0:00.00 hwuiTask0       com.traffic.escape.compat
+16997 u0_a326      18  -2 6.5G 205M 166M S  0.0   5.5   0:00.00 hwuiTask1       com.traffic.escape.compat
+16984 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:02.94 GLThread 65     com.traffic.escape.compat
+16982 u0_a326       0 -20 6.5G 205M 166M S  0.0   5.5   0:00.00 mali-utility-wo com.traffic.escape.compat
+16983 u0_a326       0 -20 6.5G 205M 166M S  0.0   5.5   0:16.71 mali-cmar-backe com.traffic.escape.compat
+16979 u0_a326       0 -20 6.5G 205M 166M S  0.0   5.5   0:00.00 mali-utility-wo com.traffic.escape.compat
+16980 u0_a326       0 -20 6.5G 205M 166M S  0.0   5.5   0:00.00 mali-utility-wo com.traffic.escape.compat
+16981 u0_a326       0 -20 6.5G 205M 166M S  0.0   5.5   0:00.00 mali-utility-wo com.traffic.escape.compat
+16975 u0_a326      10 -10 6.5G 205M 166M S  0.0   5.5   0:00.10 RenderThread    com.traffic.escape.compat
+16973 u0_a326      29   9 6.5G 205M 166M S  0.0   5.5   0:00.04 Profile Saver   com.traffic.escape.compat
+16967 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:00.00 binder:16950_3  com.traffic.escape.compat
+16961 u0_a326      20   0 6.5G 205M 166M S  0.0   5.5   0:01.69 binder:16950_2  com.traffic.escape.compat
+16956 u0_a326      24   4 6.5G 205M 166M S  0.0   5.5   0:01.52 HeapTaskDaemon  com.traffic.escape.compat
+16957 u0_a326      24   4 6.5G 205M 166M S  0.0   5.5   0:00.01 ReferenceQueueD com.traffic.escape.compat
+16958 u0_a326      24   4 6.5G 205M 166M S  0.0   5.5   0:00.01 FinalizerDaemon com.traffic.escape.compat
+16959 u0_a326      24   4 6.5G 205M 166M S  0.0   5.5   0:00.00 FinalizerWatchd com.traffic.escape.compat
+16955 u0_a326      29   9 6.5G 205M 166M S  0.0   5.5   0:06.29 Jit thread pool com.traffic.escape.compat
+16953 u0_a326       0 -20 6.5G 205M 166M S  0.0   5.5   0:00.00 perfetto_hprof_ com.traffic.escape.compat
+16954 u0_a326       0 -20 6.5G 205M 166M S  0.0   5.5   0:00.00 ADB-JDWP Connec com.traffic.escape.compat
+16952 u0_a326       0 -20 6.5G 205M 165M S  0.0   5.5   0:00.00 Signal Catcher  com.traffic.escape.compat

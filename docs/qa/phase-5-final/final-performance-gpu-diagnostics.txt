@@ -1,0 +1,462 @@
+﻿Stable Game Driver: unsupported
+Pre-release Game Driver: unsupported
+
+Failed to initialize GPU memory eBPF
+
+driverPackageName = system
+driverVersionName = 
+driverVersionCode = 0
+driverBuildTime = 0
+glLoadingCount = 341
+glLoadingFailureCount = 0
+angleLoadingCount = 0
+angleLoadingFailureCount = 0
+vkLoadingCount = 19
+vkLoadingFailureCount = 0
+vulkanVersion = 4198400
+cpuVulkanVersion = 0
+glesVersion = 196610
+
+appPackageName = com.sec.android.app.camera
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.android.chrome
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.sec.android.app.popupcalculator
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = org.chromium.webapk.aae4c620e7cf023be_v2
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.opera.mini.native
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 1
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.samsung.android.lool
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.android.phone
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.astrotalk
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.sec.android.app.clockpackage
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.google.android.apps.youtube.creator
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.twitter.android
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.instagram.android
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime: 7833308 39629000 2085577 21684731
+
+appPackageName = com.samsung.android.app.smartcapture
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.shaadi.android
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.sec.android.app.launcher
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.abi.busjam.sortpuzzle
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime: 5182884 132489231
+
+appPackageName = com.google.android.googlequicksearchbox
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime: 1513885
+
+appPackageName = com.sec.android.app.shealth
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = android
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.google.android.youtube
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime: 108696461 18615500 35239154 25788808 51349039 68743654 3886077 1968192 11681539 18246500
+
+appPackageName = com.facebook.katana
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime: 6685500
+
+appPackageName = com.linkedin.android
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.samsung.android.incallui
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.google.android.gm
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.ecffri.arrows
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.android.dreams.basic
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.samsung.android.dialer
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.phonepe.app
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.sew.scm.eesl
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.aura.oobe.samsung
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.brave.browser
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.google.android.apps.giant
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.google.android.apps.nbu.paisa.user
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime: 69091346
+
+appPackageName = in.org.npci.upiapp
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = park.master.car.parking.games
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.sec.android.gallery3d
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.google.android.permissioncontroller
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.android.settings
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = net.one97.paytm
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.traffic.escape.compat
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.truecaller
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.google.android.gms
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.whatsapp
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+appPackageName = com.android.vending
+driverVersionCode = 0
+cpuVulkanInUse = 0
+falsePrerotation = 0
+gles1InUse = 0
+angleInUse = 0
+glDriverLoadingTime: 70355539 70355539 70355539 70355539
+angleDriverLoadingTime:
+vkDriverLoadingTime:
+
+
+GPU work information is not available.
+

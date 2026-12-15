@@ -1,0 +1,17 @@
+Final source verification
+Date: 2026-12-14
+
+:core:test --rerun-tasks
+Result: PASS — 157 tests, 0 failures, 0 errors, 0 skipped.
+
+:core:build
+Result: PASS.
+
+:android:assembleDebug
+Result: PASS in an isolated complete copy of the current source, avoiding the known workspace R.jar lock.
+
+Artifact: final-android-debug.apk
+Size: 19,734,248 bytes
+SHA-256: A34C56C88F783FD8E0F83B724EB602EBEFAF4E39FFDA2407733058A35E4FB5F4
+Installed Galaxy M12 base.apk SHA-256: A34C56C88F783FD8E0F83B724EB602EBEFAF4E39FFDA2407733058A35E4FB5F4
+Result: exact hash match.

@@ -1,0 +1,14 @@
+﻿Samsung Galaxy M12 final device QA state
+Serial: RZ8R30MA6AW
+Package PID: 19191
+Model: SM-M127G
+Android: 13
+Display size: Physical size: 720x1600
+Display density: Physical density: 300 Override density: 280
+Activity focus:
+topResumedActivity=ActivityRecord{f396428 u0 com.traffic.escape.compat/.AndroidLauncher} t239}
+ResumedActivity: ActivityRecord{f396428 u0 com.traffic.escape.compat/.AndroidLauncher} t239}
+mCurrentFocus=Window{103f819 u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+ANR history:
+ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)
+  <no ANR has occurred since boot>

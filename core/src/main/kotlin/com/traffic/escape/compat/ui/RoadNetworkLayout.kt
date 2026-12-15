@@ -69,6 +69,12 @@ data class RoadNetwork(
 }
 
 object RoadNetworkLayout {
+    fun perimeterCornerRadius(layout: GameLayout): Float =
+        min(
+            RoadEnvironmentLayout.roadMetrics(layout).roadWidth * CORNER_RADIUS_ROAD_RATIO,
+            layout.cellSize * CORNER_RADIUS_CELL_RATIO
+        )
+
     fun perimeterCenterline(layout: GameLayout): List<RoadCenterlinePoint> {
         val offset = RoadEnvironmentLayout.roadCenterlineOffset(layout)
         val left = layout.boardLeft - offset
@@ -89,10 +95,7 @@ object RoadNetworkLayout {
         )
         return roundedClosedPolyline(
             corners,
-            min(
-                RoadEnvironmentLayout.roadMetrics(layout).roadWidth * CORNER_RADIUS_ROAD_RATIO,
-                layout.cellSize * CORNER_RADIUS_CELL_RATIO
-            )
+            perimeterCornerRadius(layout)
         )
     }
 
@@ -174,13 +177,17 @@ object RoadNetworkLayout {
     fun routeToOutlet(
         level: LevelDefinition,
         layout: GameLayout,
-        exit: Exit
+        exit: Exit,
+        outletSide: ExitSide = outletSide(exit, layout)
     ): List<RoadCenterlinePoint> {
         val network = create(level, layout)
         val opening = network.openings[exit]
             ?: throw IllegalArgumentException("Exit '$exit' is not part of this road network.")
-        val outlet = network.outlets.getValue(outletSide(exit, layout))
-        return requireNotNull(network.route(opening, outlet)) {
+        val outlet = network.outlets.getValue(outletSide)
+        val approach = approachNode(exit, layout, outletSide)
+        val openingRoute = network.route(opening, approach)
+        val perimeterRoute = network.route(approach, outlet)
+        return requireNotNull(openingRoute?.dropLast(1)?.plus(perimeterRoute.orEmpty())) {
             "Exit '$exit' has no connected road route to its selected outlet."
         }
     }
@@ -189,6 +196,17 @@ object RoadNetworkLayout {
         ExitSide.LEFT, ExitSide.RIGHT -> exit.side
         ExitSide.TOP, ExitSide.BOTTOM ->
             if (exit.position < layout.board.columns / 2) ExitSide.LEFT else ExitSide.RIGHT
+    }
+
+    fun outletSides(exit: Exit, layout: GameLayout): List<ExitSide> {
+        val preferred = outletSide(exit, layout)
+        val alternatives = when (preferred) {
+            ExitSide.LEFT -> listOf(ExitSide.RIGHT, ExitSide.TOP, ExitSide.BOTTOM)
+            ExitSide.RIGHT -> listOf(ExitSide.LEFT, ExitSide.TOP, ExitSide.BOTTOM)
+            ExitSide.TOP -> listOf(ExitSide.BOTTOM, ExitSide.LEFT, ExitSide.RIGHT)
+            ExitSide.BOTTOM -> listOf(ExitSide.TOP, ExitSide.LEFT, ExitSide.RIGHT)
+        }
+        return listOf(preferred) + alternatives
     }
 
     fun centerlines(level: LevelDefinition, layout: GameLayout): List<List<RoadCenterlinePoint>> =
@@ -279,6 +297,39 @@ object RoadNetworkLayout {
         ExitSide.LEFT -> "west"
     }
 
+    private fun approachNode(exit: Exit, layout: GameLayout, outlet: ExitSide): String {
+        val upper = when (exit.side) {
+            ExitSide.LEFT, ExitSide.RIGHT -> exit.position < layout.board.rows / 2
+            ExitSide.TOP, ExitSide.BOTTOM -> exit.position < layout.board.columns / 2
+        }
+        return when (exit.side) {
+            ExitSide.TOP -> when (outlet) {
+                ExitSide.LEFT -> "north-west"
+                ExitSide.RIGHT -> "north-east"
+                ExitSide.TOP -> "north"
+                ExitSide.BOTTOM -> if (upper) "north-west" else "north-east"
+            }
+            ExitSide.BOTTOM -> when (outlet) {
+                ExitSide.LEFT -> "south-west"
+                ExitSide.RIGHT -> "south-east"
+                ExitSide.BOTTOM -> "south"
+                ExitSide.TOP -> if (upper) "south-west" else "south-east"
+            }
+            ExitSide.LEFT -> when (outlet) {
+                ExitSide.TOP -> "north-west"
+                ExitSide.BOTTOM -> "south-west"
+                ExitSide.LEFT -> if (upper) "north-west" else "south-west"
+                ExitSide.RIGHT -> if (upper) "north-west" else "south-west"
+            }
+            ExitSide.RIGHT -> when (outlet) {
+                ExitSide.TOP -> "north-east"
+                ExitSide.BOTTOM -> "south-east"
+                ExitSide.RIGHT -> if (upper) "north-east" else "south-east"
+                ExitSide.LEFT -> if (upper) "north-east" else "south-east"
+            }
+        }
+    }
+
     private fun adjacentNodeIds(side: ExitSide): List<String> = when (side) {
         ExitSide.TOP -> listOf("north-west", "north", "north-east")
         ExitSide.RIGHT -> listOf("north-east", "east", "south-east")
@@ -287,7 +338,7 @@ object RoadNetworkLayout {
     }
 
     private const val OUTBOUND_DISTANCE_VIEWPORTS = 2.5f
-    private const val CORNER_RADIUS_ROAD_RATIO = 0.35f
-    private const val CORNER_RADIUS_CELL_RATIO = 0.32f
+    private const val CORNER_RADIUS_ROAD_RATIO = 1.3f
+    private const val CORNER_RADIUS_CELL_RATIO = 1.05f
     private const val CORNER_CURVE_STEPS = 8
 }

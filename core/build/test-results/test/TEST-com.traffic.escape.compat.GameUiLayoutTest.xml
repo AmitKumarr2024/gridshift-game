@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.GameUiLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-14T16:53:52.510Z" hostname="ASUS-TUF-AMIT" time="0.01">
+  <properties/>
+  <testcase name="landscape level lives moves and cars text stay inside their panels()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.003"/>
+  <testcase name="gameplay HUD fits responsive screens with move and car cards()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.005"/>
+  <testcase name="UI artwork preserves aspect and stays within portrait and landscape screens()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

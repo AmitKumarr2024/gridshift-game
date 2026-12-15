@@ -9,13 +9,37 @@ import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.DecorationBounds
 import com.traffic.escape.compat.ui.GameLayout
+import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import com.traffic.escape.compat.ui.WorldPoint
 import com.traffic.escape.compat.ui.WorldProjection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.math.atan2
 
 class WorldProjectionTest {
+    @Test
+    fun `world axes match the balanced reference tilt and remain reversible`() {
+        val projection = WorldProjection.fit(
+            DecorationBounds(0f, 0f, 500f, 800f),
+            WorldProjection.safeViewport(720f, 1600f)
+        )
+        val xAxis = projection.projectDirection(1f, 0f)
+        val yAxis = projection.projectDirection(0f, 1f)
+
+        assertTrue(xAxis.x > 0f && xAxis.y < 0f)
+        assertTrue(yAxis.x > 0f && yAxis.y > 0f)
+        assertTrue(xAxis.x * yAxis.x + xAxis.y * yAxis.y > 0f)
+        assertEquals(-2f, Math.toDegrees(atan2(xAxis.y, xAxis.x).toDouble()).toFloat(), 0.01f)
+        assertEquals(85f, Math.toDegrees(atan2(yAxis.y, yAxis.x).toDouble()).toFloat(), 0.01f)
+
+        val source = WorldPoint(237.5f, 481.25f)
+        val projected = projection.project(source.x, source.y)
+        val restored = projection.unproject(projected.x, projected.y)
+        assertEquals(source.x, restored.x, 0.001f)
+        assertEquals(source.y, restored.y, 0.001f)
+    }
+
     @Test
     fun `world and screen transforms round trip and agree with the render matrix`() {
         val projection = WorldProjection.fit(
@@ -43,7 +67,8 @@ class WorldProjectionTest {
             400f to 800f,
             720f to 1600f,
             800f to 400f,
-            1280f to 720f
+            1280f to 720f,
+            1600f to 720f
         )
         val board = BoardSize(rows = 12, columns = 8)
         val level = level(board)
@@ -52,7 +77,7 @@ class WorldProjectionTest {
             val layout = GameLayout.create(width, height, board)
             val decorations = CityDecorationLayout.create(level, layout)
             val scene = WorldProjection.sceneBounds(layout)
-            val safeViewport = WorldProjection.safeViewport(width, height)
+            val safeViewport = WorldProjection.safeViewport(layout)
             val projection = WorldProjection.fit(scene, safeViewport)
 
             val projectedScene = projection.project(scene)
@@ -88,6 +113,32 @@ class WorldProjectionTest {
                     val logical = projection.unproject(screen.x, screen.y)
                     assertEquals(cell, layout.boardPositionAt(logical.x, logical.y))
                 }
+            }
+
+            @Test
+            fun `landscape environment including the sidewalk remains inside the gameplay viewport`() {
+                val layout = GameLayout.create(1600f, 720f, BoardSize(rows = 12, columns = 8))
+                val viewport = WorldProjection.safeViewport(layout)
+                val projection = WorldProjection.fit(WorldProjection.sceneBounds(layout), viewport)
+                val sidewalk = projection.project(RoadEnvironmentLayout.cityBounds(layout).sidewalk)
+                val board = projection.project(
+                    DecorationBounds(layout.boardLeft, layout.boardBottom, layout.boardRight, layout.boardTop)
+                )
+
+                assertTrue(sidewalk.left >= viewport.left - 0.01f)
+                assertTrue(sidewalk.bottom >= viewport.bottom - 0.01f)
+                assertTrue(sidewalk.right <= viewport.right + 0.01f)
+                assertTrue(sidewalk.top <= viewport.top + 0.01f)
+                assertTrue(board.left > viewport.left)
+                assertTrue(board.bottom > viewport.bottom)
+                assertTrue(board.right < viewport.right)
+                assertTrue(board.top < viewport.top)
+                assertEquals(
+                    (viewport.left + viewport.right) / 2f,
+                    (projection.project(WorldProjection.sceneBounds(layout)).left +
+                        projection.project(WorldProjection.sceneBounds(layout)).right) / 2f,
+                    0.01f
+                )
             }
 
             val cellBounds = projection.project(

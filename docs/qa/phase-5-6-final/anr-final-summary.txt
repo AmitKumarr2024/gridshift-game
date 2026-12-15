@@ -1,0 +1,3 @@
+﻿Last-ANR snapshot at final check:
+ANR time: 14 Dec 2026 17:44:13
+Reason: bed9f79 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher (server) is not responding. Waited 10007ms for MotionEvent

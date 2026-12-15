@@ -1,28 +1,38 @@
 package com.traffic.escape.compat.ui
 
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
+import com.traffic.escape.compat.model.Vehicle
 
 class BoardRenderer(
     private val shapes: ShapeRenderer,
-    private val renderVehiclesAsSprites: Boolean = true
+    private val batch: SpriteBatch,
+    carTextures: Map<String, Texture>
 ) {
-    private val vehicleRenderer = VehicleRenderer(shapes)
+    private val vehicleRenderer = VehicleRenderer(batch, carTextures)
     private var cachedLevel: LevelDefinition? = null
     private var cachedLayout: GameLayout? = null
     private var curbSegments: List<ParkingCurbSegment> = emptyList()
+    private var depthFaces: List<BoardDepthFace> = emptyList()
+    private var accessAprons: List<BoardAccessApron> = emptyList()
+    private var orderedVehicleIndices = IntArray(0)
+    private var vehicleDepthX = FloatArray(0)
+    private var vehicleDepthY = FloatArray(0)
+    private var orderedVehicleCount = 0
 
     fun draw(
         level: LevelDefinition,
         layout: GameLayout,
         positions: Map<String, RenderPosition>,
         hiddenVehicleIds: Set<String> = emptySet(),
-        selectedVehicleId: String? = null,
         collisionShake: VehicleCollisionShake? = null,
-        elasticObstacleResponse: ElasticObstacleResponse? = null
+        elasticObstacleResponse: ElasticObstacleResponse? = null,
+        hint: VehicleHint? = null
     ) {
         val left = layout.boardLeft
         val bottom = layout.boardBottom
@@ -31,6 +41,8 @@ class BoardRenderer(
         val cell = layout.cellSize
         if (cachedLevel !== level || cachedLayout !== layout) {
             curbSegments = ParkingBoardGeometry.curbSegments(level, layout)
+            depthFaces = ParkingBoardGeometry.depthFaces(level, layout)
+            accessAprons = ParkingBoardGeometry.accessAprons(level, layout)
             cachedLevel = level
             cachedLayout = layout
         }
@@ -38,36 +50,50 @@ class BoardRenderer(
 
         shapes.projectionMatrix = projection
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.color = BOARD_SHADOW
-        shapes.rect(
-            left - cell * SHADOW_OUTSET_RATIO,
-            bottom - cell * SHADOW_OUTSET_RATIO,
-            width + cell * SHADOW_OUTSET_RATIO * 2f,
-            height + cell * SHADOW_OUTSET_RATIO * 2f
-        )
+        depthFaces.forEach { face ->
+            shapes.color = if (face.side == ExitSide.RIGHT) BOARD_RIGHT_FACE else BOARD_FRONT_FACE
+            drawDepthFace(face)
+        }
         shapes.color = BOARD_EDGE
-        shapes.rect(left, bottom, width, height)
+        shapes.roundedRect(left, bottom, width, height, cell * BOARD_CORNER_RADIUS_RATIO)
         shapes.color = BOARD
-        shapes.rect(
-            left + curbThickness,
-            bottom + curbThickness,
-            width - curbThickness * 2f,
-            height - curbThickness * 2f
-        )
-        drawPavementTexture(
+        shapes.roundedRect(
             left + curbThickness,
             bottom + curbThickness,
             width - curbThickness * 2f,
             height - curbThickness * 2f,
+            cell * BOARD_SURFACE_CORNER_RADIUS_RATIO
+        )
+        val surfaceLeft = left + curbThickness
+        val surfaceBottom = bottom + curbThickness
+        val surfaceWidth = width - curbThickness * 2f
+        val surfaceHeight = height - curbThickness * 2f
+        drawPavementTexture(
+            surfaceLeft,
+            surfaceBottom,
+            surfaceWidth,
+            surfaceHeight,
             cell
+        )
+        drawParkingSlotSeparators(
+            left,
+            bottom,
+            surfaceLeft,
+            surfaceBottom,
+            surfaceWidth,
+            surfaceHeight,
+            cell,
+            level.board.columns,
+            level.board.rows
         )
         drawParkingStallCues(
             level,
-            left + curbThickness,
-            bottom + curbThickness,
+            surfaceLeft,
+            surfaceBottom,
             cell
         )
         drawCurbs(left, bottom, width, height, curbThickness, cell, elasticObstacleResponse)
+        drawAccessAprons()
         shapes.end()
 
         val targetFacingExit = if (level.schemaVersion >= 3) null else level.exits.firstOrNull { exit ->
@@ -80,61 +106,124 @@ class BoardRenderer(
                     .let { it.orientation == Orientation.VERTICAL && it.column == exit.position }
             }
         }?.side
-        val visibleVehicles = level.vehicles.filterNot { it.id in hiddenVehicleIds }
-        val depthOrder = WorldProjection.backToFront(
-            visibleVehicles.map { vehicle ->
-                val position = positions.getValue(vehicle.id)
-                val horizontal = vehicle.orientation == Orientation.HORIZONTAL
-                val centerX = left + (
-                    position.column +
-                        if (horizontal) vehicle.length / 2f else 0.5f
-                    ) * cell
-                val centerY = bottom + height - (
-                    position.row +
-                        if (horizontal) 0.5f else vehicle.length / 2f
-                    ) * cell
-                WorldPoint(centerX, centerY)
-            }
-        )
-        selectedVehicleId?.let { selectedId ->
-            visibleVehicles.firstOrNull { it.id == selectedId }?.let { vehicle ->
-                val position = positions.getValue(vehicle.id)
-                val x = left + position.column * cell
-                val y = bottom + height - (position.row + if (vehicle.orientation == Orientation.HORIZONTAL) 1 else vehicle.length) * cell
-                val vehicleWidth = (if (vehicle.orientation == Orientation.HORIZONTAL) vehicle.length else 1) * cell
-                val vehicleHeight = (if (vehicle.orientation == Orientation.HORIZONTAL) 1 else vehicle.length) * cell
-                drawHighlight(x, y, vehicleWidth, vehicleHeight)
-            }
-        }
-        shapes.begin(ShapeRenderer.ShapeType.Filled)
-        depthOrder.forEach { index ->
-            val vehicle = visibleVehicles[index]
+        prepareVehicleOrder(level, layout, positions, hiddenVehicleIds)
+        batch.projectionMatrix = projection
+        batch.begin()
+        for (index in 0 until orderedVehicleCount) {
+            val vehicle = level.vehicles[orderedVehicleIndices[index]]
             val position = positions.getValue(vehicle.id)
-            if (renderVehiclesAsSprites) {
-                vehicleRenderer.drawSprite(
-                    vehicle,
-                    level.targetVehicleId,
-                    position,
-                    cell,
-                    left,
-                    bottom + height,
-                    targetFacingExit,
-                    collisionShake
-                )
-            } else {
-                vehicleRenderer.drawFallback(
-                    vehicle,
-                    level.targetVehicleId,
-                    position,
-                    cell,
-                    left,
-                    bottom + height,
-                    targetFacingExit,
-                    collisionShake
-                )
-            }
+            vehicleRenderer.drawSprite(
+                vehicle,
+                level.targetVehicleId,
+                position,
+                cell,
+                left,
+                bottom + height,
+                targetFacingExit,
+                collisionShake
+            )
         }
-        shapes.end()
+        batch.end()
+        hint?.takeIf { it.vehicleId !in hiddenVehicleIds }?.let { vehicleHint ->
+            val vehicle = level.vehicles.firstOrNull { it.id == vehicleHint.vehicleId } ?: return@let
+            val position = positions[vehicle.id] ?: return@let
+            drawHintArrow(vehicle, position, layout, vehicleHint.direction)
+        }
+    }
+
+    private fun prepareVehicleOrder(
+        level: LevelDefinition,
+        layout: GameLayout,
+        positions: Map<String, RenderPosition>,
+        hiddenVehicleIds: Set<String>
+    ) {
+        val vehicleCount = level.vehicles.size
+        if (orderedVehicleIndices.size < vehicleCount) {
+            orderedVehicleIndices = IntArray(vehicleCount)
+            vehicleDepthX = FloatArray(vehicleCount)
+            vehicleDepthY = FloatArray(vehicleCount)
+        }
+
+        orderedVehicleCount = 0
+        level.vehicles.forEachIndexed { index, vehicle ->
+            if (vehicle.id in hiddenVehicleIds) return@forEachIndexed
+            val position = positions.getValue(vehicle.id)
+            val horizontal = vehicle.orientation == Orientation.HORIZONTAL
+            vehicleDepthX[index] = layout.boardLeft + (
+                position.column +
+                    if (horizontal) vehicle.length / 2f else 0.5f
+                ) * layout.cellSize
+            vehicleDepthY[index] = layout.boardBottom + layout.boardHeight - (
+                position.row +
+                    if (horizontal) 0.5f else vehicle.length / 2f
+                ) * layout.cellSize
+            orderedVehicleIndices[orderedVehicleCount++] = index
+        }
+
+        for (index in 1 until orderedVehicleCount) {
+            val vehicleIndex = orderedVehicleIndices[index]
+            var insertion = index - 1
+            while (insertion >= 0 && comesBefore(vehicleIndex, orderedVehicleIndices[insertion])) {
+                orderedVehicleIndices[insertion + 1] = orderedVehicleIndices[insertion]
+                insertion--
+            }
+            orderedVehicleIndices[insertion + 1] = vehicleIndex
+        }
+    }
+
+    private fun comesBefore(first: Int, second: Int): Boolean =
+        vehicleDepthY[first] > vehicleDepthY[second] ||
+            (vehicleDepthY[first] == vehicleDepthY[second] &&
+                vehicleDepthX[first] < vehicleDepthX[second])
+
+    private fun drawDepthFace(face: BoardDepthFace) {
+        val start = face.start
+        val end = face.end
+        val shiftedStartX = start.x + face.offsetX
+        val shiftedStartY = start.y + face.offsetY
+        val shiftedEndX = end.x + face.offsetX
+        val shiftedEndY = end.y + face.offsetY
+        shapes.triangle(
+            start.x, start.y,
+            end.x, end.y,
+            shiftedEndX, shiftedEndY
+        )
+        shapes.triangle(
+            start.x, start.y,
+            shiftedEndX, shiftedEndY,
+            shiftedStartX, shiftedStartY
+        )
+    }
+
+    private fun drawAccessAprons() {
+        shapes.color = RoadSurfacePalette.ASPHALT
+        accessAprons.forEach { apron ->
+            val bounds = apron.bounds
+            shapes.rect(bounds.left, bounds.bottom, bounds.width, bounds.height)
+        }
+    }
+
+    private fun drawParkingSlotSeparators(
+        boardLeft: Float,
+        boardBottom: Float,
+        left: Float,
+        bottom: Float,
+        width: Float,
+        height: Float,
+        cellSize: Float,
+        columns: Int,
+        rows: Int
+    ) {
+        val lineWidth = maxOf(0.75f, cellSize * SLOT_LINE_THICKNESS_RATIO)
+        shapes.color = PARKING_SLOT_LINE
+        for (column in 1 until columns) {
+            val x = boardLeft + column * cellSize - lineWidth / 2f
+            shapes.roundedRect(x, bottom, lineWidth, height, lineWidth / 2f)
+        }
+        for (row in 1 until rows) {
+            val y = boardBottom + row * cellSize - lineWidth / 2f
+            shapes.roundedRect(left, y, width, lineWidth, lineWidth / 2f)
+        }
     }
 
     private fun drawParkingStallCues(
@@ -152,20 +241,32 @@ class BoardRenderer(
         for (column in 0 until level.board.columns step STALL_MARKING_CELL_STEP) {
             val x = surfaceLeft + column * cellSize + cellSize * STALL_MARKING_OFFSET_RATIO
             if (level.exits.none { it.side == ExitSide.TOP && it.position == column }) {
-                shapes.rect(x, surfaceBottom + surfaceHeight - markLength, lineWidth, markLength)
+                shapes.roundedRect(
+                    x,
+                    surfaceBottom + surfaceHeight - markLength,
+                    lineWidth,
+                    markLength,
+                    lineWidth / 2f
+                )
             }
             if (level.exits.none { it.side == ExitSide.BOTTOM && it.position == column }) {
-                shapes.rect(x, surfaceBottom, lineWidth, markLength)
+                shapes.roundedRect(x, surfaceBottom, lineWidth, markLength, lineWidth / 2f)
             }
         }
         for (row in 0 until level.board.rows step STALL_MARKING_CELL_STEP) {
             val y = surfaceBottom + surfaceHeight - (row + 1) * cellSize +
                 cellSize * STALL_MARKING_OFFSET_RATIO
             if (level.exits.none { it.side == ExitSide.LEFT && it.position == row }) {
-                shapes.rect(surfaceLeft, y, markLength, lineWidth)
+                shapes.roundedRect(surfaceLeft, y, markLength, lineWidth, lineWidth / 2f)
             }
             if (level.exits.none { it.side == ExitSide.RIGHT && it.position == row }) {
-                shapes.rect(surfaceLeft + surfaceWidth - markLength, y, markLength, lineWidth)
+                shapes.roundedRect(
+                    surfaceLeft + surfaceWidth - markLength,
+                    y,
+                    markLength,
+                    lineWidth,
+                    lineWidth / 2f
+                )
             }
         }
     }
@@ -175,22 +276,11 @@ class BoardRenderer(
         vehicleId: String,
         cellSize: Float,
         pose: DrivePose,
-        highlighted: Boolean = false,
         collisionShake: VehicleCollisionShake? = null
     ) {
         val vehicle = level.vehicles.first { it.id == vehicleId }
-        if (highlighted) {
-            val vehicleWidth = (if (vehicle.orientation == Orientation.HORIZONTAL) vehicle.length else 1) * cellSize
-            val vehicleHeight = (if (vehicle.orientation == Orientation.HORIZONTAL) 1 else vehicle.length) * cellSize
-            drawHighlight(
-                pose.x - vehicleWidth / 2f,
-                pose.y - vehicleHeight / 2f,
-                vehicleWidth,
-                vehicleHeight
-            )
-        }
-        shapes.projectionMatrix = projection
-        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        batch.projectionMatrix = projection
+        batch.begin()
         vehicleRenderer.drawAnimatedSprite(
             vehicle,
             level.targetVehicleId,
@@ -201,15 +291,151 @@ class BoardRenderer(
             collisionShake?.horizontalOffsetFor(vehicleId, cellSize) ?: 0f,
             collisionShake?.verticalOffsetFor(vehicleId, cellSize) ?: 0f
         )
+        batch.end()
+    }
+
+    private fun drawHintArrow(
+        vehicle: Vehicle,
+        position: RenderPosition,
+        layout: GameLayout,
+        direction: ExitSide
+    ) {
+        val cell = layout.cellSize
+        val horizontal = vehicle.orientation == Orientation.HORIZONTAL
+        val left = layout.boardLeft + position.column * cell
+        val top = layout.boardBottom + layout.boardHeight - position.row * cell
+        val width = (if (horizontal) vehicle.length else 1) * cell
+        val height = (if (horizontal) 1 else vehicle.length) * cell
+        val bottom = top - height
+        drawHintFrame(left, bottom, width, height, cell)
+        val (dx, dy) = when (direction) {
+            ExitSide.LEFT -> -1f to 0f
+            ExitSide.RIGHT -> 1f to 0f
+            ExitSide.TOP -> 0f to 1f
+            ExitSide.BOTTOM -> 0f to -1f
+        }
+        val edgeX = when {
+            dx < 0f -> left
+            dx > 0f -> left + width
+            else -> left + width / 2f
+        }
+        val edgeY = when {
+            dy < 0f -> top - height
+            dy > 0f -> top
+            else -> top - height / 2f
+        }
+        val startX = edgeX + dx * cell * HINT_ARROW_START_OFFSET
+        val startY = edgeY + dy * cell * HINT_ARROW_START_OFFSET
+        val tipX = edgeX + dx * cell * HINT_ARROW_LENGTH
+        val tipY = edgeY + dy * cell * HINT_ARROW_LENGTH
+
+        shapes.projectionMatrix = projection
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        drawHintArrowPass(
+            startX,
+            startY,
+            tipX,
+            tipY,
+            dx,
+            dy,
+            cell * HINT_ARROW_OUTLINE_SHAFT_WIDTH,
+            cell * HINT_ARROW_OUTLINE_HEAD_WIDTH,
+            cell * HINT_ARROW_OUTLINE_HEAD_LENGTH,
+            HINT_ARROW_OUTLINE
+        )
+        drawHintArrowPass(
+            startX,
+            startY,
+            tipX,
+            tipY,
+            dx,
+            dy,
+            cell * HINT_ARROW_SHAFT_WIDTH,
+            cell * HINT_ARROW_HEAD_WIDTH,
+            cell * HINT_ARROW_HEAD_LENGTH,
+            HINT_ARROW
+        )
         shapes.end()
     }
 
-    private fun drawHighlight(x: Float, y: Float, width: Float, height: Float) {
+    private fun drawHintFrame(
+        left: Float,
+        bottom: Float,
+        width: Float,
+        height: Float,
+        cellSize: Float
+    ) {
         shapes.projectionMatrix = projection
-        shapes.begin(ShapeRenderer.ShapeType.Line)
-        shapes.color = SELECTION
-        shapes.rect(x + width * 0.035f, y + height * 0.035f, width * 0.93f, height * 0.93f)
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        drawRectangleFrame(
+            left - cellSize * HINT_FRAME_OUTER_INSET,
+            bottom - cellSize * HINT_FRAME_OUTER_INSET,
+            width + cellSize * HINT_FRAME_OUTER_INSET * 2f,
+            height + cellSize * HINT_FRAME_OUTER_INSET * 2f,
+            cellSize * HINT_FRAME_OUTER_THICKNESS,
+            HINT_ARROW_OUTLINE
+        )
+        drawRectangleFrame(
+            left - cellSize * HINT_FRAME_INNER_INSET,
+            bottom - cellSize * HINT_FRAME_INNER_INSET,
+            width + cellSize * HINT_FRAME_INNER_INSET * 2f,
+            height + cellSize * HINT_FRAME_INNER_INSET * 2f,
+            cellSize * HINT_FRAME_INNER_THICKNESS,
+            HINT_ARROW
+        )
         shapes.end()
+    }
+
+    private fun drawRectangleFrame(
+        left: Float,
+        bottom: Float,
+        width: Float,
+        height: Float,
+        thickness: Float,
+        color: Color
+    ) {
+        shapes.color = color
+        shapes.rect(left, bottom, width, thickness)
+        shapes.rect(left, bottom + height - thickness, width, thickness)
+        shapes.rect(left, bottom + thickness, thickness, height - thickness * 2f)
+        shapes.rect(left + width - thickness, bottom + thickness, thickness, height - thickness * 2f)
+    }
+
+    private fun drawHintArrowPass(
+        startX: Float,
+        startY: Float,
+        tipX: Float,
+        tipY: Float,
+        dx: Float,
+        dy: Float,
+        shaftWidth: Float,
+        headWidth: Float,
+        headLength: Float,
+        color: Color
+    ) {
+        val baseX = tipX - dx * headLength
+        val baseY = tipY - dy * headLength
+        val halfShaft = shaftWidth / 2f
+        val halfHead = headWidth / 2f
+        val perpendicularX = -dy
+        val perpendicularY = dx
+
+        shapes.color = color
+        shapes.triangle(
+            startX + perpendicularX * halfShaft, startY + perpendicularY * halfShaft,
+            startX - perpendicularX * halfShaft, startY - perpendicularY * halfShaft,
+            baseX - perpendicularX * halfShaft, baseY - perpendicularY * halfShaft
+        )
+        shapes.triangle(
+            startX + perpendicularX * halfShaft, startY + perpendicularY * halfShaft,
+            baseX - perpendicularX * halfShaft, baseY - perpendicularY * halfShaft,
+            baseX + perpendicularX * halfShaft, baseY + perpendicularY * halfShaft
+        )
+        shapes.triangle(
+            tipX, tipY,
+            baseX + perpendicularX * halfHead, baseY + perpendicularY * halfHead,
+            baseX - perpendicularX * halfHead, baseY - perpendicularY * halfHead
+        )
     }
 
     private fun drawCurbs(
@@ -276,9 +502,24 @@ class BoardRenderer(
             val offsetX = elasticObstacleResponse?.horizontalOffsetFor(segment.id, cellSize) ?: 0f
             val offsetY = elasticObstacleResponse?.verticalOffsetFor(segment.id, cellSize) ?: 0f
             shapes.color = CURB
-            shapes.rect(x + offsetX, y + offsetY, segmentWidth, segmentHeight)
-            shapes.color = CURB_MARKING
-            shapes.rect(markingX + offsetX, markingY + offsetY, markingWidth, markingHeight)
+            shapes.roundedRect(
+                x + offsetX,
+                y + offsetY,
+                segmentWidth,
+                segmentHeight,
+                minOf(segmentWidth, segmentHeight) * CURB_END_RADIUS_RATIO
+            )
+            shapes.color = when (segment.side) {
+                ExitSide.TOP, ExitSide.LEFT -> CURB_HIGHLIGHT
+                ExitSide.BOTTOM, ExitSide.RIGHT -> CURB_SHADE
+            }
+            shapes.roundedRect(
+                markingX + offsetX,
+                markingY + offsetY,
+                markingWidth,
+                markingHeight,
+                minOf(markingWidth, markingHeight) * CURB_END_RADIUS_RATIO
+            )
         }
     }
 
@@ -319,27 +560,46 @@ class BoardRenderer(
 
     private companion object {
         const val CURB_THICKNESS_RATIO = 0.12f
+        const val CURB_END_RADIUS_RATIO = 0.45f
         const val CURB_MARKING_THICKNESS_RATIO = 0.018f
-        const val SHADOW_OUTSET_RATIO = 0.07f
-        const val PAVEMENT_GRAIN_COUNT = 76
+        const val BOARD_CORNER_RADIUS_RATIO = 0.18f
+        const val BOARD_SURFACE_CORNER_RADIUS_RATIO = 0.12f
+        const val PAVEMENT_GRAIN_COUNT = 40
         const val GRAIN_MIN_LENGTH_RATIO = 0.025f
         const val GRAIN_LENGTH_RANGE_RATIO = 0.045f
         const val GRAIN_THICKNESS_RATIO = 0.02f
         const val GRAIN_DARK_FREQUENCY = 5
+        const val HINT_ARROW_START_OFFSET = 0.15f
+        const val HINT_ARROW_LENGTH = 0.88f
+        const val HINT_ARROW_HEAD_LENGTH = 0.24f
+        const val HINT_ARROW_SHAFT_WIDTH = 0.15f
+        const val HINT_ARROW_HEAD_WIDTH = 0.4f
+        const val HINT_ARROW_OUTLINE_SHAFT_WIDTH = 0.25f
+        const val HINT_ARROW_OUTLINE_HEAD_LENGTH = 0.31f
+        const val HINT_ARROW_OUTLINE_HEAD_WIDTH = 0.56f
+        const val HINT_FRAME_OUTER_INSET = 0.15f
+        const val HINT_FRAME_OUTER_THICKNESS = 0.1f
+        const val HINT_FRAME_INNER_INSET = 0.05f
+        const val HINT_FRAME_INNER_THICKNESS = 0.05f
+        const val SLOT_LINE_THICKNESS_RATIO = 0.008f
         const val STALL_MARKING_CELL_STEP = 2
         const val STALL_MARKING_THICKNESS_RATIO = 0.018f
         const val STALL_MARKING_LENGTH_RATIO = 0.28f
         const val STALL_MARKING_OFFSET_RATIO = 0.1f
         const val NOISE_MULTIPLIER_ONE = 0x7feb352d
         const val NOISE_MULTIPLIER_TWO = 0x5bd1e995
-        val BOARD_SHADOW = Color(0.015f, 0.025f, 0.032f, 0.72f)
+        val BOARD_FRONT_FACE = Color(0.25f, 0.24f, 0.22f, 1f)
+        val BOARD_RIGHT_FACE = Color(0.3f, 0.29f, 0.27f, 1f)
         val BOARD_EDGE = Color(0.23f, 0.25f, 0.25f, 1f)
         val BOARD = Color(0.46f, 0.43f, 0.38f, 1f)
         val CURB = Color(0.58f, 0.57f, 0.53f, 1f)
-        val CURB_MARKING = Color(0.9f, 0.82f, 0.58f, 0.72f)
+        val CURB_HIGHLIGHT = Color(0.9f, 0.86f, 0.72f, 0.62f)
+        val CURB_SHADE = Color(0.65f, 0.61f, 0.52f, 0.48f)
         val STALL_MARKING = Color(0.92f, 0.88f, 0.78f, 0.48f)
         val GRAIN_LIGHT = Color(0.8f, 0.76f, 0.68f, 0.12f)
         val GRAIN_DARK = Color(0.19f, 0.18f, 0.16f, 0.16f)
-        val SELECTION = Color(1f, 0.9f, 0.44f, 0.88f)
+        val PARKING_SLOT_LINE = Color(0.22f, 0.21f, 0.2f, 0.18f)
+        val HINT_ARROW = Color(0.08f, 0.84f, 0.88f, 1f)
+        val HINT_ARROW_OUTLINE = Color(0.02f, 0.08f, 0.13f, 1f)
     }
 }

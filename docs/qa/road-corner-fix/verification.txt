@@ -1,0 +1,28 @@
+Road-corner geometry follow-up
+Date: 2026-12-14
+Status: INCOMPLETE — final corner appearance NOT VERIFIED
+
+Source revision: cc16280fa617fd65a0ad040dbf2b5c34050cce6b
+
+Automated checks:
+- :core:test: PASS — 151 tests, 0 failures, 0 errors, 0 skipped
+- :core:build: PASS
+- Focused RoadEnvironmentLayoutTest: PASS
+- Workspace :android:assembleDebug: FAIL at :android:processDebugResources; Gradle could not delete the existing R.jar
+- Isolated-copy :android:assembleDebug: PASS
+
+The Windows Restart Manager identified PID 31960 (Kotlin Language Server) as using R.jar. The process was not stopped and workspace build outputs were not deleted.
+
+Final isolated APK:
+- Size: 20,035,077 bytes
+- SHA-256: F8409DDBD23595EBD9FF6F48D985E4D0505F03BAE15BB711DE2B30B6A6AB9CD1
+- Package: com.traffic.escape.compat
+- Device: Samsung SM-M127G, Android 13, 720x1600, serial RZ8R30MA6AW
+- Pulled installed base.apk SHA-256: F8409DDBD23595EBD9FF6F48D985E4D0505F03BAE15BB711DE2B30B6A6AB9CD1 (MATCH)
+- Rotation settings remained accelerometer_rotation=1, user_rotation=0.
+
+Visual evidence:
+- before-landscape-gameplay.png: prior baseline APK screenshot; all four corners visible.
+- first-candidate-gameplay.png and first-candidate-corner-*.png: intermediate build screenshot that still showed the join defect; these are not the final APK.
+- final-apk-main-menu.png: screenshot of the final installed APK at the main menu only.
+- No gameplay screenshot was captured from the final APK. The final corner appearance in portrait and landscape is NOT VERIFIED, and the fix is not claimed visually solved.

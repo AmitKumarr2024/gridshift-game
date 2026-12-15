@@ -1,0 +1,12 @@
+Device: Galaxy M12 SM-M127G, Android 13, 1600x720 landscape, nominal 60 Hz.
+Capture: 2026-12-14 23:20:35.817 to 23:21:08.928 +05:30 (32.09 s).
+Loading excluded: gameplay was restarted and allowed to settle for 5 seconds. No Hint computation or user input occurred during the capture.
+Source: final-performance-screenrecord.mp4 (H.264, 774 encoded frames); frame intervals calculated from consecutive decoded best_effort_timestamp_time values.
+Unique consecutive presentation intervals: 773 across 32.058 s.
+Average frame interval: 41.472 ms
+Median frame interval: 48.423 ms
+P95 frame interval: 50.482 ms
+Approximate FPS (1000 / average interval): 24.11
+Minimum / maximum interval: 14.588 / 65.678 ms
+
+The legacy SurfaceFlinger --latency query returned zero timestamp triples on the current system, so the steady-state estimate uses the Android screenrecord compositor stream. It is not directly comparable with historical measurements obtained through a different capture path. A separate `top -H` sample showed the app's GLThread at 100% of one CPU core; this identifies CPU-side rendering as the observed constraint, but not a specific hot function. simpleperf was denied by device permissions. Android gfxinfo reported only seven UI frames, so its GPU percentiles are diagnostic context, not a representative native-GL GPU profile. Memory and raw diagnostics are saved alongside this report.

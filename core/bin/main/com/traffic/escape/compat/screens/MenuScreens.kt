@@ -12,7 +12,6 @@ import com.traffic.escape.compat.data.LevelProgressRepository
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.LevelCompletionStats
 import com.traffic.escape.compat.ui.ScreenUi
-import com.traffic.escape.compat.ui.GameHud
 import com.traffic.escape.compat.ui.UiBounds
 import com.traffic.escape.compat.ui.UiBackdrop
 import com.traffic.escape.compat.ui.UiButtonStyle
@@ -23,10 +22,9 @@ import kotlin.math.min
 
 abstract class UiGameScreen(
     protected val textures: Map<String, Texture>,
-    environmentTextures: Map<String, Texture> = emptyMap(),
-    carTextures: Map<String, Texture> = emptyMap()
+    environmentTextures: Map<String, Texture> = emptyMap()
 ) : ScreenAdapter() {
-    protected val ui = ScreenUi(textures, environmentTextures, carTextures)
+    protected val ui = ScreenUi(textures, environmentTextures)
     protected abstract val input: InputProcessor
 
     override fun show() {
@@ -75,11 +73,10 @@ abstract class UiGameScreen(
 class HomeScreen(
     textures: Map<String, Texture>,
     environmentTextures: Map<String, Texture>,
-    carTextures: Map<String, Texture>,
     private val onPlay: () -> Unit,
     private val onLevels: () -> Unit,
     private val onSettings: () -> Unit
-) : UiGameScreen(textures, environmentTextures, carTextures) {
+) : UiGameScreen(textures, environmentTextures) {
     private val buttonWidth: Float
         get() = min(ui.viewport.worldWidth * 0.68f, ui.viewport.worldHeight * 0.65f)
     private val playButton: UiBounds
@@ -117,12 +114,11 @@ class HomeScreen(
 class LevelSelectionScreen(
     textures: Map<String, Texture>,
     environmentTextures: Map<String, Texture>,
-    carTextures: Map<String, Texture>,
     private val levels: List<LevelDefinition>,
     private val progress: LevelProgressRepository,
     private val onSelect: (LevelDefinition) -> Unit,
     private val onBack: () -> Unit
-) : UiGameScreen(textures, environmentTextures, carTextures) {
+) : UiGameScreen(textures, environmentTextures) {
     private var scrollOffset = 0f
     private var touchStartY = 0f
     private var touchStartScroll = 0f
@@ -270,12 +266,11 @@ internal fun levelSelectionScrollOffset(startOffset: Float, startY: Float, curre
 class PauseScreen(
     textures: Map<String, Texture>,
     environmentTextures: Map<String, Texture>,
-    carTextures: Map<String, Texture>,
     private val onResume: () -> Unit,
     private val onRestart: () -> Unit,
     private val onSettings: () -> Unit,
     private val onHome: () -> Unit
-) : UiGameScreen(textures, environmentTextures, carTextures) {
+) : UiGameScreen(textures, environmentTextures) {
     private val buttons: List<UiBounds>
         get() = (0..3).map { centeredButton(it, 4, ui.viewport.worldWidth * 0.7f, ui.viewport.worldHeight * 0.085f) }
 
@@ -315,16 +310,14 @@ class PauseScreen(
 class VictoryScreen(
     textures: Map<String, Texture>,
     environmentTextures: Map<String, Texture>,
-    carTextures: Map<String, Texture>,
     private val level: LevelDefinition,
     private val completion: LevelCompletionStats,
-    private val bestTimeMillis: Long,
     private val stars: Int,
     private val nextAvailable: Boolean,
     private val onReplay: () -> Unit,
     private val onNext: () -> Unit,
     private val onHome: () -> Unit
-) : UiGameScreen(textures, environmentTextures, carTextures) {
+) : UiGameScreen(textures, environmentTextures) {
     private val buttons: List<UiBounds>
         get() {
             val screenWidth = ui.viewport.worldWidth
@@ -366,17 +359,9 @@ class VictoryScreen(
         ui.drawText(level.title, width / 2f, height * 0.61f, GOLD, 0.95f, width * 0.75f)
         ui.drawPaperPanel(UiBounds(width * 0.16f, height * 0.43f, width * 0.68f, height * 0.16f))
         ui.drawText(
-            "TIME ${GameHud.formatElapsedTime(completion.elapsedTimeMillis)}  BEST ${GameHud.formatElapsedTime(bestTimeMillis)}",
-            width / 2f,
-            height * 0.56f,
-            WHITE,
-            0.78f,
-            width * 0.62f
-        )
-        ui.drawText(
             "CARS ${completion.carsCleared}  COLLISIONS ${completion.collisions}",
             width / 2f,
-            height * 0.515f,
+            height * 0.54f,
             WHITE,
             0.78f,
             width * 0.62f
@@ -384,7 +369,7 @@ class VictoryScreen(
         ui.drawText(
             "LIVES ${completion.livesRemaining}  MOVES ${completion.moves}",
             width / 2f,
-            height * 0.47f,
+            height * 0.48f,
             WHITE,
             0.78f,
             width * 0.62f
@@ -407,10 +392,9 @@ class VictoryScreen(
 class SettingsScreen(
     textures: Map<String, Texture>,
     environmentTextures: Map<String, Texture>,
-    carTextures: Map<String, Texture>,
     private val audioManager: GameAudioManager,
     private val onBack: () -> Unit
-) : UiGameScreen(textures, environmentTextures, carTextures) {
+) : UiGameScreen(textures, environmentTextures) {
     private val backButton: UiBounds
         get() {
             val size = min(ui.viewport.worldWidth * 0.14f, 54f)

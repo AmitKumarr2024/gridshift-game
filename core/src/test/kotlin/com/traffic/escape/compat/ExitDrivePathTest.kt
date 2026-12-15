@@ -25,6 +25,25 @@ import kotlin.test.assertTrue
 
 class ExitDrivePathTest {
     @Test
+    fun `exit drive holds at its current pose while a pedestrian blocks it`() {
+        val board = BoardSize(8, 8)
+        val level = level(board, ExitSide.RIGHT)
+        val layout = GameLayout.create(400f, 800f, board)
+        val vehicle = level.vehicles.single()
+        val sequence = ExitDriveSequence(
+            ExitDrivePath.create(level, layout, level.exit, vehicle, vehicle.initialPosition()),
+            layout.cellSize * 4f
+        )
+        val drive = ActiveExitDrive(vehicle.id, vehicle, sequence)
+
+        ExitDriveSafety.advance(listOf(drive), 1f / 60f, layout.cellSize) { _, _ -> true }
+        assertEquals(0f, sequence.distanceTravelled)
+
+        ExitDriveSafety.advance(listOf(drive), 1f / 60f, layout.cellSize) { _, _ -> false }
+        assertTrue(sequence.distanceTravelled > 0f)
+    }
+
+    @Test
     fun `each parking access uses its side outlet before crossing the screen boundary`() {
         ExitSide.entries.forEach { side ->
             val level = level(BoardSize(6, 6), side)

@@ -8,9 +8,11 @@ import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Vehicle
+import com.traffic.escape.compat.ui.CityDecorationPlacement
 import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.DecorationBounds
 import com.traffic.escape.compat.ui.EnvironmentSpriteCatalog
+import com.traffic.escape.compat.ui.ForestDecorationLayout
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameHudLayout
 import com.traffic.escape.compat.ui.GameUiLayout
@@ -26,7 +28,41 @@ import kotlin.test.assertTrue
 
 class CityDecorationLayoutTest {
     @Test
-    fun `dense live parking board retains visible buildings and landscaping`() {
+    fun `environment catalog covers existing nature art with an explicit tree fallback`() {
+        assertEquals(8, EnvironmentSpriteCatalog.treePaths.size)
+        assertEquals(6, EnvironmentSpriteCatalog.bushPaths.size)
+        assertEquals(3, EnvironmentSpriteCatalog.grassPaths.size)
+        assertEquals(6, EnvironmentSpriteCatalog.flowerbedPaths.size)
+        assertEquals(2, EnvironmentSpriteCatalog.gardenPaths.size)
+        assertEquals(EnvironmentSpriteCatalog.sprites.size, EnvironmentSpriteCatalog.assetPaths.distinct().size)
+        assertTrue(EnvironmentSpriteCatalog.sprites.all { it.width > 0 && it.height > 0 })
+        assertEquals(
+            "nature/trees/tree-green-leafy.png",
+            EnvironmentSpriteCatalog.spriteOrFallback("nature/trees/missing-variant.png").path
+        )
+    }
+
+    @Test
+    fun `prepared city scenes include layouts for portrait and landscape viewports`() {
+        val level = denseLiveLevel()
+        val density = 1.75f
+        val scenes = listOf(
+            CityDecorationLayout.prepare(level, 720, 1600, density),
+            CityDecorationLayout.prepare(level, 1600, 720, density)
+        )
+
+        assertEquals(720, scenes[0].pixelWidth)
+        assertEquals(1600, scenes[0].pixelHeight)
+        assertEquals(1600, scenes[1].pixelWidth)
+        assertEquals(720, scenes[1].pixelHeight)
+        assertTrue(scenes.all { it.roadBounds.isNotEmpty() })
+        assertTrue(scenes.all { it.placements.isNotEmpty() })
+        assertTrue(scenes[0].layout.screenHeight > scenes[0].layout.screenWidth)
+        assertTrue(scenes[1].layout.screenWidth > scenes[1].layout.screenHeight)
+    }
+
+    @Test
+    fun `dense live parking board retains visible buildings in a lush jungle scene`() {
         val level = denseLiveLevel()
         val layout = GameLayout.create(720f / 1.75f, 1600f / 1.75f, level.board)
         val projection = WorldProjection.fit(
@@ -38,22 +74,58 @@ class CityDecorationLayoutTest {
         val buildingCount = decorations.count { it.path.startsWith("city/buildings/") }
         assertTrue(
             buildingCount >= 4,
-            "The live board should retain a small set of building frontages around its perimeter; " +
+            "The suburban scene should reuse existing roadside businesses in spaced groups; " +
                 "found $buildingCount in ${decorations.map { it.path }} with layout $layout."
         )
         val landscapeCount = decorations.count { it.path.startsWith("nature/") }
         assertTrue(
-            landscapeCount >= 5,
-            "The live board should fill available city blocks with existing landscaping; " +
+            landscapeCount >= 80,
+            "The live board should be surrounded by dense forest landscaping; " +
                 "found $landscapeCount in ${decorations.map { it.path }}."
         )
-        val buildingTypes = decorations.map { it.path }
-            .filter { it.startsWith("city/buildings/") }
-            .distinct()
-        assertTrue(buildingTypes.size >= 4, "The city should use every existing building/shop sprite.")
+        val forestCover = decorations.filter { it.isBackground }
+        assertTrue(
+            forestCover.size >= 60 &&
+                forestCover.all { it.path.startsWith("nature/") },
+            "A dense background canopy should use existing nature assets; found ${forestCover.size} placements."
+        )
+        val edgeCover = listOf(
+            forestCover.count { it.anchorX < layout.screenWidth * FOREST_EDGE_RATIO },
+            forestCover.count { it.anchorX > layout.screenWidth * (1f - FOREST_EDGE_RATIO) },
+            forestCover.count { it.anchorY < layout.screenHeight * FOREST_EDGE_RATIO },
+            forestCover.count { it.anchorY > layout.screenHeight * (1f - FOREST_EDGE_RATIO) }
+        )
+        assertTrue(
+            edgeCover.all { it >= 5 },
+            "Forest placements should reach every outer screen edge; counts=$edgeCover."
+        )
+        assertTrue(
+            ForestDecorationLayout.groundBounds(layout) ==
+                DecorationBounds(0f, 0f, layout.screenWidth, layout.screenHeight),
+            "The forest floor must cover the complete visible scene."
+        )
+        val businesses = decorations.filter { it.path.startsWith("city/buildings/") }
+        assertTrue(businesses.count { it.path == "city/buildings/cafe/cafe-building.png" } >= 2)
+        assertTrue(businesses.count { it.path == "city/buildings/convenience-store/convenience-store.png" } >= 2)
+        assertTrue(
+            businesses.all { building ->
+                businesses.filter { it !== building }.none {
+                    projection.project(it.bounds).intersects(projection.project(building.bounds))
+                }
+            },
+            "Repeated business sprites must not overlap."
+        )
+        val gardens = decorations.filter { it.path in EnvironmentSpriteCatalog.gardenPaths }
+        assertTrue(
+            gardens.none { it.width >= layout.cellSize * 4.3f },
+            "The oversized central river-island garden must not be placed: $gardens."
+        )
+        assertTrue(decorations.any { it.path in EnvironmentSpriteCatalog.grassPaths })
+        assertTrue(decorations.any { it.path in EnvironmentSpriteCatalog.flowerbedPaths })
+        assertTrue(decorations.any { it.path in EnvironmentSpriteCatalog.bushPaths })
         assertTrue(
             decorations.size >= 10,
-            "The live board should retain visible city blocks and a restrained tree line; " +
+            "The live board should retain visible businesses and layered jungle scenery; " +
                 "found ${decorations.count { it.path.startsWith("city/buildings/") }} buildings and " +
                 "$landscapeCount nature sprites among ${decorations.size} decorations."
         )
@@ -99,6 +171,15 @@ class CityDecorationLayoutTest {
             assertTrue(!building.bounds.intersects(sidewalk), "Building footprints must stay outside the sidewalk.")
             assertTrue(roads.none(building.bounds::intersects), "Buildings must stay clear of road surfaces.")
             assertEquals(1, building.entrancePaths.size)
+            val entrance = building.entrancePaths.single()
+            val sidewalkWidth = RoadEnvironmentLayout.roadMetrics(layout).sidewalkWidth
+            val connectsToRoad = listOf(
+                abs(entrance.bottom - (sidewalk.top - sidewalkWidth)),
+                abs(entrance.top - (sidewalk.bottom + sidewalkWidth)),
+                abs(entrance.right - (sidewalk.left + sidewalkWidth)),
+                abs(entrance.left - (sidewalk.right - sidewalkWidth))
+            ).any { it <= layout.cellSize * 0.001f }
+            assertTrue(connectsToRoad, "Building driveways must cross the sidewalk and reach the road edge.")
         }
     }
 
@@ -119,7 +200,10 @@ class CityDecorationLayoutTest {
                     val decorations = CityDecorationLayout.create(level, layout, projection)
                     assertTrue(decorations.isNotEmpty(), "Expected decorations for $width x $height, $side.")
 
-                    val routeBounds = RoadDepartureLayout.roadSurfaceBounds(level, layout)
+                    val routeBounds = RoadDepartureLayout.roadSurfaceBounds(level, layout, projection)
+                    val routeWorldBounds = RoadDepartureLayout.roadSurfaceBounds(level, layout)
+                    val perimeterRoadBounds = RoadEnvironmentLayout.perimeterRoadSurfaceBounds(layout)
+                    val perimeterRoadScreenBounds = perimeterRoadBounds.map(projection::project)
                     val boardBounds = DecorationBounds(
                         layout.boardLeft,
                         layout.boardBottom,
@@ -151,19 +235,30 @@ class CityDecorationLayoutTest {
                         DecorationBounds(it.left, it.bottom, it.right, it.top)
                     }
                     val buildings = decorations.filter { it.path.startsWith("city/buildings/") }
-                    assertTrue(buildings.isNotEmpty(), "Expected buildings for $width x $height, $side.")
-                    assertTrue(buildings.all { it.entrancePaths.size == 1 }, "Buildings must have one direct paved entrance.")
                     assertTrue(
-                        decorations.none {
-                            it.path.contains("flower") || it.path.contains("planter") ||
-                                it.path.contains("bush") || it.path.contains("garden")
+                        buildings.isNotEmpty(),
+                        "Expected buildings for $width x $height, $side."
+                    )
+                    assertTrue(
+                        buildings.filterNot(CityDecorationPlacement::isBackground)
+                            .all { it.entrancePaths.size == 1 },
+                        "Foreground buildings must have one direct paved entrance."
+                    )
+                    assertTrue(
+                        decorations.filter {
+                            it.path.contains("flower") || it.path.contains("bush") ||
+                                it.path.contains("garden") || it.path.contains("grass")
+                        }.filterNot(CityDecorationPlacement::isBackground).all { decoration ->
+                            val projectedBounds = projection.project(decoration.bounds)
+                            hudBounds.none(projectedBounds::intersects) &&
+                                controlBounds.none(projectedBounds::intersects)
                         },
-                        "Decorative flower beds and planters should not crowd the gameplay header."
+                        "Foreground landscaping must remain clear of the gameplay header and controls."
                     )
 
                     decorations.forEach { decoration ->
                         val bounds = decoration.bounds
-                        val projectedBounds = projection.project(bounds)
+                        val projectedBounds = if (decoration.isBackground) bounds else projection.project(bounds)
                         assertTrue(
                             bounds.left >= 0f && bounds.bottom >= 0f &&
                                 bounds.right <= width && bounds.top <= height,
@@ -175,35 +270,44 @@ class CityDecorationLayoutTest {
                             "Projected decoration '${decoration.path}' must remain on-screen: $projectedBounds."
                         )
                         assertTrue(
-                            hudBounds.none(projectedBounds::intersects),
-                            "Projected decorations must clear the HUD."
+                            decoration.isBackground ||
+                                (hudBounds.none(projectedBounds::intersects) &&
+                                    controlBounds.none(projectedBounds::intersects) &&
+                                    !projectedBounds.intersects(restartBounds)),
+                            "Foreground landscaping must remain clear of the HUD and controls."
                         )
+                        val protectedBoard = projection.project(boardBounds)
                         assertTrue(
-                            controlBounds.none(projectedBounds::intersects),
-                            "Projected decorations must clear gameplay controls."
+                            !projectedBounds.intersects(protectedBoard),
+                            "Decorations must not cover the board."
                         )
-                        assertTrue(
-                            !projectedBounds.intersects(restartBounds),
-                            "Projected decoration '${decoration.path}' at $width x $height must clear restart " +
-                                "$restartBounds: $projectedBounds."
-                        )
-                        assertTrue(!bounds.intersects(boardBounds), "Decorations must not cover the board.")
-                        if (decoration.path.startsWith("nature/trees/")) {
-                            assertTrue(
-                                sidewalkSegments.none(bounds::intersects),
-                                "Roadside trees must stay outside pedestrian sidewalk slabs."
-                            )
-                        } else if (decoration.path !in sidewalkFixturePaths) {
-                            assertTrue(!bounds.intersects(sidewalk), "City-block landscaping must not cover sidewalks.")
+                        if (decoration.isBackground) {
+                            val sidewalkScreenBounds = RoadEnvironmentLayout.sidewalkSegments(layout)
+                                .map(projection::project)
+                            assertTrue(sidewalkScreenBounds.none(projectedBounds::intersects))
+                            assertTrue(perimeterRoadScreenBounds.none(projectedBounds::intersects))
+                            assertTrue(routeBounds.none(projectedBounds::intersects))
+                            if (width > height) {
+                                assertTrue(hudBounds.none(projectedBounds::intersects))
+                                assertTrue(controlBounds.none(projectedBounds::intersects))
+                                assertTrue(!projectedBounds.intersects(restartBounds))
+                            }
+                        } else {
+                            if (decoration.path.startsWith("nature/")) {
+                                assertTrue(
+                                    RoadEnvironmentLayout.sidewalkSegments(layout).none(bounds::intersects),
+                                    "Street-side landscaping must stay outside pedestrian sidewalk slabs."
+                                )
+                                assertTrue(
+                                    perimeterRoadBounds.none(bounds::intersects),
+                                    "Street-side landscaping must not cover the connected perimeter road."
+                                )
+                            } else {
+                                assertTrue(!bounds.intersects(sidewalk), "City-block landscaping must not cover sidewalks.")
+                            }
+                            assertTrue(routeWorldBounds.none(bounds::intersects))
+                            assertTrue(routeBounds.none(bounds::intersects))
                         }
-                        assertTrue(
-                            routeBounds.none(bounds::intersects),
-                            "Decorations must not cover direct departure roads."
-                        )
-                        assertTrue(
-                            routeBounds.none(bounds::intersects),
-                            "Decorations must not cover the $side exit route."
-                        )
                         decoration.entrancePaths.forEach { entrance ->
                             val projectedEntrance = projection.project(entrance)
                             assertTrue(
@@ -221,32 +325,33 @@ class CityDecorationLayoutTest {
                             )
                             assertTrue(routeBounds.none(entrance::intersects), "Entrance paths must stay clear of exit routes.")
                         }
-                        if (decoration.path.startsWith("city/buildings/")) {
+                        if (decoration.path.startsWith("city/buildings/") && !decoration.isBackground) {
                             val entrance = decoration.entrancePaths.single()
                             val building = decoration.bounds
+                            val sidewalkWidth = roadGeometry.sidewalkWidth
                             val connectsTop = building.bottom >= sidewalk.top &&
-                                entrance.bottom <= sidewalk.top && entrance.top >= sidewalk.top &&
+                                entrance.bottom <= sidewalk.top - sidewalkWidth &&
                                 abs(entrance.top - building.bottom) < 0.001f
                             val connectsBottom = building.top <= sidewalk.bottom &&
-                                entrance.bottom <= sidewalk.bottom && entrance.top >= sidewalk.bottom &&
+                                entrance.top >= sidewalk.bottom + sidewalkWidth &&
                                 abs(entrance.bottom - building.top) < 0.001f
                             val connectsLeft = building.right <= sidewalk.left &&
-                                entrance.left <= sidewalk.left && entrance.right >= sidewalk.left &&
+                                entrance.right >= sidewalk.left + sidewalkWidth &&
                                 abs(entrance.left - building.right) < 0.001f
                             val connectsRight = building.left >= sidewalk.right &&
-                                entrance.left <= sidewalk.right && entrance.right >= sidewalk.right &&
+                                entrance.left <= sidewalk.right - sidewalkWidth &&
                                 abs(entrance.right - building.left) < 0.001f
                             assertTrue(
                                 connectsTop || connectsBottom || connectsLeft || connectsRight,
-                                "Entrance $entrance does not connect building $building to sidewalk $sidewalk."
+                                "Driveway $entrance does not connect building $building to the road across $sidewalk."
                             )
                             assertTrue(
-                                abs(maxOf(entrance.width, entrance.height) -
+                                abs(minOf(entrance.width, entrance.height) -
                                     maxOf(8f, layout.cellSize * 0.32f)) < 0.001f
                             )
                             assertTrue(
-                                maxOf(entrance.width, entrance.height) <= layout.cellSize * 0.5f,
-                                "Entrance for '${decoration.path}' is too long: $entrance."
+                                maxOf(entrance.width, entrance.height) <= layout.cellSize * 1.2f,
+                                "Driveway for '${decoration.path}' is too long: $entrance."
                             )
                             if (connectsTop || connectsBottom) {
                                 assertTrue(abs(entrance.left + entrance.width / 2f - decoration.anchorX) < 0.001f)
@@ -280,7 +385,94 @@ class CityDecorationLayoutTest {
     }
 
     @Test
-    fun `roadside trees form a sparse deterministic line clear of roads pedestrians and HUD on M12`() {
+    fun `landscape background scenery stays clear of the board HUD and roads`() {
+        val board = BoardSize(8, 12)
+        val (level, _) = levelFor(board, ExitSide.RIGHT)
+        val landscapeLayout = GameLayout.create(800f, 400f, board)
+        val landscapeProjection = WorldProjection.fit(
+            WorldProjection.sceneBounds(landscapeLayout),
+            WorldProjection.safeViewport(800f, 400f)
+        )
+        val landscapeBackground = CityDecorationLayout.create(level, landscapeLayout, landscapeProjection)
+            .filter(CityDecorationPlacement::isBackground)
+
+        assertTrue(landscapeBackground.isNotEmpty())
+        assertTrue(landscapeBackground.any { it.path.startsWith("city/buildings/") })
+        assertTrue(landscapeBackground.any { it.path.startsWith("nature/trees/") })
+        assertTrue(landscapeBackground.any { it.path.contains("flower") })
+        val landscapePaths = landscapeBackground.map { it.path }.toSet()
+        assertTrue(EnvironmentSpriteCatalog.treePaths.any(landscapePaths::contains))
+        assertTrue(EnvironmentSpriteCatalog.bushPaths.any(landscapePaths::contains))
+        assertTrue(EnvironmentSpriteCatalog.grassPaths.any(landscapePaths::contains))
+        assertTrue(EnvironmentSpriteCatalog.flowerbedPaths.any(landscapePaths::contains))
+        assertTrue(EnvironmentSpriteCatalog.gardenPaths.any(landscapePaths::contains))
+        val controls = com.traffic.escape.compat.ui.GameControlsLayout.create(800f, 400f)
+        val hudBounds = GameHudLayout.create(landscapeLayout, controls).reservedBounds.map {
+            DecorationBounds(it.left, it.bottom, it.right, it.top)
+        }
+
+        @Test
+        fun `central river island is absent while neighborhood gardens remain in portrait and landscape`() {
+            listOf(720f to 1600f, 1600f to 720f).forEach { (width, height) ->
+                val board = BoardSize(8, 12)
+                val layout = GameLayout.create(width, height, board)
+                val projection = WorldProjection.fit(
+                    WorldProjection.sceneBounds(layout),
+                    WorldProjection.safeViewport(width, height)
+                )
+                val (level, _) = levelFor(board, ExitSide.RIGHT)
+                val gardens = CityDecorationLayout.create(level, layout, projection)
+                    .filter { it.path in EnvironmentSpriteCatalog.gardenPaths }
+
+                assertTrue(gardens.isNotEmpty(), "Neighborhood gardens should remain at ${width}x$height.")
+                assertTrue(
+                    gardens.none { it.width >= layout.cellSize * 4.3f },
+                    "The oversized central river-island garden must be absent at ${width}x$height: $gardens."
+                )
+            }
+        }
+        val boardBounds = landscapeProjection.project(
+            DecorationBounds(
+                landscapeLayout.boardLeft,
+                landscapeLayout.boardBottom,
+                landscapeLayout.boardRight,
+                landscapeLayout.boardTop
+            )
+        )
+        val protectedScreenBounds = buildList {
+            addAll(hudBounds)
+            add(boardBounds)
+            addAll(
+                RoadEnvironmentLayout.perimeterRoadSurfaceBounds(landscapeLayout)
+                    .map(landscapeProjection::project)
+            )
+            addAll(
+                RoadEnvironmentLayout.sidewalkSegments(landscapeLayout)
+                    .map(landscapeProjection::project)
+            )
+            addAll(RoadDepartureLayout.roadSurfaceBounds(level, landscapeLayout, landscapeProjection))
+        }
+        landscapeBackground.forEach { decoration ->
+            assertTrue(
+                decoration.bounds.left >= 0f && decoration.bounds.bottom >= 0f &&
+                    decoration.bounds.right <= landscapeLayout.screenWidth &&
+                    decoration.bounds.top <= landscapeLayout.screenHeight
+            )
+            assertTrue(protectedScreenBounds.none(decoration.bounds::intersects))
+        }
+        val projectedCellSize = landscapeLayout.cellSize * landscapeProjection.fitScale
+        assertTrue(
+            landscapeBackground.filter { it.path.startsWith("city/buildings/") }
+                .all { it.height >= projectedCellSize * 2.8f * 3f * 0.9f },
+            "Landscape background buildings should retain the 3x scale: " +
+                landscapeBackground.filter { it.path.startsWith("city/buildings/") }
+                    .map { it.path to it.height } +
+                " at projected cell $projectedCellSize."
+        )
+    }
+
+    @Test
+    fun `roadside jungle trees form a dense deterministic line clear of roads pedestrians and HUD on M12`() {
         val source = requireNotNull(javaClass.classLoader.getResource("level-1.json")) {
             "Packaged level source files must be available to core tests."
         }
@@ -293,9 +485,10 @@ class CityDecorationLayoutTest {
         val decorations = CityDecorationLayout.create(level, layout, projection)
         val boardBounds = DecorationBounds(layout.boardLeft, layout.boardBottom, layout.boardRight, layout.boardTop)
         val sidewalkBounds = RoadEnvironmentLayout.cityBounds(layout).sidewalk
+        val forestCover = decorations.filter(CityDecorationPlacement::isBackground)
         val allTrees = decorations.filter { it.path.startsWith("nature/trees/") }
         val sidewalkTolerance = layout.cellSize * 0.05f
-        val trees = allTrees.filter { tree ->
+        val trees = allTrees.filterNot(CityDecorationPlacement::isBackground).filter { tree ->
             val bounds = tree.bounds
             listOf(
                 abs(bounds.bottom - sidewalkBounds.top),
@@ -319,26 +512,33 @@ class CityDecorationLayoutTest {
         )
 
         assertTrue(
-            trees.size >= 6,
-            "Expected a sparse roadside tree line on Level 1; found ${trees.size} " +
+            trees.size >= 8,
+            "Expected a dense roadside tree line on Level 1; found ${trees.size} " +
                 "(top=$topTrees, bottom=$bottomTrees, left=$leftTrees, right=$rightTrees)."
         )
         assertTrue(
             topTrees >= 1 && bottomTrees >= 1 && leftTrees >= 1 && rightTrees >= 1,
-            "Trees should be balanced across the four road edges; " +
+            "Dense tree cover should surround all four road edges; " +
                 "top=$topTrees, bottom=$bottomTrees, left=$leftTrees, right=$rightTrees."
         )
-        assertEquals(setOf("nature/trees/tree-green-leafy.png"), trees.map { it.path }.toSet())
-        assertTrue(trees.map { it.height }.distinct().size >= 3)
+        assertTrue(
+            trees.map { it.path }.toSet().size >= 4 &&
+                trees.none { it.path.contains("flowering") },
+            "The jungle tree line should use several existing leafy varieties."
+        )
         assertTrue(pedestrianRoutes.isNotEmpty())
         assertEquals(decorations, CityDecorationLayout.create(level, layout, projection))
 
         allTrees.forEach { tree ->
             val bounds = tree.bounds
-            val projected = projection.project(bounds)
-            assertTrue(!bounds.intersects(boardBounds), "Trees must not overlap parking or vehicle touch targets.")
-            assertTrue(roadSurfaces.none(bounds::intersects), "Trees must remain off asphalt.")
-            assertTrue(vehicleRoutes.none(bounds::intersects), "Trees must clear departure and turning routes.")
+            val projected = if (tree.isBackground) bounds else projection.project(bounds)
+            assertTrue(!projected.intersects(projection.project(boardBounds)), "Trees must not overlap parking.")
+            val overlappingRoad = roadSurfaces.firstOrNull(projected::intersects)
+            assertTrue(
+                overlappingRoad == null,
+                "Tree '${tree.path}' (background=${tree.isBackground}) overlaps projected road $overlappingRoad: $projected."
+            )
+            assertTrue(vehicleRoutes.none(projected::intersects), "Trees must clear departure and turning routes.")
             assertTrue(
                 projected.left >= 0f && projected.bottom >= 0f &&
                     projected.right <= layout.screenWidth && projected.top <= layout.screenHeight,
@@ -359,7 +559,18 @@ class CityDecorationLayoutTest {
                     maxOf(start.first, end.first) + route.spriteWidth / 2f,
                     maxOf(start.second, end.second) + route.spriteHeight / 2f
                 )
-                assertTrue(trees.none { segment.intersects(it.bounds) }, "Trees must not block pedestrian routes.")
+                val projectedSegment = projection.project(segment)
+                assertTrue(
+                    allTrees.none { tree ->
+                        val treeBounds = if (tree.isBackground) tree.bounds else projection.project(tree.bounds)
+                        projectedSegment.intersects(treeBounds)
+                    },
+                    "Trees must not block pedestrian routes."
+                )
+                assertTrue(
+                    forestCover.none { projectedSegment.intersects(it.bounds) },
+                    "Forest cover must not block pedestrian routes."
+                )
             }
         }
     }
@@ -422,5 +633,9 @@ class CityDecorationLayoutTest {
             vehicles = vehicles,
             schemaVersion = 3
         )
+    }
+
+    private companion object {
+        const val FOREST_EDGE_RATIO = 0.2f
     }
 }

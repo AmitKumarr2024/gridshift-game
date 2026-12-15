@@ -23,13 +23,13 @@
 <tr>
 <td>
 <div class="infoBox" id="tests">
-<div class="counter">9</div>
+<div class="counter">10</div>
 <p>tests</p>
 </div>
 </td>
 <td>
 <div class="infoBox" id="failures">
-<div class="counter">1</div>
+<div class="counter">0</div>
 <p>failures</p>
 </div>
 </td>
@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.484s</div>
+<div class="counter">0.431s</div>
 <p>duration</p>
 </div>
 </td>
@@ -50,8 +50,8 @@
 </div>
 </td>
 <td>
-<div class="infoBox failures" id="successRate">
-<div class="percent">88%</div>
+<div class="infoBox success" id="successRate">
+<div class="percent">100%</div>
 <p>successful</p>
 </div>
 </td>
@@ -61,37 +61,9 @@
 <div class="tab-container">
 <ul class="tabLinks">
 <li>
-<a href="#">Failed tests</a>
-</li>
-<li>
 <a href="#">Tests</a>
 </li>
 </ul>
-<div class="tab">
-<h2>Failed tests</h2>
-<div class="test">
-<a name="same-edge routes converge on the corresponding perimeter outlet()"></a>
-<h3 class="failures">same-edge routes converge on the corresponding perimeter outlet()</h3>
-<span class="code">
-<pre>org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;2&gt;
-	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
-	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertEquals(JUnitSupport.kt:32)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:63)
-	at app//kotlin.test.AssertionsKt.assertEquals(Unknown Source)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertEquals$default(Assertions.kt:62)
-	at app//kotlin.test.AssertionsKt.assertEquals$default(Unknown Source)
-	at app//com.traffic.escape.compat.RoadDepartureLayoutTest.same-edge routes converge on the corresponding perimeter outlet(RoadDepartureLayoutTest.kt:300)
-	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-</pre>
-</span>
-</div>
-</div>
 <div class="tab">
 <h2>Tests</h2>
 <table>
@@ -104,48 +76,53 @@
 </thead>
 <tr>
 <td class="success">bottom and right perimeter routes are connected around their corner()</td>
-<td class="success">0.006s</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">every designated opening remains connected to all four perimeter outlets()</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">every packaged parking access joins a connected side outlet()</td>
-<td class="success">0.020s</td>
+<td class="success">0.024s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">every packaged vehicle follows its access lane to a connected side outlet()</td>
-<td class="success">0.014s</td>
+<td class="success">0.007s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">pedestrian routes leave clearance around every departure road()</td>
-<td class="success">0.012s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">perimeter road connects all four sides with rounded corners()</td>
+<td class="success">pedestrian routes cross the departure road at each connected exit side()</td>
 <td class="success">0.005s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
+<td class="success">perimeter road connects all four sides with rounded corners()</td>
+<td class="success">0.003s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
 <td class="success">projected departure destinations clear the viewport across aspect ratios()</td>
-<td class="success">0.037s</td>
+<td class="success">0.046s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">projected departure roads and vehicle sprites avoid HUD across supported layouts()</td>
-<td class="success">0.356s</td>
+<td class="success">0.310s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">same edge parking access lanes remain distinct and decorations avoid the shared road network()</td>
-<td class="success">0.026s</td>
+<td class="success">0.028s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="failures">same-edge routes converge on the corresponding perimeter outlet()</td>
-<td class="failures">0.008s</td>
-<td class="failures">failed</td>
+<td class="success">same-edge routes converge on the corresponding perimeter outlet()</td>
+<td class="success">0.006s</td>
+<td class="success">passed</td>
 </tr>
 </table>
 </div>
@@ -157,7 +134,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 8.13</a> at 13-Dec-2026, 4:00:48 pm</p>
+<a href="https://www.gradle.org">Gradle 8.13</a> at 14-Dec-2026, 10:23:58 pm</p>
 </div>
 </div>
 </body>

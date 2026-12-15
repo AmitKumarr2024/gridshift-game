@@ -1,0 +1,11 @@
+Final interaction session: 2026-12-15 10:09:51.590–10:23:24.636 +05:30
+Device: Galaxy M12 SM-M127G, Android 13
+Logcat was cleared at the beginning of the session. The session exercised repeated Hint requests and completion, legal drags and all four exits (including the East-side pedestrian warning), restart, Pause/Resume, and screen rotation.
+
+New app ANR markers in the captured logcat: 0.
+New fatal exceptions/signals in the captured logcat: 0.
+`dumpsys activity lastanr`: no ANR has occurred since boot.
+
+Historical DropBox ANRs remain contents-lost at 2026-12-14 12:56:52, 17:44:25, 19:07:59, 20:45:08, 20:54:01, and 21:04:27. Historical crash records remain contents-lost through 2026-12-14 23:26:34. These precede the cleared final interaction session and are not counted as new events.
+
+Conclusion: no new ANR or crash was observed during this test session. The historical exit/resize ANR was NOT REPRODUCED; no root-cause fix is claimed for that unconfirmed event.

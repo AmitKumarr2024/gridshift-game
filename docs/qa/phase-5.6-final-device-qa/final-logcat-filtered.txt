@@ -1,0 +1,1 @@
+No matching fatal/ANR/missing-asset entries in the latest 5000 log lines after Level 1 completion.

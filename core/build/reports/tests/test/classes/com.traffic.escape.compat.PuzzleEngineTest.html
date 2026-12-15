@@ -23,7 +23,7 @@
 <tr>
 <td>
 <div class="infoBox" id="tests">
-<div class="counter">38</div>
+<div class="counter">39</div>
 <p>tests</p>
 </div>
 </td>
@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.260s</div>
+<div class="counter">0.560s</div>
 <p>duration</p>
 </div>
 </td>
@@ -76,22 +76,22 @@
 </thead>
 <tr>
 <td class="success">BFS distinguishes unsolvable level and search limit exhaustion()</td>
-<td class="success">0.007s</td>
+<td class="success">0.004s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">BFS returns shortest two-move solution with requested blocker slide()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">BFS solution replays through engine()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">already escaped state is solved with no additional moves()</td>
-<td class="success">0.008s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -101,17 +101,17 @@
 </tr>
 <tr>
 <td class="success">clearance timer spans car moves and stops only after all cars leave()</td>
-<td class="success">0.002s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">collision tracking counts each continuous attempt once and ends after three collisions()</td>
-<td class="success">0.006s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">configured square board sizes validate and BFS solves using their dimensions()</td>
-<td class="success">0.016s</td>
+<td class="success">0.012s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -121,7 +121,7 @@
 </tr>
 <tr>
 <td class="success">horizontal and vertical vehicles move in both directions()</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -131,7 +131,7 @@
 </tr>
 <tr>
 <td class="success">invalid escape direction and distance are rejected()</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -145,23 +145,23 @@
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">level one completes at 33 cleared vehicles and triggers victory exactly once()</td>
-<td class="success">0.063s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">level one distinguishes the blocked vertical tap from a clear left exit()</td>
-<td class="success">0.014s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">move counter counts a multi-cell slide once()</td>
+<td class="success">level one blocks the target between two cars and accepts a clear side exit()</td>
 <td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
+<td class="success">level one completes its solver-validated vehicles and triggers victory exactly once()</td>
+<td class="success">0.486s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">move counter counts a multi-cell slide once()</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
 <td class="success">move counter does not count no-op or invalid drags()</td>
-<td class="success">0.009s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -176,7 +176,7 @@
 </tr>
 <tr>
 <td class="success">open parking rejects reverse exits and blocked front paths()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -186,7 +186,7 @@
 </tr>
 <tr>
 <td class="success">out of bounds vehicle is rejected()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -201,7 +201,7 @@
 </tr>
 <tr>
 <td class="success">rectangular board validates and BFS solves with all four exits present()</td>
-<td class="success">0.006s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -210,38 +210,43 @@
 <td class="success">passed</td>
 </tr>
 <tr>
+<td class="success">requested drag direction selects its matching flexible exit()</td>
+<td class="success">0.002s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
 <td class="success">simultaneous exit routes that cross are serialized()</td>
-<td class="success">0.087s</td>
+<td class="success">0.010s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">solver clears every car in an open parking level()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">tap collision counts once per attempt and a cleared blocker opens the next exit()</td>
-<td class="success">0.002s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">tap starts a front exit immediately and keeps occupancy until the car clears()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">target cannot align with an exit on the wrong axis()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">target cannot escape while route is blocked()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">target escape is blocked by a vehicle at every exit side()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -261,7 +266,7 @@
 </tr>
 <tr>
 <td class="success">victory waits for all departures and is suppressed after game over()</td>
-<td class="success">0.002s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -274,7 +279,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 8.13</a> at 13-Dec-2026, 4:00:48 pm</p>
+<a href="https://www.gradle.org">Gradle 8.13</a> at 14-Dec-2026, 10:23:58 pm</p>
 </div>
 </div>
 </body>

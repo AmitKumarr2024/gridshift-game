@@ -434,16 +434,19 @@ class TapExitController(
     val movingVehicleIds: Set<String>
         get() = reservations.keys
 
-    fun tap(state: BoardState, vehicleId: String): TapExitResult {
+    fun tap(state: BoardState, vehicleId: String, requestedDirection: Int? = null): TapExitResult {
         if (collisions.gameOver || engine.isLevelComplete(state) ||
             engine.isVehicleCleared(state, vehicleId) || vehicleId in reservations
         ) return TapExitResult.Ignored
 
         nextAttemptId++
-        val move = engine.exitMoves(state).firstOrNull { it.vehicleId == vehicleId }
+        val move = engine.exitMoves(state).firstOrNull {
+            it.vehicleId == vehicleId &&
+                (requestedDirection == null || it.deltaCells.compareTo(0) == requestedDirection.compareTo(0))
+        }
         if (move == null) {
             val vehicle = engine.vehicles.firstOrNull { it.id == vehicleId } ?: return TapExitResult.Ignored
-            val frontDirection = when (vehicle.frontSide) {
+            val frontDirection = requestedDirection?.compareTo(0) ?: when (vehicle.frontSide) {
                 ExitSide.LEFT, ExitSide.TOP -> -1
                 ExitSide.RIGHT, ExitSide.BOTTOM -> 1
             }

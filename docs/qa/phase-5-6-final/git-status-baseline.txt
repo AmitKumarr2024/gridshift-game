@@ -1,0 +1,515 @@
+﻿Phase 5.6 QA baseline
+Captured: 2026-12-14T17:42:27.9369990+05:30
+HEAD: cc16280fa617fd65a0ad040dbf2b5c34050cce6b
+Worktree status entries: 510
+--- git status --short ---
+ M .gradle/8.13/executionHistory/executionHistory.bin
+ M .gradle/8.13/executionHistory/executionHistory.lock
+ M .gradle/8.13/fileHashes/fileHashes.bin
+ M .gradle/8.13/fileHashes/fileHashes.lock
+ M .gradle/8.13/fileHashes/resourceHashesCache.bin
+ M .gradle/buildOutputCleanup/buildOutputCleanup.lock
+ M .gradle/file-system.probe
+ M CHANGELOG.md
+ M DEVELOPMENT_STATUS.md
+ M android/build.gradle.kts
+ M android/build/intermediates/assets/debug/mergeDebugAssets/levels/level-1.json
+ M android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/levels/level-1.json.jar
+ M android/build/intermediates/incremental/debug/mergeDebugResources/compile-file-map.properties
+ M android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+ M android/build/intermediates/incremental/mergeDebugAssets/merger.xml
+ M android/src/debug/kotlin/com/traffic/escape/compat/VehiclePreviewGame.kt
+ M build/reports/problems/problems-report.html
+ M core/bin/main/com/traffic/escape/compat/TrafficEscapeGame.kt
+ M core/bin/main/com/traffic/escape/compat/engine/PuzzleEngine.kt
+ M core/bin/main/com/traffic/escape/compat/engine/VehicleMovementController.kt
+ M core/bin/main/com/traffic/escape/compat/screens/GameScreen.kt
+ M core/bin/main/com/traffic/escape/compat/solver/BfsSolver.kt
+ M core/bin/main/com/traffic/escape/compat/ui/BoardRenderer.kt
+ M core/bin/main/com/traffic/escape/compat/ui/CarSpriteCatalog.kt
+ M core/bin/main/com/traffic/escape/compat/ui/CityDecorationLayout.kt
+ M core/bin/main/com/traffic/escape/compat/ui/CityDecorationRenderer.kt
+ M core/bin/main/com/traffic/escape/compat/ui/EnvironmentSpriteCatalog.kt
+ M core/bin/main/com/traffic/escape/compat/ui/ExitDrivePath.kt
+ M core/bin/main/com/traffic/escape/compat/ui/GameHud.kt
+ M core/bin/main/com/traffic/escape/compat/ui/ParkingBoardGeometry.kt
+ M core/bin/main/com/traffic/escape/compat/ui/PedestrianSystem.kt
+ M core/bin/main/com/traffic/escape/compat/ui/RoadDepartureLayout.kt
+ M core/bin/main/com/traffic/escape/compat/ui/RoadEnvironmentLayout.kt
+ M core/bin/main/com/traffic/escape/compat/ui/RoadNetworkLayout.kt
+ M core/bin/main/com/traffic/escape/compat/ui/RoadRenderer.kt
+ M core/bin/main/com/traffic/escape/compat/ui/VehicleRenderer.kt
+ M core/bin/main/com/traffic/escape/compat/ui/WorldProjection.kt
+ M core/bin/test/com/traffic/escape/compat/CarSpriteCatalogTest.kt
+ M core/bin/test/com/traffic/escape/compat/CityDecorationLayoutTest.kt
+ M core/bin/test/com/traffic/escape/compat/ExitDrivePathTest.kt
+ M core/bin/test/com/traffic/escape/compat/GameUiLayoutTest.kt
+ M core/bin/test/com/traffic/escape/compat/LevelRepositoryTest.kt
+ M core/bin/test/com/traffic/escape/compat/PedestrianAndTrafficTest.kt
+ M core/bin/test/com/traffic/escape/compat/PuzzleEngineTest.kt
+ M core/bin/test/com/traffic/escape/compat/RoadDepartureLayoutTest.kt
+ M core/bin/test/com/traffic/escape/compat/RoadEnvironmentLayoutTest.kt
+ M core/bin/test/com/traffic/escape/compat/VehicleMovementControllerTest.kt
+ M core/bin/test/com/traffic/escape/compat/WorldProjectionTest.kt
+ M core/build/.transforms/66fc19b1abe64a2637f88cb3d0e276bc/transformed/traffic-escape-core/traffic-escape-core_dex/classes.dex
+ M core/build/classes/kotlin/main/META-INF/core.kotlin_module
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/TrafficEscapeGame.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/engine/PuzzleEngine.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/engine/TapExitController$Reservation.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/engine/TapExitController.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/engine/VehicleMotionCompletion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/engine/VehicleMovementController$ActiveMotion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/engine/VehicleMovementController$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/engine/VehicleMovementController.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/engine/VehicleMovementTuning.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/screens/GameScreen$ActiveExit.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/screens/GameScreen$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/screens/GameScreen$GameInput.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/screens/GameScreen$WhenMappings.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/screens/GameScreen$render$$inlined$sortedByDescending$1.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/screens/GameScreen.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/solver/BfsSolver$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/solver/BfsSolver.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ActiveExitDrive.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/BoardRenderer$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/BoardRenderer.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CarSpriteCatalog.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CityBlockBounds.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CityDecorationLayout$Edge.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CityDecorationLayout.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CityDecorationPlacement.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CityDecorationRenderer$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CityDecorationRenderer.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/DecorationBounds.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/DriveCollision.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/EnvironmentSpriteCatalog.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ExitDrivePath$Companion$PathCandidate.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ExitDrivePath$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ExitDrivePath$PathBuilder$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ExitDrivePath$PathBuilder.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ExitDrivePath.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ExitDriveSafety.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ExitDriveSequence$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ExitDriveSequence.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/GameHud$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/GameHud.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/GameHudLayout$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/GameHudLayout.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/HudGlyph.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ParkingBoardGeometry$curbSegments$lambda$0$$inlined$sortedBy$1.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ParkingBoardGeometry.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ParkingCurbSegment.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianAnimator.class
+ D core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianLayout$BlockedInterval.class
+ D core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianLayout$PerimeterSide.class
+ D core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianLayout$create$$inlined$sortedByDescending$1.class
+ D core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianLayout$routesAround$$inlined$sortedBy$1.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianLayout.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianRenderer.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianRoute.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianSystem.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianWalker$Segment.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianWalker.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RenderPosition.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadDepartureLayout.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadEnvironmentLayout.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadNetwork.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadNetworkLayout.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadRenderer$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadRenderer.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadSurfaceMetrics.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/SpriteFit.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleRenderer$Companion.class
+ D core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleRenderer$WhenMappings.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleRenderer.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleSkin.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleSpriteLayout.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleVisualType.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/WorldProjection$Companion$backToFront$$inlined$compareByDescending$1.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/WorldProjection$Companion$backToFront$$inlined$thenBy$1.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/WorldProjection$Companion.class
+ M core/build/classes/kotlin/main/com/traffic/escape/compat/ui/WorldProjection.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/CarSpriteCatalogTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/CityDecorationLayoutTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/ExitDrivePathTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/GameUiLayoutTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/LevelRepositoryTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/ParkingBoardGeometryTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/PedestrianAndTrafficTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/PuzzleEngineTest.class
+ M "core/build/classes/kotlin/test/com/traffic/escape/compat/RoadDepartureLayoutTest$same edge parking access lanes remain distinct and decorations avoid the shared road network$$inlined$sortedBy$1.class"
+ M "core/build/classes/kotlin/test/com/traffic/escape/compat/RoadDepartureLayoutTest$same-edge routes converge on the corresponding perimeter outlet$$inlined$sortedBy$1.class"
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/RoadDepartureLayoutTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/RoadEnvironmentLayoutTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/VehicleCollisionShakeTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/VehicleMovementControllerTest.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/WorldProjectionTest$Companion.class
+ M core/build/classes/kotlin/test/com/traffic/escape/compat/WorldProjectionTest.class
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/inputs/source-to-output.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.s
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.s
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.s
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/counters.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/file-to-id.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/id-to-file.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/lookups.tab
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/lookups.tab.len
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/lookups.tab.values
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.s
+ M core/build/kotlin/compileKotlin/cacheable/caches-jvm/lookups/lookups.tab_i
+ M core/build/kotlin/compileKotlin/cacheable/last-build.bin
+ M core/build/kotlin/compileKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/inputs/source-to-output.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/counters.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/file-to-id.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/id-to-file.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/lookups.tab
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/lookups.tab.len
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at
+ M core/build/kotlin/compileTestKotlin/cacheable/caches-jvm/lookups/lookups.tab_i
+ M core/build/kotlin/compileTestKotlin/cacheable/last-build.bin
+ M core/build/kotlin/compileTestKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
+ M core/build/libs/traffic-escape-core.jar
+ M core/build/reports/tests/test/classes/com.traffic.escape.compat.CityDecorationLayoutTest.html
+ M core/build/reports/tests/test/classes/com.traffic.escape.compat.ExitDrivePathTest.html
+ M core/build/reports/tests/test/classes/com.traffic.escape.compat.PuzzleEngineTest.html
+ M core/build/reports/tests/test/classes/com.traffic.escape.compat.RoadDepartureLayoutTest.html
+ M core/build/reports/tests/test/classes/com.traffic.escape.compat.WorldProjectionTest.html
+ M core/build/reports/tests/test/index.html
+ M core/build/reports/tests/test/packages/com.traffic.escape.compat.html
+ M core/build/resources/test/level-1.json
+ M core/build/test-results/test/TEST-com.traffic.escape.compat.CityDecorationLayoutTest.xml
+ M core/build/test-results/test/TEST-com.traffic.escape.compat.ExitDrivePathTest.xml
+ M core/build/test-results/test/TEST-com.traffic.escape.compat.PuzzleEngineTest.xml
+ M core/build/test-results/test/TEST-com.traffic.escape.compat.RoadDepartureLayoutTest.xml
+ M core/build/test-results/test/TEST-com.traffic.escape.compat.WorldProjectionTest.xml
+ M core/build/test-results/test/binary/results.bin
+ M core/src/main/kotlin/com/traffic/escape/compat/TrafficEscapeGame.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/engine/PuzzleEngine.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/engine/VehicleMovementController.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/screens/GameScreen.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/solver/BfsSolver.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/BoardRenderer.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/CarSpriteCatalog.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/CityDecorationLayout.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/CityDecorationRenderer.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/EnvironmentSpriteCatalog.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/ExitDrivePath.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/GameHud.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/ParkingBoardGeometry.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/PedestrianSystem.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/RoadDepartureLayout.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/RoadEnvironmentLayout.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/RoadNetworkLayout.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/RoadRenderer.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/VehicleRenderer.kt
+ M core/src/main/kotlin/com/traffic/escape/compat/ui/WorldProjection.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/CarSpriteCatalogTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/CityDecorationLayoutTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/ExitDrivePathTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/GameUiLayoutTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/LevelRepositoryTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/ParkingBoardGeometryTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/PedestrianAndTrafficTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/PuzzleEngineTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/RoadDepartureLayoutTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/RoadEnvironmentLayoutTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/VehicleMovementControllerTest.kt
+ M core/src/test/kotlin/com/traffic/escape/compat/WorldProjectionTest.kt
+?? android/build/generated/carAssets/cars/
+?? android/build/generated/environmentAssets/city/infrastructure/fences/fences/fence-stone.png
+?? android/build/generated/environmentAssets/city/infrastructure/fences/fences/fence-wooden.png
+?? android/build/generated/environmentAssets/city/infrastructure/hedges/
+?? android/build/generated/environmentAssets/city/streetlights/streetlight-double-arm.png
+?? android/build/generated/environmentAssets/city/streetlights/streetlight-single-arm.png
+?? android/build/generated/environmentAssets/nature/bushes/bush-dense-green.png
+?? android/build/generated/environmentAssets/nature/bushes/bush-green-small.png
+?? android/build/generated/environmentAssets/nature/bushes/bush-pink-flowering.png
+?? android/build/generated/environmentAssets/nature/bushes/bush-white-flowering.png
+?? android/build/generated/environmentAssets/nature/bushes/bush-yellow-green-ornamental.png
+?? android/build/generated/environmentAssets/nature/flower-beds/flower-bed-mixed-color.png
+?? android/build/generated/environmentAssets/nature/flower-beds/flower-bed-pink.png
+?? android/build/generated/environmentAssets/nature/flower-beds/flower-bed-red.png
+?? android/build/generated/environmentAssets/nature/flower-beds/flower-bed-white.png
+?? android/build/generated/environmentAssets/nature/flower-beds/flower-bed-yellow.png
+?? android/build/generated/environmentAssets/nature/grass/
+?? android/build/generated/environmentAssets/nature/trees/tree-dark-green.png
+?? android/build/generated/environmentAssets/nature/trees/tree-fruit-bearing.png
+?? android/build/generated/environmentAssets/nature/trees/tree-light-green.png
+?? android/build/generated/environmentAssets/nature/trees/tree-palm.png
+?? android/build/generated/environmentAssets/nature/trees/tree-purple-flowering.png
+?? android/build/generated/environmentAssets/nature/trees/tree-yellow-flowering.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/cars/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/city/infrastructure/fences/fences/fence-stone.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/city/infrastructure/fences/fences/fence-wooden.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/city/infrastructure/hedges/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/city/streetlights/streetlight-double-arm.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/city/streetlights/streetlight-single-arm.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/compact/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/hatchback/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/bushes/bush-dense-green.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/bushes/bush-green-small.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/bushes/bush-pink-flowering.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/bushes/bush-white-flowering.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/bushes/bush-yellow-green-ornamental.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/flower-beds/flower-bed-mixed-color.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/flower-beds/flower-bed-pink.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/flower-beds/flower-bed-red.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/flower-beds/flower-bed-white.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/flower-beds/flower-bed-yellow.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/grass/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/trees/tree-dark-green.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/trees/tree-fruit-bearing.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/trees/tree-light-green.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/trees/tree-palm.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/trees/tree-purple-flowering.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/nature/trees/tree-yellow-flowering.png
+?? android/build/intermediates/assets/debug/mergeDebugAssets/sedan/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/sports/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/suv/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/taxi/
+?? android/build/intermediates/assets/debug/mergeDebugAssets/van/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/cars/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/city/infrastructure/fences/fences/fence-stone.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/city/infrastructure/fences/fences/fence-wooden.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/city/infrastructure/hedges/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/city/streetlights/streetlight-double-arm.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/city/streetlights/streetlight-single-arm.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/compact/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/hatchback/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/bushes/bush-dense-green.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/bushes/bush-green-small.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/bushes/bush-pink-flowering.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/bushes/bush-white-flowering.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/bushes/bush-yellow-green-ornamental.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/flower-beds/flower-bed-mixed-color.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/flower-beds/flower-bed-pink.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/flower-beds/flower-bed-red.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/flower-beds/flower-bed-white.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/flower-beds/flower-bed-yellow.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/grass/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/trees/tree-dark-green.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/trees/tree-fruit-bearing.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/trees/tree-light-green.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/trees/tree-palm.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/trees/tree-purple-flowering.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/nature/trees/tree-yellow-flowering.png.jar
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/sedan/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/sports/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/suv/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/taxi/
+?? android/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/van/
+?? android/build/outputs/apk/debug/android-debug-jungle-dialogue-qa.apk
+?? android/build/outputs/apk/debug/android-debug-jungle-hint-pedestrians-qa.apk
+?? android/build/outputs/apk/debug/android-debug-jungle-soil-qa.apk
+?? core/bin/main/com/traffic/escape/compat/ui/ForestDecorationLayout.kt
+?? core/bin/main/com/traffic/escape/compat/ui/HeavenRiverLayout.kt
+?? core/bin/main/com/traffic/escape/compat/ui/RoundedShapeRenderer.kt
+?? core/bin/main/com/traffic/escape/compat/ui/ThoughtBubbleGeometry.kt
+?? core/bin/test/com/traffic/escape/compat/GameScreenViewportTest.kt
+?? core/bin/test/com/traffic/escape/compat/HeavenRiverLayoutTest.kt
+?? core/bin/test/com/traffic/escape/compat/ParkingBoardGeometryTest.kt
+?? core/bin/test/com/traffic/escape/compat/ThoughtBubbleGeometryTest.kt
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/screens/GameScreenKt.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/BoardAccessApron.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/BoardDepthFace.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CarSpriteAsset.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CityDecorationLayout$BuildingSite.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/CityDecorationLayout$YardSite.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ForestDecorationLayout.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/HeavenRiverLayout.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/HeavenRiverPath.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianCrossingMarking.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianRenderer$Companion.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/PedestrianSystem$Companion.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadLaneMarking.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadSurfaceGeometry.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadSurfacePalette.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadSurfaceQuad.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadSurfaceStrip.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoadsideTilePlacement.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoundedRingTriangle.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/RoundedShapeRendererKt.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/SpritePixelBounds.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ThoughtBubbleDot.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ThoughtBubbleGeometry.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/ThoughtBubbleShape.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleHint.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleHintDirection$WhenMappings.class
+?? core/build/classes/kotlin/main/com/traffic/escape/compat/ui/VehicleHintDirection.class
+?? core/build/classes/kotlin/test/com/traffic/escape/compat/CityDecorationLayoutTest$Companion.class
+?? core/build/classes/kotlin/test/com/traffic/escape/compat/GameScreenViewportTest.class
+?? core/build/classes/kotlin/test/com/traffic/escape/compat/HeavenRiverLayoutTest.class
+?? core/build/classes/kotlin/test/com/traffic/escape/compat/RoadEnvironmentLayoutTest$decorated_sidewalk_tiles_stay_in_their_bands_without_covering_gameplay_routes$lambda$0$$inlined$sortedBy$1.class
+?? core/build/classes/kotlin/test/com/traffic/escape/compat/ThoughtBubbleGeometryTest.class
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.AudioSystemTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.CarSpriteCatalogTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.GameFontTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.GameLayoutTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.GameScreenViewportTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.GameUiLayoutTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.HeavenRiverLayoutTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.LevelRepositoryTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.NavigationAndLayoutTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.ParkingBoardGeometryTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.PedestrianAndTrafficTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.RoadEnvironmentLayoutTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.ThoughtBubbleGeometryTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.VehicleCollisionShakeTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.VehicleMovementControllerTest.html
+?? core/build/reports/tests/test/classes/com.traffic.escape.compat.VisualEffectsTest.html
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.AudioSystemTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.CarSpriteCatalogTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.GameFontTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.GameLayoutTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.GameScreenViewportTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.GameUiLayoutTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.HeavenRiverLayoutTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.LevelRepositoryTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.NavigationAndLayoutTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.ParkingBoardGeometryTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.PedestrianAndTrafficTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.RoadEnvironmentLayoutTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.ThoughtBubbleGeometryTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.VehicleCollisionShakeTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.VehicleMovementControllerTest.xml
+?? core/build/test-results/test/TEST-com.traffic.escape.compat.VisualEffectsTest.xml
+?? core/src/main/kotlin/com/traffic/escape/compat/ui/ForestDecorationLayout.kt
+?? core/src/main/kotlin/com/traffic/escape/compat/ui/HeavenRiverLayout.kt
+?? core/src/main/kotlin/com/traffic/escape/compat/ui/RoundedShapeRenderer.kt
+?? core/src/main/kotlin/com/traffic/escape/compat/ui/ThoughtBubbleGeometry.kt
+?? core/src/test/kotlin/com/traffic/escape/compat/GameScreenViewportTest.kt
+?? core/src/test/kotlin/com/traffic/escape/compat/HeavenRiverLayoutTest.kt
+?? core/src/test/kotlin/com/traffic/escape/compat/ThoughtBubbleGeometryTest.kt
+?? docs/qa/forest-environment/
+?? docs/qa/four-side-parking-device-qa/
+?? docs/qa/greenery-blur/
+?? docs/qa/hud-layout/
+?? docs/qa/landscape-layout/
+?? docs/qa/pedestrian-safety-redesign/
+?? docs/qa/phase-5.4-suburban-environment-20261213/
+?? docs/qa/phase-5.5-shadow-lighting-20261213/
+?? docs/qa/phase-5.6-final-device-qa/
+?? docs/qa/road-curves/
+?? docs/qa/rounded-environment/
+?? docs/qa/thought-bubble/

@@ -16,7 +16,8 @@ data class GameLayout(
     val restartBottom: Float,
     val restartWidth: Float,
     val restartHeight: Float,
-    val board: BoardSize = BoardSize()
+    val board: BoardSize = BoardSize(),
+    val gameplayBounds: DecorationBounds = DecorationBounds(0f, 0f, screenWidth, screenHeight)
 ) {
     val cellSize: Float
         get() = boardWidth / board.columns
@@ -53,6 +54,32 @@ data class GameLayout(
         fun create(width: Float, height: Float, board: BoardSize = BoardSize()): GameLayout {
             require(width > 0f && height > 0f) { "Screen dimensions must be positive." }
             require(board.rows > 0 && board.columns > 0) { "Board dimensions must be positive." }
+            val gameplayBounds = if (width > height) {
+                val controls = GameControlsLayout.create(width, height)
+                val hud = GameHudLayout.create(width, height, controls)
+                val topHudBottom = minOf(
+                    controls.pause.bottom,
+                    controls.restart.bottom,
+                    hud.levelPanel.bottom,
+                    hud.movePanel.bottom,
+                    hud.carsPanel.bottom
+                )
+                val bottomControlsTop = maxOf(controls.undo.top, controls.hint.top)
+                val gap = min(8f, min(width, height) * GAMEPLAY_GAP_RATIO)
+                DecorationBounds(
+                    left = width * SCREEN_SAFE_HORIZONTAL_RATIO,
+                    bottom = bottomControlsTop + gap,
+                    right = width * (1f - SCREEN_SAFE_HORIZONTAL_RATIO),
+                    top = topHudBottom - gap
+                )
+            } else {
+                DecorationBounds(
+                    left = width * SCREEN_SAFE_HORIZONTAL_RATIO,
+                    bottom = height * PORTRAIT_SAFE_BOTTOM_RATIO,
+                    right = width * (1f - SCREEN_SAFE_HORIZONTAL_RATIO),
+                    top = height * PORTRAIT_SAFE_TOP_RATIO
+                )
+            }
             val cellSize = min(
                 width * BOARD_ENVELOPE_WIDTH_RATIO / (board.columns + CITY_ENVELOPE_CELLS * 2f),
                 height * BOARD_ENVELOPE_HEIGHT_RATIO / (board.rows + CITY_ENVELOPE_CELLS * 2f)
@@ -69,14 +96,19 @@ data class GameLayout(
                 screenWidth = width,
                 screenHeight = height,
                 boardLeft = (width - boardWidth) / 2f,
-                boardBottom = height * BOARD_CENTER_RATIO - boardHeight / 2f,
+                boardBottom = if (width > height) {
+                    gameplayBounds.bottom + (gameplayBounds.height - boardHeight) / 2f
+                } else {
+                    height * BOARD_CENTER_RATIO - boardHeight / 2f
+                },
                 boardWidth = boardWidth,
                 boardHeight = boardHeight,
                 restartLeft = groupLeft + 2f * (buttonWidth + gap),
                 restartBottom = height * 0.035f,
                 restartWidth = buttonWidth,
                 restartHeight = buttonHeight,
-                board = board
+                board = board,
+                gameplayBounds = gameplayBounds
             )
         }
 
@@ -84,5 +116,9 @@ data class GameLayout(
         private const val BOARD_ENVELOPE_WIDTH_RATIO = 0.92f
         private const val BOARD_ENVELOPE_HEIGHT_RATIO = 0.74f
         private const val BOARD_CENTER_RATIO = 0.49f
+        private const val SCREEN_SAFE_HORIZONTAL_RATIO = 0.02f
+        private const val PORTRAIT_SAFE_BOTTOM_RATIO = 0.04f
+        private const val PORTRAIT_SAFE_TOP_RATIO = 0.96f
+        private const val GAMEPLAY_GAP_RATIO = 0.015f
     }
 }

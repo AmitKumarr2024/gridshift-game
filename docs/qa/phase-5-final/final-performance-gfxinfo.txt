@@ -1,0 +1,93 @@
+﻿Applications Graphics Acceleration Info:
+Uptime: 242125420 Realtime: 288787087
+
+** Graphics info for pid 29139 [com.traffic.escape.compat] **
+
+Stats since: 241152574092588ns
+Total frames rendered: 7
+Janky frames: 2 (28.57%)
+Janky frames (legacy): 2 (28.57%)
+50th percentile: 13ms
+90th percentile: 900ms
+95th percentile: 900ms
+99th percentile: 900ms
+Number Missed Vsync: 0
+Number High input latency: 2
+Number Slow UI thread: 2
+Number Slow bitmap uploads: 1
+Number Slow issue draw commands: 2
+Number Frame deadline missed: 2
+Number Frame deadline missed (legacy): 2
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=2 9ms=1 10ms=0 11ms=0 12ms=0 13ms=1 14ms=0 15ms=1 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=0 53ms=0 57ms=0 61ms=0 65ms=0 69ms=0 73ms=0 77ms=0 81ms=0 85ms=0 89ms=0 93ms=0 97ms=0 101ms=0 105ms=0 109ms=0 113ms=0 117ms=0 121ms=0 125ms=0 129ms=0 133ms=0 150ms=0 200ms=1 250ms=0 300ms=0 350ms=0 400ms=0 450ms=0 500ms=0 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=1 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 3ms
+90th gpu percentile: 14ms
+95th gpu percentile: 14ms
+99th gpu percentile: 14ms
+GPU HISTOGRAM: 1ms=0 2ms=1 3ms=3 4ms=0 5ms=1 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=1 12ms=0 13ms=0 14ms=1 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=0
+
+Pipeline=Skia (OpenGL)
+CPU Caches:
+  Glyph Cache: 0.00 bytes (1 entry)
+  Glyph Count: 0 
+Total CPU memory usage:
+  0 bytes, 0.00 bytes (0.00 bytes is purgeable)
+GPU Caches:
+  Other:
+    Other: 0.00 bytes (1 entry)
+  Image:
+    Texture: 43.89 KB (4 entries)
+Total GPU memory usage:
+  44944 bytes, 43.89 KB (43.89 KB is purgeable)
+
+Profile data in ms:
+
+	com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher/android.view.ViewRootImpl@77f5fb6 (visibility=0)
+Window: com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher
+Stats since: 241153205524203ns
+Total frames rendered: 7
+Janky frames: 2 (28.57%)
+Janky frames (legacy): 2 (28.57%)
+50th percentile: 13ms
+90th percentile: 900ms
+95th percentile: 900ms
+99th percentile: 900ms
+Number Missed Vsync: 0
+Number High input latency: 2
+Number Slow UI thread: 2
+Number Slow bitmap uploads: 1
+Number Slow issue draw commands: 2
+Number Frame deadline missed: 2
+Number Frame deadline missed (legacy): 2
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=2 9ms=1 10ms=0 11ms=0 12ms=0 13ms=1 14ms=0 15ms=1 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=0 53ms=0 57ms=0 61ms=0 65ms=0 69ms=0 73ms=0 77ms=0 81ms=0 85ms=0 89ms=0 93ms=0 97ms=0 101ms=0 105ms=0 109ms=0 113ms=0 117ms=0 121ms=0 125ms=0 129ms=0 133ms=0 150ms=0 200ms=1 250ms=0 300ms=0 350ms=0 400ms=0 450ms=0 500ms=0 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=1 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 3ms
+90th gpu percentile: 14ms
+95th gpu percentile: 14ms
+99th gpu percentile: 14ms
+GPU HISTOGRAM: 1ms=0 2ms=1 3ms=3 4ms=0 5ms=1 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=1 12ms=0 13ms=0 14ms=1 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=0
+
+
+
+---PROFILEDATA---
+Flags,FrameTimelineVsyncId,IntendedVsync,Vsync,InputEventId,HandleInputStart,AnimationStart,PerformTraversalsStart,DrawStart,FrameDeadline,FrameInterval,FrameStartTime,SyncQueued,SyncStart,IssueDrawCommandsStart,SwapBuffers,FrameCompleted,DequeueBufferDuration,QueueBufferDuration,GpuCompleted,SwapBuffersCompleted,DisplayPresentTime,CommandSubmissionCompleted,
+1,32236120,241153286458049,241153286458049,0,241153290639088,241153290668088,241153291058472,241153470039434,241152543236358,241153290470472,16653501,241153476171203,241153479920511,241153485519472,241153520170895,241153523358780,17953884,1001692,241153522225280,241153523358780,241153542518741,241153520170895,
+0,32238610,241156706821378,241156706821378,0,241156707580277,241156707583970,241156707586354,241156708594470,241156723488044,241156707568393,16654438,241156708875047,241156709190008,241156709511970,241156713983239,241156716203085,3216384,664692,241156716203085,241156715493047,241156740194508,241156713983239,
+0,32238800,241156856687520,241156856687520,0,241156857761470,241156857765162,241156857766777,241156863795700,241156873354186,241156857749162,16654309,241156863929124,241156864830277,241156864909777,241156866983931,241156871383970,37154,1466154,241156871383970,241156870396200,-2,241156866983931,
+0,32508900,241715840452639,241715840452639,-823567015,241715843122416,241715843126224,241715843128108,241716695808223,241715857119305,241715843109954,16655069,241716713099915,241716713218569,241716713672531,241716766530415,241716776819646,1922385,758730,241716776819646,241716767991531,0,241716766530415,
+0,32509826,241716773049793,241716773049793,0,241716773649569,241716773654069,241716773662031,241716773880954,241716806370133,241716773636185,16653674,241716774212338,241716774446992,241716774603838,241716779766338,241716781664761,3727885,506693,241716781664761,241716781072223,0,241716779766338,
+0,32509863,241716823005892,241716823005892,0,241716823675300,241716823680569,241716823682492,241716823990954,241716839672558,241716823655646,16653393,241716824197877,241716824347685,241716824434185,241716825501146,241716838713261,51423,449846,241716838713261,241716826716415,0,241716825501146,
+0,32509885,241716839659285,241716839659285,0,241716840261723,241716840265223,241716840267146,241716840438531,241716856325951,241716840249915,16653280,241716841753569,241716841883569,241716841978415,241716845931185,241716848079646,1139846,619654,241716848079646,241716847153223,0,241716845931185,
+---PROFILEDATA---
+
+
+View hierarchy:
+
+  com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher/android.view.ViewRootImpl@77f5fb6
+  5 views, 9.56 kB of render nodes
+
+
+Total ViewRootImpl   : 1
+Total attached Views : 5
+Total RenderNode     : 9.56 kB (used) / 28.98 kB (capacity)
+
+  ProcessConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.17133 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+  Application ResourcesConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.17133 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}

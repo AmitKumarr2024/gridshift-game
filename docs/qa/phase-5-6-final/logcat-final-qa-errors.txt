@@ -1,0 +1,6 @@
+Final retained logcat query: adb logcat -d -t 30000
+Lines returned: 32225; final pattern-filter matches: 0. This means no matching entries remained in the final retained buffer; it does not erase the install-time ANR evidence.
+Install-time capture logcat-after-install.txt records one input-dispatch ANR beginning 2026-12-14 17:44:13; WindowManager reports a 10007 ms MotionEvent timeout, and ActivityManager logs the same event at 17:44:25.
+The final adb shell dumpsys activity lastanr snapshot still reports the 17:44:13 ANR; no later ANR was reported there.
+The install-time capture search found no FATAL EXCEPTION, fatal signal, GL_INVALID/EGL_BAD, or missing-asset error. It includes a non-fatal FileNotFoundException for the Play Store details URL.
+Evidence: logcat-after-install.txt, anr-details.txt, anr-final-summary.txt.

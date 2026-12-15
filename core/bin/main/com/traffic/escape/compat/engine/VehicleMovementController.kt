@@ -26,7 +26,8 @@ data class VehicleMotionImpact(
 data class VehicleMotionCompletion(
     val vehicleId: String,
     val move: Move?,
-    val exitRequested: Boolean
+    val exitRequested: Boolean,
+    val exitDirection: Int? = null
 )
 
 data class VehicleMovementTuning(
@@ -148,7 +149,8 @@ class VehicleMovementController(
         val completion = VehicleMotionCompletion(
             vehicleId = motion.vehicle.id,
             move = deltaCells.takeIf { it != 0 }?.let { Move(motion.vehicle.id, it) },
-            exitRequested = motion.exitRequested
+            exitRequested = motion.exitRequested,
+            exitDirection = motion.exitDirection.takeIf { motion.exitRequested }
         )
         activeMotion = null
         accumulator = 0f

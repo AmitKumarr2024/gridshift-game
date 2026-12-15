@@ -116,6 +116,36 @@ class RoadDepartureLayoutTest {
             assertTrue(centerline.any { it.y < layout.boardBottom })
             assertTrue(centerline.any { it.y > layout.boardTop })
             assertTrue(metrics.roadWidth > 0f && metrics.curbWidth > 0f)
+            val roadRight = layout.boardRight + RoadEnvironmentLayout.roadCenterlineOffset(layout)
+            val roadTop = layout.boardTop + RoadEnvironmentLayout.roadCenterlineOffset(layout)
+            val topStraightExtent = centerline
+                .filter { kotlin.math.abs(it.y - roadTop) < 0.001f }
+                .maxOf { it.x }
+            assertTrue(
+                roadRight - topStraightExtent >= layout.cellSize,
+                "Perimeter road corners need enough radius to read as a visible curve."
+            )
+        }
+    }
+
+    @Test
+    fun `every designated opening remains connected to all four perimeter outlets`() {
+        val level = fourSideLevel()
+        val layout = GameLayout.create(720f, 1600f, level.board)
+        val network = RoadNetworkLayout.create(level, layout)
+
+        assertEquals(4, network.openings.size)
+        assertEquals(4, network.outlets.size)
+        level.parkingAccesses.forEach { exit ->
+            ExitSide.entries.forEach { side ->
+                assertTrue(
+                    network.isConnected(
+                        network.openings.getValue(exit),
+                        network.outlets.getValue(side)
+                    ),
+                    "Opening $exit must stay connected to the $side outlet."
+                )
+            }
         }
     }
 
@@ -316,15 +346,23 @@ class RoadDepartureLayoutTest {
     }
 
     @Test
-    fun `pedestrian routes leave clearance around every departure road`() {
+    fun `pedestrian routes cross the departure road at each connected exit side`() {
         val level = fourSideLevel()
         val layout = GameLayout.create(720f, 1600f, level.board)
         val decorations = CityDecorationLayout.create(level, layout)
         val pedestrianRoutes = PedestrianLayout.create(level, layout, emptyUiLayout(), decorations)
-        val departureBounds = RoadDepartureLayout.clearanceBounds(level, layout)
+        val crossings = PedestrianLayout.crossingMarkings(level, layout)
+        val departureBounds = RoadDepartureLayout.roadSurfaceBounds(level, layout)
+        val boardBounds = DecorationBounds(
+            layout.boardLeft,
+            layout.boardBottom,
+            layout.boardRight,
+            layout.boardTop
+        )
 
         assertTrue(decorations.isNotEmpty())
-        assertTrue(pedestrianRoutes.isNotEmpty())
+        assertEquals(4, crossings.size)
+        assertEquals(4, pedestrianRoutes.size)
         pedestrianRoutes.forEach { route ->
             route.points.zipWithNext().forEach { (start, end) ->
                 val horizontal = abs(end.first - start.first) >= abs(end.second - start.second)
@@ -336,11 +374,11 @@ class RoadDepartureLayoutTest {
                     maxOf(start.first, end.first) + halfWidth,
                     maxOf(start.second, end.second) + halfHeight
                 )
-                val overlap = departureBounds.firstOrNull { it.intersects(segmentBounds) }
                 assertTrue(
-                    overlap == null,
-                    "Pedestrian segment $start -> $end overlaps departure bounds $overlap."
+                    departureBounds.any { it.intersects(segmentBounds) },
+                    "Pedestrian crossing $start -> $end must cross an exit road."
                 )
+                assertFalse(segmentBounds.intersects(boardBounds), "Crossings must stay outside the parking cells.")
             }
         }
     }
@@ -419,7 +457,9 @@ class RoadDepartureLayoutTest {
             ExitSide.TOP, ExitSide.BOTTOM ->
                 vehicle.orientation == Orientation.VERTICAL && vehicle.column == exit.position
         }
-        return aligned && (level.schemaVersion < 3 || vehicle.frontSide == exit.side)
+        return aligned &&
+            (level.schemaVersion < 3 || level.schemaVersion >= 5 ||
+                vehicle.frontSide == exit.side)
     }
 
     private fun fourSideLevel(): LevelDefinition {

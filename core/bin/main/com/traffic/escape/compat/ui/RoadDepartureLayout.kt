@@ -18,10 +18,32 @@ data class RoadDepartureRoute(
 )
 
 object RoadDepartureLayout {
+    @Volatile
+    private var cachedRoutes: CachedRoutes? = null
+    private val cacheLock = Any()
+
     fun create(
         level: LevelDefinition,
         layout: GameLayout,
         projection: WorldProjection? = null
+    ): List<RoadDepartureRoute> {
+        cachedRoutes?.let { cached ->
+            if (cached.matches(level, layout, projection)) return cached.routes
+        }
+        return synchronized(cacheLock) {
+            cachedRoutes?.let { cached ->
+                if (cached.matches(level, layout, projection)) return@synchronized cached.routes
+            }
+            buildRoutes(level, layout, projection).also { routes ->
+                cachedRoutes = CachedRoutes(level, layout, projection, routes)
+            }
+        }
+    }
+
+    private fun buildRoutes(
+        level: LevelDefinition,
+        layout: GameLayout,
+        projection: WorldProjection?
     ): List<RoadDepartureRoute> {
         val roadWidth = RoadEnvironmentLayout.roadMetrics(layout).roadWidth
         return buildList {
@@ -55,26 +77,27 @@ object RoadDepartureLayout {
         }
     }
 
+    private data class CachedRoutes(
+        val level: LevelDefinition,
+        val layout: GameLayout,
+        val projection: WorldProjection?,
+        val routes: List<RoadDepartureRoute>
+    ) {
+        fun matches(
+            requestedLevel: LevelDefinition,
+            requestedLayout: GameLayout,
+            requestedProjection: WorldProjection?
+        ): Boolean =
+            level == requestedLevel &&
+                layout == requestedLayout &&
+                projection === requestedProjection
+    }
+
     fun clearanceBounds(
         level: LevelDefinition,
         layout: GameLayout,
         projection: WorldProjection? = null
-    ): List<DecorationBounds> =
-        create(level, layout, projection).flatMap { route ->
-            val metrics = RoadEnvironmentLayout.roadMetrics(layout)
-            val clearance = maxOf(
-                layout.cellSize * ROUTE_CLEARANCE_CELLS,
-                route.roadWidth / 2f + metrics.curbWidth + metrics.sidewalkWidth
-            )
-            route.centerline.zipWithNext().map { (start, end) ->
-                DecorationBounds(
-                    minOf(start.x, end.x) - clearance,
-                    minOf(start.y, end.y) - clearance,
-                    maxOf(start.x, end.x) + clearance,
-                    maxOf(start.y, end.y) + clearance
-                )
-            }
-        }.distinct()
+    ): List<DecorationBounds> = roadSurfaceBounds(level, layout, projection)
 
     fun roadSurfaceBounds(
         level: LevelDefinition,
@@ -111,5 +134,4 @@ object RoadDepartureLayout {
     }
 
     private const val SAMPLE_STEP_CELLS = 0.2f
-    private const val ROUTE_CLEARANCE_CELLS = 0.62f
 }

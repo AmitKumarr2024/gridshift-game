@@ -1,6 +1,7 @@
 package com.traffic.escape.compat
 
 import com.traffic.escape.compat.engine.MoveResult
+import com.traffic.escape.compat.engine.MoveCounter
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.engine.VehicleMotionCompletion
 import com.traffic.escape.compat.engine.VehicleMovementController
@@ -17,6 +18,40 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class VehicleMovementControllerTest {
+    @Test
+    fun `one-cell in-board drag commits and increments the move counter exactly once`() {
+        val engine = PuzzleEngine(openLevel())
+        val controller = VehicleMovementController(engine)
+        val counter = MoveCounter()
+
+        assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
+        assertNull(controller.dragTo(engine.initialState, 0.8f))
+        controller.release()
+        val completion = advanceUntilComplete(controller)
+        val applied = engine.applyMove(engine.initialState, requireNotNull(completion.move))
+
+        assertEquals(1, completion.move?.deltaCells)
+        assertTrue(applied is MoveResult.Success)
+        assertEquals(1, counter.record(applied))
+        assertEquals(1, counter.moves)
+        assertNull(controller.advance(1f / 60f))
+    }
+
+    @Test
+    fun `sub-cell drag that settles at origin does not count as a move`() {
+        val engine = PuzzleEngine(openLevel())
+        val controller = VehicleMovementController(engine)
+        val counter = MoveCounter()
+
+        assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
+        assertNull(controller.dragTo(engine.initialState, 0.2f))
+        controller.release()
+        val completion = advanceUntilComplete(controller)
+
+        assertNull(completion.move)
+        assertEquals(0, counter.moves)
+    }
+
     @Test
     fun `drag follows a bounded fixed step and release commits a legal lane move`() {
         val engine = PuzzleEngine(openLevel())

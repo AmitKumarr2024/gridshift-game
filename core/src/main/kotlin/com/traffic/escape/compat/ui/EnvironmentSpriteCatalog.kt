@@ -19,21 +19,54 @@ object EnvironmentSpriteCatalog {
         EnvironmentSprite("city/buildings/apartment/apartment-building.png", 389, 336),
         EnvironmentSprite("city/buildings/office/office-building.png", 360, 338),
         EnvironmentSprite("city/streetlights/streetlight-classic.png", 68, 213),
+        EnvironmentSprite("city/streetlights/streetlight-single-arm.png", 151, 220),
+        EnvironmentSprite("city/streetlights/streetlight-double-arm.png", 172, 214),
         EnvironmentSprite("city/furniture/benches/bench-wooden.png", 170, 112),
         EnvironmentSprite("city/furniture/trash-bins/trash-bin-green.png", 96, 135),
         EnvironmentSprite("city/traffic-signs/sign-parking.png", 90, 160),
         EnvironmentSprite("city/infrastructure/fences/fences/fence-metal.png", 255, 97),
+        EnvironmentSprite("city/infrastructure/fences/fences/fence-stone.png", 262, 99),
+        EnvironmentSprite("city/infrastructure/fences/fences/fence-wooden.png", 238, 98),
+        EnvironmentSprite("city/infrastructure/hedges/hedge-roadside.png", 268, 100),
         EnvironmentSprite("city/infrastructure/road-barriers/road-barriers/road-barrier-red-white.png", 123, 80),
         EnvironmentSprite("city/decorations/flower-planters/flower-planter-pink.png", 158, 105),
         EnvironmentSprite("nature/trees/tree-green-leafy.png", 160, 166, anchorY = 0.04f),
+        EnvironmentSprite("nature/trees/tree-dark-green.png", 160, 166, anchorY = 0.04f),
+        EnvironmentSprite("nature/trees/tree-light-green.png", 160, 166, anchorY = 0.04f),
+        EnvironmentSprite("nature/trees/tree-fruit-bearing.png", 160, 166, anchorY = 0.04f),
         EnvironmentSprite("nature/trees/tree-pink-flowering.png", 160, 166, anchorY = 0.04f),
+        EnvironmentSprite("nature/trees/tree-yellow-flowering.png", 160, 166, anchorY = 0.04f),
+        EnvironmentSprite("nature/trees/tree-purple-flowering.png", 160, 166, anchorY = 0.04f),
+        EnvironmentSprite("nature/trees/tree-palm.png", 160, 166, anchorY = 0.04f),
+        EnvironmentSprite("nature/bushes/bush-green-small.png", 172, 128),
+        EnvironmentSprite("nature/bushes/bush-white-flowering.png", 172, 128),
+        EnvironmentSprite("nature/bushes/bush-pink-flowering.png", 172, 128),
+        EnvironmentSprite("nature/bushes/bush-dense-green.png", 172, 128),
         EnvironmentSprite("nature/bushes/bush-yellow-green.png", 172, 128, anchorY = 0.04f),
+        EnvironmentSprite("nature/bushes/bush-yellow-green-ornamental.png", 172, 128),
+        EnvironmentSprite("nature/grass/grass-plain.png", 200, 110),
+        EnvironmentSprite("nature/grass/grass-with-rocks.png", 200, 110),
+        EnvironmentSprite("nature/grass/grass-with-small-flowers.png", 200, 110),
+        EnvironmentSprite("nature/flower-beds/flower-bed-mixed-color.png", 188, 118),
+        EnvironmentSprite("nature/flower-beds/flower-bed-pink.png", 188, 118),
+        EnvironmentSprite("nature/flower-beds/flower-bed-red.png", 188, 118),
+        EnvironmentSprite("nature/flower-beds/flower-bed-white.png", 188, 118),
+        EnvironmentSprite("nature/flower-beds/flower-bed-yellow.png", 188, 118),
         EnvironmentSprite("nature/flower-beds/flower-bed-purple.png", 188, 118, anchorY = 0.04f),
         EnvironmentSprite("nature/gardens/garden-rectangular.png", 554, 200, anchorY = 0.04f),
         EnvironmentSprite("nature/gardens/garden-curved.png", 554, 200, anchorY = 0.04f),
-        EnvironmentSprite("nature/decorative-plants/plant-broad-leaf-green.png", 158, 152, anchorY = 0.04f)
+        EnvironmentSprite("nature/decorative-plants/plant-broad-leaf-green.png", 158, 152, anchorY = 0.04f),
+        EnvironmentSprite("roads/environment/sidewalks/sidewalk-straight-flower.png", 130, 87),
+        EnvironmentSprite("roads/environment/sidewalks/sidewalk-straight-shrub.png", 129, 89),
+        EnvironmentSprite("roads/environment/sidewalks/sidewalk-curve-left.png", 103, 88),
+        EnvironmentSprite("roads/environment/sidewalks/sidewalk-curve-right.png", 103, 87)
     )
     val assetPaths = sprites.map(EnvironmentSprite::path)
+    val treePaths = assetPaths.filter { it.startsWith("nature/trees/") }
+    val bushPaths = assetPaths.filter { it.startsWith("nature/bushes/") }
+    val grassPaths = assetPaths.filter { it.startsWith("nature/grass/") }
+    val flowerbedPaths = assetPaths.filter { it.startsWith("nature/flower-beds/") }
+    val gardenPaths = assetPaths.filter { it.startsWith("nature/gardens/") }
 
     private val byPath = sprites.associateBy(EnvironmentSprite::path)
 
@@ -68,4 +101,11 @@ object EnvironmentSpriteCatalog {
 
     fun sprite(path: String): EnvironmentSprite =
         byPath[path] ?: error("Unknown environment sprite '$path'.")
+
+    fun spriteOrFallback(path: String): EnvironmentSprite =
+        byPath[path] ?: requireNotNull(byPath[FALLBACK_TREE_PATH]) {
+            "Environment fallback sprite '$FALLBACK_TREE_PATH' is not registered."
+        }
+
+    private const val FALLBACK_TREE_PATH = "nature/trees/tree-green-leafy.png"
 }

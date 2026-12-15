@@ -1,0 +1,903 @@
+﻿ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)
+  ANR time: 14 Dec 2026 21:04:03
+  Reason: 333a01c com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher (server) is not responding. Waited 10010ms for MotionEvent
+
+  mLastHomeActivityStartResult=2
+  mLastHomeActivityStartRecord:
+    packageName=com.sec.android.app.launcher processName=com.sec.android.app.launcher
+    launchedFromUid=0 launchedFromPackage=null launchedFromFeature=null userId=0
+    app=ProcessRecord{3a7efb3 2276:com.sec.android.app.launcher/u0a118}
+    Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.sec.android.app.launcher/.activities.LauncherActivity (has extras) }
+    rootOfTask=true task=Task{300f0e0 #7 type=home A=10118:com.sec.android.app.launcher.activities.LauncherActivity U=0 rootTaskId=1 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    taskAffinity=10118:com.sec.android.app.launcher.activities.LauncherActivity
+    mActivityComponent=com.sec.android.app.launcher/com.android.launcher3.uioverrides.QuickstepLauncher
+    baseDir=/system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk
+    dataDir=/data/user/0/com.sec.android.app.launcher
+    appMetaData=Bundle[{com.android.launcher3.launcher_dump_provider=com.android.launcher3.LauncherProvider, com.samsung.android.app.sdk.deepsky.versionName=2.2.1, android.nfc.disable_beam_default=true, SPDE.env.version=7.2.1/G33.1.13/1.1.5, com.samsung.android.resolver.ranking_priority=2000, android.content.APP_RESTRICTIONS=2132148224, SPDE.build.signature=3619d2a7791a78ec59a682377f5ed5d6e68e1937/135165071/release/TouchWizHome-1405071-14.1.03, com.samsung.android.gtscell.VERSION=2, disableSticker=true, backup_content_uri=content://com.sec.android.app.launcher.backup, com.samsung.android.notification.metadata=logging, com.samsung.android.keepalive.density=true, disableGifKeyboard=true, DisplayCutoutBackground=true, backup_name=2132148225}]
+    stateNotNeeded=true componentSpecified=false mActivityType=home
+    compat={280dpi} labelRes=0x7f12008e icon=0x7f0802c5 theme=0x7f130015
+    mLastReportedConfigurations:
+      mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.15998 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.304 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+    CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.308 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+    RequestedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=home mAlwaysOnTop=undefined mRotation=undefined mPopOver=undefined mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+    ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=home mAlwaysOnTop=undefined mRotation=undefined mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.308 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+    taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ff0381fe
+      backgroundColor=ff171717 statusBarColor=0 navigationBarColor=0
+     backgroundColorFloating=ff191c1e
+    launchFailed=false launchCount=0 lastLaunchTime=-2d16h57m23s619ms
+    mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=26852]
+    state=STOPPED stopped=true delayedResume=false finishing=false
+    keysPaused=false inHistory=true idle=true
+    occludesParent=true noDisplay=false immersive=false launchMode=2
+    frozenBeforeDestroy=false forceNewConfig=false
+    mActivityType=home
+    mImeInsetsFrozenUntilStartInput=true
+    windows=[Window{6763f23 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}]
+    windowType=2
+    mOccludesParent=true
+    mOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+    mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+    mAppStopped=true
+    mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
+    nowVisible=false lastVisibleTime=-53s851ms
+    connections={ConnectionRecord{2eaf6eb u0 com.sec.android.app.launcher/com.android.quickstep.TouchInteractionService:@da7ca3a}}
+    resizeMode=RESIZE_MODE_RESIZEABLE
+    mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+    supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+    configChanges=0xff3
+    neverSandboxDisplayApis=false
+    alwaysSandboxDisplayApis=false
+    areBoundsLetterboxed=false
+    mCameraCompatControlState=hidden
+    mCameraCompatControlEnabled=false
+    mLastSurfaceShowing=false
+  mLastStarter:
+    mCurrentUser=0
+    mLastStartReason=startActivityAsUser
+    mLastStartActivityTimeMs=14 Dec 2026 21:03:10
+    mLastStartActivityResult=0
+    mStartActivity:
+      packageName=com.traffic.escape.compat processName=com.traffic.escape.compat
+      launchedFromUid=2000 launchedFromPackage=com.android.shell launchedFromFeature=null userId=0
+      app=ProcessRecord{d1d83f8 16565:com.traffic.escape.compat/u0a326}
+      Intent { flg=0x10000000 cmp=com.traffic.escape.compat/.AndroidLauncher }
+      rootOfTask=true task=Task{566d7c6 #367 type=standard A=10326:com.traffic.escape.compat U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+      taskAffinity=10326:com.traffic.escape.compat
+      mActivityComponent=com.traffic.escape.compat/.AndroidLauncher
+      baseDir=/data/app/~~y87VNjaVDmRhhM58gqBsxQ==/com.traffic.escape.compat-EmKafnukZiMP1WUr7sPxRg==/base.apk
+      dataDir=/data/user/0/com.traffic.escape.compat
+      stateNotNeeded=false componentSpecified=false mActivityType=standard
+      compat={280dpi} labelRes=0x0 icon=0x0 theme=0x1030241
+      mLastReportedConfigurations:
+        mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.16332 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.1 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.1 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.1 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=fff5f5f5
+        backgroundColor=fffafafa statusBarColor=ff757575 navigationBarColor=ff010101
+       backgroundColorFloating=ffffffff
+      launchFailed=false launchCount=1 lastLaunchTime=-51s445ms
+      mHaveState=false mIcicle=null
+      state=RESUMED stopped=false delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true noDisplay=false immersive=false launchMode=0
+      frozenBeforeDestroy=false forceNewConfig=false
+      mActivityType=standard
+      mImeInsetsFrozenUntilStartInput=false
+      windows=[Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}]
+      windowType=2
+      mOccludesParent=true
+      mOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
+      startingData=null firstWindowDrawn=true mIsExiting=false
+      nowVisible=true lastVisibleTime=-45s633ms
+      resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+      configChanges=0x4b3
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      areBoundsLetterboxed=true
+        letterboxReason=DISPLAY_CUTOUT
+        activityAspectRatio=2.2222223
+      shouldShowLetterboxUi=true
+        letterboxBackgroundColor=ff000000
+        letterboxBackgroundType=LETTERBOX_BACKGROUND_SOLID_COLOR
+        letterboxCornerRadius=0
+        isReachabilityEnabled=false
+        letterboxHorizontalPositionMultiplier=0.5
+        fixedOrientationLetterboxAspectRatio=0.0
+      mCameraCompatControlState=hidden
+      mCameraCompatControlEnabled=false
+      mLastSurfaceShowing=true
+    mIntent=Intent { flg=0x10000000 cmp=com.traffic.escape.compat/.AndroidLauncher }
+    mLaunchSingleTop=false mLaunchSingleInstance=false mLaunchSingleTask=false
+    mLaunchFlags=0x10000000 mDoResume=true mAddingToTask=true mInTaskFragment=null
+
+-------------------------------------------------------------------------------
+
+Display #0 (activities from top to bottom):
+  * Task{566d7c6 #367 type=standard A=10326:com.traffic.escape.compat U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    mResizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+    mHasBeenVisible=true
+    isSleeping=false
+    topResumedActivity=ActivityRecord{750a5f5 u0 com.traffic.escape.compat/.AndroidLauncher} t367}
+    * Hist  #0: ActivityRecord{750a5f5 u0 com.traffic.escape.compat/.AndroidLauncher} t367}
+      packageName=com.traffic.escape.compat processName=com.traffic.escape.compat
+      launchedFromUid=2000 launchedFromPackage=com.android.shell launchedFromFeature=null userId=0
+      app=ProcessRecord{d1d83f8 16565:com.traffic.escape.compat/u0a326}
+      Intent { flg=0x10000000 cmp=com.traffic.escape.compat/.AndroidLauncher }
+      rootOfTask=true task=Task{566d7c6 #367 type=standard A=10326:com.traffic.escape.compat U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+      taskAffinity=10326:com.traffic.escape.compat
+      mActivityComponent=com.traffic.escape.compat/.AndroidLauncher
+      baseDir=/data/app/~~y87VNjaVDmRhhM58gqBsxQ==/com.traffic.escape.compat-EmKafnukZiMP1WUr7sPxRg==/base.apk
+      dataDir=/data/user/0/com.traffic.escape.compat
+      stateNotNeeded=false componentSpecified=false mActivityType=standard
+      compat={280dpi} labelRes=0x0 icon=0x0 theme=0x1030241
+      mLastReportedConfigurations:
+        mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.16332 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.1 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.1 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.1 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=fff5f5f5
+        backgroundColor=fffafafa statusBarColor=ff757575 navigationBarColor=ff010101
+       backgroundColorFloating=ffffffff
+      launchFailed=false launchCount=1 lastLaunchTime=-51s456ms
+      mHaveState=false mIcicle=null
+      state=RESUMED stopped=false delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true noDisplay=false immersive=false launchMode=0
+      frozenBeforeDestroy=false forceNewConfig=false
+      mActivityType=standard
+      mImeInsetsFrozenUntilStartInput=false
+      windows=[Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}]
+      windowType=2
+      mOccludesParent=true
+      mOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
+      startingData=null firstWindowDrawn=true mIsExiting=false
+      nowVisible=true lastVisibleTime=-45s644ms
+      resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+      configChanges=0x4b3
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      areBoundsLetterboxed=true
+        letterboxReason=DISPLAY_CUTOUT
+        activityAspectRatio=2.2222223
+      shouldShowLetterboxUi=true
+        letterboxBackgroundColor=ff000000
+        letterboxBackgroundType=LETTERBOX_BACKGROUND_SOLID_COLOR
+        letterboxCornerRadius=0
+        isReachabilityEnabled=false
+        letterboxHorizontalPositionMultiplier=0.5
+        fixedOrientationLetterboxAspectRatio=0.0
+      mCameraCompatControlState=hidden
+      mCameraCompatControlEnabled=false
+      mLastSurfaceShowing=true
+
+  * Task{6d451ab #1 type=home ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mResizeMode=RESIZE_MODE_RESIZEABLE
+    mHasBeenVisible=true
+    * Task{300f0e0 #7 type=home A=10118:com.sec.android.app.launcher.activities.LauncherActivity U=0 rootTaskId=1 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+      mLastPausedActivity: ActivityRecord{4c39d6b u0 com.sec.android.app.launcher/.activities.LauncherActivity} t7}
+      mResizeMode=RESIZE_MODE_RESIZEABLE
+      mHasBeenVisible=true
+      isSleeping=false
+      * Hist  #0: ActivityRecord{4c39d6b u0 com.sec.android.app.launcher/.activities.LauncherActivity} t7}
+        packageName=com.sec.android.app.launcher processName=com.sec.android.app.launcher
+        launchedFromUid=0 launchedFromPackage=null launchedFromFeature=null userId=0
+        app=ProcessRecord{3a7efb3 2276:com.sec.android.app.launcher/u0a118}
+        Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.sec.android.app.launcher/.activities.LauncherActivity (has extras) }
+        rootOfTask=true task=Task{300f0e0 #7 type=home A=10118:com.sec.android.app.launcher.activities.LauncherActivity U=0 rootTaskId=1 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        taskAffinity=10118:com.sec.android.app.launcher.activities.LauncherActivity
+        mActivityComponent=com.sec.android.app.launcher/com.android.launcher3.uioverrides.QuickstepLauncher
+        baseDir=/system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk
+        dataDir=/data/user/0/com.sec.android.app.launcher
+        appMetaData=Bundle[{com.android.launcher3.launcher_dump_provider=com.android.launcher3.LauncherProvider, com.samsung.android.app.sdk.deepsky.versionName=2.2.1, android.nfc.disable_beam_default=true, SPDE.env.version=7.2.1/G33.1.13/1.1.5, com.samsung.android.resolver.ranking_priority=2000, android.content.APP_RESTRICTIONS=2132148224, SPDE.build.signature=3619d2a7791a78ec59a682377f5ed5d6e68e1937/135165071/release/TouchWizHome-1405071-14.1.03, com.samsung.android.gtscell.VERSION=2, disableSticker=true, backup_content_uri=content://com.sec.android.app.launcher.backup, com.samsung.android.notification.metadata=logging, com.samsung.android.keepalive.density=true, disableGifKeyboard=true, DisplayCutoutBackground=true, backup_name=2132148225}]
+        stateNotNeeded=true componentSpecified=false mActivityType=home
+        compat={280dpi} labelRes=0x7f12008e icon=0x7f0802c5 theme=0x7f130015
+        mLastReportedConfigurations:
+          mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.15998 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+          mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.304 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.308 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        RequestedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=home mAlwaysOnTop=undefined mRotation=undefined mPopOver=undefined mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+        ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=home mAlwaysOnTop=undefined mRotation=undefined mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.308 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+        taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ff0381fe
+          backgroundColor=ff171717 statusBarColor=0 navigationBarColor=0
+         backgroundColorFloating=ff191c1e
+        launchFailed=false launchCount=0 lastLaunchTime=-2d16h57m23s662ms
+        mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=26852]
+        state=STOPPED stopped=true delayedResume=false finishing=false
+        keysPaused=false inHistory=true idle=true
+        occludesParent=true noDisplay=false immersive=false launchMode=2
+        frozenBeforeDestroy=false forceNewConfig=false
+        mActivityType=home
+        mImeInsetsFrozenUntilStartInput=true
+        windows=[Window{6763f23 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}]
+        windowType=2
+        mOccludesParent=true
+        mOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+        mAppStopped=true
+        mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
+        nowVisible=false lastVisibleTime=-53s894ms
+        connections={ConnectionRecord{2eaf6eb u0 com.sec.android.app.launcher/com.android.quickstep.TouchInteractionService:@da7ca3a}}
+        resizeMode=RESIZE_MODE_RESIZEABLE
+        mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+        supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+        configChanges=0xff3
+        neverSandboxDisplayApis=false
+        alwaysSandboxDisplayApis=false
+        areBoundsLetterboxed=false
+        mCameraCompatControlState=hidden
+        mCameraCompatControlEnabled=false
+        mLastSurfaceShowing=false
+
+  * Task{b19e974 #331 type=standard A=10307:in.org.npci.upiapp.UpiApp U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mResizeMode=RESIZE_MODE_UNRESIZEABLE_S
+    mHasBeenVisible=true
+    isSleeping=false
+    * Hist  #0: ActivityRecord{3d23d47 u0 in.org.npci.upiapp/.HomeActivity} t331}
+      packageName=in.org.npci.upiapp processName=in.org.npci.upiapp
+      launchedFromUid=10118 launchedFromPackage=com.sec.android.app.launcher launchedFromFeature=null userId=0
+      app=null
+      Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=in.org.npci.upiapp/.HomeActivity bnds=[194,826][358,1064] }
+      rootOfTask=true task=Task{b19e974 #331 type=standard A=10307:in.org.npci.upiapp.UpiApp U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+      taskAffinity=10307:in.org.npci.upiapp.UpiApp
+      mActivityComponent=in.org.npci.upiapp/.HomeActivity
+      baseDir=/data/app/~~q074nsbz0G0Q3aptuUvG8Q==/in.org.npci.upiapp-wnvwBjsGLefDpOP1D862Pw==/base.apk
+      dataDir=/data/user/0/in.org.npci.upiapp
+      splitDir=[/data/app/~~q074nsbz0G0Q3aptuUvG8Q==/in.org.npci.upiapp-wnvwBjsGLefDpOP1D862Pw==/split_config.arm64_v8a.apk, /data/app/~~q074nsbz0G0Q3aptuUvG8Q==/in.org.npci.upiapp-wnvwBjsGLefDpOP1D862Pw==/split_config.en.apk, /data/app/~~q074nsbz0G0Q3aptuUvG8Q==/in.org.npci.upiapp-wnvwBjsGLefDpOP1D862Pw==/split_config.xhdpi.apk]
+      appMetaData=Bundle[{android.webkit.WebView.EnableSafeBrowsing=true, com.google.firebase.messaging.default_notification_channel_id=bhim_channel_01, com.facebook.soloader.enabled=false, com.bumptech.glide.integration.okhttp3.OkHttpGlideModule=GlideModule, com.google.firebase.messaging.default_notification_icon=2131231108, com.android.vending.derived.apk.id=3, io.sentry.auto-init=false, com.bumptech.glide.integration.webp.WebpGlideModule=GlideModule, com.android.stamp.source=https://play.google.com/store, com.android.vending.splits.required=true, com.google.android.geo.API_KEY=AIzaSyDe9fJh6B7IbFKPum1__OjMTZJgN-FoHBc, com.google.android.gms.version=12451000, com.google.firebase.messaging.default_notification_color=2131099714, com.google.mlkit.vision.DEPENDENCIES=barcode, com.android.vending.splits=2132213787, com.android.stamp.type=STAMP_TYPE_DISTRIBUTION_APK}]
+      stateNotNeeded=false componentSpecified=false mActivityType=standard
+      compat={280dpi} labelRes=0x7f140080 icon=0x7f100000 theme=0x7f150180
+      mLastReportedConfigurations:
+        mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.14860 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.23 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h890dp 280dpi smll port night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(622, 13 - 1342, 1613) mAppBounds=Rect(622, 13 - 1342, 1613) mMaxBounds=Rect(622, 13 - 1342, 1613) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.48 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      RequestedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir sw411dp ?wdp ?hdp 280dpi ?lsize ?long ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=-1 mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=undefined mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir sw411dp w411dp h890dp 280dpi smll port ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(622, 13 - 1342, 1613) mAppBounds=Rect(622, 13 - 1342, 1613) mMaxBounds=Rect(622, 13 - 1342, 1613) mDisplayRotation=-1 mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.48 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      bounds=Rect(622, 13 - 934, 707)
+      taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ff0381fe
+        backgroundColor=fffafafa statusBarColor=0 navigationBarColor=0
+       backgroundColorFloating=ffffffff
+      launchFailed=false launchCount=0 lastLaunchTime=-4h13m40s782ms
+      launchCookie=android.os.BinderProxy@6be93c5
+      mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=5920]
+      state=DESTROYED stopped=true delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true noDisplay=false immersive=false launchMode=2
+      frozenBeforeDestroy=false forceNewConfig=false
+      mActivityType=standard
+      mImeInsetsFrozenUntilStartInput=false
+      windows=[]
+      windowType=2
+      mOccludesParent=true
+      mOrientation=SCREEN_ORIENTATION_PORTRAIT
+      mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+      mAppStopped=true
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
+      mSizeCompatScale=0.43375 mSizeCompatBounds=Rect(622, 13 - 934, 707)
+      nowVisible=false lastVisibleTime=-4h11m15s940ms
+      resizeMode=RESIZE_MODE_UNRESIZEABLE_S
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+      configChanges=0x3
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      mCameraCompatControlState=hidden
+      mCameraCompatControlEnabled=false
+      CompatDisplayInsets: mWidth=720, mHeight=1600, mDisplayId=0
+      mLastSurfaceShowing=false
+
+  * Task{2e7f080 #332 type=standard A=10062:samsung.android.task.dialtacts U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mResizeMode=RESIZE_MODE_RESIZEABLE
+    mHasBeenVisible=true
+    isSleeping=false
+    * Hist  #0: ActivityRecord{83f0903 u0 com.samsung.android.dialer/.DialtactsActivity} t332}
+      packageName=com.samsung.android.dialer processName=com.samsung.android.dialer
+      launchedFromUid=10118 launchedFromPackage=com.sec.android.app.launcher launchedFromFeature=null userId=0
+      app=null
+      Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.samsung.android.dialer/.DialtactsActivity bnds=[25,1372][155,1553] }
+      rootOfTask=true task=Task{2e7f080 #332 type=standard A=10062:samsung.android.task.dialtacts U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+      taskAffinity=10062:samsung.android.task.dialtacts
+      mActivityComponent=com.samsung.android.dialer/.DialtactsActivity
+      baseDir=/system/priv-app/SamsungDialer/SamsungDialer.apk
+      dataDir=/data/user/0/com.samsung.android.dialer
+      appMetaData=Bundle[{com.samsung.android.mobileservice.IntentRequest=true, theming-meta=meta_026_phone, com.sec.android.app.blockdisabling=true, com.samsung.android.sdk.bixby2.companionApp=true, SamsungBasicInteraction=SEP10, SPDE.env.version=7.2.1/G33.1.13/1.1.5, com.samsung.android.notification.logging=runestone, com.samsung.android.bixby.capsuleId=viv.contactApp, com.samsung.android.resolver.ranking_priority=8000, theming-meta-xml=2132082694, com.samsung.android.mobileservice.AppId=bcy8oxhu9c, com.sec.android.easyMover.progressIntent=true, SPDE.build.signature=23a8c3b0d4de5af8d045af9a1e0ed772bccd84cc/131873966/global-release/SamsungDialer-1400000-14.7.52, backup_content_uri=content://com.samsung.dialer.backup, android.max_aspect=2.1, oneUiVersion=50000|50100|50101, com.samsung.android.sdk.bixby2.version=1.0.23, com.google.android.geo.API_KEY=AIzaSyA49H5Od3_lFHQJSZBaskqViaaXDVUcxBc, backup_name=2132082689, com.google.android.gms.version=12451000, com.samsung.android.support.executable=2132082691}]
+      stateNotNeeded=false componentSpecified=false mActivityType=standard
+      compat={280dpi} labelRes=0x7f1201ad icon=0x7f0f0001 theme=0x7f13017a
+      mLastReportedConfigurations:
+        mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.13931 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.1 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.43 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.43 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ff14a866
+        backgroundColor=fffcfcfc statusBarColor=fff6f6f6 navigationBarColor=fff6f6f6
+       backgroundColorFloating=fff0f0f3
+      launchFailed=false launchCount=0 lastLaunchTime=-4h52m48s885ms
+      launchCookie=android.os.BinderProxy@328e9fa
+      mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=8116]
+      state=DESTROYED stopped=true delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true noDisplay=false immersive=false launchMode=2
+      frozenBeforeDestroy=false forceNewConfig=false
+      mActivityType=standard
+      mImeInsetsFrozenUntilStartInput=false
+      windows=[]
+      windowType=2
+      mOccludesParent=true
+      mOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+      mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+      mAppStopped=true
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
+      nowVisible=false lastVisibleTime=-4h28m50s695ms
+      resizeMode=RESIZE_MODE_RESIZEABLE
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+      configChanges=0xd83
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      activityMetaData=Bundle[{com.sec.android.app.launcher.icon_theme=themeColor, android.app.shortcuts=2132082695, android.app.searchable=2132082698, com.samsung.android.keep-snapshotcache=true, assistant=2132082688, com.samsung.android.startingwindow.LAYOUT_RESID_FOR_MASS=2131558567}]
+      mCameraCompatControlState=hidden
+      mCameraCompatControlEnabled=false
+      mLastSurfaceShowing=false
+
+  * Task{356869d #329 type=standard I=com.google.android.apps.nbu.paisa.user/com.google.nbu.paisa.flutter.gpay.app.NotificationActivity U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mResizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+    mHasBeenVisible=true
+    isSleeping=false
+    * Hist  #0: ActivityRecord{5b1f1ba u0 com.google.android.apps.nbu.paisa.user/com.google.nbu.paisa.flutter.gpay.app.MainActivity} t329}
+      packageName=com.google.android.apps.nbu.paisa.user processName=com.google.android.apps.nbu.paisa.user
+      launchedFromUid=10297 launchedFromPackage=com.google.android.apps.nbu.paisa.user launchedFromFeature=null userId=0
+      app=null
+      Intent { act=NOTIFICATION_CLICK id=chime://1358028615 flg=0x4000000 pkg=com.google.android.apps.nbu.paisa.user cmp=com.google.android.apps.nbu.paisa.user/com.google.nbu.paisa.flutter.gpay.app.MainActivity (has extras) }
+      rootOfTask=true task=Task{356869d #329 type=standard I=com.google.android.apps.nbu.paisa.user/com.google.nbu.paisa.flutter.gpay.app.NotificationActivity U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+      taskAffinity=null
+      mActivityComponent=com.google.android.apps.nbu.paisa.user/com.google.nbu.paisa.flutter.gpay.app.MainActivity
+      baseDir=/data/app/~~mrJSec8tFAIwC9mbH21KsA==/com.google.android.apps.nbu.paisa.user-iZZs6ge8Nk5eo1gwcu_HkA==/base.apk
+      dataDir=/data/user/0/com.google.android.apps.nbu.paisa.user
+      splitDir=[/data/app/~~mrJSec8tFAIwC9mbH21KsA==/com.google.android.apps.nbu.paisa.user-iZZs6ge8Nk5eo1gwcu_HkA==/split_config.arm64_v8a.apk, /data/app/~~mrJSec8tFAIwC9mbH21KsA==/com.google.android.apps.nbu.paisa.user-iZZs6ge8Nk5eo1gwcu_HkA==/split_config.xhdpi.apk]
+      appMetaData=Bundle[{com.google.android.gms.phenotype.registration.xml:com.google.android.gms.auth_account_client=2132082690, com.google.android.gms.phenotype.registration.xml:com.google.privacy.ptoken.ondevice=2132082703, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.droidguardclient=2132082692, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.mdocstore=2132082694, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.gmscompliance_client=2132082693, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.clearcut_client=2132082691, com.google.android.gms.phenotype.registration.xml:nbu.paisa.gpay.app.consumer.application=2132082720, io.flutter.embedding.engine.loader.FlutterLoader.aot-shared-library-name=libandroid_release_android_library_flutter_artifacts.so, firebase_performance_collection_deactivated=true, android.splashscreen.exception_opt_out=true, io.flutter.embedding.engine.loader.FlutterLoader.flutter-assets-dir=android_release.assets, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.social.connections=2132082700, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.surveys=2132082702, com.android.vending.derived.apk.id=4, asset_statements=2131886146, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.performance.primes=2132082699, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.onegoogle=2132082698, com.android.stamp.source=https://play.google.com/store, com.android.vending.splits.required=true, com.google.android.gms.wallet.api.enabled=true, com.google.android.geo.API_KEY=AIzaSyD6stKfQY_YOZ7FrHMSB7sqxs237LxQnpI, com.google.android.gms.version=264725000, com.google.mlkit.vision.DEPENDENCIES=barcode, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.social.populous=2132082701, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.notifications.platform=2132082697, com.android.vending.splits=2132082734, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.mdi.sync=2132082696, com.android.stamp.type=STAMP_TYPE_DISTRIBUTION_APK, com.google.android.gms.phenotype.registration.xml:nbu.paisa.gpay.app.consumer.oobe=2132082730, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.consentverifier=2132082695, io.flutter.embedding.android.ImpellerLazyShaderInitialization=true}]
+      stateNotNeeded=false componentSpecified=false mActivityType=standard
+      compat={280dpi} labelRes=0x7f120167 icon=0x7f0f0003 theme=0x7f13001d
+      mLastReportedConfigurations:
+        mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.13569 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.1 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.49 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.49 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      taskDescription: label="Google Pay" icon=null iconResource=com.google.android.apps.nbu.paisa.user/0 iconFilename=null primaryColor=ff0b57d0
+        backgroundColor=ffffffff statusBarColor=0 navigationBarColor=0
+       backgroundColorFloating=ffffffff
+      results=[ResultInfo{who=null, request=2134, result=0, data=null}]
+      launchFailed=false launchCount=0 lastLaunchTime=-5h45m12s392ms
+      mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=6100]
+      state=DESTROYED stopped=true delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true noDisplay=false immersive=false launchMode=1
+      frozenBeforeDestroy=false forceNewConfig=false
+      mActivityType=standard
+      mImeInsetsFrozenUntilStartInput=false
+      windows=[]
+      windowType=2
+      mOccludesParent=true
+      mOrientation=SCREEN_ORIENTATION_PORTRAIT
+      mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+      mAppStopped=true
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
+      nowVisible=false lastVisibleTime=-5h44m57s885ms
+      resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+      configChanges=0x400037b7
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      activityMetaData=Bundle[{io.flutter.embedding.android.NormalTheme=2131952205}]
+      mCameraCompatControlState=hidden
+      mCameraCompatControlEnabled=false
+      mLastSurfaceShowing=false
+
+  * Task{228568a #309 type=standard A=10201:com.google.android.googlequicksearchbox.googleapp U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mResizeMode=RESIZE_MODE_RESIZEABLE
+    mHasBeenVisible=true
+    isSleeping=false
+    * Hist  #0: ActivityRecord{38c78f5 u0 com.google.android.googlequicksearchbox/.InternalGoogleAppActivityEntrypoint} t309}
+      packageName=com.google.android.googlequicksearchbox processName=com.google.android.googlequicksearchbox:googleapp
+      launchedFromUid=10201 launchedFromPackage=com.google.android.googlequicksearchbox launchedFromFeature=null userId=0
+      app=null
+      Intent { dat=ga:/data?tab_type=2&go_back_to_discover_feed_from_srp=false&go_back_to_inbox_from_srp=false flg=0x10008000 cmp=com.google.android.googlequicksearchbox/.InternalGoogleAppActivityEntrypoint (has extras) }
+      rootOfTask=true task=Task{228568a #309 type=standard A=10201:com.google.android.googlequicksearchbox.googleapp U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+      taskAffinity=10201:com.google.android.googlequicksearchbox.googleapp
+      mActivityComponent=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.activity.GoogleAppActivity
+      baseDir=/data/app/~~EQDfgSquJlD76FdzK-fqMA==/com.google.android.googlequicksearchbox-TxMOtmyxMIXzksSNFbWWuw==/base.apk
+      dataDir=/data/user/0/com.google.android.googlequicksearchbox
+      splitDir=[/data/app/~~EQDfgSquJlD76FdzK-fqMA==/com.google.android.googlequicksearchbox-TxMOtmyxMIXzksSNFbWWuw==/split_config.xhdpi.apk, /data/app/~~EQDfgSquJlD76FdzK-fqMA==/com.google.android.googlequicksearchbox-TxMOtmyxMIXzksSNFbWWuw==/split_lens_ondevice_engine_feature_module.apk]
+      appMetaData=Bundle[{com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.assistant.invocation.device=2132344996, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.auth_account_client=2132344978, com.google.android.gms.phenotype.registration.xml:com.google.workspace.acquisition.android=2132345082, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.speech_tng.device=2132345039, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.searchbox.user=2132345027, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.readaloud=2132344952, com.google.android.gms.phenotype.registration.xml:clienttracing.android=2132344873, com.google.android.gms.phenotype.registration.xml:com.google.privacy.ptoken.ondevice=2132345081, android.app.cross_profile_summary=Show upcoming work events in your personal At a Glance widget, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.soundsearch.device=2132344964, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.subscriptions_android_libraries_user=2132345066, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.assistant.user=2132344915, com.google.android.partnersetup.RLZ_ACCESS_POINT=Y2, android.nfc.disable_beam_default=true, com.google.android.play.billingclient.version=9.2.1, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.smartsetup=2132344958, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.assistant.mobile.interactor.user=2132344903, com.google.android.gms.phenotype.registration.xml:tiktok.device=2132345143, com.google.android.gms.appdatasearch=2132344835, com.google.android.gms.phenotype.registration.xml:tiktok.directboot=2132345144, com.google.ar.core=optional, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.droidguardclient=2132344981, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.device=2132345008, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.audio.device=2132345002, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.gmscompliance_client=2132344982, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.omnient.device=2132344939, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.clearcut_client=2132344979, com.google.android.gms.phenotype.registration.xml:glasses_ai_sdk=2132345088, com.google.android.gms.phenotype.registration.xml:assistant_auto_tng_libraries_device=2132344847, androidx.car.app.minApiLevel=1, wear-trusted-peer-packages=com.google.android.wearable.assistant:c1c777a3fa6b4d5cf487d1e62f3b286516f09fcf,                        com.google.android.wearable.assistant:18272fbe0e3a02a587759e5f9bde45ca72c41841, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.assistant.device=2132344891, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.gsa.pcp.device=2132344879, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.lens.user=2132344933, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.icing.mdd=2132344983, com.google.ar.core.min_apk_version=210250000, androidx.car.app.minCarApiLevel=1, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.googleapp.user=2132345020, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.policy=2132344947, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.assistant.mobile.device=2132344897, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.user=2132345057, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.googleapp_widgets.stocks.device=2132344921, com.google.android.gms.phenotype.registration.xml:googledata.experiments.mobile.assistant.client_packages.component.soda_hotword.device=2132345118, com.google.android.gms.phenotype.registration.xml:com.android.billingclient=2132344874, com.google.android.gms.phenotype.registration.xml:com.google.ar.sceneviewer.android.device=2132345073, com.google.android.backup.api_key=AEdPqrEAAAAIOn3yyJ1XOLzrFMx2NpYgpqbyAc_ZfouYEJmJYQ, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.srp_library.user=2132345051, com.google.apps.tiktok.media.contrib.cronet.TikTokCronetGlideModule=GlideModule, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.surveys=2132345068, com.android.vending.derived.apk.id=4, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.voicesearch=2132345063, com.google.android.gms.phenotype.registration.xml:geller=2132345087, asset_statements=2132082864, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.performance.primes=2132344991, com.google.android.gms.phenotype.registration.xml:googledata.experiments.mobile.assistant.client_packages.component.assistant_tng_interactor.device=2132345112, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.speech_tng.foundational=2132345045, com.google.android.nearby.messages.API_KEY=AIzaSyCrL02dcxHD0ynSx2kkzhUhPVRn8ag5dfc, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.onegoogle=2132344990, com.android.stamp.source=https://play.google.com/store, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.subscriptions=2132345067, com.google.android.gms.phenotype.registration.xml:googledata.experiments.mobile.assistant.client_packages.component.assistant_suw.user=2132345106, com.android.vending.splits.required=true, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.soundsearch.user=2132344970, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.consent.flows.footprints=2132344985, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.omnient=2132344945, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.gsa.pcp.user=2132344885, com.google.android.gms.phenotype.registration.xml:com.google.ar.sceneviewer.android.user=2132345079, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.lens.device=2132344927, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.assistant.mobile.user=2132344909, com.google.android.geo.API_KEY=AIzaSyCrL02dcxHD0ynSx2kkzhUhPVRn8ag5dfc, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.mdns=2132344984, com.google.android.gms.phenotype.registration.xml:strict_intents_library=2132345142, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.rendering.xuikit.device=2132345022, com.google.android.gms.version=264925000, com.google.android.gms.phenotype.registration.xml:googledata.experiments.mobile.assistant.client_packages.component.soda_resourcemanager.device=2132345124, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.notifications.platform=2132344988, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.sharing.sharekit=2132345065, com.android.vending.splits=2132345155, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.mdi.sync=2132344987, com.google.android.gms.car.application=2132344869, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.googleapp.device=2132345014, com.google.android.gms.phenotype.registration.xml:assistant_auto_tng_libraries_user=2132344855, com.android.stamp.type=STAMP_TYPE_DISTRIBUTION_APK, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.consentverifier=2132344986, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.onegoogle.consent=2132344989, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.device_performance=2132344980, com.google.android.gms.phenotype.registration.xml:com.google.android.apps.search.transcription.device=2132344976, com.google.android.glasses.core.min_apk_version=250611000, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.search.soda_apa.device=2132345033}]
+      stateNotNeeded=false componentSpecified=false mActivityType=standard
+      compat={280dpi} labelRes=0x7f15008a icon=0x7f110012 theme=0x7f160c27
+      mLastReportedConfigurations:
+        mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.10750 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.3 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.103 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.103 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ff0b57d0
+        backgroundColor=ffffffff statusBarColor=0 navigationBarColor=0
+       backgroundColorFloating=ffffffff
+      launchFailed=false launchCount=0 lastLaunchTime=-8h10m15s844ms
+      launchCookie=android.os.BinderProxy@1d35c23
+      mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=109960]
+      state=DESTROYED stopped=true delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true noDisplay=false immersive=false launchMode=1
+      frozenBeforeDestroy=false forceNewConfig=false
+      mActivityType=standard
+      mImeInsetsFrozenUntilStartInput=false
+      windows=[]
+      windowType=2
+      mOccludesParent=true
+      mOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+      mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+      mAppStopped=true
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true lastAllDrawn=true)
+      nowVisible=false lastVisibleTime=-7h58m56s742ms
+      resizeMode=RESIZE_MODE_RESIZEABLE
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+      configChanges=0x3
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      mCameraCompatControlState=hidden
+      mCameraCompatControlEnabled=false
+      mLastSurfaceShowing=false
+
+  * Task{35ed2a #2 type=undefined ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=0}
+    mCreatedByOrganizer=true
+    mResizeMode=RESIZE_MODE_RESIZEABLE
+    mHasBeenVisible=false
+    isSleeping=false
+
+  * Task{a608866 #3 type=undefined ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+    mCreatedByOrganizer=true
+    mResizeMode=RESIZE_MODE_RESIZEABLE
+    mHasBeenVisible=false
+    * Task{f9b3c9a #5 type=undefined ?? U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window stage=side/right translucent=true sz=0}
+      mBounds=Rect(806, 0 - 1600, 720)
+      mCreatedByOrganizer=true
+      mResizeMode=RESIZE_MODE_RESIZEABLE
+      mHasBeenVisible=false
+      isSleeping=false
+    * Task{aabe9cb #4 type=undefined ?? U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window stage=main/left translucent=true sz=0}
+      mBounds=Rect(0, 0 - 792, 720)
+      mCreatedByOrganizer=true
+      mResizeMode=RESIZE_MODE_RESIZEABLE
+      mHasBeenVisible=false
+      isSleeping=false
+
+  * Task{b77ad35 #330 type=standard A=10211:com.google.android.youtube U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mResizeMode=RESIZE_MODE_RESIZEABLE
+    mHasBeenVisible=true
+    isSleeping=false
+    * Hist  #0: ActivityRecord{d009340 u0 com.google.android.youtube/.app.honeycomb.Shell$HomeActivity} t330}
+      packageName=com.google.android.youtube processName=com.google.android.youtube
+      launchedFromUid=10118 launchedFromPackage=com.sec.android.app.launcher launchedFromFeature=null userId=0
+      app=null
+      Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.google.android.youtube/.app.honeycomb.Shell$HomeActivity bnds=[362,342][526,580] }
+      rootOfTask=true task=Task{b77ad35 #330 type=standard A=10211:com.google.android.youtube U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+      taskAffinity=10211:com.google.android.youtube
+      mActivityComponent=com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.MainActivity
+      baseDir=/data/app/~~boCimvV8z-76CUYcWoHJlg==/com.google.android.youtube-axN-r3rVmlDqj41Ec2bK8A==/base.apk
+      dataDir=/data/user/0/com.google.android.youtube
+      splitDir=[/data/app/~~boCimvV8z-76CUYcWoHJlg==/com.google.android.youtube-axN-r3rVmlDqj41Ec2bK8A==/split_config.arm64_v8a.apk, /data/app/~~boCimvV8z-76CUYcWoHJlg==/com.google.android.youtube-axN-r3rVmlDqj41Ec2bK8A==/split_config.en.apk, /data/app/~~boCimvV8z-76CUYcWoHJlg==/com.google.android.youtube-axN-r3rVmlDqj41Ec2bK8A==/split_config.xhdpi.apk]
+      appMetaData=Bundle[{com.google.android.gms.phenotype.registration.xml:com.google.android.gms.auth_account_client=2132279301, com.google.android.play.billingclient.version=9.2.1, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.droidguardclient=2132279304, analytics.safelisted_events=2130903067, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.user.profile.photopicker=2132279312, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.gmscompliance_client=2132279305, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.clearcut_client=2132279302, to.dualscreen=true, com.google.android.gms.phenotype.registration.xml:com.youtube.mainapp.android=2132279313, com.google.android.apps.youtube.config.BuildType=RELEASE, com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME=com.google.android.libraries.youtube.mdx.castclient.CastOptionsProvider, com.google.android.gms.phenotype.registration.xml:com.android.billingclient=2132279300, com.google.android.backup.api_key=AEdPqrEAAAAIXi58ScnYbhPAPl8s4DjDkSik7XGKNcn8YqfZFg, android.max_aspect=2.1, com.android.vending.derived.apk.id=4, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.performance.primes=2132279311, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.onegoogle=2132279310, com.android.stamp.source=https://play.google.com/store, android.app.default_searchable=com.google.android.apps.youtube.app.honeycomb.Shell$ResultsActivity, com.android.vending.splits.required=true, com.google.android.gms.version=264910000, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.notifications.platform=2132279308, com.android.vending.splits=2132279347, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.mdi.sync=2132279307, com.android.stamp.type=STAMP_TYPE_DISTRIBUTION_APK, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.consentverifier=2132279306, com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.onegoogle.consent=2132279309, firebase_analytics_collection_enabled=false, com.google.android.gms.phenotype.registration.xml:com.google.android.gms.device_performance=2132279303}]
+      stateNotNeeded=false componentSpecified=false mActivityType=standard
+      compat={280dpi} labelRes=0x7f1401b6 icon=0x7f11000f theme=0x7f150918
+      mLastReportedConfigurations:
+        mGlobalConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.15130 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+        mOverrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w411dp h873dp 280dpi nrml long port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 45 - 720, 1574) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.111 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      CurrentConfiguration={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} s.132 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+      ResolvedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mPopOver=off mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.132 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ffffffff
+        backgroundColor=fffafafa statusBarColor=0 navigationBarColor=ffffffff
+       backgroundColorFloating=ffffffff
+      launchFailed=false launchCount=0 lastLaunchTime=-5h44m7s458ms
+      mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=21348]
+      state=DESTROYED stopped=true delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true noDisplay=false immersive=false launchMode=1
+      frozenBeforeDestroy=false forceNewConfig=false
+      mActivityType=standard
+      mImeInsetsFrozenUntilStartInput=false
+      windows=[]
+      windowType=2
+      mOccludesParent=true
+      mOrientation=SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+      mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+      mAppStopped=true
+      mNumInterestingWindows=1 mNumDrawnWindows=0 allDrawn=false lastAllDrawn=false)
+      nowVisible=false lastVisibleTime=-3h55m21s986ms
+      resizeMode=RESIZE_MODE_RESIZEABLE
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsPictureInPicture=true
+      supportsEnterPipOnTaskSwitch: false
+      supportPictureInPictureAppOps=true
+      supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+      configChanges=0x1ff3
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      activityMetaData=Bundle[{android.app.shortcuts=2132279332}]
+      mCameraCompatControlState=hidden
+      mCameraCompatControlEnabled=false
+      mLastSurfaceShowing=false
+
+  Resumed activities in task display areas (from top to bottom):
+    Resumed: ActivityRecord{750a5f5 u0 com.traffic.escape.compat/.AndroidLauncher} t367}
+
+  ResumedActivity: ActivityRecord{750a5f5 u0 com.traffic.escape.compat/.AndroidLauncher} t367}
+
+ActivityTaskSupervisor state:
+  topDisplayFocusedRootTask=Task{566d7c6 #367 type=standard A=10326:com.traffic.escape.compat U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+  mLastOrientationSource=WindowedMagnification:0:31@69502737
+  deepestLastOrientationSource=ActivityRecord{750a5f5 u0 com.traffic.escape.compat/.AndroidLauncher} t367}
+  overrideConfig={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=undefined mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} s.16266 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+  Display: mDisplayId=0 rootTasks=9
+    init=720x1600 300dpi mMinSizeOfResizeableTaskDp=220 base=720x1600 280dpi cur=1600x720 app=1555x694 rng=720x652-1555x1529
+    deferred=false mLayoutNeeded=false mTouchExcludeRegion=SkRegion((0,0,1600,720))
+
+    initCutout=DisplayCutout{insets=Rect(0, 45 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(272, 0 - 448, 45), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=720 displayHeight=1600 physicalDisplayWidth=720 physicalDisplayHeight=1600 density={1.875} cutoutSpec={M 0,0 H -88 V 45 H 88 V 0 H 0 Z} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}}}
+    baseCutout=DisplayCutout{insets=Rect(0, 45 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(272, 0 - 448, 45), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=720 displayHeight=1600 physicalDisplayWidth=720 physicalDisplayHeight=1600 density={1.875} cutoutSpec={M 0,0 H -88 V 45 H 88 V 0 H 0 Z} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}}}
+
+  mLayoutSeq=53136
+  mCurrentFocus=Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+  mFocusedApp=ActivityRecord{750a5f5 u0 com.traffic.escape.compat/.AndroidLauncher} t367}
+
+  displayId=0
+  mWallpaperTarget=null
+  mLastWallpaperX=0.5 mLastWallpaperY=0.5
+  mLastWallpaperDisplayOffsetX=0 mLastWallpaperDisplayOffsetY=2
+
+  mSystemGestureExclusion=SkRegion()
+
+  Display areas in top down Z order:
+    * Leaf:36:36
+    * HideDisplayCutout:32:35
+      * OneHanded:34:35
+        * FullscreenMagnification:34:35
+          * Leaf:34:35
+      * FullscreenMagnification:33:33
+        * Leaf:33:33
+      * OneHanded:32:32
+        * Leaf:32:32
+    * WindowedMagnification:0:31
+      * HideDisplayCutout:26:31
+        * OneHanded:26:31
+          * FullscreenMagnification:29:31
+            * Leaf:29:31
+          * Leaf:28:28
+          * FullscreenMagnification:26:27
+            * Leaf:26:27
+      * Leaf:24:25
+      * HideDisplayCutout:18:23
+        * OneHanded:18:23
+          * FullscreenMagnification:18:23
+            * Leaf:18:23
+      * OneHanded:17:17
+        * FullscreenMagnification:17:17
+          * Leaf:17:17
+      * HideDisplayCutout:16:16
+        * OneHanded:16:16
+          * FullscreenMagnification:16:16
+            * Leaf:16:16
+      * OneHanded:15:15
+        * FullscreenMagnification:15:15
+          * Leaf:15:15
+      * HideDisplayCutout:0:14
+        * OneHanded:0:14
+          * ImePlaceholder:13:14
+            * ImeContainer
+          * FullscreenMagnification:0:12
+            * Leaf:3:12
+            * DefaultTaskDisplayArea
+            * Leaf:0:1
+
+  Task display areas in top down Z order:
+    TaskDisplayArea DefaultTaskDisplayArea
+      overrideConfig={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mPopOver=undefined mStageConfig=undefined mFreeformTaskPinningState=unpinned mFreeformStashState=undefined} ?fontWeightAdjustment ff=0 bf=-1 bts=-1 themeSeq=0 nightDim=-1}
+      mPreferredTopFocusableRootTask=Task{566d7c6 #367 type=standard A=10326:com.traffic.escape.compat U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+      mLastFocusedRootTask=Task{566d7c6 #367 type=standard A=10326:com.traffic.escape.compat U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+      Application tokens in top down Z order:
+      * Task{566d7c6 #367 type=standard A=10326:com.traffic.escape.compat U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        bounds=[0,0][1600,720]
+        * ActivityRecord{750a5f5 u0 com.traffic.escape.compat/.AndroidLauncher} t367}
+      * Task{6d451ab #1 type=home ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        bounds=[0,0][1600,720]
+        * Task{300f0e0 #7 type=home A=10118:com.sec.android.app.launcher.activities.LauncherActivity U=0 rootTaskId=1 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+          bounds=[0,0][1600,720]
+          * ActivityRecord{4c39d6b u0 com.sec.android.app.launcher/.activities.LauncherActivity} t7}
+      * Task{b19e974 #331 type=standard A=10307:in.org.npci.upiapp.UpiApp U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        bounds=[0,0][1600,720]
+        * ActivityRecord{3d23d47 u0 in.org.npci.upiapp/.HomeActivity} t331}
+      * Task{2e7f080 #332 type=standard A=10062:samsung.android.task.dialtacts U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        bounds=[0,0][1600,720]
+        * ActivityRecord{83f0903 u0 com.samsung.android.dialer/.DialtactsActivity} t332}
+      * Task{356869d #329 type=standard I=com.google.android.apps.nbu.paisa.user/com.google.nbu.paisa.flutter.gpay.app.NotificationActivity U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        bounds=[0,0][1600,720]
+        * ActivityRecord{5b1f1ba u0 com.google.android.apps.nbu.paisa.user/com.google.nbu.paisa.flutter.gpay.app.MainActivity} t329}
+      * Task{228568a #309 type=standard A=10201:com.google.android.googlequicksearchbox.googleapp U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        bounds=[0,0][1600,720]
+        * ActivityRecord{38c78f5 u0 com.google.android.googlequicksearchbox/.InternalGoogleAppActivityEntrypoint} t309}
+      * Task{35ed2a #2 type=undefined ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=0}
+        bounds=[0,0][1600,720]
+      * Task{a608866 #3 type=undefined ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+        bounds=[0,0][1600,720]
+        * Task{f9b3c9a #5 type=undefined ?? U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window stage=side/right translucent=true sz=0}
+          bounds=[806,0][1600,720]
+        * Task{aabe9cb #4 type=undefined ?? U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window stage=main/left translucent=true sz=0}
+          bounds=[0,0][792,720]
+      * Task{b77ad35 #330 type=standard A=10211:com.google.android.youtube U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        bounds=[0,0][1600,720]
+        * ActivityRecord{d009340 u0 com.google.android.youtube/.app.honeycomb.Shell$HomeActivity} t330}
+
+  no ScreenRotationAnimation 
+
+  rootHomeTask=Task=1
+
+  PinnedTaskController
+    mIsImeShowing=false
+    mImeHeight=0
+    mMinAspectRatio=0.41841003
+    mMaxAspectRatio=2.39
+  rootMainStageTask=Task=4
+  rootSideStageTask=Task=5
+
+  DisplayFrames w=1600 h=720 r=1
+
+  DisplayPolicy
+    mCarDockEnablesAccelerometer=true mDeskDockEnablesAccelerometer=true
+    mDockMode=EXTRA_DOCK_STATE_UNDOCKED mLidState=LID_ABSENT
+    mAwake=true mScreenOnEarly=true mScreenOnFully=true
+    mKeyguardDrawComplete=true mWindowManagerDrawComplete=true
+    mHdmiPlugged=false
+    mLastBehavior=SHOW_TRANSIENT_BARS_BY_SWIPE
+    mShowingDream=false mDreamingLockscreen=false
+    mStatusBar=Window{47bf4ad u0 StatusBar}
+    mExpandedPanel=Window{8738a0d u0 NotificationShade}
+    isKeyguardShowing=false
+    mNavigationBar=Window{c580193 u0 NavigationBar0}
+    mNavBarOpacityMode=2
+    mNavigationBarCanMove=false
+    mNavigationBarPosition=4
+    mCurrentUserResources
+     .mUserId=0
+     .getAssets().getApkPaths()=[/system/framework/framework-res.apk, /product/overlay/CaptivePortalLoginFrameworkOverlay.apk, /product/overlay/GmsConfigOverlayCommon.apk, /product/overlay/GmsConfigOverlayGSA.apk, /product/overlay/GmsConfigOverlayGeotz.apk, /product/overlay/GoogleExtServicesConfigOverlay.apk, /product/overlay/GooglePermissionControllerFrameworkOverlay.apk, /product/overlay/ModuleMetadataGoogleOverlay.apk, /vendor/overlay/framework-res__auto_generated_rro_vendor.apk, /product/overlay/framework-res__auto_generated_rro_product.apk, /system/system_ext/overlay/smartfaceservice_overlay.apk, /system/framework/framework-res.apk, /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk]
+     .getConfiguration()={1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=undefined mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} as.1 s.16266 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+     .getDimensionPixelSize(R.dimen.navigation_bar_height)=26
+     mLastUpdatedUserId=0
+     mLastUpdatedUiContextPackageName=android
+     mLastUpdatedCallers=com.android.server.wm.DisplayPolicy.getCurrentUserResources:2864 com.android.server.wm.DisplayPolicy.onConfigurationChanged:2656 
+    mFocusedWindow=Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+    mTopFullscreenOpaqueWindowState=Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+    mLastStatusBarAppearanceRegions=
+      AppearanceRegion{ bounds=[45,0][1600,720]}
+    mStatusBarBackgroundWindows=
+      Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+    mTopIsFullscreen=true
+    mForceShowNavigationBarEnabled=false mAllowLockscreenWhenOn=false
+    mRemoteInsetsControllerControlsSystemBars=false
+    mForceFreeformOverlappingWithNavBar=false
+    SystemGestures:
+      mDisplayCutoutTouchableRegionSize=21
+      mSwipeStartThreshold=Rect(66, 42 - 42, 42)
+      mSwipeDistanceThreshold=42
+    Looper state:
+      Looper (android.ui, tid 27) {e4873a1}
+        (Total messages: 0, polling=true, quitting=false)
+    mStatusBarHeightForRotation=[45, 42, 45, 42]
+    UiContextResourcesConfig=
+    {1.1 405mcc52mnc [en_GB] ldltr sw411dp w888dp h372dp 280dpi nrml long land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(45, 0 - 1600, 694) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mPopOver=undefined mStageConfig=undefined mFreeformTaskPinningState=undefined mFreeformStashState=undefined} as.1 s.16266 fontWeightAdjustment=300 ff=0 bf=1 bts=0 themeSeq=0 nightDim=-1}
+    UiContextResourcesMetrics=
+    DisplayMetrics{density=1.75, width=1555, height=694, scaledDensity=1.9250001, xdpi=268.941, ydpi=269.139}
+
+    DisplayPolicyExt
+      mPayHandlerWin=Window{a29c4f8 u0 com.samsung.android.spay.pay.HintService} mLastPayHandlerVisible=false mLastPayHandlerFrame=Rect(246, 1398 - 474, 1440)
+      mIsOneHandOpEnabled=true
+      mHasOneHandOpSpec=false
+      mIsInputFilterRegistered=false
+      mReasonToStart=SYSTEM_BOOTED
+      mOneHandOpController=null      mOneHandOpHandler=null
+
+  DisplayRotation
+    mCurrentAppOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+    mLastOrientation=-1
+    mRotation=1 mDeferredRotationPauseCount=0
+    mLandscapeRotation=ROTATION_90 mSeascapeRotation=ROTATION_270
+    mPortraitRotation=ROTATION_0 mUpsideDownRotation=ROTATION_180
+    mSupportAutoRotation=true
+    WindowOrientationListener
+      mEnabled=true
+      mCurrentRotation=ROTATION_90
+      mSensorType=null
+      mSensor={Sensor name="Device Orientataion", vendor="Samsung Inc.", version=16, type=27, maxRange=3.0, resolution=1.0, power=0.16, minDelay=0}
+      mRate=2
+      OrientationSensorJudge
+        mDesiredRotation=-1
+        mProposedRotation=-1
+        mTouching=true
+        mTouchEndedTimestampNanos=280748987031697
+        mLastRotationResolution=-1
+
+    mCarDockRotation=-1 mDeskDockRotation=-1
+    mUserRotationMode=USER_ROTATION_LOCKED mUserRotation=ROTATION_90 mCameraRotationMode=0 mAllowAllRotations=false
+    mDemoHdmiRotation=ROTATION_90 mDemoHdmiRotationLock=false mUndockedHdmiRotation=-1
+    mLidOpenRotation=-1
+    mFixedToUserRotation=false
+
+    RotationHistory
+      12-14 20:33:20.100 ROTATION_90 to ROTATION_0
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_LOCKED user=ROTATION_0 sensor=-2
+        requestingTda=none
+      12-14 20:34:33.276 ROTATION_0 to ROTATION_90
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_LOCKED user=ROTATION_90 sensor=-2
+        requestingTda=none
+      12-14 20:36:43.939 ROTATION_90 to ROTATION_0
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_FREE user=ROTATION_0 sensor=-2
+        requestingTda=none
+      12-14 20:43:29.536 ROTATION_0 to ROTATION_90
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_LOCKED user=ROTATION_90 sensor=-1
+        requestingTda=none
+      12-14 20:45:17.782 ROTATION_90 to ROTATION_0
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_LOCKED user=ROTATION_0 sensor=-1
+        requestingTda=none
+      12-14 20:45:36.991 ROTATION_0 to ROTATION_90
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_LOCKED user=ROTATION_90 sensor=-1
+        requestingTda=none
+      12-14 20:46:21.252 ROTATION_90 to ROTATION_0
+        source=null SCREEN_ORIENTATION_UNSET
+        mode=USER_ROTATION_FREE user=ROTATION_0 sensor=-2
+        requestingTda=none
+      12-14 20:50:26.322 ROTATION_0 to ROTATION_90
+        source=ActivityRecord{bf04423 u0 com.traffic.escape.compat/.AndroidLauncher} t365} SCREEN_ORIENTATION_UNSPECIFIED
+        mode=USER_ROTATION_LOCKED user=ROTATION_90 sensor=-1
+        mRotatingSeamlessly=false mSeamlessRotationCount=0
+
+  InputConsumers:
+    name=recents_animation_input_consumer pid=2276 user=UserHandle{0}
+
+  WindowInsetsStateController
+    InsetsState
+      mDisplayFrame=Rect(0, 0 - 1600, 720)
+      mDisplayCutout=DisplayCutout{insets=Rect(45, 0 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 272 - 45, 448), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=720 displayHeight=1600 physicalDisplayWidth=720 physicalDisplayHeight=1600 density={1.875} cutoutSpec={M 0,0 H -88 V 45 H 88 V 0 H 0 Z} rotation={1} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}}}
+      mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=56, center=Point(56, 56)}, RoundedCorner{position=TopRight, radius=56, center=Point(1544, 56)}, RoundedCorner{position=BottomRight, radius=56, center=Point(1544, 664)}, RoundedCorner{position=BottomLeft, radius=56, center=Point(56, 664)}]}
+      mRoundedCornerFrame=Rect(0, 0 - 0, 0)
+      mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(1523, 0 - 1600, 42) rotation=1}
+        InsetsSource type=ITYPE_STATUS_BAR frame=[0,0][1600,42] visible=false insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_NAVIGATION_BAR frame=[0,694][1600,720] visible=false insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_LEFT_GESTURES frame=[0,0][132,720] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_RIGHT_GESTURES frame=[1513,0][1600,720] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_TOP_MANDATORY_GESTURES frame=[0,0][1600,42] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_BOTTOM_MANDATORY_GESTURES frame=[0,664][1600,720] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_LEFT_DISPLAY_CUTOUT frame=[0,0][45,720] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_TOP_DISPLAY_CUTOUT frame=[0,0][1600,-100000] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_RIGHT_DISPLAY_CUTOUT frame=[100000,0][1600,720] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_BOTTOM_DISPLAY_CUTOUT frame=[0,100000][1600,720] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_TOP_TAPPABLE_ELEMENT frame=[0,0][1600,42] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_BOTTOM_TAPPABLE_ELEMENT frame=[0,0][0,0] visible=true insetsRoundedCornerFrame=false
+        InsetsSource type=ITYPE_IME frame=[0,0][0,0] visible=false insetsRoundedCornerFrame=false
+    Control map:
+      ITYPE_IME -> Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+      ITYPE_NAVIGATION_BAR -> Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+      ITYPE_STATUS_BAR -> Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+    InsetsSourceProviders:
+      ImeInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_IME frame=[0,0][0,0] visible=false insetsRoundedCornerFrame=false
+        mControl=InsetsSourceControl type=ITYPE_IME mLeash=Surface(name=Surface(name=bf45ea0 InputMethod)/@0xf10e164 - animation-leash of insets_animation)/@0x53e035f mSurfacePosition=Point(0, 45) mInsetsHint=Insets{left=0, top=0, right=0, bottom=662} mSkipAnimationOnce=false mControlledByPolicy=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,0][0,0]
+        mWindowContainer=Window{bf45ea0 u0 InputMethod}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=bf45ea0 InputMethod)/@0xf10e164 - animation-leash of insets_animation)/@0x53e035f
+        mControlTarget=Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+        mImeShowing=false
+      WindowContainerInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_BOTTOM_TAPPABLE_ELEMENT frame=[0,0][0,0] visible=true insetsRoundedCornerFrame=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,0][0,0]
+        mWindowContainer=Window{c580193 u0 NavigationBar0}
+      WindowContainerInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_TOP_TAPPABLE_ELEMENT frame=[0,0][1600,42] visible=true insetsRoundedCornerFrame=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,0][0,0]
+        mWindowContainer=Window{47bf4ad u0 StatusBar}
+      WindowContainerInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_BOTTOM_MANDATORY_GESTURES frame=[0,664][1600,720] visible=true insetsRoundedCornerFrame=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,0][0,0]
+        mWindowContainer=Window{c580193 u0 NavigationBar0}
+      WindowContainerInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_TOP_MANDATORY_GESTURES frame=[0,0][1600,42] visible=true insetsRoundedCornerFrame=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,0][0,0]
+        mWindowContainer=Window{47bf4ad u0 StatusBar}
+      WindowContainerInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_RIGHT_GESTURES frame=[1513,0][1600,720] visible=true insetsRoundedCornerFrame=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,0][0,0]
+        mWindowContainer=Window{c580193 u0 NavigationBar0}
+      WindowContainerInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_LEFT_GESTURES frame=[0,0][132,720] visible=true insetsRoundedCornerFrame=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,0][0,0]
+        mWindowContainer=Window{c580193 u0 NavigationBar0}
+      WindowContainerInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_NAVIGATION_BAR frame=[0,694][1600,720] visible=false insetsRoundedCornerFrame=false
+        mControl=InsetsSourceControl type=ITYPE_NAVIGATION_BAR mLeash=Surface(name=Surface(name=c580193 NavigationBar0)/@0x8766093 - animation-leash of insets_animation)/@0x79ef07f mSurfacePosition=Point(0, 636) mInsetsHint=Insets{left=0, top=0, right=0, bottom=26} mSkipAnimationOnce=false mControlledByPolicy=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,694][1600,720]
+        mWindowContainer=Window{c580193 u0 NavigationBar0}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=c580193 NavigationBar0)/@0x8766093 - animation-leash of insets_animation)/@0x79ef07f
+        mControlTarget=Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+      WindowContainerInsetsSourceProvider
+        mSource=InsetsSource type=ITYPE_STATUS_BAR frame=[0,0][1600,42] visible=false insetsRoundedCornerFrame=false
+        mControl=InsetsSourceControl type=ITYPE_STATUS_BAR mLeash=Surface(name=Surface(name=47bf4ad StatusBar)/@0x97e8b59 - animation-leash of insets_animation)/@0xd795fd9 mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=42, right=0, bottom=0} mSkipAnimationOnce=false mControlledByPolicy=false
+        mIsLeashReadyForDispatching=true mImeOverrideFrame=[0,0][0,0]
+        mWindowContainer=Window{47bf4ad u0 StatusBar}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=47bf4ad StatusBar)/@0x97e8b59 - animation-leash of insets_animation)/@0xd795fd9
+        mControlTarget=Window{333a01c u0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher}
+
+  mIsDisplayDecorationSupported=false
+
+  KeyguardController:
+    mKeyguardShowing=false
+    mAodShowing=false
+    mKeyguardGoingAway=false
+   KeyguardShowing=false AodShowing=false KeyguardGoingAway=false DismissalRequested=false  Occluded=false DismissingKeyguardActivity=null TurnScreenOnActivity=null at display=0
+    mDismissalRequested=false
+
+  LockTaskController:
+    mLockTaskModeState=NONE
+    mLockTaskModeTasks=
+    mLockTaskPackages (userId:packages)=
+      u0:[]
+
+  mCurTaskIdForUser={0=367}
+  mUserRootTaskInFront={}
+  mVisibilityTransactionDepth=0
+  isHomeRecentsComponent=true
+  mNoHistoryActivities=[]
+
+  TaskOrganizerController:
+      android.window.ITaskOrganizer$Stub$Proxy@ff84425 uid=10110:
+        (fullscreen) Task{6d451ab #1 type=home ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        (fullscreen) Task{35ed2a #2 type=undefined ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=0}
+        (fullscreen) Task{a608866 #3 type=undefined ?? U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+        (multi-window) Task{aabe9cb #4 type=undefined ?? U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window stage=main/left translucent=true sz=0}
+        (multi-window) Task{f9b3c9a #5 type=undefined ?? U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window stage=side/right translucent=true sz=0}
+        (fullscreen) Task{228568a #309 type=standard A=10201:com.google.android.googlequicksearchbox.googleapp U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        (fullscreen) Task{356869d #329 type=standard I=com.google.android.apps.nbu.paisa.user/com.google.nbu.paisa.flutter.gpay.app.NotificationActivity U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        (fullscreen) Task{b77ad35 #330 type=standard A=10211:com.google.android.youtube U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        (fullscreen) Task{b19e974 #331 type=standard A=10307:in.org.npci.upiapp.UpiApp U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        (fullscreen) Task{2e7f080 #332 type=standard A=10062:samsung.android.task.dialtacts U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+        (fullscreen) Task{566d7c6 #367 type=standard A=10326:com.traffic.escape.compat U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+
+  VisibleActivityProcess:[ ProcessRecord{d1d83f8 16565:com.traffic.escape.compat/u0a326}]
+  NumNonAppVisibleWindowUidMap:[ 10110:2]
+
+  PACKAGE SETTINGS MANAGER
+    CustomAspectRatioController
+      mDisplayMaxAspectRatio=2.2406
+      mDisplayMaxAspectRatioWithCutout=2.2222223
+      mDefaultDisplayAspectRatio=2.2406
+      mSupportsMaxAspectRatio=true
+    DisplayCutoutController
+      mCutoutInset=Rect(45, 0 - 0, 0)
+      mNonDecorInsetsWithoutCutout=Rect(0, 0 - 0, 26)
+  PACKAGE SETTINGS MANAGER - USER CHANGES
+    CustomAspectRatioController (u0)
+      [com.netflix.mediaclient] FullScreen
+    DisplayCutoutController (u0)
+      [com.netflix.mediaclient] OverlapWithTheCameraCutout
+
+  BoundsCompatAlignmentController:[ mLastBoundsCompatAlignment: Alignment=0x11 Vertical=CenterAlignment Horizontal=CenterAlignment], FeatureEnabled=false, mAnimationEnabled=false
+
+

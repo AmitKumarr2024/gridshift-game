@@ -1,32 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.RoadDepartureLayoutTest" tests="9" skipped="0" failures="1" errors="0" timestamp="2026-12-13T10:30:47.669Z" hostname="ASUS-TUF-AMIT" time="0.495">
+<testsuite name="com.traffic.escape.compat.RoadDepartureLayoutTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-14T16:53:54.833Z" hostname="ASUS-TUF-AMIT" time="0.436">
   <properties/>
-  <testcase name="projected departure roads and vehicle sprites avoid HUD across supported layouts()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.356"/>
-  <testcase name="projected departure destinations clear the viewport across aspect ratios()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.037"/>
-  <testcase name="pedestrian routes leave clearance around every departure road()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.012"/>
-  <testcase name="same edge parking access lanes remain distinct and decorations avoid the shared road network()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.026"/>
-  <testcase name="perimeter road connects all four sides with rounded corners()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.005"/>
-  <testcase name="every packaged parking access joins a connected side outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.02"/>
-  <testcase name="same-edge routes converge on the corresponding perimeter outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.008">
-    <failure message="org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;2&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;2&gt;
-	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
-	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertEquals(JUnitSupport.kt:32)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:63)
-	at app//kotlin.test.AssertionsKt.assertEquals(Unknown Source)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertEquals$default(Assertions.kt:62)
-	at app//kotlin.test.AssertionsKt.assertEquals$default(Unknown Source)
-	at app//com.traffic.escape.compat.RoadDepartureLayoutTest.same-edge routes converge on the corresponding perimeter outlet(RoadDepartureLayoutTest.kt:300)
-	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-</failure>
-  </testcase>
-  <testcase name="bottom and right perimeter routes are connected around their corner()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.006"/>
-  <testcase name="every packaged vehicle follows its access lane to a connected side outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.014"/>
+  <testcase name="projected departure roads and vehicle sprites avoid HUD across supported layouts()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.31"/>
+  <testcase name="pedestrian routes cross the departure road at each connected exit side()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.005"/>
+  <testcase name="projected departure destinations clear the viewport across aspect ratios()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.046"/>
+  <testcase name="same edge parking access lanes remain distinct and decorations avoid the shared road network()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.028"/>
+  <testcase name="perimeter road connects all four sides with rounded corners()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.003"/>
+  <testcase name="every packaged parking access joins a connected side outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.024"/>
+  <testcase name="same-edge routes converge on the corresponding perimeter outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.006"/>
+  <testcase name="bottom and right perimeter routes are connected around their corner()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.001"/>
+  <testcase name="every designated opening remains connected to all four perimeter outlets()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.001"/>
+  <testcase name="every packaged vehicle follows its access lane to a connected side outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.007"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

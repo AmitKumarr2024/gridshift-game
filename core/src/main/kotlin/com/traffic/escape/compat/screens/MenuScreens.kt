@@ -12,7 +12,6 @@ import com.traffic.escape.compat.data.LevelProgressRepository
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.LevelCompletionStats
 import com.traffic.escape.compat.ui.ScreenUi
-import com.traffic.escape.compat.ui.GameHud
 import com.traffic.escape.compat.ui.UiBounds
 import com.traffic.escape.compat.ui.UiBackdrop
 import com.traffic.escape.compat.ui.UiButtonStyle
@@ -313,7 +312,6 @@ class VictoryScreen(
     environmentTextures: Map<String, Texture>,
     private val level: LevelDefinition,
     private val completion: LevelCompletionStats,
-    private val bestTimeMillis: Long,
     private val stars: Int,
     private val nextAvailable: Boolean,
     private val onReplay: () -> Unit,
@@ -361,17 +359,9 @@ class VictoryScreen(
         ui.drawText(level.title, width / 2f, height * 0.61f, GOLD, 0.95f, width * 0.75f)
         ui.drawPaperPanel(UiBounds(width * 0.16f, height * 0.43f, width * 0.68f, height * 0.16f))
         ui.drawText(
-            "TIME ${GameHud.formatElapsedTime(completion.elapsedTimeMillis)}  BEST ${GameHud.formatElapsedTime(bestTimeMillis)}",
-            width / 2f,
-            height * 0.56f,
-            WHITE,
-            0.78f,
-            width * 0.62f
-        )
-        ui.drawText(
             "CARS ${completion.carsCleared}  COLLISIONS ${completion.collisions}",
             width / 2f,
-            height * 0.515f,
+            height * 0.54f,
             WHITE,
             0.78f,
             width * 0.62f
@@ -379,7 +369,7 @@ class VictoryScreen(
         ui.drawText(
             "LIVES ${completion.livesRemaining}  MOVES ${completion.moves}",
             width / 2f,
-            height * 0.47f,
+            height * 0.48f,
             WHITE,
             0.78f,
             width * 0.62f

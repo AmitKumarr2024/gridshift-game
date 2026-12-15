@@ -1,0 +1,9 @@
+Phase 5.6 device QA performance summary
+Device: Samsung Galaxy M12 SM-M127G, Android 13, physical 720x1600, 60 Hz.
+CPU: final top -H sample showed the game GLThread at 95.3% CPU; earlier samples were approximately 95-105% (Android per-thread top reporting).
+Frame pacing: SurfaceFlinger BLAST present timestamps, three 12-second active gameplay windows; 104 valid frames / 103 intervals per window after rejecting one Long.MaxValue sentinel. Average presented rate was 8.59, 8.62, and 8.61 FPS. Median interval was about 116.6 ms; p90 116.7-118.9 ms; p99 131.0-133.3 ms. This is far below the device 60 Hz refresh and is a verified performance failure.
+Android gfxinfo: only 5 UI frames in the captured report, 3 marked janky; insufficient for a reliable game FPS estimate. SurfaceFlinger timestamps are the reported frame-rate method.
+Memory across 0-5 Level 1 restarts: TOTAL PSS samples 129137, 128997, 129557, 129013, 128991, and 129380 KB (range 128991-129557 KB); Graphics 68050, 67538, 68050, 67538, 67538, and 68050 KB. No progressive increase was observed over these five restarts.
+Stability: one initial portrait input-dispatch ANR at 2026-12-14 17:44:13, timeout 10007 ms. Subsequent tested portrait and landscape controls responded; no later ANR is reported by the final last-ANR snapshot.
+Crash/graphics logs: no fatal exception, fatal signal, GL_INVALID/EGL_BAD, or missing-asset entry was found in the retained install-time capture. That capture includes a non-fatal FileNotFoundException for the Play Store URL. The final retained logcat pattern filter returned zero new matching lines; see logcat-final-qa-errors.txt and logcat-after-install.txt.
+Verdict: PERFORMANCE FAIL (low frame presentation); MEMORY RESTART TREND PASS (stable within observed sample); STABILITY INCOMPLETE/FAIL because of the recorded ANR.

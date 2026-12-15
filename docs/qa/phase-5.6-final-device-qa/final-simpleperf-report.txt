@@ -1,0 +1,1231 @@
+Cmdline: /system/bin/simpleperf record --app com.traffic.escape.compat --add-meta-info app_type=debuggable --in-app --tracepoint-events /data/local/tmp/tracepoint_events --out-fd 3 --stop-signal-fd 4 -f 200 --duration 10 --call-graph fp
+Arch: arm64
+Event: cpu-cycles (type 0, config 0)
+Samples: 2134
+Error Callchains: 126, 5.904405%
+Event count: 19474356947
+
+Children  Self   Shared Object                                                                                                              Symbol
+44.02%    5.48%  [JIT app cache]                                                                                                            art_jni_trampoline
+       [skipped in brief callgraph mode]
+16.66%    0.10%  /system/lib64/libandroid_runtime.so                                                                                        android_glBufferData__IILjava_nio_Buffer_2I(_JNIEnv*, _jobject*, int, int, _jobject*, int)
+       [skipped in brief callgraph mode]
+12.99%    0.31%  /apex/com.android.art/lib64/libart.so                                                                                      art::(anonymous namespace)::CheckJNI::GetField(char const*, _JNIEnv*, _jobject*, _jfieldID*, bool, art::Primitive::Type) (.__uniq.99033978352804627313491551960229047428)
+       |
+       -- art::(anonymous namespace)::CheckJNI::GetField(char const*, _JNIEnv*, _jobject*, _jfieldID*, bool, art::Primitive::Type) (.__uniq.99033978352804627313491551960229047428)
+          |
+          |--71.13%-- art::(anonymous namespace)::ScopedCheck::CheckFieldAccess(art::ScopedObjectAccess&, _jobject*, _jfieldID*, bool, art::Primitive::Type) (.__uniq.99033978352804627313491551960229047428)
+          |    |--2.95%-- [hit in function]
+          |    |
+          |    |--36.61%-- art::(anonymous namespace)::ScopedCheck::CheckFieldID(_jfieldID*, art::ObjPtr<art::mirror::Class>) (.__uniq.99033978352804627313491551960229047428)
+          |    |    |--6.09%-- [hit in function]
+          |    |    |
+          |    |     --93.91%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |         |--1.58%-- [hit in function]
+          |    |         |
+          |    |         |--77.48%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |         |    |--4.14%-- [hit in function]
+          |    |         |    |
+          |    |         |    |--79.15%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |         |    |    |--7.78%-- [hit in function]
+          |    |         |    |    |
+          |    |         |    |    |--42.08%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |         |    |    |    |
+          |    |         |    |    |    |--67.84%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |         |    |    |    |    |--27.08%-- [hit in function]
+          |    |         |    |    |    |    |
+          |    |         |    |    |    |    |--46.25%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |         |    |    |    |    |    |--61.24%-- [hit in function]
+          |    |         |    |    |    |    |    |
+          |    |         |    |    |    |    |     --38.76%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |         |    |    |    |    |
+          |    |         |    |    |    |    |--18.07%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |         |    |    |    |    |
+          |    |         |    |    |    |     --8.60%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |         |    |    |    |
+          |    |         |    |    |    |--12.93%-- art::ArtField::GetTypeDescriptor(art::ObjPtr<art::mirror::Class>)
+          |    |         |    |    |    |
+          |    |         |    |    |    |--12.62%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |         |    |    |    |
+          |    |         |    |    |     --6.60%-- art::Primitive::GetType(char)
+          |    |         |    |    |
+          |    |         |    |    |--28.73%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |         |    |    |    |--37.13%-- [hit in function]
+          |    |         |    |    |    |
+          |    |         |    |    |    |--35.24%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |         |    |    |    |    |--25.10%-- [hit in function]
+          |    |         |    |    |    |    |
+          |    |         |    |    |    |    |--49.78%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |         |    |    |    |    |
+          |    |         |    |    |    |     --25.12%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |         |    |    |    |
+          |    |         |    |    |    |--18.77%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |         |    |    |    |
+          |    |         |    |    |     --8.85%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |         |    |    |
+          |    |         |    |    |--13.25%-- art::Primitive::GetType(char)
+          |    |         |    |    |
+          |    |         |    |     --8.16%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |         |    |
+          |    |         |    |--12.66%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |         |    |    |
+          |    |         |    |    |--48.52%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |         |    |    |    |--33.35%-- [hit in function]
+          |    |         |    |    |    |
+          |    |         |    |    |    |--33.49%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |         |    |    |    |
+          |    |         |    |    |     --33.16%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |         |    |    |
+          |    |         |    |    |--34.25%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |         |    |    |
+          |    |         |    |     --17.22%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |         |    |
+          |    |         |    |--2.05%-- art::Primitive::GetType(char)
+          |    |         |    |
+          |    |         |     --2.01%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |         |
+          |    |         |--14.61%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |         |    |--11.74%-- [hit in function]
+          |    |         |    |
+          |    |         |     --88.26%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |         |         |--49.53%-- [hit in function]
+          |    |         |         |
+          |    |         |          --50.47%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |         |
+          |    |         |--3.16%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |         |
+          |    |          --3.16%-- art::ArtField::GetTypeDescriptor(art::ObjPtr<art::mirror::Class>)
+          |    |
+          |    |--29.11%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |    |
+          |    |    |--81.43%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |    |    |
+          |    |    |    |--81.60%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |    |    |    |--2.84%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |    |--45.45%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |    |    |    |    |--6.84%-- [hit in function]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--48.85%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--87.28%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --12.72%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |    |    |    |
+          |    |    |    |    |    |--19.19%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |    |    |
+          |    |    |    |    |    |--12.71%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |    |    |    |    |
+          |    |    |    |    |     --12.41%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |    |    |
+          |    |    |    |    |--32.24%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |    |    |    |    |--43.78%-- [hit in function]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--47.53%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |    |    |    |    |    |--19.51%-- [hit in function]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--37.38%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--22.14%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --20.97%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |    |    |    |                art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |    |    |
+          |    |    |    |    |     --8.69%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |    |    |    |
+          |    |    |    |    |--8.42%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |    |    |    |
+          |    |    |    |    |--8.24%-- art::Primitive::GetType(char)
+          |    |    |    |    |
+          |    |    |    |     --2.81%-- art::ArtField::GetTypeDescriptor(art::ObjPtr<art::mirror::Class>)
+          |    |    |    |
+          |    |    |     --18.40%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |    |         |--24.51%-- [hit in function]
+          |    |    |         |
+          |    |    |         |--49.53%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |         |    |--24.64%-- [hit in function]
+          |    |    |         |    |
+          |    |    |         |    |--50.05%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |         |    |
+          |    |    |         |     --25.30%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |         |
+          |    |    |         |--13.34%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |         |
+          |    |    |          --12.62%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |
+          |    |    |--11.21%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |    |    |--16.54%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--50.68%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |    |    |--33.35%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |     --66.65%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |
+          |    |    |    |--16.45%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |    |
+          |    |    |     --16.33%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |
+          |    |    |--3.77%-- art::ArtField::GetTypeDescriptor(art::ObjPtr<art::mirror::Class>)
+          |    |    |
+          |    |     --3.60%-- art::Primitive::GetType(char)
+          |    |
+          |    |--22.90%-- art::mirror::Class::FindInstanceField(std::__1::basic_string_view<char, std::__1::char_traits<char> >, std::__1::basic_string_view<char, std::__1::char_traits<char> >)
+          |    |    |--30.20%-- [hit in function]
+          |    |    |
+          |    |    |--57.74%-- art::DexFile::GetFieldNameView(art::dex::FieldId const&) const
+          |    |    |    |--67.64%-- [hit in function]
+          |    |    |    |
+          |    |    |     --32.36%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |
+          |    |    |--7.27%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |
+          |    |     --4.78%-- art::DexFile::GetTypeDescriptorView(art::dex::TypeId const&) const
+          |    |
+          |    |--3.26%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |--32.94%-- [hit in function]
+          |    |    |
+          |    |     --67.06%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |
+          |    |--1.65%-- art::DexFile::GetFieldName(art::dex::FieldId const&) const
+          |    |    |--66.58%-- [hit in function]
+          |    |    |
+          |    |     --33.42%-- [kernel.kallsyms][+ffffff8008083916]
+          |    |                [kernel.kallsyms][+ffffff8008081242]
+          |    |                [kernel.kallsyms][+ffffff80081400e2]
+          |    |                [kernel.kallsyms][+ffffff80080bffa2]
+          |    |                [kernel.kallsyms][+ffffff8008081338]
+          |    |
+          |    |--1.12%-- art::DexFile::GetFieldNameView(art::dex::FieldId const&) const
+          |    |
+          |    |--1.11%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |
+          |--21.43%-- art::(anonymous namespace)::ScopedCheck::Check(art::ScopedObjectAccess&, bool, char const*, art::(anonymous namespace)::JniValueType*) (.__uniq.99033978352804627313491551960229047428)
+          |    |--17.96%-- [hit in function]
+          |    |
+          |    |--72.80%-- art::Thread::IsJniTransitionReference(_jobject*) const
+          |    |    |--9.89%-- [hit in function]
+          |    |    |
+          |    |    |--67.72%-- void art::StackVisitor::WalkStack<(art::StackVisitor::CountTransitions)0, false>(bool)
+          |    |    |    |--66.57%-- [hit in function]
+          |    |    |    |
+          |    |    |     --33.43%-- art::JniTransitionReferenceVisitor<true>::VisitFrame()
+          |    |    |
+          |    |    |--19.93%-- __strcmp_aarch64
+          |    |    |
+          |    |     --2.46%-- @plt
+          |    |
+          |    |--5.66%-- memset
+          |    |
+          |     --3.58%-- void art::StackVisitor::WalkStack<(art::StackVisitor::CountTransitions)0, false>(bool)
+          |
+          |--1.18%-- art::ArtField::GetTypeDescriptor(art::ObjPtr<art::mirror::Class>)
+10.76%    0.15%  /apex/com.android.art/lib64/libnativehelper.so                                                                             jniGetNioBufferFields
+       [skipped in brief callgraph mode]
+10.61%    0.00%  /apex/com.android.art/lib64/libart.so                                                                                      art::(anonymous namespace)::CheckJNI::GetIntField(_JNIEnv*, _jobject*, _jfieldID*) (.__uniq.99033978352804627313491551960229047428.llvm.8090432596685620169)
+       [skipped in brief callgraph mode]
+9.24%     0.27%  /apex/com.android.art/lib64/libart.so                                                                                      art::(anonymous namespace)::ScopedCheck::CheckFieldAccess(art::ScopedObjectAccess&, _jobject*, _jfieldID*, bool, art::Primitive::Type) (.__uniq.99033978352804627313491551960229047428)
+       [skipped in brief callgraph mode]
+8.57%     1.32%  /apex/com.android.art/lib64/libart.so                                                                                      art::(anonymous namespace)::ScopedCheck::Check(art::ScopedObjectAccess&, bool, char const*, art::(anonymous namespace)::JniValueType*) (.__uniq.99033978352804627313491551960229047428)
+       |
+       -- art::(anonymous namespace)::ScopedCheck::Check(art::ScopedObjectAccess&, bool, char const*, art::(anonymous namespace)::JniValueType*) (.__uniq.99033978352804627313491551960229047428)
+          |
+          |--44.08%-- art::Thread::GetCpuNanoTime() const
+          |    |
+          |    |--97.40%-- __kernel_clock_gettime
+          |    |    |--1.35%-- [hit in function]
+          |    |    |
+          |    |    |--97.30%-- [kernel.kallsyms][+ffffff8008083cc6]
+          |    |    |    |
+          |    |    |    |--98.56%-- [kernel.kallsyms][+ffffff800809bfe2]
+          |    |    |    |    |
+          |    |    |    |    |--41.56%-- [kernel.kallsyms][+ffffff800809c0d6]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--82.98%-- [kernel.kallsyms][+ffffff800816802a]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--82.84%-- [kernel.kallsyms][+ffffff8008169f82]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--90.16%-- [kernel.kallsyms][+ffffff800816acb2]
+          |    |    |    |    |    |    |    |           [kernel.kallsyms][+ffffff8008f592ec]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--5.03%-- [kernel.kallsyms][+ffffff80080f0568]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |     --4.81%-- [kernel.kallsyms][+ffffff800815912c]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--13.03%-- [kernel.kallsyms][+ffffff8008169f72]
+          |    |    |    |    |    |    |           [kernel.kallsyms][+ffffff80080e0982]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--64.36%-- [kernel.kallsyms][+ffffff8008f47bc8]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |     --35.64%-- [kernel.kallsyms][+ffffff8008f43356]
+          |    |    |    |    |    |    |                [kernel.kallsyms][+ffffff8008082f26]
+          |    |    |    |    |    |    |                [kernel.kallsyms][+ffffff8008081242]
+          |    |    |    |    |    |    |                [kernel.kallsyms][+ffffff80081400e2]
+          |    |    |    |    |    |    |                [kernel.kallsyms][+ffffff80080bffa2]
+          |    |    |    |    |    |    |                [kernel.kallsyms][+ffffff800808148a]
+          |    |    |    |    |    |    |                [kernel.kallsyms][+ffffff8008f5932c]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --4.14%-- [kernel.kallsyms][+ffffff80080e095c]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--6.73%-- [kernel.kallsyms][+ffffff800816803a]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--50.40%-- [kernel.kallsyms][+ffffff8008f3c2f0]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --49.60%-- [kernel.kallsyms][+ffffff800825404c]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--3.48%-- [kernel.kallsyms][+ffffff8008159600]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--3.41%-- [kernel.kallsyms][+ffffff8008167ff0]
+          |    |    |    |    |    |
+          |    |    |    |    |     --3.40%-- [kernel.kallsyms][+ffffff8008168048]
+          |    |    |    |    |
+          |    |    |    |    |--19.81%-- [kernel.kallsyms][+ffffff800809c122]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--77.94%-- [kernel.kallsyms][+ffffff800808bdd2]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--27.81%-- [kernel.kallsyms][+ffffff800819e6e2]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--33.69%-- [kernel.kallsyms][+ffffff80081975c4]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--33.58%-- [kernel.kallsyms][+ffffff8008150a08]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |     --32.73%-- [kernel.kallsyms][+ffffff80081975e6]
+          |    |    |    |    |    |    |                [kernel.kallsyms][+ffffff8008150a20]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--25.63%-- [kernel.kallsyms][+ffffff800819e77e]
+          |    |    |    |    |    |    |           [kernel.kallsyms][+ffffff80081975a8]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--18.95%-- [kernel.kallsyms][+ffffff800819e83a]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--52.71%-- [kernel.kallsyms][+ffffff80082ae33c]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |     --47.29%-- [kernel.kallsyms][+ffffff800829ce0e]
+          |    |    |    |    |    |    |                [kernel.kallsyms][+ffffff80082ae338]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--9.32%-- [kernel.kallsyms][+ffffff800829ce00]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--9.16%-- [kernel.kallsyms][+ffffff800819e7d0]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --9.12%-- [kernel.kallsyms][+ffffff800819d5b0]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--14.92%-- [kernel.kallsyms][+ffffff800808bdb4]
+          |    |    |    |    |    |
+          |    |    |    |    |     --7.14%-- [kernel.kallsyms][+ffffff800808bdc8]
+          |    |    |    |    |
+          |    |    |    |    |--18.60%-- [kernel.kallsyms][+ffffff800809c092]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--84.55%-- [kernel.kallsyms][+ffffff80084c8a06]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--18.46%-- [kernel.kallsyms][+ffffff80084c8b32]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--50.51%-- [kernel.kallsyms][+ffffff8008f592f4]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |     --49.49%-- [kernel.kallsyms][+ffffff8008f592ec]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--18.03%-- [kernel.kallsyms][+ffffff80084c945e]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |    |--50.03%-- [kernel.kallsyms][+ffffff80082719c0]
+          |    |    |    |    |    |    |    |
+          |    |    |    |    |    |    |     --49.97%-- [kernel.kallsyms][+ffffff80084c8480]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--9.92%-- [kernel.kallsyms][+ffffff80084ca9c0]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--9.16%-- [kernel.kallsyms][+ffffff80084c8a8a]
+          |    |    |    |    |    |    |          [kernel.kallsyms][+ffffff8008082f26]
+          |    |    |    |    |    |    |          [kernel.kallsyms][+ffffff8008081242]
+          |    |    |    |    |    |    |          [kernel.kallsyms][+ffffff80081400e2]
+          |    |    |    |    |    |    |          [kernel.kallsyms][+ffffff80080bffa2]
+          |    |    |    |    |    |    |          [kernel.kallsyms][+ffffff8008081338]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--9.01%-- [kernel.kallsyms][+ffffff80084c8a78]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--8.91%-- [kernel.kallsyms][+ffffff80084c8b70]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--8.87%-- [kernel.kallsyms][+ffffff80084c9a10]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--8.83%-- [kernel.kallsyms][+ffffff80084c92e8]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --8.81%-- [kernel.kallsyms][+ffffff80084c8af0]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--7.87%-- [kernel.kallsyms][+ffffff80084c89f4]
+          |    |    |    |    |    |
+          |    |    |    |    |     --7.58%-- [kernel.kallsyms][+ffffff80084c89e8]
+          |    |    |    |    |
+          |    |    |    |    |--11.52%-- [kernel.kallsyms][+ffffff800809c05e]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--49.56%-- [kernel.kallsyms][+ffffff800808bc8a]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--25.24%-- [kernel.kallsyms][+ffffff800819e5fc]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--25.23%-- [kernel.kallsyms][+ffffff80081629c0]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--24.95%-- [kernel.kallsyms][+ffffff800819e5d4]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --24.58%-- [kernel.kallsyms][+ffffff800819e5b0]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--24.71%-- [kernel.kallsyms][+ffffff800808bc5e]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--51.05%-- [kernel.kallsyms][+ffffff80081a7d80]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --48.95%-- [kernel.kallsyms][+ffffff80081a7e0a]
+          |    |    |    |    |    |                [kernel.kallsyms][+ffffff80081a7ee6]
+          |    |    |    |    |    |                [kernel.kallsyms][+ffffff80010c14ec]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--13.55%-- [kernel.kallsyms][+ffffff800808bc48]
+          |    |    |    |    |    |
+          |    |    |    |    |     --12.19%-- [kernel.kallsyms][+ffffff800819e584]
+          |    |    |    |    |
+          |    |    |    |    |--5.72%-- [kernel.kallsyms][+ffffff800809c040]
+          |    |    |    |    |
+          |    |    |    |    |--1.40%-- [kernel.kallsyms][+ffffff800809c060]
+          |    |    |    |    |
+          |    |    |    |     --1.39%-- [kernel.kallsyms][+ffffff800809c090]
+          |    |    |    |
+          |    |    |     --1.44%-- [kernel.kallsyms][+ffffff800809bfe4]
+          |    |    |
+          |    |     --1.35%-- [kernel.kallsyms][+ffffff8008083be0]
+          |    |
+          |    |--1.32%-- clock_gettime
+          |    |
+          |     --1.28%-- pthread_getcpuclockid
+          |               __pthread_internal_find(long, char const*)
+          |
+          |--32.49%-- art::Thread::IsJniTransitionReference(_jobject*) const
+          |    |--9.00%-- [hit in function]
+          |    |
+          |    |--69.28%-- void art::StackVisitor::WalkStack<(art::StackVisitor::CountTransitions)0, false>(bool)
+          |    |    |--65.54%-- [hit in function]
+          |    |    |
+          |    |    |--31.90%-- art::JniTransitionReferenceVisitor<true>::VisitFrame()
+          |    |    |    |--91.89%-- [hit in function]
+          |    |    |    |
+          |    |    |     --8.11%-- art::StackVisitor::GetMethod() const
+          |    |    |
+          |    |     --2.56%-- art::StackVisitor::GetMethod() const
+          |    |
+          |    |--19.94%-- __strcmp_aarch64
+          |    |
+          |     --1.79%-- @plt
+          |
+          |--3.32%-- art::(anonymous namespace)::ScopedCheck::CheckArray(art::ScopedObjectAccess&, _jarray*) (.__uniq.99033978352804627313491551960229047428)
+          |
+          |--2.41%-- memset
+          |
+          |--1.16%-- void art::StackVisitor::WalkStack<(art::StackVisitor::CountTransitions)0, false>(bool)
+          |
+           --1.13%-- @plt
+7.76%     0.41%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_drawp_draw_common
+       |
+       -- gles_drawp_draw_common
+          |
+          |--52.85%-- cstate_build_jobs
+          |    |--1.31%-- [hit in function]
+          |    |
+          |    |--96.25%-- cstatep_build_draw
+          |    |    |--1.29%-- [hit in function]
+          |    |    |
+          |    |    |--54.20%-- cstatep_build_vertex_job
+          |    |    |    |--9.41%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--59.40%-- cstatep_attributes_setup
+          |    |    |    |    |--91.98%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |     --8.02%-- cmem_pmem_chain_alloc
+          |    |    |    |         |--49.01%-- [hit in function]
+          |    |    |    |         |
+          |    |    |    |          --50.99%-- cmemp_chain_alloc_new_segment
+          |    |    |    |                     pthread_mutex_lock
+          |    |    |    |
+          |    |    |    |--14.38%-- cstatep_build_uniforms_samplers_images
+          |    |    |    |
+          |    |    |    |--7.28%-- cstatep_copy_vao
+          |    |    |    |    |--65.27%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |     --34.73%-- cmem_pmem_chain_alloc
+          |    |    |    |
+          |    |    |    |--7.18%-- __memcpy
+          |    |    |    |
+          |    |    |     --2.36%-- @plt
+          |    |    |
+          |    |    |--36.78%-- cstatep_build_tiler_jobs
+          |    |    |    |--3.71%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--65.42%-- cstatep_tracker_setup_fragment_pilot_tiler_job
+          |    |    |    |
+          |    |    |    |--14.06%-- cstatep_build_fragment_rsd_and_viewport
+          |    |    |    |    |--75.98%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |     --24.02%-- cblend_patch_rsd
+          |    |    |    |
+          |    |    |    |--10.03%-- cstatep_build_uniforms_samplers_images
+          |    |    |    |    |--31.81%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |     --68.19%-- cstatep_copy_samplers_images
+          |    |    |    |
+          |    |    |    |--3.42%-- cblend_commit
+          |    |    |    |
+          |    |    |     --3.35%-- cblend_get_icd
+          |    |    |
+          |    |    |--1.38%-- cmem_pmem_chain_alloc
+          |    |    |          cmemp_chain_alloc_new_segment
+          |    |    |          cmemp_subhoard_alloc
+          |    |    |
+          |    |    |--1.29%-- cstatep_copy_vao
+          |    |    |
+          |    |    |--1.29%-- cstatep_tiler_job_set_clean_fragment_write
+          |    |    |
+          |    |    |--1.27%-- cstate_job_collection_add_dependency
+          |    |    |
+          |    |    |--1.26%-- mcl_enqueue_native_kernel(mcl_command_queue*, void (*)(void*), void*, unsigned long, unsigned int, mcl_mem const* const*, void const**, unsigned int, _cl_event* const*, _cl_event**)
+          |    |    |
+          |    |     --1.25%-- cstatep_tracker_setup_fragment_pilot_tiler_job
+          |    |
+          |    |--1.23%-- memset
+          |    |
+          |     --1.21%-- cstate_get_tiler_job_size
+          |
+          |--19.55%-- gles_draw_call_finish
+          |    |--6.49%-- [hit in function]
+          |    |
+          |    |--46.83%-- cframe_manager_add_job
+          |    |    |--7.07%-- [hit in function]
+          |    |    |
+          |    |    |--64.14%-- cframep_manager_add_job
+          |    |    |    |--10.93%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--44.33%-- cframep_manager_add_job_collection
+          |    |    |    |    |--24.99%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |    |--50.10%-- cframep_payload_builder_add_job
+          |    |    |    |    |
+          |    |    |    |     --24.91%-- cframep_payload_builder_interleave
+          |    |    |    |
+          |    |    |    |--22.77%-- cframep_manager_per_draw_call_checks
+          |    |    |    |    |
+          |    |    |    |    |--52.46%-- cframep_manager_per_draw_call_checks_for_jobs
+          |    |    |    |    |
+          |    |    |    |     --47.54%-- cframep_job_set_td_and_tsd
+          |    |    |    |
+          |    |    |    |--11.14%-- cframep_manager_per_draw_call_checks_for_jobs
+          |    |    |    |
+          |    |    |     --10.83%-- cframep_payload_builder_add_job
+          |    |    |
+          |    |    |--14.75%-- cframep_manager_check_memory_usage_level
+          |    |    |           cframep_tilelist_calculate_used_memory_bytes
+          |    |    |    |--50.37%-- [hit in function]
+          |    |    |    |
+          |    |    |     --49.63%-- cmem_pmem_chain_used_bytes
+          |    |    |
+          |    |     --14.04%-- cframep_manager_update_dirty_rectangle
+          |    |
+          |    |--39.91%-- cframe_manager_add_object_read_dependencies
+          |    |    |
+          |    |    |--66.64%-- cframe_manager_add_object_dependency_internal
+          |    |    |    |--12.21%-- [hit in function]
+          |    |    |    |
+          |    |    |     --87.79%-- cframep_tilelist_add_cdeps_dependency
+          |    |    |         |
+          |    |    |         |--57.40%-- cdeps_read_from
+          |    |    |         |    |
+          |    |    |         |    |--50.23%-- cdeps_tracker_add_reader
+          |    |    |         |    |    |
+          |    |    |         |    |    |--51.28%-- cframe_manager_get_weak_pointer_and_retain
+          |    |    |         |    |    |
+          |    |    |         |    |     --48.72%-- cdepsp_set_required_for_special_writers
+          |    |    |         |    |                cdepsp_set_required_for_special_writers_array
+          |    |    |         |    |
+          |    |    |         |     --49.77%-- cdepsp_add_to_event_list
+          |    |    |         |
+          |    |    |         |--14.39%-- cmar_dependency_list_create
+          |    |    |         |
+          |    |    |         |--14.29%-- cdepsp_visit_dependency_list
+          |    |    |         |
+          |    |    |          --13.92%-- cdeps_add_internal_fm_dependency
+          |    |    |
+          |    |     --33.36%-- cframep_tilelist_decref_on_tilelist_complete
+          |    |
+          |    |--3.43%-- cframep_tilelist_decref_on_tilelist_complete
+          |    |
+          |     --3.35%-- cframep_manager_skip_adding_read_dependency_on_readonly_object
+          |
+          |--6.58%-- gles_vertex_prepare_draw_elements
+          |    |--20.40%-- [hit in function]
+          |    |
+          |    |--50.50%-- gles_vertexp_prepare
+          |    |    |--80.69%-- [hit in function]
+          |    |    |
+          |    |     --19.31%-- gles_buffer_slave_add_dependency
+          |    |
+          |     --29.09%-- gles_vertexp_scan_indices_cached
+          |         |--66.79%-- [hit in function]
+          |         |
+          |          --33.21%-- cutils_uintdict_lookup_key
+          |
+          |--5.29%-- gles2_program_prepare_draw
+          |    |--36.79%-- [hit in function]
+          |    |
+          |     --63.21%-- gles2_programp_prepare_draw_stage
+          |         |--19.65%-- [hit in function]
+          |         |
+          |          --80.35%-- gles2_programp_prepare_shared
+          |              |--49.90%-- [hit in function]
+          |              |
+          |               --50.10%-- gles2_programp_setup_sample_shading_uniforms
+          |
+          |--2.66%-- gles_fb_prepare_draw
+          |    |--24.64%-- [hit in function]
+          |    |
+          |     --75.36%-- glesx_fbp_prepare_to_render_graphics_current
+          |         |--35.24%-- [hit in function]
+          |         |
+          |         |--32.77%-- glesx_fbp_prepare_to_render
+          |         |           gles_fb_first_operation_cb
+          |         |
+          |          --32.00%-- gles_fb_first_operation_cb
+          |
+          |--1.97%-- gles_texture_prepare
+          |          gles_texturep_prepare_texture_bindings
+          |
+          |--1.96%-- gles2_program_fill_active_draw_program
+          |
+          |--1.31%-- gles_vertex_prepare_draw_arrays
+          |    |
+          |    |--50.00%-- memset
+          |    |
+          |     --50.00%-- gles_vertexp_prepare
+          |                gles_draw_add_dependency
+6.81%     0.56%  /apex/com.android.art/lib64/libart.so                                                                                      art_quick_generic_jni_trampoline
+       [skipped in brief callgraph mode]
+5.87%     0.61%  /apex/com.android.art/lib64/libart.so                                                                                      std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+       |
+       -- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |
+          |--72.42%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |--2.19%-- [hit in function]
+          |    |
+          |    |--80.30%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |    |--5.42%-- [hit in function]
+          |    |    |
+          |    |    |--37.37%-- std::__1::pair<art::ObjPtr<art::mirror::Class>, art::ArtField*> art::ArtField::FindInstanceFieldWithOffset<true, (art::VerifyObjectFlags)0, (art::ReadBarrierOption)0>(art::ObjPtr<art::mirror::Class>, unsigned int)
+          |    |    |    |--18.07%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--59.46%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |    |    |    |--24.58%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |    |--37.91%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |    |    |    |--50.06%-- [hit in function]
+          |    |    |    |    |    |
+          |    |    |    |    |     --49.94%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |    |
+          |    |    |    |    |--19.42%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |    |
+          |    |    |    |    |--12.33%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |    |    |    |
+          |    |    |    |     --5.76%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |    |
+          |    |    |    |--7.60%-- art::ArtField::GetTypeDescriptor(art::ObjPtr<art::mirror::Class>)
+          |    |    |    |
+          |    |    |    |--7.41%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |    |
+          |    |    |    |--3.88%-- art::Primitive::GetType(char)
+          |    |    |    |
+          |    |    |     --3.59%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |    |
+          |    |    |--36.73%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |    |    |--19.20%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--43.30%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |    |    |--8.34%-- [hit in function]
+          |    |    |    |    |
+          |    |    |    |    |--74.82%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |    |
+          |    |    |    |     --16.84%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |    |
+          |    |    |    |--15.01%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |    |
+          |    |    |    |--14.97%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |    |
+          |    |    |     --7.53%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |    |
+          |    |    |--10.85%-- art::Primitive::GetType(char)
+          |    |    |
+          |    |    |--8.29%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |    |
+          |    |     --1.34%-- art::ArtField::GetTypeDescriptor(art::ObjPtr<art::mirror::Class>)
+          |    |
+          |    |--15.36%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |    |--13.82%-- [hit in function]
+          |    |    |
+          |    |    |--49.09%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |    |--28.39%-- [hit in function]
+          |    |    |    |
+          |    |    |    |--42.91%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |    |
+          |    |    |     --28.69%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |
+          |    |    |--22.05%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |    |
+          |    |    |--7.52%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |    |
+          |    |     --7.51%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |    |
+          |    |--1.08%-- art::Primitive::GetType(char)
+          |    |
+          |     --1.06%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |
+          |--11.92%-- art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+          |    |--13.63%-- [hit in function]
+          |    |
+          |    |--73.47%-- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |    |    |--45.14%-- [hit in function]
+          |    |    |
+          |    |     --54.86%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |    |
+          |    |--6.47%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+          |    |
+          |     --6.43%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |
+          |--3.14%-- art::ArtField::GetTypeDescriptor(art::ObjPtr<art::mirror::Class>)
+          |
+          |--1.57%-- art::Primitive::ComponentSize(art::Primitive::Type)
+          |
+           --1.51%-- art::Primitive::GetType(char)
+5.77%     5.77%  [JIT app cache]                                                                                                            com.traffic.escape.compat.ui.RoadRenderer.drawRoadStrip
+5.77%     5.66%  [JIT app cache]                                                                                                            com.badlogic.gdx.graphics.glutils.ShapeRenderer.triangle
+       |
+       -- com.badlogic.gdx.graphics.glutils.ShapeRenderer.triangle
+          |
+           --1.76%-- [kernel.kallsyms][+ffffff8008083916]
+                     [kernel.kallsyms][+ffffff8008081242]
+                     [kernel.kallsyms][+ffffff80081400e2]
+                     [kernel.kallsyms][+ffffff80080bffa2]
+               |
+               |--51.97%-- [kernel.kallsyms][+ffffff800808148a]
+               |           [kernel.kallsyms][+ffffff8008150032]
+               |           [kernel.kallsyms][+ffffff8008f592ec]
+               |
+                --48.03%-- [kernel.kallsyms][+ffffff8008081338]
+5.47%     0.05%  /vendor/lib64/egl/libGLES_mali.so                                                                                          glDrawElements
+       [skipped in brief callgraph mode]
+5.37%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_draw_draw_elements
+       [skipped in brief callgraph mode]
+4.99%     4.99%  [JIT app cache]                                                                                                            com.badlogic.gdx.graphics.glutils.ImmediateModeRenderer20.vertex
+4.67%     2.73%  /apex/com.android.art/lib64/libart.so                                                                                      artQuickGenericJniTrampoline
+       [skipped in brief callgraph mode]
+4.41%     0.00%  [kernel.kallsyms]                                                                                                          [kernel.kallsyms][+ffffff8008083cc6]
+       |
+       -- [kernel.kallsyms][+ffffff8008083cc6]
+          |
+          |--98.83%-- [kernel.kallsyms][+ffffff800809bfe2]
+          |    |
+          |    |--51.15%-- [kernel.kallsyms][+ffffff800809c0d6]
+          |    |    |
+          |    |    |--54.57%-- [kernel.kallsyms][+ffffff800816802a]
+          |    |    |    |
+          |    |    |    |--82.84%-- [kernel.kallsyms][+ffffff8008169f82]
+          |    |    |    |    |
+          |    |    |    |    |--90.16%-- [kernel.kallsyms][+ffffff800816acb2]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff8008f592ec]
+          |    |    |    |    |
+          |    |    |    |    |--5.03%-- [kernel.kallsyms][+ffffff80080f0568]
+          |    |    |    |    |
+          |    |    |    |     --4.81%-- [kernel.kallsyms][+ffffff800815912c]
+          |    |    |    |
+          |    |    |    |--13.03%-- [kernel.kallsyms][+ffffff8008169f72]
+          |    |    |    |           [kernel.kallsyms][+ffffff80080e0982]
+          |    |    |    |    |
+          |    |    |    |    |--64.36%-- [kernel.kallsyms][+ffffff8008f47bc8]
+          |    |    |    |    |
+          |    |    |    |     --35.64%-- [kernel.kallsyms][+ffffff8008f43356]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008082f26]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008081242]
+          |    |    |    |                [kernel.kallsyms][+ffffff80081400e2]
+          |    |    |    |                [kernel.kallsyms][+ffffff80080bffa2]
+          |    |    |    |                [kernel.kallsyms][+ffffff800808148a]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008f5932c]
+          |    |    |    |
+          |    |    |     --4.14%-- [kernel.kallsyms][+ffffff80080e095c]
+          |    |    |
+          |    |    |--14.64%-- [kernel.kallsyms][+ffffff80082a8826]
+          |    |    |           [kernel.kallsyms][+ffffff80082a7e1e]
+          |    |    |    |
+          |    |    |    |--55.90%-- [kernel.kallsyms][+ffffff800867e172]
+          |    |    |    |    |
+          |    |    |    |    |--46.06%-- [kernel.kallsyms][+ffffff8008689eea]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff8008675c7e]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--68.27%-- [kernel.kallsyms][+ffffff80086858fe]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |    |--52.58%-- [kernel.kallsyms][+ffffff800872f73e]
+          |    |    |    |    |    |    |           [kernel.kallsyms][+ffffff800826f39e]
+          |    |    |    |    |    |    |           [kernel.kallsyms][+ffffff80080f3c78]
+          |    |    |    |    |    |    |
+          |    |    |    |    |    |     --47.42%-- [kernel.kallsyms][+ffffff800872f762]
+          |    |    |    |    |    |                [kernel.kallsyms][+ffffff80082e8f4e]
+          |    |    |    |    |    |                [kernel.kallsyms][+ffffff80082925e6]
+          |    |    |    |    |    |                [kernel.kallsyms][+ffffff80082aff9e]
+          |    |    |    |    |    |                [kernel.kallsyms][+ffffff80082b003e]
+          |    |    |    |    |    |                [kernel.kallsyms][+ffffff8008f59140]
+          |    |    |    |    |    |
+          |    |    |    |    |     --31.73%-- [kernel.kallsyms][+ffffff80086858f6]
+          |    |    |    |    |                [kernel.kallsyms][+ffffff800826f350]
+          |    |    |    |    |
+          |    |    |    |    |--39.03%-- [kernel.kallsyms][+ffffff800868a520]
+          |    |    |    |    |
+          |    |    |    |     --14.91%-- [kernel.kallsyms][+ffffff800868ac5a]
+          |    |    |    |                [kernel.kallsyms][+ffffff800868fbde]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008667296]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008695442]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008698aea]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008694efe]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008f592ec]
+          |    |    |    |
+          |    |    |    |--40.79%-- [kernel.kallsyms][+ffffff8008bf6442]
+          |    |    |    |    |
+          |    |    |    |    |--76.40%-- [kernel.kallsyms][+ffffff8008bf991a]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff8008bfc9a2]
+          |    |    |    |    |    |
+          |    |    |    |    |    |--50.06%-- [kernel.kallsyms][+ffffff8008c02168]
+          |    |    |    |    |    |
+          |    |    |    |    |     --49.94%-- [kernel.kallsyms][+ffffff8008c03e26]
+          |    |    |    |    |                [kernel.kallsyms][+ffffff8008c053de]
+          |    |    |    |    |                [kernel.kallsyms][+ffffff8008c063c8]
+          |    |    |    |    |
+          |    |    |    |     --23.60%-- [kernel.kallsyms][+ffffff8008bfae16]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008f54dfa]
+          |    |    |    |         |
+          |    |    |    |         |--99.70%-- [kernel.kallsyms][+ffffff8008f54c12]
+          |    |    |    |         |    |
+          |    |    |    |         |    |--99.84%-- [kernel.kallsyms][+ffffff80080f0020]
+          |    |    |    |
+          |    |    |    |--1.74%-- [kernel.kallsyms][+ffffff800867eca2]
+          |    |    |    |          [kernel.kallsyms][+ffffff8008679c32]
+          |    |    |    |          [kernel.kallsyms][+ffffff8008679d76]
+          |    |    |    |          [kernel.kallsyms][+ffffff800866287a]
+          |    |    |    |          [kernel.kallsyms][+ffffff8008683d52]
+          |    |    |    |          [kernel.kallsyms][+ffffff8008684120]
+          |    |    |    |
+          |    |    |     --1.57%-- [kernel.kallsyms][+ffffff8008bf62c0]
+          |    |    |
+          |    |    |--10.57%-- [kernel.kallsyms][+ffffff800828e1d6]
+          |    |    |           [kernel.kallsyms][+ffffff800828e15e]
+          |    |    |    |
+          |    |    |    |--56.72%-- [kernel.kallsyms][+ffffff800828defa]
+          |    |    |    |           [kernel.kallsyms][+ffffff80084c93ea]
+          |    |    |    |    |
+          |    |    |    |    |--38.08%-- [kernel.kallsyms][+ffffff80084c8740]
+          |    |    |    |    |
+          |    |    |    |    |--38.07%-- [kernel.kallsyms][+ffffff80084c877a]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff80082d09e2]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff80082e9072]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff80082d0b56]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff8008f4ead0]
+          |    |    |    |    |
+          |    |    |    |     --23.85%-- [kernel.kallsyms][+ffffff80082d0978]
+          |    |    |    |
+          |    |    |    |--21.69%-- [kernel.kallsyms][+ffffff800828df92]
+          |    |    |    |           [kernel.kallsyms][+ffffff80082e3480]
+          |    |    |    |
+          |    |    |     --21.59%-- [kernel.kallsyms][+ffffff800828df4a]
+          |    |    |                [kernel.kallsyms][+ffffff800828db7e]
+          |    |    |                [kernel.kallsyms][+ffffff8008f5932c]
+          |    |    |
+          |    |    |--4.42%-- [kernel.kallsyms][+ffffff800816803a]
+          |    |    |    |
+          |    |    |    |--50.40%-- [kernel.kallsyms][+ffffff8008f3c2f0]
+          |    |    |    |
+          |    |    |     --49.60%-- [kernel.kallsyms][+ffffff800825404c]
+          |    |    |
+          |    |    |--2.44%-- [kernel.kallsyms][+ffffff8008d2b726]
+          |    |    |          [kernel.kallsyms][+ffffff8008d2b682]
+          |    |    |          [kernel.kallsyms][+ffffff8008e76abe]
+          |    |    |    |
+          |    |    |    |--84.36%-- [kernel.kallsyms][+ffffff8008e765c0]
+          |    |    |    |
+          |    |    |     --15.64%-- [kernel.kallsyms][+ffffff8008e7671e]
+          |    |    |                [kernel.kallsyms][+ffffff8008d425de]
+          |    |    |                [kernel.kallsyms][+ffffff8008d3908a]
+          |    |    |                [kernel.kallsyms][+ffffff8008d38d48]
+          |    |    |
+          |    |    |--2.31%-- [kernel.kallsyms][+ffffff800817551a]
+          |    |    |    |
+          |    |    |    |--99.90%-- [kernel.kallsyms][+ffffff8008171ba6]
+          |    |    |    |    |
+          |    |    |    |    |--99.34%-- [kernel.kallsyms][+ffffff800817368a]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff80081762c0]
+          |    |    |
+          |    |    |--2.29%-- [kernel.kallsyms][+ffffff8008159600]
+          |    |    |
+          |    |    |--2.28%-- [kernel.kallsyms][+ffffff80082a5aae]
+          |    |    |          [kernel.kallsyms][+ffffff80082a65f6]
+          |    |    |          [kernel.kallsyms][+ffffff80082b81fe]
+          |    |    |          [kernel.kallsyms][+ffffff80082b7126]
+          |    |    |          [kernel.kallsyms][+ffffff8008f59140]
+          |    |    |
+          |    |    |--2.24%-- [kernel.kallsyms][+ffffff8008167ff0]
+          |    |    |
+          |    |    |--2.24%-- [kernel.kallsyms][+ffffff8008168048]
+          |    |    |
+          |    |    |--1.99%-- [kernel.kallsyms][+ffffff80082ac566]
+          |    |    |    |
+          |    |    |    |--99.53%-- [kernel.kallsyms][+ffffff80082ad4e0]
+          |    |
+          |    |--16.26%-- [kernel.kallsyms][+ffffff800809c092]
+          |    |    |
+          |    |    |--85.70%-- [kernel.kallsyms][+ffffff80084c8a06]
+          |    |    |    |
+          |    |    |    |--16.86%-- [kernel.kallsyms][+ffffff80084c8b32]
+          |    |    |    |    |
+          |    |    |    |    |--50.51%-- [kernel.kallsyms][+ffffff8008f592f4]
+          |    |    |    |    |
+          |    |    |    |     --49.49%-- [kernel.kallsyms][+ffffff8008f592ec]
+          |    |    |    |
+          |    |    |    |--16.46%-- [kernel.kallsyms][+ffffff80084c945e]
+          |    |    |    |    |
+          |    |    |    |    |--50.03%-- [kernel.kallsyms][+ffffff80082719c0]
+          |    |    |    |    |
+          |    |    |    |     --49.97%-- [kernel.kallsyms][+ffffff80084c8480]
+          |    |    |    |
+          |    |    |    |--9.18%-- [kernel.kallsyms][+ffffff80084ca9c0]
+          |    |    |    |
+          |    |    |    |--8.56%-- [kernel.kallsyms][+ffffff80084c8b40]
+          |    |    |    |
+          |    |    |    |--8.36%-- [kernel.kallsyms][+ffffff80084c8a8a]
+          |    |    |    |          [kernel.kallsyms][+ffffff8008082f26]
+          |    |    |    |          [kernel.kallsyms][+ffffff8008081242]
+          |    |    |    |          [kernel.kallsyms][+ffffff80081400e2]
+          |    |    |    |          [kernel.kallsyms][+ffffff80080bffa2]
+          |    |    |    |          [kernel.kallsyms][+ffffff8008081338]
+          |    |    |    |
+          |    |    |    |--8.23%-- [kernel.kallsyms][+ffffff80084c8a78]
+          |    |    |    |
+          |    |    |    |--8.14%-- [kernel.kallsyms][+ffffff80084c8b70]
+          |    |    |    |
+          |    |    |    |--8.10%-- [kernel.kallsyms][+ffffff80084c9a10]
+          |    |    |    |
+          |    |    |    |--8.07%-- [kernel.kallsyms][+ffffff80084c92e8]
+          |    |    |    |
+          |    |    |     --8.04%-- [kernel.kallsyms][+ffffff80084c8af0]
+          |    |    |
+          |    |    |--7.28%-- [kernel.kallsyms][+ffffff80084c89f4]
+          |    |    |
+          |    |    |--7.02%-- [kernel.kallsyms][+ffffff80084c89e8]
+          |    |
+          |    |--16.21%-- [kernel.kallsyms][+ffffff800809c122]
+          |    |    |
+          |    |    |--78.17%-- [kernel.kallsyms][+ffffff800808bdd2]
+          |    |    |    |
+          |    |    |    |--27.43%-- [kernel.kallsyms][+ffffff800819e6e2]
+          |    |    |    |    |
+          |    |    |    |    |--33.69%-- [kernel.kallsyms][+ffffff80081975c4]
+          |    |    |    |    |
+          |    |    |    |    |--33.58%-- [kernel.kallsyms][+ffffff8008150a08]
+          |    |    |    |    |
+          |    |    |    |     --32.73%-- [kernel.kallsyms][+ffffff80081975e6]
+          |    |    |    |                [kernel.kallsyms][+ffffff8008150a20]
+          |    |    |    |
+          |    |    |    |--25.28%-- [kernel.kallsyms][+ffffff800819e77e]
+          |    |    |    |           [kernel.kallsyms][+ffffff80081975a8]
+          |    |    |    |
+          |    |    |    |--20.05%-- [kernel.kallsyms][+ffffff800819e83a]
+          |    |    |    |    |
+          |    |    |    |    |--49.13%-- [kernel.kallsyms][+ffffff80082ae33c]
+          |    |    |    |    |
+          |    |    |    |    |--44.08%-- [kernel.kallsyms][+ffffff800829ce0e]
+          |    |    |    |    |           [kernel.kallsyms][+ffffff80082ae338]
+          |    |    |    |    |
+          |    |    |    |     --6.80%-- [kernel.kallsyms][+ffffff80082b93ac]
+          |    |    |    |
+          |    |    |    |--9.20%-- [kernel.kallsyms][+ffffff800829ce00]
+          |    |    |    |
+          |    |    |    |--9.04%-- [kernel.kallsyms][+ffffff800819e7d0]
+          |    |    |    |
+          |    |    |    |--9.00%-- [kernel.kallsyms][+ffffff800819d5b0]
+          |    |    |
+          |    |    |--14.76%-- [kernel.kallsyms][+ffffff800808bdb4]
+          |    |    |
+          |    |    |--7.07%-- [kernel.kallsyms][+ffffff800808bdc8]
+          |    |
+          |    |--9.49%-- [kernel.kallsyms][+ffffff800809c05e]
+          |    |    |
+          |    |    |--50.32%-- [kernel.kallsyms][+ffffff800808bc8a]
+          |    |    |    |
+          |    |    |    |--24.41%-- [kernel.kallsyms][+ffffff800819e5fc]
+          |    |    |    |
+          |    |    |    |--24.40%-- [kernel.kallsyms][+ffffff80081629c0]
+          |    |    |    |
+          |    |    |    |--24.14%-- [kernel.kallsyms][+ffffff800819e5d4]
+          |    |    |    |
+          |    |    |    |--23.78%-- [kernel.kallsyms][+ffffff800819e5b0]
+          |    |    |    |
+          |    |    |     --3.27%-- [kernel.kallsyms][+ffffff800819e600]
+          |    |    |
+          |    |    |--24.40%-- [kernel.kallsyms][+ffffff800808bc5e]
+          |    |    |    |
+          |    |    |    |--50.76%-- [kernel.kallsyms][+ffffff80081a7d80]
+          |    |    |    |
+          |    |    |     --49.24%-- [kernel.kallsyms][+ffffff80081a7e0a]
+          |    |    |         |
+          |    |    |         |--98.85%-- [kernel.kallsyms][+ffffff80081a7ee6]
+          |    |    |         |           [kernel.kallsyms][+ffffff80010c14ec]
+          |    |    |         |
+          |    |    |          --1.15%-- [kernel.kallsyms][+ffffff80081a7e80]
+          |    |    |
+          |    |    |--13.31%-- [kernel.kallsyms][+ffffff800808bc48]
+          |    |    |
+          |    |     --11.97%-- [kernel.kallsyms][+ffffff800819e584]
+          |    |
+          |    |--4.63%-- [kernel.kallsyms][+ffffff800809c040]
+          |    |
+          |    |--1.13%-- [kernel.kallsyms][+ffffff800809c060]
+          |    |
+          |     --1.12%-- [kernel.kallsyms][+ffffff800809c090]
+          |
+           --1.17%-- [kernel.kallsyms][+ffffff800809bfe4]
+4.36%     0.00%  [kernel.kallsyms]                                                                                                          [kernel.kallsyms][+ffffff800809bfe2]
+       [skipped in brief callgraph mode]
+4.26%     0.00%  /data/app/~~_oIV_MmhbKanTH7-eVwDUw==/com.traffic.escape.compat-eh9Pwhiv3C5pcjW_kVn3kg==/base.apk!/lib/arm64-v8a/libgdx.so  Java_com_badlogic_gdx_utils_BufferUtils_copyJni___3FLjava_nio_Buffer_2II
+       [skipped in brief callgraph mode]
+4.10%     0.05%  /vendor/lib64/egl/libGLES_mali.so                                                                                          cstate_build_jobs
+       [skipped in brief callgraph mode]
+3.95%     0.05%  /vendor/lib64/egl/libGLES_mali.so                                                                                          cstatep_build_draw
+       [skipped in brief callgraph mode]
+3.78%     0.00%  /apex/com.android.art/lib64/libart.so                                                                                      art::Thread::GetCpuNanoTime() const
+       [skipped in brief callgraph mode]
+3.68%     0.67%  /apex/com.android.art/lib64/libart.so                                                                                      art::ArtField* art::FindFieldWithOffset<true>(art::ObjPtr<art::mirror::Class>, art::IterationRange<art::StrideIterator<art::ArtField> > const&, unsigned int, bool) (.__uniq.215216358488674621357526153390024449281)
+       [skipped in brief callgraph mode]
+3.68%     0.05%  [vdso]                                                                                                                     __kernel_clock_gettime
+       [skipped in brief callgraph mode]
+3.38%     0.21%  /apex/com.android.art/lib64/libart.so                                                                                      art::(anonymous namespace)::ScopedCheck::CheckFieldID(_jfieldID*, art::ObjPtr<art::mirror::Class>) (.__uniq.99033978352804627313491551960229047428)
+       [skipped in brief callgraph mode]
+3.31%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          glBufferData
+       [skipped in brief callgraph mode]
+3.31%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_buffer_buffer_data
+       [skipped in brief callgraph mode]
+3.01%     0.77%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_bufferp_slave_load_data
+       [skipped in brief callgraph mode]
+2.99%     0.15%  /apex/com.android.art/lib64/libart.so                                                                                      art::(anonymous namespace)::CheckJNI::GetPrimitiveArrayCritical(_JNIEnv*, _jarray*, unsigned char*) (.__uniq.99033978352804627313491551960229047428.llvm.8090432596685620169)
+       [skipped in brief callgraph mode]
+2.79%     0.25%  /apex/com.android.art/lib64/libart.so                                                                                      art::Thread::IsJniTransitionReference(_jobject*) const
+       [skipped in brief callgraph mode]
+2.75%     2.75%  [JIT app cache]                                                                                                            com.traffic.escape.compat.ui.RoadCenterlinePoint.getX
+2.68%     2.68%  [JIT app cache]                                                                                                            com.badlogic.gdx.graphics.glutils.ImmediateModeRenderer20.color
+2.55%     2.55%  [JIT app cache]                                                                                                            com.badlogic.gdx.graphics.glutils.ShapeRenderer.check
+2.55%     0.05%  /vendor/lib64/egl/libGLES_mali.so                                                                                          glDrawArrays
+       [skipped in brief callgraph mode]
+2.49%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_draw_draw_arrays
+       [skipped in brief callgraph mode]
+2.48%     2.48%  [JIT app cache]                                                                                                            com.traffic.escape.compat.ui.RoadCenterlinePoint.getY
+2.42%     2.42%  [JIT app cache]                                                                                                            com.badlogic.gdx.graphics.Color.toFloatBits
+2.28%     0.81%  /apex/com.android.art/lib64/libart.so                                                                                      art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+       |
+       -- art::DexFile::GetTypeDescriptor(art::dex::TypeIndex) const
+          |
+          |--44.42%-- art::DexFile::GetTypeId(art::dex::TypeIndex) const
+          |
+           --19.89%-- art::DexFile::GetStringId(art::dex::StringIndex) const
+2.23%     0.00%  [kernel.kallsyms]                                                                                                          [kernel.kallsyms][+ffffff800809c0d6]
+       [skipped in brief callgraph mode]
+2.17%     0.69%  /apex/com.android.art/lib64/libart.so                                                                                      art::mirror::Class::FindInstanceField(std::__1::basic_string_view<char, std::__1::char_traits<char> >, std::__1::basic_string_view<char, std::__1::char_traits<char> >)
+       [skipped in brief callgraph mode]
+2.14%     0.20%  /vendor/lib64/egl/libGLES_mali.so                                                                                          cstatep_build_vertex_job
+       [skipped in brief callgraph mode]
+2.10%     0.00%  /system/lib64/libandroid_runtime.so                                                                                        android::jni_eglSwapBuffers(_JNIEnv*, _jobject*, _jobject*, _jobject*)
+       [skipped in brief callgraph mode]
+2.08%     0.00%  /apex/com.android.art/lib64/libart.so                                                                                      art::(anonymous namespace)::CheckJNI::ReleasePrimitiveArrayCritical(_JNIEnv*, _jarray*, void*, int) (.__uniq.99033978352804627313491551960229047428.llvm.8090432596685620169)
+       [skipped in brief callgraph mode]
+2.05%     0.00%  /system/lib64/libEGL.so                                                                                                    android::eglSwapBuffersWithDamageKHRImpl(void*, void*, int*, int)
+       [skipped in brief callgraph mode]
+2.05%     0.00%  /system/lib64/libEGL.so                                                                                                    eglSwapBuffers
+       [skipped in brief callgraph mode]
+2.05%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          eglSwapBuffers
+       [skipped in brief callgraph mode]
+2.05%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          eglp_gles_flush_operation
+       [skipped in brief callgraph mode]
+2.05%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          eglp_swap_buffers
+       [skipped in brief callgraph mode]
+2.03%     1.36%  /apex/com.android.art/lib64/libart.so                                                                                      void art::StackVisitor::WalkStack<(art::StackVisitor::CountTransitions)0, false>(bool)
+       [skipped in brief callgraph mode]
+1.59%     1.59%  /apex/com.android.art/lib64/libart.so                                                                                      art::jit::Jit::MaybeEnqueueCompilation(art::ArtMethod*, art::Thread*)
+1.58%     0.10%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_bufferp_get_buffer_write_instance
+       [skipped in brief callgraph mode]
+1.58%     1.58%  /apex/com.android.art/lib64/libart.so                                                                                      art::DexFile::GetTypeId(art::dex::TypeIndex) const
+1.52%     0.10%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_draw_call_finish
+       [skipped in brief callgraph mode]
+1.51%     1.51%  /apex/com.android.art/lib64/libart.so                                                                                      art::DexFile::GetStringId(art::dex::StringIndex) const
+1.45%     0.05%  /vendor/lib64/egl/libGLES_mali.so                                                                                          cstatep_build_tiler_jobs
+       [skipped in brief callgraph mode]
+1.43%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          display_window_buffer(egl_winsys_display*, egl_winsys_surface*, egl_color_buffer*, int, int*)
+       [skipped in brief callgraph mode]
+1.43%     0.10%  /vendor/lib64/egl/libGLES_mali.so                                                                                          cdeps_tracker_get_writable_instance_unblocked
+       [skipped in brief callgraph mode]
+1.38%     0.05%  /system/lib64/libgui.so                                                                                                    android::Surface::queueBuffer(ANativeWindowBuffer*, int)
+       [skipped in brief callgraph mode]
+1.38%     0.00%  /system/lib64/libnativewindow.so                                                                                           ANativeWindow_queueBuffer
+       [skipped in brief callgraph mode]
+1.33%     0.93%  /apex/com.android.art/lib64/libart.so                                                                                      art::DexFile::GetFieldNameView(art::dex::FieldId const&) const
+       [skipped in brief callgraph mode]
+1.27%     1.17%  /vendor/lib64/egl/libGLES_mali.so                                                                                          cstatep_attributes_setup
+       [skipped in brief callgraph mode]
+1.22%     0.00%  [kernel.kallsyms]                                                                                                          [kernel.kallsyms][+ffffff800816802a]
+       [skipped in brief callgraph mode]
+1.22%     1.17%  /apex/com.android.runtime/lib64/bionic/libc.so                                                                             __memcpy
+       [skipped in brief callgraph mode]
+1.17%     0.21%  /vendor/lib64/egl/libGLES_mali.so                                                                                          cobj_template_create_instance
+       [skipped in brief callgraph mode]
+1.17%     0.00%  /apex/com.android.art/lib64/libart.so                                                                                      art::(anonymous namespace)::CheckJNI::GetDirectBufferAddress(_JNIEnv*, _jobject*) (.__uniq.99033978352804627313491551960229047428.llvm.8090432596685620169)
+       [skipped in brief callgraph mode]
+1.13%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          glClear
+       [skipped in brief callgraph mode]
+1.13%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_fb_clear
+       [skipped in brief callgraph mode]
+1.13%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_fbp_clear
+       [skipped in brief callgraph mode]
+1.12%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          glesx_fbp_prepare_to_render
+       |
+       -- glesx_fbp_prepare_to_render
+          |
+          |--95.46%-- gles_fb_first_operation_cb
+          |    |--4.75%-- [hit in function]
+          |    |
+          |     --95.25%-- eglp_first_operation_cb
+          |         |
+          |         |--65.12%-- eglp_window_next_render_target
+          |         |    |
+          |         |    |--77.15%-- get_window_target_buffer(egl_winsys_display*, egl_winsys_surface*, egl_color_buffer**)
+          |         |    |    |
+          |         |    |    |--39.94%-- get_buffer_format(ANativeWindowBuffer*, mali_winsys_format*)
+          |         |    |    |           android_config_interface::get_buffer_fourcc_format(native_handle const*, unsigned int*, unsigned long*)
+          |         |    |    |           android::hardware::graphics::mapper::V4_0::BsMapper::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |    |           arm::mapper::GrallocMapper::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |    |           arm::mapper::common::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |    |    |
+          |         |    |    |    |--75.15%-- arm::mapper::common::get_metadata(private_handle_t const*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |    |    |           std::__1::__function::__func<android::hardware::graphics::mapper::V4_0::BsMapper::unlock(void*, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_handle const&)>)::'lambda'(auto const&, auto const&), std::__1::allocator<android::hardware::graphics::mapper::V4_0::BsMapper::unlock(void*, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_handle const&)>)::'lambda'(auto const&, auto const&)>, void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_handle const&)>::operator()(android::hardware::graphics::mapper::V4_0::Error&&, android::hardware::hidl_handle const&)
+          |         |    |    |    |           std::__1::__function::__func<int get_metadata<unsigned long>(android::hardware::graphics::mapper::V4_0::IMapper&, native_handle const*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType, int (*)(android::hardware::hidl_vec<unsigned char> const&, unsigned long*), unsigned long*)::'lambda'(android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&), std::__1::allocator<int get_metadata<unsigned long>(android::hardware::graphics::mapper::V4_0::IMapper&, native_handle const*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType, int (*)(android::hardware::hidl_vec<unsigned char> const&, unsigned long*), unsigned long*)::'lambda'(android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>, void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>::operator()(android::hardware::graphics::mapper::V4_0::Error&&, android::hardware::hidl_vec<unsigned char> const&)
+          |         |    |    |    |    |
+          |         |    |    |    |    |--66.90%-- android::gralloc4::decodePixelFormatFourCC(android::hardware::hidl_vec<unsigned char> const&, unsigned int*)
+          |         |    |    |    |    |    |--50.08%-- [hit in function]
+          |         |    |    |    |    |    |
+          |         |    |    |    |    |     --49.92%-- android::gralloc4::validateMetadataType(android::gralloc4::InputHidlVec*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&)
+          |         |    |    |    |    |                android::gralloc4::decodeMetadataType(android::gralloc4::InputHidlVec*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType*)
+          |         |    |    |    |    |                android::hardware::hidl_string::operator=(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+          |         |    |    |    |    |
+          |         |    |    |    |     --33.10%-- android::gralloc4::decodePixelFormatModifier(android::hardware::hidl_vec<unsigned char> const&, unsigned long*)
+          |         |    |    |    |                android::gralloc4::validateMetadataType(android::gralloc4::InputHidlVec*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&)
+          |         |    |    |    |                android::gralloc4::decodeMetadataType(android::gralloc4::InputHidlVec*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType*)
+          |         |    |    |    |                je_free
+          |         |    |    |    |
+          |         |    |    |     --24.85%-- RegisteredHandlePool::get(void const*)
+          |         |    |    |
+          |         |    |    |--30.00%-- android_config_interface::get_plane_stride(native_handle const*, int, unsigned int)
+          |         |    |    |           get_gralloc_format_info(native_handle const*, unsigned int*, unsigned int*, unsigned int*, unsigned int)
+          |         |    |    |           android::hardware::graphics::mapper::V4_0::BsMapper::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |    |           arm::mapper::GrallocMapper::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |    |           arm::mapper::common::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |    |           arm::mapper::common::get_metadata(private_handle_t const*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |    |    |
+          |         |    |    |    |--66.72%-- arm::mapper::common::get_plane_layouts(private_handle_t const*, std::__1::vector<aidl::android::hardware::graphics::common::PlaneLayout, std::__1::allocator<aidl::android::hardware::graphics::common::PlaneLayout> >*)
+          |         |    |    |    |    |
+          |         |    |    |    |    |--50.30%-- std::__1::vector<aidl::android::hardware::graphics::common::PlaneLayout, std::__1::allocator<aidl::android::hardware::graphics::common::PlaneLayout> >::reserve(unsigned long)
+          |         |    |    |    |    |           operator new(unsigned long)
+          |         |    |    |    |    |           malloc
+          |         |    |    |    |    |
+          |         |    |    |    |     --49.70%-- std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)
+          |         |    |    |    |                operator new(unsigned long)
+          |         |    |    |    |                malloc
+          |         |    |    |    |                je_malloc
+          |         |    |    |    |                je_tcache_alloc_small_hard
+          |         |    |    |    |                pthread_mutex_trylock
+          |         |    |    |    |
+          |         |    |    |     --33.28%-- android::gralloc4::encodePlaneLayouts(std::__1::vector<aidl::android::hardware::graphics::common::PlaneLayout, std::__1::allocator<aidl::android::hardware::graphics::common::PlaneLayout> > const&, android::hardware::hidl_vec<unsigned char>*)
+          |         |    |    |                android::gralloc4::encodePlaneLayout(aidl::android::hardware::graphics::common::PlaneLayout const&, android::gralloc4::OutputHidlVec*)
+          |         |    |    |                android::gralloc4::encodePlaneLayoutComponent(aidl::android::hardware::graphics::common::PlaneLayoutComponent const&, android::gralloc4::OutputHidlVec*)
+          |         |    |    |                android::gralloc4::OutputHidlVec::encode(unsigned char const*, unsigned long)
+          |         |    |    |
+          |         |    |    |--10.08%-- ANativeWindow_query
+          |         |    |    |           android::Surface::hook_query(ANativeWindow const*, int, int*)
+          |         |    |    |
+          |         |    |    |--10.06%-- ANativeWindow_dequeueBuffer
+          |         |    |    |           android::BufferQueueProducer::dequeueBuffer(int*, android::sp<android::Fence>*, unsigned int, unsigned int, int, unsigned long, unsigned long*, android::FrameEventHistoryDelta*)
+          |         |    |    |
+          |         |    |     --9.92%-- android_config_interface::get_plane_offset(native_handle const*, int, unsigned int)
+          |         |    |               get_gralloc_format_info(native_handle const*, unsigned int*, unsigned int*, unsigned int*, unsigned int)
+          |         |    |               android::hardware::graphics::mapper::V4_0::BsMapper::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |               arm::mapper::GrallocMapper::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |               arm::mapper::common::get(void*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |               arm::mapper::common::get_metadata(private_handle_t const*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType const&, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>)
+          |         |    |               std::__1::__function::__func<android::hardware::graphics::mapper::V4_0::BsMapper::unlock(void*, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_handle const&)>)::'lambda'(auto const&, auto const&), std::__1::allocator<android::hardware::graphics::mapper::V4_0::BsMapper::unlock(void*, std::__1::function<void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_handle const&)>)::'lambda'(auto const&, auto const&)>, void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_handle const&)>::operator()(android::hardware::graphics::mapper::V4_0::Error&&, android::hardware::hidl_handle const&)
+          |         |    |               std::__1::__function::__func<int get_metadata<unsigned long>(android::hardware::graphics::mapper::V4_0::IMapper&, native_handle const*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType, int (*)(android::hardware::hidl_vec<unsigned char> const&, unsigned long*), unsigned long*)::'lambda'(android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&), std::__1::allocator<int get_metadata<unsigned long>(android::hardware::graphics::mapper::V4_0::IMapper&, native_handle const*, android::hardware::graphics::mapper::V4_0::IMapper::MetadataType, int (*)(android::hardware::hidl_vec<unsigned char> const&, unsigned long*), unsigned long*)::'lambda'(android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>, void (android::hardware::graphics::mapper::V4_0::Error, android::hardware::hidl_vec<unsigned char> const&)>::operator()(android::hardware::graphics::mapper::V4_0::Error&&, android::hardware::hidl_vec<unsigned char> const&)
+          |         |    |               android::gralloc4::decodePixelFormatModifier(android::hardware::hidl_vec<unsigned char> const&, unsigned long*)
+          |         |    |               __strcmp_aarch64
+          |         |    |
+          |         |     --22.85%-- gles_context_surface_set_buffers
+          |         |         |
+          |         |         |--66.51%-- cframe_manager_set_render_target
+          |         |         |
+          |         |          --33.49%-- cobj_instance_get_timestamp
+          |         |
+          |         |--29.93%-- eglp_enqueue_wait_native_fence
+          |         |    |
+          |         |    |--49.99%-- cmar_flush
+          |         |    |           cmarp_flush
+          |         |    |           cmarp_signal_send
+          |         |    |           write
+          |         |    |           [kernel.kallsyms][+ffffff8008083cc6]
+          |         |    |           [kernel.kallsyms][+ffffff800809bfe2]
+          |         |    |           [kernel.kallsyms][+ffffff800809c0d6]
+          |         |    |           [kernel.kallsyms][+ffffff800828e1d6]
+          |         |    |           [kernel.kallsyms][+ffffff800828e15e]
+          |         |    |    |
+          |         |    |    |--33.43%-- [kernel.kallsyms][+ffffff800828df92]
+          |         |    |    |           [kernel.kallsyms][+ffffff80082e3480]
+          |         |    |    |
+          |         |    |    |--33.29%-- [kernel.kallsyms][+ffffff800828defa]
+          |         |    |    |           [kernel.kallsyms][+ffffff80084c93ea]
+          |         |    |    |           [kernel.kallsyms][+ffffff80084c8740]
+          |         |    |    |
+          |         |    |     --33.28%-- [kernel.kallsyms][+ffffff800828df4a]
+          |         |    |                [kernel.kallsyms][+ffffff800828db7e]
+          |         |    |                [kernel.kallsyms][+ffffff8008f5932c]
+          |         |    |
+          |         |    |--16.69%-- osup_sync_object_wait
+          |         |    |           pthread_cond_wait
+          |         |    |           syscall
+          |         |    |           [kernel.kallsyms][+ffffff8008083cc6]
+          |         |    |           [kernel.kallsyms][+ffffff800809bfe2]
+          |         |    |           [kernel.kallsyms][+ffffff800809c0d6]
+          |         |    |           [kernel.kallsyms][+ffffff800817551a]
+          |         |    |           [kernel.kallsyms][+ffffff8008171ba6]
+          |         |    |    |
+          |         |    |    |--99.93%-- [kernel.kallsyms][+ffffff800817368a]
+          |         |    |    |           [kernel.kallsyms][+ffffff80081762c0]
+          |         |    |
+          |         |    |--16.68%-- cmar_metadata_list_create
+          |         |    |           cmem_hmem_slab_alloc
+          |         |    |           cmemp_slab_alloc
+          |         |    |           cmemp_subhoard_alloc
+          |         |    |
+          |         |     --16.64%-- cmar_enqueue_command
+          |         |                cmarp_enqueue_command_normal
+          |         |                cmarp_enqueue_command_internal
+          |         |
+          |          --4.95%-- gles_context_invalidate
+          |                    cframe_manager_invalidate_render_target
+          |                    cframep_manager_reset
+          |                    cframep_prepare_next_tilelist
+          |                    cframep_prepare_next_tilelist_common
+          |                    cframep_tsd_invalidate
+          |
+           --4.54%-- glesx_state_framebuffer_changed
+1.12%     0.10%  /vendor/lib64/egl/libGLES_mali.so                                                                                          gles_fb_first_operation_cb
+       [skipped in brief callgraph mode]
+1.09%     1.09%  [kernel.kallsyms]                                                                                                          [kernel.kallsyms][+ffffff8008f592ec]
+1.07%     0.52%  /apex/com.android.art/lib64/libart.so                                                                                      artQuickGenericJniEndTrampoline
+       [skipped in brief callgraph mode]
+1.07%     1.07%  [JIT app cache]                                                                                                            com.badlogic.gdx.utils.NumberUtils.intToFloatColor
+1.03%     0.05%  /system/lib64/libgui.so                                                                                                    android::BufferQueueProducer::queueBuffer(int, android::IGraphicBufferProducer::QueueBufferInput const&, android::IGraphicBufferProducer::QueueBufferOutput*)
+       [skipped in brief callgraph mode]
+1.02%     0.00%  /vendor/lib64/egl/libGLES_mali.so                                                                                          eglp_first_operation_cb
+       [skipped in brief callgraph mode]
+1.01%     0.00%  [kernel.kallsyms]                                                                                                          [kernel.kallsyms][+ffffff8008169f82]
+       [skipped in brief callgraph mode]

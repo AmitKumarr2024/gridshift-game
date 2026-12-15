@@ -1,0 +1,1 @@
+Fresh isolated post-QA build root: C:\Users\amitc\AppData\Local\Temp\gridshift-phase56-final-rerun-2a41f5c5cecf4b49a9874d09c6867749 Created by copying the current worktree and excluding only .git, Gradle caches, and build outputs.

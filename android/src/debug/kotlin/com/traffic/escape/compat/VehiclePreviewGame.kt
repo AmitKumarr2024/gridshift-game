@@ -2,6 +2,7 @@ package com.traffic.escape.compat
 
 import com.badlogic.gdx.Game
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.BitmapFont
@@ -35,7 +36,8 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
     private val batch = SpriteBatch()
     private val font = BitmapFont()
     private val glyphs = GlyphLayout()
-    private val vehicleRenderer = VehicleRenderer(shapes)
+    private val assetManager = AssetManager()
+    private lateinit var vehicleRenderer: VehicleRenderer
     private val worldMatrix = Matrix4()
     private lateinit var projection: WorldProjection
     private var screenWidth = 0f
@@ -83,6 +85,9 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
     }
 
     override fun show() {
+        CarSpriteCatalog.queue(assetManager)
+        assetManager.finishLoading()
+        vehicleRenderer = VehicleRenderer(batch, CarSpriteCatalog.loadedTextures(assetManager))
         Gdx.gl.glEnable(com.badlogic.gdx.graphics.GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(
             com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA,
@@ -134,8 +139,8 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
     }
 
     private fun drawVehicles() {
-        shapes.projectionMatrix = worldMatrix
-        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        batch.projectionMatrix = worldMatrix
+        batch.begin()
         examples.forEach { example ->
             val centerX = cardWidth * (example.column + 0.5f)
             val centerY = gridTop - cardHeight * (example.row + 0.5f) + CAR_CENTER_Y_OFFSET
@@ -154,7 +159,7 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
                 top = worldCenter.y + footprintHeight / 2f
             )
         }
-        shapes.end()
+        batch.end()
     }
 
     private fun drawLabels() {
@@ -226,6 +231,7 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
         shapes.dispose()
         batch.dispose()
         font.dispose()
+        assetManager.dispose()
     }
 
     private data class PreviewRow(

@@ -1,0 +1,10 @@
+Device: Samsung Galaxy M12
+Model: SM-M127G (device product m12dd)
+ADB serial: RZ8R30MA6AW
+Android: 13
+Physical resolution: 720x1600; display mode 60.000004 Hz
+Package: com.traffic.escape.compat
+versionCode=1; versionName=1.0
+Final display: portrait 720x1600 (rotation 0)
+Rotation restored: accelerometer_rotation=1; user_rotation=0; WindowManager user-rotation free
+Source baseline revision: cc16280fa617fd65a0ad040dbf2b5c34050cce6b

@@ -1,0 +1,17 @@
+﻿Galaxy M12 package-filtered Logcat QA
+Device: RZ8R30MA6AW; package PID: 19191
+Current QA run: app PID remained alive and foreground; no matching fatal, exception, ANR, skipped-frame, GL_INVALID, or missing-asset diagnostics in its retained process buffer.
+ANR: dumpsys activity lastanr reports <no ANR has occurred since boot>.
+Historical target-package crash-buffer records (all timestamped before the 2026-12-13 17:36 QA evidence capture; exact APK attribution is unavailable):
+12-11 22:59:33.758 28991 29069 E AndroidRuntime: FATAL EXCEPTION: GLThread 66
+12-11 22:59:33.758 28991 29069 E AndroidRuntime: Process: com.traffic.escape.compat, PID: 28991
+12-11 22:59:33.758 28991 29069 E AndroidRuntime: com.badlogic.gdx.utils.GdxRuntimeException: Error reading file: fonts/NotoSans-VF.ttf (Internal)
+12-12 14:22:05.441 24446 24476 E AndroidRuntime: FATAL EXCEPTION: GLThread 225
+12-12 14:22:05.441 24446 24476 E AndroidRuntime: Process: com.traffic.escape.compat, PID: 24446
+12-12 14:22:05.441 24446 24476 E AndroidRuntime: java.lang.IllegalArgumentException: Failed requirement.
+12-12 18:50:53.664  8731  8788 E AndroidRuntime: FATAL EXCEPTION: GLThread 225
+12-12 18:50:53.664  8731  8788 E AndroidRuntime: Process: com.traffic.escape.compat, PID: 8731
+12-12 18:50:53.664  8731  8788 E AndroidRuntime: java.lang.IllegalArgumentException: Failed requirement.
+12-13 14:26:06.604  7520  7549 E AndroidRuntime: FATAL EXCEPTION: GLThread 365
+12-13 14:26:06.604  7520  7549 E AndroidRuntime: Process: com.traffic.escape.compat, PID: 7520
+12-13 14:26:06.604  7520  7549 E AndroidRuntime: java.lang.IllegalArgumentException: Vehicle 'h-4-left' has already exited.

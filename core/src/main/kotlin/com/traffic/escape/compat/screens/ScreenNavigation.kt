@@ -6,7 +6,8 @@ enum class ScreenRoute {
     GAMEPLAY,
     PAUSE,
     VICTORY,
-    SETTINGS
+    SETTINGS,
+    LOADING
 }
 
 class ScreenNavigation(initialRoute: ScreenRoute = ScreenRoute.HOME) {

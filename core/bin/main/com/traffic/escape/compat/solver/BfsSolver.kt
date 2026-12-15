@@ -115,6 +115,10 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
     }
 
     private fun availableMoves(engine: PuzzleEngine, state: BoardState): List<Move> {
+        if (engine.level.schemaVersion >= FLEXIBLE_EXIT_SCHEMA) {
+            val exits = engine.exitMoves(state)
+            if (exits.isNotEmpty()) return exits
+        }
         val result = mutableListOf<Move>()
         engine.vehicles.forEach { vehicle ->
             listOf(1, -1).forEach { direction ->
@@ -157,6 +161,7 @@ class BfsSolver(private val maxStates: Int = DEFAULT_MAX_STATES) {
 
     private companion object {
         const val DEFAULT_MAX_STATES = 250_000
+        const val FLEXIBLE_EXIT_SCHEMA = 5
         val LEGACY_TAP_ONLY_SCHEMA_RANGE = 3..4
     }
 }

@@ -1,0 +1,35 @@
+Traffic / pedestrian interaction verification
+Date: 2026-12-14
+
+Build and package
+- Core tests: 153 passed, 0 failures, 0 errors, 0 skipped.
+- :core:build: passed.
+- Workspace :android:assembleDebug: blocked because Gradle could not delete android/build/.../R.jar. The lock owner was Kotlin Language Server PID 31960; it was not stopped and workspace build outputs were not deleted.
+- Isolated-copy :android:assembleDebug: passed using the current source.
+- APK size: 20,031,324 bytes.
+- Built APK SHA-256: 906F5482B2A68A86B50BD3E79C6F09E2F162AAD9A1F487709D25E1CE5758EA2F
+- Installed base.apk SHA-256: 906F5482B2A68A86B50BD3E79C6F09E2F162AAD9A1F487709D25E1CE5758EA2F
+
+Device
+- Samsung Galaxy M12, model SM-M127G, Android 13, 720x1600.
+- ADB serial: RZ8R30MA6AW.
+
+Verified interaction
+- Final APK loaded portrait gameplay and remained responsive during a 12-second observation.
+- Two right-side departures completed. Moves showed 1 then 2; Cars Cleared showed 1/11 then 2/11.
+- The settled screenshot shows the second vehicle fully off-screen and the count remaining at 2/11.
+- No new ANR, fatal exception, fatal signal, or OpenGL error appeared during final-build gameplay and exit checks.
+- Core regression tests verify the parallel sidewalk lane does not block a vehicle and a walker stops at an active vehicle footprint, then resumes when that obstacle is removed.
+- A pedestrian crossing the exact active-car path was not captured on-device; that visual behavior remains unverified.
+
+ANR diagnosis
+- The pre-optimization APK produced an input-dispatch ANR on this device at 19:07:47, waiting 10,007 ms for a MotionEvent.
+- Its trace sampled ExitDrivePath.PathBuilder.distanceAt during GameScreen.resize through RoadDepartureLayout.create and PedestrianLayout.crossingMarkings.
+- Departure routes and road bounds were reused for matching layout inputs; distanceAt no longer allocates a zipped segment list.
+- The final APK produced no later ANR record during the tested gameplay and two exits. Historical ANR records remain in Android DropBox.
+
+Screenshots in this folder:
+- pre-fix-anr.png
+- portrait-gameplay.png
+- portrait-active-exit.png
+- portrait-exit-settled.png

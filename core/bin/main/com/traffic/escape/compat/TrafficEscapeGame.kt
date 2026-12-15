@@ -3,6 +3,7 @@ package com.traffic.escape.compat
 import com.badlogic.gdx.Game
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.assets.AssetManager
+import com.badlogic.gdx.graphics.Texture
 import com.traffic.escape.compat.audio.AudioAssetCatalog
 import com.traffic.escape.compat.audio.GameAudioManager
 import com.traffic.escape.compat.audio.PreferencesAudioSettingsStore
@@ -11,6 +12,7 @@ import com.traffic.escape.compat.data.PreferencesLevelProgressStore
 import com.traffic.escape.compat.data.LevelRepository
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.screens.HomeScreen
+import com.traffic.escape.compat.screens.LevelLoadingScreen
 import com.traffic.escape.compat.screens.LevelSelectionScreen
 import com.traffic.escape.compat.screens.GameScreen
 import com.traffic.escape.compat.screens.PauseScreen
@@ -21,33 +23,46 @@ import com.traffic.escape.compat.screens.VictoryScreen
 import com.traffic.escape.compat.solver.BfsSolver
 import com.traffic.escape.compat.solver.SolverResult
 import com.traffic.escape.compat.ui.EffectAssetCatalog
+import com.traffic.escape.compat.ui.CarSpriteCatalog
 import com.traffic.escape.compat.ui.EnvironmentSpriteCatalog
 import com.traffic.escape.compat.ui.PedestrianAssetCatalog
 import com.traffic.escape.compat.ui.PedestrianFrameSet
+import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.UiAssetCatalog
+import java.util.concurrent.Executors
 
 class TrafficEscapeGame : Game() {
     private lateinit var assetManager: AssetManager
     private lateinit var effectTextures: Map<String, com.badlogic.gdx.graphics.Texture>
+    private lateinit var carTextures: Map<String, Texture>
     private lateinit var environmentTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var pedestrianFrames: PedestrianFrameSet
     private lateinit var uiTextures: Map<String, com.badlogic.gdx.graphics.Texture>
     private lateinit var levels: List<LevelDefinition>
     private lateinit var progress: LevelProgressRepository
     private val navigation = ScreenNavigation()
+    private val layoutExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "city-layout-worker").apply { isDaemon = true }
+    }
     private var gameplayScreen: GameScreen? = null
+    @Volatile
+    private var preparationGeneration = 0L
+    @Volatile
+    private var preparationPending = false
     lateinit var audioManager: GameAudioManager
         private set
 
     override fun create() {
         assetManager = AssetManager()
         AudioAssetCatalog.queue(assetManager)
+        CarSpriteCatalog.queue(assetManager)
         EffectAssetCatalog.queue(assetManager)
         EnvironmentSpriteCatalog.queue(assetManager)
         PedestrianAssetCatalog.queue(assetManager)
         UiAssetCatalog.queue(assetManager)
         assetManager.finishLoading()
         audioManager = GameAudioManager(assetManager, PreferencesAudioSettingsStore())
+        carTextures = CarSpriteCatalog.loadedTextures(assetManager)
         effectTextures = EffectAssetCatalog.loadedTextures(assetManager)
         environmentTextures = EnvironmentSpriteCatalog.loadedTextures(assetManager)
         pedestrianFrames = PedestrianAssetCatalog.frameRegions(
@@ -60,6 +75,9 @@ class TrafficEscapeGame : Game() {
     }
 
     override fun dispose() {
+        preparationGeneration++
+        preparationPending = false
+        layoutExecutor.shutdownNow()
         screen?.dispose()
         if (gameplayScreen !== screen) gameplayScreen?.dispose()
         if (::audioManager.isInitialized) audioManager.dispose()
@@ -162,26 +180,86 @@ class TrafficEscapeGame : Game() {
     }
 
     private fun startLevel(level: LevelDefinition) {
-        progress.selectLevel(level.id)
-        val optimalMoves = level.optimalMoveCount ?: when (val result = BfsSolver().solve(level)) {
-            is SolverResult.Solved -> result.solution.size
-            else -> error("Level '${level.id}' has no verified solution: $result")
+        if (preparationPending) return
+        val generation = preparationGeneration + 1
+        preparationGeneration = generation
+        preparationPending = true
+        val pixelWidth = Gdx.graphics.width.coerceAtLeast(1)
+        val pixelHeight = Gdx.graphics.height.coerceAtLeast(1)
+        val density = Gdx.graphics.density.coerceAtLeast(1f)
+        val pushLoading = navigation.current != ScreenRoute.VICTORY
+        val viewportSizes = listOf(
+            pixelWidth to pixelHeight,
+            pixelHeight to pixelWidth
+        ).distinct()
+
+        Gdx.app.postRunnable {
+            if (generation != preparationGeneration || !preparationPending) return@postRunnable
+            showScreen(
+                ScreenRoute.LOADING,
+                LevelLoadingScreen { cancelLevelPreparation(generation) },
+                push = pushLoading
+            )
         }
-        check(optimalMoves > 0) { "Level '${level.id}' has an empty solution." }
-        val game = GameScreen(
-            level = level,
-            effectTextures = effectTextures,
-            environmentTextures = environmentTextures,
-            pedestrianFrames = pedestrianFrames,
-            audioManager = audioManager,
-            uiTextures = uiTextures,
-            progress = progress,
-            optimalMoveCount = optimalMoves,
-            onPauseRequest = { showPause() },
-            onVictory = { completion -> showVictory(level, completion, optimalMoves) }
-        )
-        gameplayScreen = game
-        showScreen(ScreenRoute.GAMEPLAY, game, push = navigation.current != ScreenRoute.VICTORY)
+
+        layoutExecutor.execute {
+            try {
+                val optimalMoves = level.optimalMoveCount ?: when (val result = BfsSolver().solve(level)) {
+                    is SolverResult.Solved -> result.solution.size
+                    else -> error("Level '${level.id}' has no verified solution: $result")
+                }
+                check(optimalMoves > 0) { "Level '${level.id}' has an empty solution." }
+                val preparedScenes = viewportSizes.map { (width, height) ->
+                    CityDecorationLayout.prepare(level, width, height, density)
+                }
+                if (!layoutExecutor.isShutdown) {
+                    Gdx.app.postRunnable {
+                        if (generation != preparationGeneration || !preparationPending) return@postRunnable
+                        preparationPending = false
+                        progress.selectLevel(level.id)
+                        val game = GameScreen(
+                            level = level,
+                            carTextures = carTextures,
+                            effectTextures = effectTextures,
+                            environmentTextures = environmentTextures,
+                            pedestrianFrames = pedestrianFrames,
+                            audioManager = audioManager,
+                            uiTextures = uiTextures,
+                            progress = progress,
+                            optimalMoveCount = optimalMoves,
+                            preparedScenes = preparedScenes,
+                            onPauseRequest = { showPause() },
+                            onVictory = { completion ->
+                                showVictory(level, completion, optimalMoves)
+                            }
+                        )
+                        gameplayScreen = game
+                        showScreen(ScreenRoute.GAMEPLAY, game, push = false)
+                    }
+                }
+            } catch (failure: Exception) {
+                if (!layoutExecutor.isShutdown) {
+                    Gdx.app.postRunnable {
+                        if (generation != preparationGeneration) return@postRunnable
+                        Gdx.app.error(
+                            "TrafficEscapeGame",
+                            "Failed to prepare level '${level.id}'.",
+                            failure
+                        )
+                        (screen as? LevelLoadingScreen)?.showError()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun cancelLevelPreparation(generation: Long) {
+        if (generation != preparationGeneration) return
+        preparationGeneration++
+        preparationPending = false
+        Gdx.app.postRunnable {
+            if (navigation.current == ScreenRoute.LOADING) returnToPreviousRoute()
+        }
     }
 
     private fun showVictory(
@@ -191,7 +269,6 @@ class TrafficEscapeGame : Game() {
     ) {
         val stars = LevelProgressRepository.starsForMoves(completion.moves, optimalMoves)
         progress.recordCompletion(level.id, stars)
-        val bestTimeMillis = progress.recordBestTime(level.id, completion.elapsedTimeMillis)
         val currentIndex = levels.indexOfFirst { it.id == level.id }
         val next = levels.getOrNull(currentIndex + 1)?.takeIf {
             progress.isUnlocked(levels.map { candidate -> candidate.id }, currentIndex + 1)
@@ -205,7 +282,6 @@ class TrafficEscapeGame : Game() {
                 environmentTextures,
                 level,
                 completion,
-                bestTimeMillis,
                 stars,
                 nextAvailable = next != null,
                 onReplay = { startLevel(level) },
@@ -228,6 +304,7 @@ class TrafficEscapeGame : Game() {
             }
             ScreenRoute.VICTORY -> showHome(push = false)
             ScreenRoute.SETTINGS -> showHome(push = false)
+            ScreenRoute.LOADING -> showHome(push = false)
         }
     }
 

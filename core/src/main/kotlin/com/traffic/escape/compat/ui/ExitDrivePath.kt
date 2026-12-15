@@ -329,17 +329,79 @@ class ExitDrivePath private constructor(
                 metrics.roadWidth * 0.25f,
                 layout.cellSize * TURN_RADIUS_CELL_RATIO
             )
-            val routeToOutlet = RoadNetworkLayout.routeToOutlet(level, layout, exit)
-            val direction = when (RoadNetworkLayout.outletSide(exit, layout)) {
+            val candidates = RoadNetworkLayout.outletSides(exit, layout).map { outletSide ->
+                createCandidate(
+                    level,
+                    layout,
+                    exit,
+                    vehicle,
+                    startPosition,
+                    projection,
+                    metrics,
+                    radius,
+                    start,
+                    access,
+                    outletSide
+                )
+            }
+            val selected = candidates.firstOrNull { candidate ->
+                projection == null || routeClearsHud(candidate, projection, layout, vehicle, metrics)
+            } ?: throw IllegalArgumentException(
+                "No road route from parking access $exit clears the HUD at " +
+                    "${layout.screenWidth}x${layout.screenHeight}."
+            )
+            val parkingClearDistance = selected.samples.firstOrNull { sample ->
+                !DriveCollision.overlapsRectangle(
+                    interpolatedPoseAt(selected.samples, sample.distance),
+                    vehicle,
+                    layout.cellSize,
+                    layout.boardLeft,
+                    layout.boardBottom,
+                    layout.boardRight,
+                    layout.boardTop
+                )
+            }?.distance ?: selected.parkingAccessDistance
+            return ExitDrivePath(
+                samples = selected.samples,
+                exit = exit,
+                exitSide = exit.side,
+                parkingAccessDistance = selected.parkingAccessDistance,
+                networkDistance = selected.networkDistance,
+                parkingClearDistance = parkingClearDistance,
+                queueDistanceToNetwork = selected.queueDistanceToNetwork,
+                totalDistance = selected.totalDistance,
+                parkingAccessPoint = access,
+                networkPoint = selected.networkPoint,
+                departureDirection = selected.departureDirection,
+                destination = selected.destination,
+                roadWidth = metrics.roadWidth
+            )
+        }
+
+        private fun createCandidate(
+            level: LevelDefinition,
+            layout: GameLayout,
+            exit: Exit,
+            vehicle: Vehicle,
+            startPosition: Position,
+            projection: WorldProjection?,
+            metrics: RoadSurfaceMetrics,
+            radius: Float,
+            start: Pair<Float, Float>,
+            access: Pair<Float, Float>,
+            outletSide: ExitSide
+        ): PathCandidate {
+            val direction = when (outletSide) {
                 ExitSide.LEFT -> -1f to 0f
                 ExitSide.RIGHT -> 1f to 0f
                 ExitSide.TOP -> 0f to 1f
                 ExitSide.BOTTOM -> 0f to -1f
             }
-            val outletJunction = routeToOutlet[routeToOutlet.lastIndex - 1]
+            val route = RoadNetworkLayout.routeToOutlet(level, layout, exit, outletSide)
+            val junction = route[route.lastIndex - 1]
             val networkPoint = RoadCenterlinePoint(
-                outletJunction.x + direction.first * radius,
-                outletJunction.y + direction.second * radius
+                junction.x + direction.first * radius,
+                junction.y + direction.second * radius
             )
             val destination = offScreenDestination(
                 layout,
@@ -348,48 +410,23 @@ class ExitDrivePath private constructor(
                 vehicle,
                 projection
             )
-            val centerline = routeToOutlet.dropLast(1).map { it.x to it.y } +
-                listOf(destination)
+            val centerline = route.dropLast(1).map { it.x to it.y } + listOf(destination)
             val builder = PathBuilder(start.first, start.second, layout.cellSize)
             builder.roundedPolyline(listOf(start) + centerline, radius)
             val parkingAccessDistance = builder.distanceAt(access)
             val networkDistance = builder.distanceAt(networkPoint.x to networkPoint.y)
-            val queueDistanceToNetwork = builder.distanceAt(networkPoint.x to networkPoint.y)
+            val queueDistanceToNetwork = networkDistance
             builder.lineTo(destination.first, destination.second)
             val (samples, totalDistance) = builder.build()
-            val candidate = PathCandidate(samples, parkingAccessDistance)
-            require(
-                projection == null ||
-                    routeClearsHud(candidate, projection, layout, vehicle, metrics)
-            ) {
-                "The route from parking access $exit overlaps the HUD at " +
-                    "${layout.screenWidth}x${layout.screenHeight}."
-            }
-            val parkingClearDistance = samples.firstOrNull { sample ->
-                !DriveCollision.overlapsRectangle(
-                    interpolatedPoseAt(samples, sample.distance),
-                    vehicle,
-                    layout.cellSize,
-                    layout.boardLeft,
-                    layout.boardBottom,
-                    layout.boardRight,
-                    layout.boardTop
-                )
-            }?.distance ?: parkingAccessDistance
-            return ExitDrivePath(
+            return PathCandidate(
                 samples = samples,
-                exit = exit,
-                exitSide = exit.side,
+                totalDistance = totalDistance,
                 parkingAccessDistance = parkingAccessDistance,
                 networkDistance = networkDistance,
-                parkingClearDistance = parkingClearDistance,
                 queueDistanceToNetwork = queueDistanceToNetwork,
-                totalDistance = totalDistance,
-                parkingAccessPoint = access,
                 networkPoint = networkPoint.x to networkPoint.y,
                 departureDirection = direction,
-                destination = destination,
-                roadWidth = metrics.roadWidth
+                destination = destination
             )
         }
 
@@ -429,7 +466,13 @@ class ExitDrivePath private constructor(
 
         private data class PathCandidate(
             val samples: List<PathSample>,
-            val parkingAccessDistance: Float
+            val totalDistance: Float,
+            val parkingAccessDistance: Float,
+            val networkDistance: Float,
+            val queueDistanceToNetwork: Float,
+            val networkPoint: Pair<Float, Float>,
+            val departureDirection: Pair<Float, Float>,
+            val destination: Pair<Float, Float>
         )
 
         private fun parkingAccessPoint(layout: GameLayout, exit: Exit): Pair<Float, Float> =
@@ -519,9 +562,31 @@ class ExitDrivePath private constructor(
         var distance = 0f
             private set
 
-        fun distanceAt(point: Pair<Float, Float>): Float = samples.minBy { sample ->
-            hypot(sample.x - point.first, sample.y - point.second)
-        }.distance
+        fun distanceAt(point: Pair<Float, Float>): Float {
+            var nearestDistance = 0f
+            var nearestSquaredDistance = Float.POSITIVE_INFINITY
+            for (index in 0 until samples.lastIndex) {
+                val start = samples[index]
+                val end = samples[index + 1]
+                val deltaX = end.x - start.x
+                val deltaY = end.y - start.y
+                val segmentLengthSquared = deltaX * deltaX + deltaY * deltaY
+                val progress = if (segmentLengthSquared <= DISTANCE_EPSILON) {
+                    0f
+                } else {
+                    (((point.first - start.x) * deltaX + (point.second - start.y) * deltaY) /
+                        segmentLengthSquared).coerceIn(0f, 1f)
+                }
+                val offsetX = point.first - (start.x + deltaX * progress)
+                val offsetY = point.second - (start.y + deltaY * progress)
+                val squaredDistance = offsetX * offsetX + offsetY * offsetY
+                if (squaredDistance < nearestSquaredDistance) {
+                    nearestSquaredDistance = squaredDistance
+                    nearestDistance = start.distance + (end.distance - start.distance) * progress
+                }
+            }
+            return nearestDistance
+        }
 
         fun roundedPolyline(points: List<Pair<Float, Float>>, radius: Float) {
             require(points.size >= 2)
@@ -708,7 +773,12 @@ data class ActiveExitDrive(
 )
 
 object ExitDriveSafety {
-    fun advance(drives: List<ActiveExitDrive>, deltaSeconds: Float, cellSize: Float) {
+    fun advance(
+        drives: List<ActiveExitDrive>,
+        deltaSeconds: Float,
+        cellSize: Float,
+        shouldYield: (ActiveExitDrive, DrivePose) -> Boolean = { _, _ -> false }
+    ) {
         require(deltaSeconds >= 0f)
         val sharedCorridors =
             Array(drives.size) { arrayOfNulls<ExitDrivePath.SharedCorridor>(drives.size) }
@@ -727,6 +797,9 @@ object ExitDriveSafety {
             val sequence = drive.sequence
             val leaderIndex = queueLeaderIndex(drives, index, sharedCorridors)
             var candidateDistance = sequence.previewDistance(deltaSeconds)
+            val candidatePose = sequence.path.poseAt(candidateDistance)
+            val yielding = shouldYield(drive, sequence.pose) || shouldYield(drive, candidatePose)
+            if (yielding) candidateDistance = sequence.distanceTravelled
             if (leaderIndex >= 0) {
                 val leader = drives[leaderIndex]
                 val followerCorridor = requireNotNull(sharedCorridors[index][leaderIndex])
@@ -749,14 +822,14 @@ object ExitDriveSafety {
                     )
                 }
             }
-            val candidatePose = sequence.path.poseAt(candidateDistance)
+            val candidatePoseAfterYield = sequence.path.poseAt(candidateDistance)
             var collision = false
             var otherIndex = 0
             while (otherIndex < drives.size && !collision) {
                 if (otherIndex != index && !drives[otherIndex].sequence.isComplete) {
                     val other = drives[otherIndex]
                     collision = DriveCollision.overlaps(
-                        candidatePose,
+                        candidatePoseAfterYield,
                         drive.vehicle,
                         other.sequence.pose,
                         other.vehicle,

@@ -115,6 +115,7 @@ class VisualEffectsRenderer(
     private val skidEffects = Array(MAX_SKID_EFFECTS) { SkidEffect() }
     private val victoryTimeline = VictoryEffectTimeline()
     private val exitTrailStates = mutableMapOf<String, ExitTrailState>()
+    private val activeVehicleIds = HashSet<String>()
     private var screenWidth = 0f
     private var screenHeight = 0f
     private var boardSize = 0f
@@ -160,7 +161,10 @@ class VisualEffectsRenderer(
     fun update(delta: Float, driveMotions: List<ExitMotion>, exitComplete: Boolean) {
         require(delta >= 0f)
         elapsed += delta
-        val activeVehicleIds = driveMotions.mapTo(mutableSetOf()) { it.vehicleId }
+        activeVehicleIds.clear()
+        driveMotions.forEach { motion ->
+            activeVehicleIds += motion.vehicleId
+        }
         motionEffects.forEach { effect ->
             if (effect.active) {
                 effect.elapsed += delta

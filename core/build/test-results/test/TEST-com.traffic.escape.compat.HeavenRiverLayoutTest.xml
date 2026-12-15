@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.HeavenRiverLayoutTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-14T16:53:52.521Z" hostname="ASUS-TUF-AMIT" time="0.003">
+  <properties/>
+  <testcase name="river bands stay visible outside the projected board and road network()" classname="com.traffic.escape.compat.HeavenRiverLayoutTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

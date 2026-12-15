@@ -1,0 +1,6 @@
+﻿Tasks: 1 total,   0 running,   1 sleeping,   0 stopped,   0 zombie
+  Mem:  3793624K total,  3724948K used,    68676K free,     1940K buffers
+ Swap:  4194300K total,  1970168K used,  2224132K free,   900824K cached
+800%cpu 126%user   3%nice  39%sys 629%idle   0%iow   0%irq   3%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+26177 u0_a326      10 -10 6.1G 202M 140M S  109   5.4   3:58.73 com.traffic.escape.compat

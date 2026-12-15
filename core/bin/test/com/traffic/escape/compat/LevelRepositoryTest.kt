@@ -98,7 +98,7 @@ class LevelRepositoryTest {
         val level = LevelRepository().load(FileHandle(File(source.toURI())))
         val navigation = requireNotNull(level.pedestrianNavigation)
 
-        assertEquals(4, level.schemaVersion)
+        assertEquals(5, level.schemaVersion)
         assertEquals(3, navigation.populationLimit)
         assertEquals(442L, navigation.randomSeed)
         assertEquals(setOf(PedestrianArea.SIDEWALK, PedestrianArea.PARKING_CORRIDOR), navigation.walkableAreas)
@@ -156,7 +156,7 @@ class LevelRepositoryTest {
 
     @Test
     fun `rejects unsupported level schema versions`() {
-        val unsupported = LEVEL_JSON.replace("\"schemaVersion\": 1", "\"schemaVersion\": 5")
+        val unsupported = LEVEL_JSON.replace("\"schemaVersion\": 1", "\"schemaVersion\": 6")
         val error = assertFailsWith<IllegalArgumentException> {
             LevelRepository().parse(unsupported)
         }

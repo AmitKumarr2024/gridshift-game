@@ -1,0 +1,8 @@
+﻿12-14 19:07:59.100 E/ActivityManager( 1216): ANR in com.traffic.escape.compat (com.traffic.escape.compat/.AndroidLauncher)
+12-14 19:07:59.100 E/ActivityManager( 1216): Reason: Input dispatching timed out (7774ea0 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher (server) is not responding. Waited 10007ms for MotionEvent)
+12-14 20:45:08.438 E/ActivityManager( 1216): ANR in com.traffic.escape.compat (com.traffic.escape.compat/.AndroidLauncher)
+12-14 20:45:08.438 E/ActivityManager( 1216): Reason: Input dispatching timed out (11485fe com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher (server) is not responding. Waited 10007ms for MotionEvent)
+12-14 20:54:01.842 E/ActivityManager( 1216): ANR in com.traffic.escape.compat (com.traffic.escape.compat/.AndroidLauncher)
+12-14 20:54:01.842 E/ActivityManager( 1216): Reason: Input dispatching timed out (ea572d7 com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher (server) is not responding. Waited 10004ms for MotionEvent)
+12-14 21:04:27.705 E/ActivityManager( 1216): ANR in com.traffic.escape.compat (com.traffic.escape.compat/.AndroidLauncher)
+12-14 21:04:27.705 E/ActivityManager( 1216): Reason: Input dispatching timed out (333a01c com.traffic.escape.compat/com.traffic.escape.compat.AndroidLauncher (server) is not responding. Waited 10010ms for MotionEvent)

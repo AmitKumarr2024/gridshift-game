@@ -19,12 +19,27 @@ val packagedEffectAssets = layout.buildDirectory.dir("generated/effectAssets")
 val packagedPedestrianAssets = layout.buildDirectory.dir("generated/pedestrianAssets")
 val packagedAudioAssets = layout.buildDirectory.dir("generated/audioAssets")
 val packagedFontAssets = layout.buildDirectory.dir("generated/fontAssets")
+val packagedCarAssets = layout.buildDirectory.dir("generated/carAssets")
 
 val copyRoadAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets")) {
         include("roads/**/*.png")
     }
     into(packagedRoadAssets)
+}
+val copyCarAssets by tasks.registering(Copy::class) {
+    from(rootProject.file("assets")) {
+        include(
+            "cars/compact/*.png",
+            "cars/hatchback/*.png",
+            "cars/sedan/*.png",
+            "cars/sports/*.png",
+            "cars/suv/*.png",
+            "cars/taxi/*.png",
+            "cars/van/*.png"
+        )
+    }
+    into(packagedCarAssets)
 }
 val copyEnvironmentAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets")) {
@@ -34,18 +49,22 @@ val copyEnvironmentAssets by tasks.registering(Copy::class) {
             "city/buildings/apartment/apartment-building.png",
             "city/buildings/office/office-building.png",
             "city/streetlights/streetlight-classic.png",
+            "city/streetlights/streetlight-single-arm.png",
+            "city/streetlights/streetlight-double-arm.png",
             "city/furniture/benches/bench-wooden.png",
             "city/furniture/trash-bins/trash-bin-green.png",
             "city/traffic-signs/sign-parking.png",
             "city/infrastructure/fences/fences/fence-metal.png",
+            "city/infrastructure/fences/fences/fence-stone.png",
+            "city/infrastructure/fences/fences/fence-wooden.png",
+            "city/infrastructure/hedges/hedge-roadside.png",
             "city/infrastructure/road-barriers/road-barriers/road-barrier-red-white.png",
             "city/decorations/flower-planters/flower-planter-pink.png",
-            "nature/trees/tree-green-leafy.png",
-            "nature/trees/tree-pink-flowering.png",
-            "nature/bushes/bush-yellow-green.png",
-            "nature/flower-beds/flower-bed-purple.png",
-            "nature/gardens/garden-rectangular.png",
-            "nature/gardens/garden-curved.png",
+            "nature/trees/*.png",
+            "nature/bushes/*.png",
+            "nature/grass/*.png",
+            "nature/flower-beds/*.png",
+            "nature/gardens/*.png",
             "nature/decorative-plants/plant-broad-leaf-green.png"
         )
     }
@@ -142,6 +161,7 @@ android {
 
     sourceSets.getByName("main").apply {
         assets.srcDir(packagedRoadAssets)
+        assets.srcDir(packagedCarAssets)
         assets.srcDir(packagedEnvironmentAssets)
         assets.srcDir(packagedUiAssets)
         assets.srcDir(packagedEffectAssets)
@@ -186,6 +206,7 @@ tasks.configureEach {
 
 tasks.named("preBuild").configure {
     dependsOn(copyRoadAssets)
+    dependsOn(copyCarAssets)
     dependsOn(copyEnvironmentAssets)
     dependsOn(copyUiAssets)
     dependsOn(copyEffectAssets)

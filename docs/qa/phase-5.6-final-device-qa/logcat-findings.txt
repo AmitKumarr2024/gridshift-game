@@ -1,0 +1,16 @@
+Phase 5.6 Galaxy M12 QA log findings
+
+The device log was cleared before the cold launch. Captured filtered scans found no
+app FATAL EXCEPTION, AndroidRuntime fatal, ANR-in, Fatal signal, GL error, or
+missing-asset matches.
+
+The filtered output did include these repeated OpenGLRenderer warnings:
+
+12-13 21:54:51.420  1830  7270 E OpenGLRenderer: Device claims wide gamut support, cannot find matching config, error = EGL_SUCCESS
+12-13 21:55:21.452  1830  7270 E OpenGLRenderer: Device claims wide gamut support, cannot find matching config, error = EGL_SUCCESS
+12-13 21:56:11.611  1830  7270 E OpenGLRenderer: Device claims wide gamut support, cannot find matching config, error = EGL_SUCCESS
+12-13 21:56:41.723  1830  7270 E OpenGLRenderer: Device claims wide gamut support, cannot find matching config, error = EGL_SUCCESS
+
+These are wide-gamut configuration warnings whose reported EGL status is EGL_SUCCESS;
+no related application crash was observed. ADB disconnected after the landscape
+capture, so a final full logcat dump could not be collected.

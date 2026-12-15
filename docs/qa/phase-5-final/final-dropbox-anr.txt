@@ -1,0 +1,18 @@
+﻿Drop box contents: 788 entries
+Max entries: 1000
+Low priority rate limit period: 2000 ms
+Low priority tags: {data_app_wtf, keymaster, system_server_wtf, system_app_strictmode, system_app_wtf, system_server_strictmode, data_app_strictmode, netstats}
+Searching for: data_app_anr
+
+========================================
+2026-12-14 12:56:52 data_app_anr (contents lost)
+========================================
+2026-12-14 17:44:25 data_app_anr (contents lost)
+========================================
+2026-12-14 19:07:59 data_app_anr (contents lost)
+========================================
+2026-12-14 20:45:08 data_app_anr (contents lost)
+========================================
+2026-12-14 20:54:01 data_app_anr (contents lost)
+========================================
+2026-12-14 21:04:27 data_app_anr (contents lost)

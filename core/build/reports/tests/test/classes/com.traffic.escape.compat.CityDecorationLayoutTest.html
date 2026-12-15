@@ -23,13 +23,13 @@
 <tr>
 <td>
 <div class="infoBox" id="tests">
-<div class="counter">5</div>
+<div class="counter">8</div>
 <p>tests</p>
 </div>
 </td>
 <td>
 <div class="infoBox" id="failures">
-<div class="counter">3</div>
+<div class="counter">0</div>
 <p>failures</p>
 </div>
 </td>
@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.706s</div>
+<div class="counter">1.830s</div>
 <p>duration</p>
 </div>
 </td>
@@ -50,8 +50,8 @@
 </div>
 </td>
 <td>
-<div class="infoBox failures" id="successRate">
-<div class="percent">40%</div>
+<div class="infoBox success" id="successRate">
+<div class="percent">100%</div>
 <p>successful</p>
 </div>
 </td>
@@ -61,78 +61,9 @@
 <div class="tab-container">
 <ul class="tabLinks">
 <li>
-<a href="#">Failed tests</a>
-</li>
-<li>
 <a href="#">Tests</a>
 </li>
 </ul>
-<div class="tab">
-<h2>Failed tests</h2>
-<div class="test">
-<a name="decorations stay clear of puzzle roads HUD and all exit routes()"></a>
-<h3 class="failures">decorations stay clear of puzzle roads HUD and all exit routes()</h3>
-<span class="code">
-<pre>org.opentest4j.AssertionFailedError: Expected roadside or sidewalk infrastructure for 400.0 x 800.0, BoardSize(rows=6, columns=6), LEFT.
-	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
-	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
-	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
-	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
-	at app//com.traffic.escape.compat.CityDecorationLayoutTest.decorations stay clear of puzzle roads HUD and all exit routes(CityDecorationLayoutTest.kt:165)
-	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-</pre>
-</span>
-</div>
-<div class="test">
-<a name="dense live parking board retains visible buildings and landscaping()"></a>
-<h3 class="failures">dense live parking board retains visible buildings and landscaping()</h3>
-<span class="code">
-<pre>org.opentest4j.AssertionFailedError: The live board should compose several building frontages around its perimeter; found 4 in [city/buildings/apartment/apartment-building.png, city/buildings/convenience-store/convenience-store.png, city/buildings/cafe/cafe-building.png, city/buildings/office/office-building.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png, nature/trees/tree-green-leafy.png] with layout GameLayout(screenWidth=411.42856, screenHeight=914.2857, boardLeft=89.248344, boardBottom=273.3011, boardWidth=232.93187, boardHeight=349.3978, restartLeft=268.7143, restartBottom=32.0, restartWidth=110.0, restartHeight=50.0, board=BoardSize(rows=12, columns=8)).
-	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
-	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
-	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
-	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
-	at app//com.traffic.escape.compat.CityDecorationLayoutTest.dense live parking board retains visible buildings and landscaping(CityDecorationLayoutTest.kt:39)
-	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-</pre>
-</span>
-</div>
-<div class="test">
-<a name="roadside trees are dense deterministic and clear of roads pedestrians and HUD on M12()"></a>
-<h3 class="failures">roadside trees are dense deterministic and clear of roads pedestrians and HUD on M12()</h3>
-<span class="code">
-<pre>org.opentest4j.AssertionFailedError: Expected at least 26 roadside trees on Level 1; found 9 (top=1, bottom=1, left=4, right=3).
-	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
-	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
-	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
-	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
-	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
-	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
-	at app//com.traffic.escape.compat.CityDecorationLayoutTest.roadside trees are dense deterministic and clear of roads pedestrians and HUD on M12(CityDecorationLayoutTest.kt:335)
-	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
-</pre>
-</span>
-</div>
-</div>
 <div class="tab">
 <h2>Tests</h2>
 <table>
@@ -145,28 +76,43 @@
 </thead>
 <tr>
 <td class="success">building frontages are at least one and a half times the previous scale and remain clear()</td>
-<td class="success">0.068s</td>
+<td class="success">0.053s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">city placement is deterministic for the live board layout()</td>
-<td class="success">0.010s</td>
+<td class="success">0.015s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="failures">decorations stay clear of puzzle roads HUD and all exit routes()</td>
-<td class="failures">0.026s</td>
-<td class="failures">failed</td>
+<td class="success">decorations stay clear of puzzle roads HUD and all exit routes()</td>
+<td class="success">0.920s</td>
+<td class="success">passed</td>
 </tr>
 <tr>
-<td class="failures">dense live parking board retains visible buildings and landscaping()</td>
-<td class="failures">0.094s</td>
-<td class="failures">failed</td>
+<td class="success">dense live parking board retains visible buildings in a lush jungle scene()</td>
+<td class="success">0.386s</td>
+<td class="success">passed</td>
 </tr>
 <tr>
-<td class="failures">roadside trees are dense deterministic and clear of roads pedestrians and HUD on M12()</td>
-<td class="failures">0.508s</td>
-<td class="failures">failed</td>
+<td class="success">environment catalog covers existing nature art with an explicit tree fallback()</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">landscape background scenery stays clear of the board HUD and roads()</td>
+<td class="success">0.032s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">prepared city scenes include layouts for portrait and landscape viewports()</td>
+<td class="success">0.302s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">roadside jungle trees form a dense deterministic line clear of roads pedestrians and HUD on M12()</td>
+<td class="success">0.121s</td>
+<td class="success">passed</td>
 </tr>
 </table>
 </div>
@@ -178,7 +124,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 8.13</a> at 13-Dec-2026, 4:00:48 pm</p>
+<a href="https://www.gradle.org">Gradle 8.13</a> at 14-Dec-2026, 10:23:58 pm</p>
 </div>
 </div>
 </body>
