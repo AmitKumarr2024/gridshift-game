@@ -25,6 +25,10 @@ class BoardRenderer(
     private var vehicleDepthY = FloatArray(0)
     private var orderedVehicleCount = 0
 
+    fun dispose() {
+        vehicleRenderer.dispose()
+    }
+
     fun draw(
         level: LevelDefinition,
         layout: GameLayout,
@@ -73,23 +77,6 @@ class BoardRenderer(
             surfaceBottom,
             surfaceWidth,
             surfaceHeight,
-            cell
-        )
-        drawParkingSlotSeparators(
-            left,
-            bottom,
-            surfaceLeft,
-            surfaceBottom,
-            surfaceWidth,
-            surfaceHeight,
-            cell,
-            level.board.columns,
-            level.board.rows
-        )
-        drawParkingStallCues(
-            level,
-            surfaceLeft,
-            surfaceBottom,
             cell
         )
         drawCurbs(left, bottom, width, height, curbThickness, cell, elasticObstacleResponse)
@@ -200,74 +187,6 @@ class BoardRenderer(
         accessAprons.forEach { apron ->
             val bounds = apron.bounds
             shapes.rect(bounds.left, bounds.bottom, bounds.width, bounds.height)
-        }
-    }
-
-    private fun drawParkingSlotSeparators(
-        boardLeft: Float,
-        boardBottom: Float,
-        left: Float,
-        bottom: Float,
-        width: Float,
-        height: Float,
-        cellSize: Float,
-        columns: Int,
-        rows: Int
-    ) {
-        val lineWidth = maxOf(0.75f, cellSize * SLOT_LINE_THICKNESS_RATIO)
-        shapes.color = PARKING_SLOT_LINE
-        for (column in 1 until columns) {
-            val x = boardLeft + column * cellSize - lineWidth / 2f
-            shapes.roundedRect(x, bottom, lineWidth, height, lineWidth / 2f)
-        }
-        for (row in 1 until rows) {
-            val y = boardBottom + row * cellSize - lineWidth / 2f
-            shapes.roundedRect(left, y, width, lineWidth, lineWidth / 2f)
-        }
-    }
-
-    private fun drawParkingStallCues(
-        level: LevelDefinition,
-        surfaceLeft: Float,
-        surfaceBottom: Float,
-        cellSize: Float
-    ) {
-        val surfaceWidth = level.board.columns * cellSize - cellSize * CURB_THICKNESS_RATIO * 2f
-        val surfaceHeight = level.board.rows * cellSize - cellSize * CURB_THICKNESS_RATIO * 2f
-        val lineWidth = maxOf(1f, cellSize * STALL_MARKING_THICKNESS_RATIO)
-        val markLength = cellSize * STALL_MARKING_LENGTH_RATIO
-        shapes.color = STALL_MARKING
-
-        for (column in 0 until level.board.columns step STALL_MARKING_CELL_STEP) {
-            val x = surfaceLeft + column * cellSize + cellSize * STALL_MARKING_OFFSET_RATIO
-            if (level.exits.none { it.side == ExitSide.TOP && it.position == column }) {
-                shapes.roundedRect(
-                    x,
-                    surfaceBottom + surfaceHeight - markLength,
-                    lineWidth,
-                    markLength,
-                    lineWidth / 2f
-                )
-            }
-            if (level.exits.none { it.side == ExitSide.BOTTOM && it.position == column }) {
-                shapes.roundedRect(x, surfaceBottom, lineWidth, markLength, lineWidth / 2f)
-            }
-        }
-        for (row in 0 until level.board.rows step STALL_MARKING_CELL_STEP) {
-            val y = surfaceBottom + surfaceHeight - (row + 1) * cellSize +
-                cellSize * STALL_MARKING_OFFSET_RATIO
-            if (level.exits.none { it.side == ExitSide.LEFT && it.position == row }) {
-                shapes.roundedRect(surfaceLeft, y, markLength, lineWidth, lineWidth / 2f)
-            }
-            if (level.exits.none { it.side == ExitSide.RIGHT && it.position == row }) {
-                shapes.roundedRect(
-                    surfaceLeft + surfaceWidth - markLength,
-                    y,
-                    markLength,
-                    lineWidth,
-                    lineWidth / 2f
-                )
-            }
         }
     }
 
@@ -581,11 +500,6 @@ class BoardRenderer(
         const val HINT_FRAME_OUTER_THICKNESS = 0.1f
         const val HINT_FRAME_INNER_INSET = 0.05f
         const val HINT_FRAME_INNER_THICKNESS = 0.05f
-        const val SLOT_LINE_THICKNESS_RATIO = 0.008f
-        const val STALL_MARKING_CELL_STEP = 2
-        const val STALL_MARKING_THICKNESS_RATIO = 0.018f
-        const val STALL_MARKING_LENGTH_RATIO = 0.28f
-        const val STALL_MARKING_OFFSET_RATIO = 0.1f
         const val NOISE_MULTIPLIER_ONE = 0x7feb352d
         const val NOISE_MULTIPLIER_TWO = 0x5bd1e995
         val BOARD_FRONT_FACE = Color(0.25f, 0.24f, 0.22f, 1f)
@@ -595,10 +509,8 @@ class BoardRenderer(
         val CURB = Color(0.58f, 0.57f, 0.53f, 1f)
         val CURB_HIGHLIGHT = Color(0.9f, 0.86f, 0.72f, 0.62f)
         val CURB_SHADE = Color(0.65f, 0.61f, 0.52f, 0.48f)
-        val STALL_MARKING = Color(0.92f, 0.88f, 0.78f, 0.48f)
         val GRAIN_LIGHT = Color(0.8f, 0.76f, 0.68f, 0.12f)
         val GRAIN_DARK = Color(0.19f, 0.18f, 0.16f, 0.16f)
-        val PARKING_SLOT_LINE = Color(0.22f, 0.21f, 0.2f, 0.18f)
         val HINT_ARROW = Color(0.08f, 0.84f, 0.88f, 1f)
         val HINT_ARROW_OUTLINE = Color(0.02f, 0.08f, 0.13f, 1f)
     }

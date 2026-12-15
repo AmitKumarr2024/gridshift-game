@@ -3,6 +3,7 @@ package com.traffic.escape.compat
 import com.traffic.escape.compat.engine.MoveResult
 import com.traffic.escape.compat.engine.MoveCounter
 import com.traffic.escape.compat.engine.PuzzleEngine
+import com.traffic.escape.compat.engine.MovementOutcome
 import com.traffic.escape.compat.engine.VehicleMotionCompletion
 import com.traffic.escape.compat.engine.VehicleMovementController
 import com.traffic.escape.compat.model.BoardSize
@@ -13,6 +14,7 @@ import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Vehicle
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -31,6 +33,7 @@ class VehicleMovementControllerTest {
         val applied = engine.applyMove(engine.initialState, requireNotNull(completion.move))
 
         assertEquals(1, completion.move?.deltaCells)
+        assertEquals(MovementOutcome.MOVED, completion.outcome)
         assertTrue(applied is MoveResult.Success)
         assertEquals(1, counter.record(applied))
         assertEquals(1, counter.moves)
@@ -49,6 +52,7 @@ class VehicleMovementControllerTest {
         val completion = advanceUntilComplete(controller)
 
         assertNull(completion.move)
+        assertEquals(MovementOutcome.IGNORED, completion.outcome)
         assertEquals(0, counter.moves)
     }
 
@@ -93,10 +97,74 @@ class VehicleMovementControllerTest {
         val impact = controller.dragTo(engine.initialState, 1.4f)
 
         assertNotNull(impact)
+        assertEquals(MovementOutcome.BLOCKED, impact.outcome)
         assertEquals("blocker", impact.struckVehicleId)
         assertNull(impact.curbId)
         assertEquals(0, collisionTracker.collisions)
         assertEquals(3, collisionTracker.livesRemaining)
+    }
+
+    @Test
+    fun `repeated blocked drag updates count once for one gesture`() {
+        val engine = PuzzleEngine(blockedLevel())
+        val controller = VehicleMovementController(engine)
+        val collisions = com.traffic.escape.compat.engine.CollisionTracker()
+
+        assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
+        val firstImpact = assertNotNull(controller.dragTo(engine.initialState, 1.4f))
+        assertTrue(collisions.recordCollision(7L).counted)
+        assertNull(controller.dragTo(engine.initialState, 1.6f))
+        assertNull(controller.dragTo(engine.initialState, 1.5f))
+        assertNull(controller.dragTo(engine.initialState, 1f))
+        val repeatedImpact = assertNotNull(controller.dragTo(engine.initialState, 1.4f))
+
+        assertEquals(firstImpact.struckVehicleId, repeatedImpact.struckVehicleId)
+        assertFalse(collisions.recordCollision(7L).counted)
+        assertEquals(1, collisions.collisions)
+    }
+
+    @Test
+    fun `released non-conflicting movements animate simultaneously`() {
+        val engine = PuzzleEngine(nonConflictingLevel())
+        val controller = VehicleMovementController(engine)
+
+        assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
+        controller.dragTo(engine.initialState, 1.6f)
+        controller.release()
+        assertTrue(controller.isMoving("car"))
+        assertFalse(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
+        assertTrue(controller.begin(engine.initialState, "target", maximumSpeedCellsPerSecond = 2f))
+        controller.dragTo(engine.initialState, 1f)
+        controller.release()
+        assertEquals(setOf("car", "target"), controller.movingVehicleIds)
+
+        val completions = mutableListOf<VehicleMotionCompletion>()
+        repeat(240) {
+            controller.advance(1f / 60f)?.let(completions::add)
+        }
+        assertEquals(setOf("car", "target"), completions.map { it.vehicleId }.toSet())
+        assertTrue(controller.movingVehicleIds.isEmpty())
+        var state = engine.initialState
+        completions.forEach { completion ->
+            state = (engine.applyMove(state, requireNotNull(completion.move)) as MoveResult.Success).state
+        }
+        assertEquals(2, state.positions[engine.vehicles.indexOfFirst { it.id == "car" }].column)
+        assertEquals(1, state.positions[engine.vehicles.indexOfFirst { it.id == "target" }].column)
+    }
+
+    @Test
+    fun `conflicting in-flight routes block the new drag reservation`() {
+        val engine = PuzzleEngine(crossingRoutesLevel())
+        val controller = VehicleMovementController(engine)
+
+        assertTrue(controller.begin(engine.initialState, "target", maximumSpeedCellsPerSecond = 2f))
+        controller.dragTo(engine.initialState, 2f)
+        controller.release()
+        assertTrue(controller.begin(engine.initialState, "vertical", maximumSpeedCellsPerSecond = 2f))
+
+        val impact = controller.dragTo(engine.initialState, 2f)
+        assertEquals("target", impact?.struckVehicleId)
+        assertEquals(0f, controller.pose("vertical")?.row)
     }
 
     @Test
@@ -115,6 +183,7 @@ class VehicleMovementControllerTest {
         val completion = advanceUntilComplete(exitController)
 
         assertTrue(completion.exitRequested)
+        assertEquals(MovementOutcome.EXITED, completion.outcome)
         assertEquals(1, completion.move?.deltaCells)
         val moved = exitEngine.applyMove(exitEngine.initialState, requireNotNull(completion.move))
         assertTrue(moved is MoveResult.Success)
@@ -177,5 +246,29 @@ class VehicleMovementControllerTest {
         ),
         schemaVersion = 3,
         optimalMoveCount = 1
+    )
+
+    private fun nonConflictingLevel() = LevelDefinition(
+        id = "parallel-lanes",
+        title = "Parallel Lanes",
+        board = BoardSize(6, 6),
+        exits = listOf(Exit(ExitSide.RIGHT, 2)),
+        targetVehicleId = "target",
+        vehicles = listOf(
+            Vehicle("target", Orientation.HORIZONTAL, 2, 2, 0),
+            Vehicle("car", Orientation.HORIZONTAL, 2, 0, 0)
+        )
+    )
+
+    private fun crossingRoutesLevel() = LevelDefinition(
+        id = "crossing-routes",
+        title = "Crossing Routes",
+        board = BoardSize(6, 6),
+        exits = listOf(Exit(ExitSide.RIGHT, 2)),
+        targetVehicleId = "target",
+        vehicles = listOf(
+            Vehicle("target", Orientation.HORIZONTAL, 2, 2, 0),
+            Vehicle("vertical", Orientation.VERTICAL, 2, 0, 3)
+        )
     )
 }

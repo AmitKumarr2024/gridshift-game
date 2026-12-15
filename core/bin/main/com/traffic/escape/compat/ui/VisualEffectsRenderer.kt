@@ -99,6 +99,21 @@ internal object MovementEffectTiming {
     fun isActive(elapsed: Float): Boolean = elapsed < LIFETIME_SECONDS
 }
 
+internal object DustEffectTiming {
+    const val LIFETIME_SECONDS = 0.62f
+
+    fun progress(age: Float): Float = (age / LIFETIME_SECONDS).coerceIn(0f, 1f)
+
+    fun alpha(age: Float): Float = (1f - progress(age)) * DUST_PUFF_ALPHA
+
+    fun sizeScale(age: Float): Float = DUST_PUFF_START_SCALE +
+        progress(age) * (DUST_PUFF_END_SCALE - DUST_PUFF_START_SCALE)
+
+    private const val DUST_PUFF_ALPHA = 0.5f
+    private const val DUST_PUFF_START_SCALE = 0.5f
+    private const val DUST_PUFF_END_SCALE = 1.15f
+}
+
 data class ExitMotion(
     val vehicleId: String,
     val vehicle: Vehicle,
@@ -113,6 +128,7 @@ class VisualEffectsRenderer(
     var uiProjection: Matrix4 = Matrix4()
     private val motionEffects = Array(MAX_MOTION_EFFECTS) { MotionEffect() }
     private val skidEffects = Array(MAX_SKID_EFFECTS) { SkidEffect() }
+    private val dustPuffs = Array(MAX_DUST_PUFFS) { DustPuff() }
     private val victoryTimeline = VictoryEffectTimeline()
     private val exitTrailStates = mutableMapOf<String, ExitTrailState>()
     private val activeVehicleIds = HashSet<String>()
@@ -129,6 +145,7 @@ class VisualEffectsRenderer(
         cellSize = layout.cellSize
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun startSlide(
         vehicle: Vehicle,
         targetVehicleId: String,
@@ -155,7 +172,6 @@ class VisualEffectsRenderer(
         effect.rotation = Math.toDegrees(atan2(deltaY.toDouble(), deltaX.toDouble())).toFloat()
         effect.bodyLength = vehicle.length * layout.cellSize
         effect.cellSize = layout.cellSize
-        effect.trailPath = if (vehicle.id == targetVehicleId) RED_TRAIL_PATH else BLUE_TRAIL_PATH
     }
 
     fun update(delta: Float, driveMotions: List<ExitMotion>, exitComplete: Boolean) {
@@ -181,6 +197,12 @@ class VisualEffectsRenderer(
                 }
             }
         }
+        dustPuffs.forEach { puff ->
+            if (puff.active) {
+                puff.age += delta
+                if (puff.age >= DustEffectTiming.LIFETIME_SECONDS) puff.active = false
+            }
+        }
         exitTrailStates.keys.retainAll(activeVehicleIds)
         driveMotions.forEach { motion ->
             val trailState = exitTrailStates[motion.vehicleId]
@@ -188,9 +210,18 @@ class VisualEffectsRenderer(
                 exitTrailStates[motion.vehicleId] = ExitTrailState(motion.pose)
             } else {
                 val previous = trailState.pose
+                trailState.distanceSincePuff += kotlin.math.hypot(
+                    motion.pose.x - previous.x,
+                    motion.pose.y - previous.y
+                )
                 trailState.turnAccumulator += abs(
                     shortestAngleDelta(previous.rotationDegrees, motion.pose.rotationDegrees)
                 )
+                val puffSpacing = (cellSize * DUST_PUFF_SPACING_CELLS).coerceAtLeast(1f)
+                while (trailState.distanceSincePuff >= puffSpacing) {
+                    emitDustPuff(motion, cellSize)
+                    trailState.distanceSincePuff -= puffSpacing
+                }
                 trailState.skidCooldown = (trailState.skidCooldown - delta).coerceAtLeast(0f)
                 if (trailState.turnAccumulator >= SKID_TURN_THRESHOLD &&
                     trailState.skidCooldown <= 0f
@@ -210,6 +241,7 @@ class VisualEffectsRenderer(
         victoryTimeline.advance(delta, exitComplete)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun draw(
         layout: GameLayout,
         driveMotions: List<ExitMotion>
@@ -217,10 +249,8 @@ class VisualEffectsRenderer(
         batch.projectionMatrix = projection
         batch.begin()
         drawSkids()
+        drawDustPuffs()
         drawMovementEffects()
-        driveMotions.forEach { motion ->
-            drawEscapeMotion(motion.pose, motion.vehicle, layout.cellSize)
-        }
         batch.setColor(1f, 1f, 1f, 1f)
         batch.end()
     }
@@ -237,6 +267,7 @@ class VisualEffectsRenderer(
     fun reset() {
         motionEffects.forEach { it.active = false }
         skidEffects.forEach { it.active = false }
+        dustPuffs.forEach { it.active = false }
         exitTrailStates.clear()
         victoryTimeline.reset()
     }
@@ -252,54 +283,58 @@ class VisualEffectsRenderer(
             val fade = MovementEffectTiming.alpha(effect.elapsed)
             val rearX = centerX - effect.directionX * effect.bodyLength * TRAIL_REAR_OFFSET
             val rearY = centerY - effect.directionY * effect.bodyLength * TRAIL_REAR_OFFSET
-            val vertical = abs(effect.directionY) > abs(effect.directionX)
-            drawCentered(
-                texture(effect.trailPath),
-                rearX,
-                rearY,
-                effect.bodyLength * TRAIL_LENGTH_RATIO,
-                effect.cellSize * TRAIL_THICKNESS_RATIO,
-                if (vertical) effect.rotation else 0f,
-                TRAIL_ALPHA * fade
-            )
             drawCentered(
                 texture(DUST_PATH),
                 rearX - effect.directionX * effect.cellSize * DUST_OFFSET_CELLS,
                 rearY - effect.directionY * effect.cellSize * DUST_OFFSET_CELLS,
-                effect.cellSize * DUST_SIZE_CELLS,
-                effect.cellSize * DUST_SIZE_CELLS * DUST_ASPECT_RATIO,
+                effect.cellSize * DUST_PUFF_SIZE_CELLS,
+                effect.cellSize * DUST_PUFF_SIZE_CELLS * DUST_ASPECT_RATIO,
                 0f,
                 DUST_ALPHA * fade
             )
         }
     }
 
-    private fun drawEscapeMotion(pose: DrivePose, vehicle: Vehicle, cell: Float) {
-        val headingRadians = Math.toRadians((pose.rotationDegrees + 90f).toDouble())
+    private fun emitDustPuff(motion: ExitMotion, cell: Float) {
+        var target = dustPuffs[0]
+        for (puff in dustPuffs) {
+            if (!puff.active) {
+                target = puff
+                break
+            }
+            if (puff.age > target.age) target = puff
+        }
+        val headingRadians = Math.toRadians((motion.pose.rotationDegrees + 90f).toDouble())
         val directionX = cos(headingRadians).toFloat()
         val directionY = sin(headingRadians).toFloat()
-        val bodyLength = vehicle.length * cell
-        val rearX = pose.x - directionX * bodyLength * TRAIL_REAR_OFFSET
-        val rearY = pose.y - directionY * bodyLength * TRAIL_REAR_OFFSET
-        val pulse = 0.86f + 0.14f * sin(elapsed * ESCAPE_EFFECT_PULSE_SPEED)
-        drawCentered(
-            texture(RED_TRAIL_PATH),
-            rearX,
-            rearY,
-            bodyLength * TRAIL_LENGTH_RATIO,
-            cell * TRAIL_THICKNESS_RATIO,
-            pose.rotationDegrees + 90f,
-            ESCAPE_TRAIL_ALPHA * pulse
-        )
-        drawCentered(
-            texture(DUST_PATH),
-            rearX - directionX * cell * DUST_OFFSET_CELLS,
-            rearY - directionY * cell * DUST_OFFSET_CELLS,
-            cell * DUST_SIZE_CELLS,
-            cell * DUST_SIZE_CELLS * DUST_ASPECT_RATIO,
-            0f,
-            ESCAPE_DUST_ALPHA * pulse
-        )
+        val rearOffset = motion.vehicle.length * cell * TRAIL_REAR_OFFSET
+        target.active = true
+        target.age = 0f
+        target.x = motion.pose.x - directionX * (rearOffset + cell * DUST_OFFSET_CELLS)
+        target.y = motion.pose.y - directionY * (rearOffset + cell * DUST_OFFSET_CELLS)
+        target.driftX = -directionX * cell * DUST_DRIFT_CELLS
+        target.driftY = cell * DUST_DRIFT_CELLS
+        target.size = cell * DUST_PUFF_SIZE_CELLS
+    }
+
+    private fun drawDustPuffs() {
+        val dust = texture(DUST_PATH)
+        dustPuffs.forEach { puff ->
+            if (!puff.active) return@forEach
+            val progress = DustEffectTiming.progress(puff.age)
+            val centerX = puff.x + puff.driftX * progress
+            val centerY = puff.y + puff.driftY * progress
+            val size = puff.size * DustEffectTiming.sizeScale(puff.age)
+            drawCentered(
+                dust,
+                centerX,
+                centerY,
+                size,
+                size * DUST_ASPECT_RATIO,
+                0f,
+                DustEffectTiming.alpha(puff.age)
+            )
+        }
     }
 
     private fun drawSkids() {
@@ -472,7 +507,6 @@ class VisualEffectsRenderer(
         var rotation = 0f
         var bodyLength = 0f
         var cellSize = 0f
-        var trailPath = RED_TRAIL_PATH
     }
 
     private class SkidEffect {
@@ -484,32 +518,40 @@ class VisualEffectsRenderer(
         var rotation = 0f
     }
 
+    private class DustPuff {
+        var active = false
+        var age = 0f
+        var x = 0f
+        var y = 0f
+        var driftX = 0f
+        var driftY = 0f
+        var size = 0f
+    }
+
     private data class ExitTrailState(
         var pose: DrivePose,
         var turnAccumulator: Float = 0f,
-        var skidCooldown: Float = 0f
+        var skidCooldown: Float = 0f,
+        var distanceSincePuff: Float = 0f
     )
 
     private companion object {
         const val MAX_MOTION_EFFECTS = 8
         const val MAX_SKID_EFFECTS = 8
+        const val MAX_DUST_PUFFS = 20
         const val DISTANCE_EPSILON = 0.0001f
         const val SKID_LIFETIME = 0.42f
         const val SKID_COOLDOWN = 0.14f
         const val SKID_TURN_THRESHOLD = 12f
         const val TRAIL_REAR_OFFSET = 0.48f
-        const val TRAIL_LENGTH_RATIO = 1.35f
-        const val TRAIL_THICKNESS_RATIO = 0.74f
         const val DUST_OFFSET_CELLS = 0.42f
-        const val DUST_SIZE_CELLS = 0.6f
+        const val DUST_PUFF_SPACING_CELLS = 0.42f
+        const val DUST_PUFF_SIZE_CELLS = 0.86f
+        const val DUST_DRIFT_CELLS = 0.12f
         const val DUST_ASPECT_RATIO = 0.72f
-        const val TRAIL_ALPHA = 0.64f
-        const val DUST_ALPHA = 0.3f
+        const val DUST_ALPHA = 0.48f
         const val SKID_SIZE_CELLS = 0.8f
         const val SKID_ALPHA = 0.42f
-        const val ESCAPE_TRAIL_ALPHA = 0.46f
-        const val ESCAPE_DUST_ALPHA = 0.2f
-        const val ESCAPE_EFFECT_PULSE_SPEED = 7f
         const val CELEBRATION_WIDTH_RATIO = 0.96f
         const val RIBBON_SCALE = 0.8f
         const val CONFETTI_ALPHA = 0.9f
@@ -535,8 +577,6 @@ class VisualEffectsRenderer(
         const val STAR_TRAIL_ALPHA = 0.8f
         const val STAR_TRAIL_ROTATION_SPEED = 1.2f
         const val STAR_TRAIL_ROTATION_DEGREES = 6f
-        const val RED_TRAIL_PATH = "effects/motion/speed-trails/speed-trail-red.png"
-        const val BLUE_TRAIL_PATH = "effects/motion/speed-trails/speed-trail-blue.png"
         const val SKID_PATH = "effects/motion/tire-skids/tire-skid-curve-01.png"
         const val DUST_PATH = "effects/particles/dust/dust-cloud-small.png"
         const val CONFETTI_PATH = "effects/celebration/confetti-burst.png"

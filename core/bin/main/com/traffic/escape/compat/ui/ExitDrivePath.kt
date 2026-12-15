@@ -16,6 +16,7 @@ import kotlin.math.min
 enum class ExitDrivePhase {
     CAR_ENTERING_ROAD,
     CAR_DEPARTING,
+    RETURNING_TO_PARKING,
     LEVEL_COMPLETE
 }
 
@@ -707,6 +708,10 @@ class ExitDriveSequence(
         private set
     private var elapsedSeconds = 0f
     private val durationSeconds = path.totalDistance / speed * 2f
+    private var returningToParking = false
+    private var returnStartDistance = 0f
+    private var returnElapsedSeconds = 0f
+    private var returnDurationSeconds = 0f
 
     init {
         require(speed > 0f)
@@ -716,7 +721,13 @@ class ExitDriveSequence(
         get() = phase == ExitDrivePhase.LEVEL_COMPLETE
 
     val hasLeftParking: Boolean
-        get() = distanceTravelled >= path.parkingClearDistance
+        get() = !returningToParking && distanceTravelled >= path.parkingClearDistance
+
+    val isReturningToParking: Boolean
+        get() = returningToParking
+
+    val hasReturnedToParking: Boolean
+        get() = returningToParking && distanceTravelled <= DISTANCE_EPSILON
 
     fun previewPose(deltaSeconds: Float): DrivePose {
         return path.poseAt(previewDistance(deltaSeconds))
@@ -724,7 +735,11 @@ class ExitDriveSequence(
 
     fun previewDistance(deltaSeconds: Float): Float {
         require(deltaSeconds >= 0f)
-        return distanceAt(elapsedSeconds + deltaSeconds)
+        return if (returningToParking) {
+            returnDistanceAt(returnElapsedSeconds + deltaSeconds)
+        } else {
+            distanceAt(elapsedSeconds + deltaSeconds)
+        }
     }
 
     fun advance(deltaSeconds: Float): DrivePose {
@@ -733,19 +748,49 @@ class ExitDriveSequence(
         return advanceToDistance(previewDistance(deltaSeconds))
     }
 
+    fun startReturnToParking() {
+        if (returningToParking || isComplete) return
+        returningToParking = true
+        returnStartDistance = distanceTravelled
+        returnElapsedSeconds = 0f
+        returnDurationSeconds = if (returnStartDistance <= DISTANCE_EPSILON) {
+            0f
+        } else {
+            returnStartDistance / speed * 2f
+        }
+        phase = ExitDrivePhase.RETURNING_TO_PARKING
+    }
+
     fun advanceToDistance(distance: Float): DrivePose {
-        require(distance in distanceTravelled..path.totalDistance)
-        val progress = (distance / path.totalDistance).coerceIn(0f, 1f)
-        elapsedSeconds = inverseSmoothstep(progress) * durationSeconds
+        if (returningToParking) {
+            require(distance in 0f..distanceTravelled)
+            val progress = if (returnStartDistance <= DISTANCE_EPSILON) {
+                1f
+            } else {
+                1f - distance / returnStartDistance
+            }
+            returnElapsedSeconds = inverseSmoothstep(progress) * returnDurationSeconds
+            phase = ExitDrivePhase.RETURNING_TO_PARKING
+        } else {
+            require(distance in distanceTravelled..path.totalDistance)
+            val progress = (distance / path.totalDistance).coerceIn(0f, 1f)
+            elapsedSeconds = inverseSmoothstep(progress) * durationSeconds
+            phase = path.phaseAt(distance)
+        }
         distanceTravelled = distance
         pose = path.poseAt(distanceTravelled)
-        phase = path.phaseAt(distanceTravelled)
         return pose
     }
 
     private fun distanceAt(elapsed: Float): Float {
         val progress = (elapsed / durationSeconds).coerceIn(0f, 1f)
         return path.totalDistance * smoothstep(progress)
+    }
+
+    private fun returnDistanceAt(elapsed: Float): Float {
+        if (returnStartDistance <= DISTANCE_EPSILON) return 0f
+        val progress = (elapsed / returnDurationSeconds).coerceIn(0f, 1f)
+        return returnStartDistance * (1f - smoothstep(progress))
     }
 
     private fun inverseSmoothstep(value: Float): Float {
@@ -762,6 +807,7 @@ class ExitDriveSequence(
         value * value * (3f - 2f * value)
 
     private companion object {
+        const val DISTANCE_EPSILON = 0.0001f
         const val INVERSE_STEPS = 24
     }
 }
@@ -778,8 +824,9 @@ object ExitDriveSafety {
         deltaSeconds: Float,
         cellSize: Float,
         shouldYield: (ActiveExitDrive, DrivePose) -> Boolean = { _, _ -> false }
-    ) {
+    ): List<ActiveExitDrive> {
         require(deltaSeconds >= 0f)
+        val pedestrianImpacts = mutableListOf<ActiveExitDrive>()
         val sharedCorridors =
             Array(drives.size) { arrayOfNulls<ExitDrivePath.SharedCorridor>(drives.size) }
         drives.indices.forEach { firstIndex ->
@@ -797,10 +844,20 @@ object ExitDriveSafety {
             val sequence = drive.sequence
             val leaderIndex = queueLeaderIndex(drives, index, sharedCorridors)
             var candidateDistance = sequence.previewDistance(deltaSeconds)
-            val candidatePose = sequence.path.poseAt(candidateDistance)
-            val yielding = shouldYield(drive, sequence.pose) || shouldYield(drive, candidatePose)
-            if (yielding) candidateDistance = sequence.distanceTravelled
-            if (leaderIndex >= 0) {
+            if (!sequence.isReturningToParking &&
+                (shouldYield(drive, sequence.pose) ||
+                    shouldYield(drive, sequence.path.poseAt(candidateDistance)))
+            ) {
+                sequence.startReturnToParking()
+                pedestrianImpacts += drive
+                candidateDistance = sequence.previewDistance(deltaSeconds)
+            }
+            if (sequence.isReturningToParking &&
+                shouldYield(drive, sequence.path.poseAt(candidateDistance))
+            ) {
+                candidateDistance = sequence.distanceTravelled
+            }
+            if (leaderIndex >= 0 && !sequence.isReturningToParking) {
                 val leader = drives[leaderIndex]
                 val followerCorridor = requireNotNull(sharedCorridors[index][leaderIndex])
                 val leaderCorridor = requireNotNull(sharedCorridors[leaderIndex][index])
@@ -843,6 +900,7 @@ object ExitDriveSafety {
             }
             index++
         }
+        return pedestrianImpacts
     }
 
     private fun queueLeaderIndex(

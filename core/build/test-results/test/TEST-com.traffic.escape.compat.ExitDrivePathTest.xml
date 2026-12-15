@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.ExitDrivePathTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-14T16:53:52.332Z" hostname="ASUS-TUF-AMIT" time="0.149">
+<testsuite name="com.traffic.escape.compat.ExitDrivePathTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-15T06:02:34.556Z" hostname="ASUS-TUF-AMIT" time="0.216">
   <properties/>
-  <testcase name="exit sequence accelerates smoothly and completes only after offscreen departure()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.007"/>
-  <testcase name="vehicles sharing one exit lane queue without collisions or deadlock()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.031"/>
-  <testcase name="side road paths turn smoothly from parking into a connected outlet()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.021"/>
+  <testcase name="exit sequence accelerates smoothly and completes only after offscreen departure()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.019"/>
+  <testcase name="vehicles sharing one exit lane queue without collisions or deadlock()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.066"/>
+  <testcase name="side road paths turn smoothly from parking into a connected outlet()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.03"/>
   <testcase name="moving vehicle boxes cannot overlap while parallel traffic may pass side by side()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.001"/>
-  <testcase name="each parking access uses its side outlet before crossing the screen boundary()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.008"/>
-  <testcase name="exit drive holds at its current pose while a pedestrian blocks it()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.003"/>
-  <testcase name="independent direct exits advance concurrently without car overlaps()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.037"/>
+  <testcase name="each parking access uses its side outlet before crossing the screen boundary()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.012"/>
+  <testcase name="exit drive holds at its current pose while a pedestrian blocks it()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.004"/>
+  <testcase name="independent direct exits advance concurrently without car overlaps()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.041"/>
   <testcase name="vehicles merging from adjacent exits reserve the shared departure corridor()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.015"/>
   <testcase name="legacy level can use a direct exit opposite the configured vehicle front()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.001"/>
   <testcase name="separate lanes on the same edge depart concurrently()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.002"/>

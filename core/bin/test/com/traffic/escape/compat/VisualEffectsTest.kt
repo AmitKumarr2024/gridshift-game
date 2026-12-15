@@ -7,6 +7,7 @@ import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.ui.EffectAssetCatalog
 import com.traffic.escape.compat.ui.EffectGeometry
+import com.traffic.escape.compat.ui.DustEffectTiming
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.MovementEffectTiming
 import com.traffic.escape.compat.ui.VictoryEffectTimeline
@@ -54,12 +55,20 @@ class VisualEffectsTest {
     }
 
     @Test
-    fun `movement trail follows slide timing and fades after movement`() {
+    fun `movement dust follows slide timing and fades after movement`() {
         assertEquals(0.5f, MovementEffectTiming.progress(0.075f), 0.001f)
         assertEquals(1f, MovementEffectTiming.alpha(MovementEffectTiming.SLIDE_SECONDS))
         assertTrue(MovementEffectTiming.isActive(0.3f))
         assertEquals(0f, MovementEffectTiming.alpha(MovementEffectTiming.LIFETIME_SECONDS))
         assertFalse(MovementEffectTiming.isActive(MovementEffectTiming.LIFETIME_SECONDS))
+    }
+
+    @Test
+    fun `released dust puffs expand and fade independently of the moving vehicle`() {
+        assertTrue(DustEffectTiming.alpha(0f) > 0f)
+        assertTrue(DustEffectTiming.sizeScale(0.3f) > DustEffectTiming.sizeScale(0f))
+        assertEquals(0f, DustEffectTiming.alpha(DustEffectTiming.LIFETIME_SECONDS))
+        assertEquals(1f, DustEffectTiming.progress(DustEffectTiming.LIFETIME_SECONDS))
     }
 
     @Test

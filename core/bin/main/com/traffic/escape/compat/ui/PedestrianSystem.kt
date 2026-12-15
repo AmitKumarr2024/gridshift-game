@@ -27,6 +27,7 @@ class PedestrianAnimator(
     var frameIndex: Int = 0
         private set
     private var elapsedInFrame = 0f
+    private var distanceInGaitCycle = 0f
 
     init {
         require(frameDurationSeconds > 0f)
@@ -37,6 +38,7 @@ class PedestrianAnimator(
         direction = nextDirection
         frameIndex = 0
         elapsedInFrame = 0f
+        distanceInGaitCycle = 0f
     }
 
     fun advance(delta: Float) {
@@ -49,6 +51,16 @@ class PedestrianAnimator(
         } else {
             elapsedInFrame = total
         }
+    }
+
+    fun advanceDistance(distance: Float, gaitCycleLength: Float) {
+        require(distance >= 0f)
+        require(gaitCycleLength > 0f)
+        if (distance == 0f) return
+        distanceInGaitCycle = (distanceInGaitCycle + distance) % gaitCycleLength
+        frameIndex = floor(
+            distanceInGaitCycle / gaitCycleLength * PedestrianAssetCatalog.FRAMES_PER_DIRECTION
+        ).toInt()
     }
 }
 
@@ -92,6 +104,7 @@ class PedestrianWalker(
     private var directionSign = 1
     private val animator = PedestrianAnimator()
     private val routeLength = route.length
+    private val gaitCycleLength = (route.spriteHeight * WALK_CYCLE_STRIDE_RATIO).coerceAtLeast(1f)
     private val segments = route.points.zipWithNext().map { (start, end) ->
         Segment(start, end, kotlin.math.hypot(end.first - start.first, end.second - start.second))
     }
@@ -119,12 +132,13 @@ class PedestrianWalker(
 
     fun update(delta: Float) {
         require(delta >= 0f)
-        var remaining = speed * delta
+        val travelledDistance = speed * delta
+        var remaining = travelledDistance
         if (route.loops) {
             distance = (distance + remaining).let { it % routeLength }
             updatePosition()
             faceTravelDirection()
-            animator.advance(delta)
+            animator.advanceDistance(travelledDistance, gaitCycleLength)
             return
         }
         while (remaining > 0f) {
@@ -142,12 +156,13 @@ class PedestrianWalker(
         }
         updatePosition()
         faceTravelDirection()
-        animator.advance(delta)
+        animator.advanceDistance(travelledDistance, gaitCycleLength)
     }
 
     internal fun update(delta: Float, blocksPosition: (Float, Float) -> Boolean) {
         require(delta >= 0f)
         var remaining = speed * delta
+        var travelledDistance = 0f
         val maximumStep = (min(route.spriteWidth, route.spriteHeight) * 0.25f).coerceAtLeast(0.5f)
         while (remaining > 0f) {
             val step = min(remaining, maximumStep)
@@ -164,10 +179,11 @@ class PedestrianWalker(
                 faceTravelDirection()
                 break
             }
+            travelledDistance += step
             remaining -= step
         }
         faceTravelDirection()
-        animator.advance(delta)
+        animator.advanceDistance(travelledDistance, gaitCycleLength)
     }
 
     private fun advanceDistance(amount: Float) {
@@ -235,6 +251,10 @@ class PedestrianWalker(
         val end: Pair<Float, Float>,
         val length: Float
     )
+
+    private companion object {
+        const val WALK_CYCLE_STRIDE_RATIO = 0.9f
+    }
 }
 
 data class PedestrianVehicleObstacle(

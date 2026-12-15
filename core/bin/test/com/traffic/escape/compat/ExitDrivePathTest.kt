@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 
 class ExitDrivePathTest {
     @Test
-    fun `exit drive holds at its current pose while a pedestrian blocks it`() {
+    fun `pedestrian obstruction counts once and returns the vehicle to its parking pose`() {
         val board = BoardSize(8, 8)
         val level = level(board, ExitSide.RIGHT)
         val layout = GameLayout.create(400f, 800f, board)
@@ -34,13 +34,32 @@ class ExitDrivePathTest {
             ExitDrivePath.create(level, layout, level.exit, vehicle, vehicle.initialPosition()),
             layout.cellSize * 4f
         )
+        sequence.advanceToDistance(sequence.path.parkingClearDistance * 0.8f)
         val drive = ActiveExitDrive(vehicle.id, vehicle, sequence)
+        val parkingPose = sequence.path.poseAt(0f)
+        val shouldYieldWhenDrivingOut: (ActiveExitDrive, DrivePose) -> Boolean =
+            { _, pose -> pose.x > sequence.pose.x }
 
-        ExitDriveSafety.advance(listOf(drive), 1f / 60f, layout.cellSize) { _, _ -> true }
-        assertEquals(0f, sequence.distanceTravelled)
+        val impacts = ExitDriveSafety.advance(
+            listOf(drive),
+            1f / 60f,
+            layout.cellSize,
+            shouldYieldWhenDrivingOut
+        )
+        assertEquals(listOf(vehicle.id), impacts.map(ActiveExitDrive::vehicleId))
+        assertTrue(sequence.isReturningToParking)
+        assertTrue(sequence.distanceTravelled < sequence.path.totalDistance)
 
-        ExitDriveSafety.advance(listOf(drive), 1f / 60f, layout.cellSize) { _, _ -> false }
-        assertTrue(sequence.distanceTravelled > 0f)
+        repeat(240) {
+            val repeatedImpacts = ExitDriveSafety.advance(
+                listOf(drive),
+                1f / 60f,
+                layout.cellSize
+            )
+            assertTrue(repeatedImpacts.isEmpty())
+        }
+        assertTrue(sequence.hasReturnedToParking)
+        assertEquals(parkingPose, sequence.pose)
     }
 
     @Test

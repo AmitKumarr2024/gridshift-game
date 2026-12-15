@@ -8,6 +8,7 @@ import com.traffic.escape.compat.engine.CollisionTracker
 import com.traffic.escape.compat.engine.LevelVictoryTrigger
 import com.traffic.escape.compat.engine.MoveCounter
 import com.traffic.escape.compat.engine.MoveResult
+import com.traffic.escape.compat.engine.MovementOutcome
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.engine.TapExitController
 import com.traffic.escape.compat.engine.TapExitResult
@@ -59,7 +60,7 @@ class PuzzleEngineTest {
                 if (it.id == "target") it.copy(orientation = Orientation.VERTICAL) else it
             }
         )
-        assertTrue(BoardValidator.validate(level).errors.any { "matching its orientation" in it })
+        assertTrue(BoardValidator.validate(level).errors.any { "align with an exit on its front side" in it })
     }
 
     @Test
@@ -345,6 +346,28 @@ class PuzzleEngineTest {
     }
 
     @Test
+    fun `cancelled pedestrian collision exit restores the parked vehicle`() {
+        val level = tapLevel(
+            listOf(Vehicle("target", Orientation.HORIZONTAL, 2, 4, 0, ExitSide.RIGHT)),
+            listOf(Exit(ExitSide.RIGHT, 4))
+        )
+        val engine = PuzzleEngine(level)
+        val controller = TapExitController(engine, CollisionTracker())
+        val started = assertIs<TapExitResult.Started>(controller.tap(engine.initialState, "target"))
+        assertTrue(started.move.escapes)
+        val departing = controller.markDeparting(engine.initialState, "target")
+
+        assertTrue(departing.departingVehicleIds.contains("target"))
+        assertTrue(engine.occupiedCells(departing).isEmpty())
+
+        val restored = controller.cancelExit(departing, "target")
+
+        assertEquals(engine.initialState, restored)
+        assertTrue(controller.movingVehicleIds.isEmpty())
+        assertEquals(setOf("target"), engine.occupiedCells(restored).values.toSet())
+    }
+
+    @Test
     fun `tap collision counts once per attempt and a cleared blocker opens the next exit`() {
         val level = tapLevel(
             listOf(
@@ -374,7 +397,7 @@ class PuzzleEngineTest {
     }
 
     @Test
-    fun `level one blocks the target between two cars and accepts a clear side exit`() {
+    fun `level one blocks a front exit behind the target and accepts a clear side exit`() {
         val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
         val level = LevelRepository()
             .loadAll(FileHandle(File(source.toURI()).parentFile))
@@ -384,20 +407,20 @@ class PuzzleEngineTest {
         val controller = TapExitController(engine, collisions)
         val state = engine.initialState
 
-        assertEquals("h-5-west", engine.occupiedCells(state)[Position(5, 2)])
-        assertEquals("h-5-east", engine.blockingVehicle(state, "target", 1))
-        val blocked = assertIs<TapExitResult.Blocked>(controller.tap(state, "target"))
-        assertEquals("h-5-east", blocked.blockerId)
+        assertEquals("h-5-west", engine.occupiedCells(state)[Position(2, 2)])
+        assertEquals("target", engine.blockingVehicle(state, "h-5-east", 1))
+        val blocked = assertIs<TapExitResult.Blocked>(controller.tap(state, "h-5-east"))
+        assertEquals("target", blocked.blockerId)
         assertTrue(blocked.status.counted)
 
         assertTrue(engine.exitMoves(state).any { it.vehicleId == "h-5-west" })
-        assertTrue(engine.canVehicleExit(state, "h-5-west", Exit(ExitSide.LEFT, 5)))
+        assertTrue(engine.canVehicleExit(state, "h-5-west", Exit(ExitSide.LEFT, 2)))
         assertIs<TapExitResult.Started>(controller.tap(state, "h-5-west"))
         assertEquals(1, collisions.collisions)
     }
 
     @Test
-    fun `requested drag direction selects its matching flexible exit`() {
+    fun `vehicles cannot use a rear exit even when the level exposes both sides`() {
         val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
         val level = LevelRepository()
             .loadAll(FileHandle(File(source.toURI()).parentFile))
@@ -409,15 +432,21 @@ class PuzzleEngineTest {
         )
         val engine = PuzzleEngine(singleVehicleLevel)
 
-        val left = assertIs<TapExitResult.Started>(
-            TapExitController(engine, CollisionTracker()).tap(engine.initialState, "target", -1)
+        assertFalse(engine.canVehicleExit(engine.initialState, "target", Exit(ExitSide.LEFT, 5)))
+        assertTrue(engine.canVehicleExit(engine.initialState, "target", Exit(ExitSide.RIGHT, 5)))
+        assertFalse(
+            BoardValidator.validate(singleVehicleLevel.copy(exits = listOf(Exit(ExitSide.LEFT, 5)))).isValid
         )
-        val right = assertIs<TapExitResult.Started>(
-            TapExitController(engine, CollisionTracker()).tap(engine.initialState, "target", 1)
+        assertEquals(
+            ExitSide.RIGHT,
+            requireNotNull(engine.exitForMove(engine.initialState, engine.exitMoves(engine.initialState).single())).side
         )
-
-        assertEquals(ExitSide.LEFT, left.exit.side)
-        assertEquals(ExitSide.RIGHT, right.exit.side)
+        val rearExit = engine.applyMove(
+            engine.initialState,
+            Move("target", -5, escapes = true)
+        )
+        assertIs<MoveResult.Failure>(rearExit)
+        assertEquals(MovementOutcome.IGNORED, rearExit.outcome)
     }
 
     @Test
@@ -464,6 +493,25 @@ class PuzzleEngineTest {
         val solution = assertIs<SolverResult.Solved>(BfsSolver().solve(level)).solution
 
         assertEquals(11, engine.vehicles.size)
+        assertEquals(
+            listOf(
+                "h-2-east:-2",
+                "h-2-west:5",
+                "h-5-west:-3",
+                "h-9-east:2",
+                "target:2",
+                "h-5-east:5",
+                "v-0-center:-2",
+                "v-3-center:2",
+                "v-6-east:5",
+                "v-7-center:3",
+                "v-6-west:6"
+            ),
+            solution.map { "${it.vehicleId}:${it.deltaCells}" }
+        )
+        assertEquals(12, level.board.rows)
+        assertEquals(8, level.board.columns)
+        assertEquals(ExitSide.entries.toSet(), level.exits.map { it.side }.toSet())
         assertEquals(level.optimalMoveCount, solution.size)
         assertFalse(victoryTrigger.tryTrigger(true, true, false))
 
@@ -472,6 +520,10 @@ class PuzzleEngineTest {
                 state = assertIs<MoveResult.Success>(engine.applyMove(state, move)).state
                 return@forEach
             }
+            assertEquals(
+                engine.vehicles.single { it.id == move.vehicleId }.frontSide,
+                engine.exitForMove(state, move)?.side
+            )
             val started = assertIs<TapExitResult.Started>(
                 controller.tap(state, move.vehicleId, move.deltaCells.compareTo(0))
             )
@@ -537,13 +589,15 @@ class PuzzleEngineTest {
     @Test
     fun `collision tracking counts each continuous attempt once and ends after three collisions`() {
         val collisions = CollisionTracker()
-        assertTrue(collisions.recordCollision(1L).counted)
-        assertFalse(collisions.recordCollision(1L).counted)
-        assertEquals(1, collisions.recordCollision(2L).livesRemaining)
-        val third = collisions.recordCollision(3L)
+        val firstAttempt = collisions.newAttemptId()
+        assertTrue(collisions.recordCollision(firstAttempt).counted)
+        assertFalse(collisions.recordCollision(firstAttempt).counted)
+        val secondAttempt = collisions.newAttemptId()
+        assertEquals(1, collisions.recordCollision(secondAttempt).livesRemaining)
+        val third = collisions.recordCollision(collisions.newAttemptId())
         assertTrue(third.gameOver)
         assertEquals(0, third.livesRemaining)
-        assertFalse(collisions.recordCollision(4L).counted)
+        assertFalse(collisions.recordCollision(collisions.newAttemptId()).counted)
     }
 
     @Test
@@ -562,6 +616,28 @@ class PuzzleEngineTest {
         assertFalse(timer.isRunning)
         timer.advance(5f, allCarsHaveLeft = false)
         assertEquals(4_000L, timer.elapsedMillis())
+    }
+
+    @Test
+    fun `move outcomes distinguish accepted blocked ignored and exited actions`() {
+        val engine = PuzzleEngine(exitLevel(ExitSide.RIGHT))
+
+        assertEquals(
+            MovementOutcome.MOVED,
+            engine.applyMove(engine.initialState, Move("target", -1)).outcome
+        )
+        assertEquals(
+            MovementOutcome.BLOCKED,
+            engine.applyMove(engine.initialState, Move("target", 20)).outcome
+        )
+        assertEquals(
+            MovementOutcome.IGNORED,
+            engine.applyMove(engine.initialState, Move("missing", 1)).outcome
+        )
+        assertEquals(
+            MovementOutcome.EXITED,
+            engine.applyMove(engine.initialState, engine.exitMoves(engine.initialState).single()).outcome
+        )
     }
 
     @Test

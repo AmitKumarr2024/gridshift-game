@@ -87,6 +87,33 @@ class PedestrianAndTrafficTest {
     }
 
     @Test
+    fun `pedestrian gait follows distance travelled and stops when blocked`() {
+        val route = com.traffic.escape.compat.ui.PedestrianRoute(
+            startX = 0f,
+            startY = 10f,
+            endX = 100f,
+            endY = 10f,
+            spriteWidth = 20f,
+            spriteHeight = 20f
+        )
+        val slowWalker = PedestrianWalker(route, initialCharacterIndex = 0, speed = 10f)
+        val fastWalker = PedestrianWalker(route, initialCharacterIndex = 0, speed = 20f)
+
+        slowWalker.update(0.5f)
+        fastWalker.update(0.25f)
+
+        assertEquals(5f, slowWalker.x, 0.001f)
+        assertEquals(5f, fastWalker.x, 0.001f)
+        assertEquals(slowWalker.frameIndex, fastWalker.frameIndex)
+        assertTrue(slowWalker.frameIndex > 0)
+
+        val blockedWalker = PedestrianWalker(route, initialCharacterIndex = 0, speed = 10f)
+        blockedWalker.update(1f) { _, _ -> true }
+        assertEquals(0f, blockedWalker.x, 0.001f)
+        assertEquals(0, blockedWalker.frameIndex)
+    }
+
+    @Test
     fun `looping pedestrians turn with their connected footpath`() {
         val route = com.traffic.escape.compat.ui.PedestrianRoute(
             startX = 0f,
