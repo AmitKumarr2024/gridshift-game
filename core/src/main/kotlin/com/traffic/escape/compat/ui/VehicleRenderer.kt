@@ -1,6 +1,7 @@
 package com.traffic.escape.compat.ui
 
 import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.Pixmap
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.traffic.escape.compat.model.ExitSide
@@ -12,6 +13,9 @@ internal data class SpriteFit(
     val width: Float,
     val height: Float
 )
+
+internal fun <T> spriteOrPlaceholder(spriteId: String, sprites: Map<String, T>, placeholder: T): T =
+    sprites[spriteId] ?: placeholder
 
 internal object VehicleSpriteLayout {
     fun fit(maxWidth: Float, maxHeight: Float, sourceWidth: Float, sourceHeight: Float): SpriteFit {
@@ -58,10 +62,11 @@ class VehicleRenderer(
     private val batch: SpriteBatch,
     carTextures: Map<String, Texture>
 ) {
-    private val spriteRegions = CarSpriteCatalog.skins.associate { skin ->
-        val sprite = skin.sprite
-        val texture = carTextures[sprite.path]
-            ?: error("Car texture '${sprite.path}' was not supplied to the vehicle renderer.")
+    private val placeholderTexture = createPlaceholderTexture()
+    private val placeholderRegion = TextureRegion(placeholderTexture)
+    private val spriteRegions = CarSpriteCatalog.skins.mapNotNull { skin ->
+        val sprite = CarSpriteCatalog.spriteFor(skin.id, carTextures.keys) ?: return@mapNotNull null
+        val texture = carTextures.getValue(sprite.path)
         check(texture.width == sprite.width && texture.height == sprite.height) {
             "Car texture '${sprite.path}' dimensions do not match its catalog."
         }
@@ -72,6 +77,10 @@ class VehicleRenderer(
             sprite.visibleBounds.width,
             sprite.visibleBounds.height
         )
+    }.toMap()
+
+    fun dispose() {
+        placeholderTexture.dispose()
     }
 
     fun drawSprite(
@@ -135,7 +144,7 @@ class VehicleRenderer(
         offsetY: Float
     ) {
         val skin = CarSpriteCatalog.skinFor(vehicle, targetVehicleId)
-        val region = spriteRegions.getValue(skin.id)
+        val region = spriteOrPlaceholder(skin.id, spriteRegions, placeholderRegion)
         val fit = VehicleSpriteLayout.fitForVehicle(
             maxWidth = cellSize * (1f - VEHICLE_INSET * 2f),
             maxHeight = vehicle.length * cellSize * (1f - VEHICLE_INSET * 2f),
@@ -159,6 +168,40 @@ class VehicleRenderer(
 
     private companion object {
         const val VEHICLE_INSET = 0.025f
+
+        fun createPlaceholderTexture(): Texture {
+            val pixmap = Pixmap(64, 96, Pixmap.Format.RGBA8888)
+            pixmap.setColor(0f, 0f, 0f, 0f)
+            pixmap.fill()
+
+            pixmap.setColor(0.08f, 0.1f, 0.13f, 1f)
+            pixmap.fillRectangle(5, 23, 12, 17)
+            pixmap.fillRectangle(47, 23, 12, 17)
+            pixmap.fillRectangle(5, 62, 12, 17)
+            pixmap.fillRectangle(47, 62, 12, 17)
+
+            pixmap.setColor(0.13f, 0.2f, 0.27f, 1f)
+            pixmap.fillRectangle(17, 7, 30, 82)
+            pixmap.fillCircle(32, 13, 15)
+            pixmap.fillCircle(32, 83, 15)
+
+            pixmap.setColor(0.3f, 0.48f, 0.59f, 1f)
+            pixmap.fillRectangle(20, 52, 24, 19)
+            pixmap.fillRectangle(20, 24, 24, 12)
+
+            pixmap.setColor(0.95f, 0.82f, 0.5f, 1f)
+            pixmap.fillRectangle(20, 82, 7, 3)
+            pixmap.fillRectangle(37, 82, 7, 3)
+            pixmap.setColor(0.85f, 0.25f, 0.24f, 1f)
+            pixmap.fillRectangle(20, 11, 7, 3)
+            pixmap.fillRectangle(37, 11, 7, 3)
+
+            return try {
+                Texture(pixmap)
+            } finally {
+                pixmap.dispose()
+            }
+        }
     }
 }
 

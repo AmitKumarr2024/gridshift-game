@@ -9,7 +9,11 @@ import com.traffic.escape.compat.model.Vehicle
 enum class VehicleVisualType {
     COMPACT,
     SEDAN,
+    HATCHBACK,
+    SPORTS,
+    TAXI,
     SUV,
+    PICKUP,
     VAN
 }
 
@@ -40,21 +44,21 @@ object CarSpriteCatalog {
     val skins = listOf(
         skin("sedan.red", VehicleVisualType.SEDAN, "D64B52", "F2B84B", "cars/sedan/red-sedan.png", 20, 23, 152, 242),
         skin("sedan.blue", VehicleVisualType.SEDAN, "367FC0", "7BD0DF", "cars/sedan/blue-sedan.png", 17, 22, 158, 243),
-        skin("sedan.yellow", VehicleVisualType.SEDAN, "D7A928", "F6DC75", "cars/taxi/yellow-taxi.png", 15, 20, 161, 248),
+        skin("sedan.yellow", VehicleVisualType.TAXI, "D7A928", "F6DC75", "cars/taxi/yellow-taxi.png", 15, 20, 161, 248),
         skin("sedan.green", VehicleVisualType.SEDAN, "3E9870", "9DE0A0", "cars/sedan/green-sedan.png", 16, 23, 160, 242),
-        skin("compact.orange", VehicleVisualType.COMPACT, "E07838", "FFD078", "cars/hatchback/orange-hatchback.png", 21, 29, 149, 229),
-        skin("compact.purple", VehicleVisualType.COMPACT, "865CC1", "C5A3F1", "cars/sports/purple-sports.png", 18, 31, 156, 225),
+        skin("compact.orange", VehicleVisualType.HATCHBACK, "E07838", "FFD078", "cars/hatchback/orange-hatchback.png", 21, 29, 149, 229),
+        skin("compact.purple", VehicleVisualType.SPORTS, "865CC1", "C5A3F1", "cars/sports/purple-sports.png", 18, 31, 156, 225),
         skin("suv.white", VehicleVisualType.SUV, "D7DFE6", "F7FAFC", "cars/suv/white-suv.png", 15, 26, 161, 235),
         skin("sedan.charcoal", VehicleVisualType.SEDAN, "485665", "A8BBCB", "cars/sedan/black-sedan.png", 19, 30, 154, 228),
         skin("compact.cyan", VehicleVisualType.COMPACT, "26AFC0", "8BE4E4", "cars/compact/cyan-compact.png", 18, 31, 155, 226),
-        skin("compact.rose", VehicleVisualType.COMPACT, "D96891", "F7B1C5", "cars/hatchback/pink-hatchback.png", 19, 36, 154, 216),
+        skin("compact.rose", VehicleVisualType.HATCHBACK, "D96891", "F7B1C5", "cars/hatchback/pink-hatchback.png", 19, 36, 154, 216),
         skin("van.amber", VehicleVisualType.VAN, "D6A225", "F4D568", "cars/van/yellow-van.png", 17, 20, 158, 247),
-        skin("suv.blue", VehicleVisualType.SUV, "3174B6", "78B5E5", "cars/suv/blue-pickup.png", 15, 26, 161, 236),
-        skin("compact.lime", VehicleVisualType.COMPACT, "70AD39", "C4E76D", "cars/sports/lime-sports.png", 16, 20, 160, 248),
+        skin("suv.blue", VehicleVisualType.PICKUP, "3174B6", "78B5E5", "cars/suv/blue-pickup.png", 15, 26, 161, 236),
+        skin("compact.lime", VehicleVisualType.SPORTS, "70AD39", "C4E76D", "cars/sports/lime-sports.png", 16, 20, 160, 248),
         skin("van.pearl", VehicleVisualType.VAN, "CFD8DE", "FAFCFC", "cars/van/white-van.png", 15, 21, 161, 245),
         skin(
             "compact.tangerine",
-            VehicleVisualType.COMPACT,
+            VehicleVisualType.SPORTS,
             "DB7339",
             "FFC37A",
             "cars/sports/orange-striped-sports.png",
@@ -98,8 +102,9 @@ object CarSpriteCatalog {
             ?: byId[skinIdFor(vehicle.id, targetVehicleId)]
             ?: fallbackSkin
 
-    fun queue(manager: AssetManager) {
-        sprites.forEach { sprite ->
+    fun queue(manager: AssetManager, isAvailable: (String) -> Boolean = { true }): Set<String> =
+        sprites.mapNotNull { sprite ->
+            if (!isAvailable(sprite.path)) return@mapNotNull null
             val parameters = TextureLoader.TextureParameter().apply {
                 minFilter = Texture.TextureFilter.Linear
                 magFilter = Texture.TextureFilter.Linear
@@ -107,20 +112,24 @@ object CarSpriteCatalog {
                 wrapV = Texture.TextureWrap.ClampToEdge
             }
             manager.load(sprite.path, Texture::class.java, parameters)
-        }
-    }
+            sprite.path
+        }.toSet()
 
-    fun loadedTextures(manager: AssetManager): Map<String, Texture> =
-        sprites.associate { sprite ->
-            check(manager.isLoaded(sprite.path, Texture::class.java)) {
-                "Car texture '${sprite.path}' was not loaded."
+    fun loadedTextures(manager: AssetManager, queuedPaths: Set<String>): Map<String, Texture> =
+        queuedPaths.associateWith { path ->
+            check(manager.isLoaded(path, Texture::class.java)) {
+                "Car texture '$path' was not loaded."
             }
-            val texture = manager.get(sprite.path, Texture::class.java)
+            val texture = manager.get(path, Texture::class.java)
+            val sprite = sprites.first { it.path == path }
             check(texture.width == sprite.width && texture.height == sprite.height) {
-                "Car texture '${sprite.path}' dimensions do not match its catalog."
+                "Car texture '$path' dimensions do not match its catalog."
             }
-            sprite.path to texture
+            texture
         }
+
+    fun spriteFor(skinId: String, availablePaths: Set<String>): CarSpriteAsset? =
+        byId[skinId]?.sprite?.takeIf { it.path in availablePaths }
 
     private fun skin(
         id: String,

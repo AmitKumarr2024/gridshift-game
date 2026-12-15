@@ -25,6 +25,10 @@ class BoardRenderer(
     private var vehicleDepthY = FloatArray(0)
     private var orderedVehicleCount = 0
 
+    fun dispose() {
+        vehicleRenderer.dispose()
+    }
+
     fun draw(
         level: LevelDefinition,
         layout: GameLayout,

@@ -325,6 +325,7 @@ class GameScreen(
         hintExecutor.shutdownNow()
         if (::font.isInitialized) font.dispose()
         if (::cityRenderer.isInitialized) cityRenderer.dispose()
+        if (::boardRenderer.isInitialized) boardRenderer.dispose()
         if (::batch.isInitialized) batch.dispose()
         if (::shapes.isInitialized) shapes.dispose()
     }
@@ -589,9 +590,10 @@ class GameScreen(
 
     private fun maximumVehicleSpeed(vehicle: Vehicle): Float =
         when (CarSpriteCatalog.skinFor(vehicle, level.targetVehicleId).type) {
-            VehicleVisualType.COMPACT -> 2.4f
+            VehicleVisualType.COMPACT, VehicleVisualType.HATCHBACK, VehicleVisualType.SPORTS -> 2.4f
             VehicleVisualType.SEDAN -> 2f
-            VehicleVisualType.SUV -> 1.7f
+            VehicleVisualType.TAXI -> 2f
+            VehicleVisualType.SUV, VehicleVisualType.PICKUP -> 1.7f
             VehicleVisualType.VAN -> 1.45f
         }
 

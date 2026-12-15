@@ -55,14 +55,23 @@ class TrafficEscapeGame : Game() {
     override fun create() {
         assetManager = AssetManager()
         AudioAssetCatalog.queue(assetManager)
-        CarSpriteCatalog.queue(assetManager)
+        val queuedCarSpritePaths = CarSpriteCatalog.queue(assetManager) { path ->
+            Gdx.files.internal(path).exists().also { available ->
+                if (!available) {
+                    Gdx.app.error(
+                        "CarSpriteCatalog",
+                        "Missing car sprite '$path'; a placeholder will be rendered."
+                    )
+                }
+            }
+        }
         EffectAssetCatalog.queue(assetManager)
         EnvironmentSpriteCatalog.queue(assetManager)
         PedestrianAssetCatalog.queue(assetManager)
         UiAssetCatalog.queue(assetManager)
         assetManager.finishLoading()
         audioManager = GameAudioManager(assetManager, PreferencesAudioSettingsStore())
-        carTextures = CarSpriteCatalog.loadedTextures(assetManager)
+        carTextures = CarSpriteCatalog.loadedTextures(assetManager, queuedCarSpritePaths)
         effectTextures = EffectAssetCatalog.loadedTextures(assetManager)
         environmentTextures = EnvironmentSpriteCatalog.loadedTextures(assetManager)
         pedestrianFrames = PedestrianAssetCatalog.frameRegions(

@@ -50,7 +50,11 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
     private val showcasedSkins = listOf(
         VehicleVisualType.COMPACT,
         VehicleVisualType.SEDAN,
+        VehicleVisualType.HATCHBACK,
+        VehicleVisualType.SPORTS,
+        VehicleVisualType.TAXI,
         VehicleVisualType.SUV,
+        VehicleVisualType.PICKUP,
         VehicleVisualType.VAN
     ).map { type -> CarSpriteCatalog.skins.first { it.type == type } }
 
@@ -85,9 +89,21 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
     }
 
     override fun show() {
-        CarSpriteCatalog.queue(assetManager)
+        val queuedCarSpritePaths = CarSpriteCatalog.queue(assetManager) { path ->
+            Gdx.files.internal(path).exists().also { available ->
+                if (!available) {
+                    Gdx.app.error(
+                        "VehiclePreviewScreen",
+                        "Missing car sprite '$path'; a placeholder will be rendered."
+                    )
+                }
+            }
+        }
         assetManager.finishLoading()
-        vehicleRenderer = VehicleRenderer(batch, CarSpriteCatalog.loadedTextures(assetManager))
+        vehicleRenderer = VehicleRenderer(
+            batch,
+            CarSpriteCatalog.loadedTextures(assetManager, queuedCarSpritePaths)
+        )
         Gdx.gl.glEnable(com.badlogic.gdx.graphics.GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(
             com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA,
@@ -228,6 +244,7 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
     }
 
     override fun dispose() {
+        if (::vehicleRenderer.isInitialized) vehicleRenderer.dispose()
         shapes.dispose()
         batch.dispose()
         font.dispose()
@@ -252,7 +269,11 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
     private fun VehicleVisualType.label(): String = when (this) {
         VehicleVisualType.COMPACT -> "COMPACT"
         VehicleVisualType.SEDAN -> "SEDAN"
+        VehicleVisualType.HATCHBACK -> "HATCHBACK"
+        VehicleVisualType.SPORTS -> "SPORTS"
+        VehicleVisualType.TAXI -> "TAXI"
         VehicleVisualType.SUV -> "SUV"
+        VehicleVisualType.PICKUP -> "PICKUP"
         VehicleVisualType.VAN -> "VAN"
     }
 
@@ -264,7 +285,7 @@ private class VehiclePreviewScreen : com.badlogic.gdx.ScreenAdapter() {
     private companion object {
         const val PREVIEW_TARGET_ID = "__preview_target__"
         const val ROW_COUNT = 4
-        const val COLUMN_COUNT = 4
+        const val COLUMN_COUNT = 8
         const val PALETTE_COLUMNS = 5
         const val PROJECTION_SCENE_SIZE = 22f
         const val WORLD_CELL_SIZE = 2f
