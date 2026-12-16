@@ -22,6 +22,8 @@ import com.traffic.escape.compat.ui.UiButtonSymbol
 import com.traffic.escape.compat.ui.LevelCardState
 import com.traffic.escape.compat.ui.MIN_UI_TOUCH_TARGET
 import com.traffic.escape.compat.ui.UiButtonPressState
+import com.traffic.escape.compat.ui.UiHomeButtonStyle
+import com.traffic.escape.compat.ui.UiHomeGlyph
 import kotlin.math.max
 import kotlin.math.min
 
@@ -114,44 +116,124 @@ abstract class UiGameScreen(
     }
 }
 
-internal data class HomeActionLayout(
+internal data class HomeScreenLayout(
+    val brand: UiBounds,
+    val stats: UiBounds,
+    val info: UiBounds,
+    val settings: UiBounds,
     val play: UiBounds,
     val levels: UiBounds,
-    val settings: UiBounds
+    val tutorial: UiBounds,
+    val about: UiBounds,
+    val rate: UiBounds,
+    val exit: UiBounds
 )
 
-internal fun homeActionLayout(width: Float, height: Float): HomeActionLayout {
-    require(width > 0f && height > 0f)
-    val buttonHeight = max(MIN_UI_TOUCH_TARGET, min(62f, height * 0.085f))
-    return if (height >= width) {
-        val buttonWidth = min(width * 0.86f, 360f)
-        HomeActionLayout(
-            play = UiBounds((width - buttonWidth) / 2f, height * 0.185f, buttonWidth, buttonHeight),
-            levels = UiBounds(width * 0.07f, height * 0.075f, (buttonWidth - 10f) / 2f, buttonHeight),
-            settings = UiBounds(
-                width * 0.07f + (buttonWidth + 10f) / 2f,
-                height * 0.075f,
-                (buttonWidth - 10f) / 2f,
-                buttonHeight
-            )
-        )
-    } else {
-        val buttonWidth = min(width * 0.4f, 340f)
-        HomeActionLayout(
-            play = UiBounds(width * 0.55f, height * 0.41f, buttonWidth, buttonHeight),
-            levels = UiBounds(width * 0.55f, height * 0.23f, width * 0.18f, buttonHeight),
-            settings = UiBounds(width * 0.77f, height * 0.23f, width * 0.18f, buttonHeight)
-        )
-    }
+data class HomeProgressSummary(
+    val personalBestLevel: Int?,
+    val starsEarned: Int,
+    val totalStars: Int
+)
+
+internal fun homeProgressSummary(
+    levelIds: List<String>,
+    progress: LevelProgressRepository
+): HomeProgressSummary {
+    val bestLevelIndex = levelIds.indexOfLast { progress.stars(it) > 0 }
+    return HomeProgressSummary(
+        personalBestLevel = bestLevelIndex.takeIf { it >= 0 }?.plus(1),
+        starsEarned = levelIds.sumOf(progress::stars),
+        totalStars = levelIds.size * 3
+    )
 }
 
-internal fun homeBestMoves(
-    levelIds: List<String>,
-    currentLevelId: String?,
-    bestMovesForLevel: (String) -> Int
-): Int {
-    val selectedLevelId = currentLevelId?.takeIf { it in levelIds } ?: levelIds.firstOrNull() ?: return 0
-    return bestMovesForLevel(selectedLevelId).coerceAtLeast(0)
+internal fun homeScreenLayout(width: Float, height: Float): HomeScreenLayout {
+    require(width > 0f && height > 0f)
+    return if (height >= width) {
+        val margin = width * 0.04f
+        val footerGap = max(4f, width * 0.014f)
+        val footerHeight = max(MIN_UI_TOUCH_TARGET, min(82f, height * 0.102f))
+        val footerWidth = (width - margin * 2f - footerGap * 2f) / 3f
+        val footerY = max(8f, height * 0.06f)
+        val footerButtons = (0..2).map { index ->
+            UiBounds(margin + index * (footerWidth + footerGap), footerY, footerWidth, footerHeight)
+        }
+
+        val sectionGap = max(8f, height * 0.025f)
+        val secondaryHeight = max(48f, min(64f, height * 0.08f))
+        val secondaryMargin = width * 0.03f
+        val secondaryButtonGap = max(7f, width * 0.02f)
+        val secondaryWidth = (width - secondaryMargin * 2f - secondaryButtonGap) / 2f
+        val secondaryY = footerY + footerHeight + sectionGap
+        val playWidth = min(width * 0.72f, 360f)
+        val playHeight = max(56f, min(82f, min(height * 0.105f, playWidth / 3.5f)))
+        val playY = secondaryY + secondaryHeight + sectionGap
+        val statsHeight = max(MIN_UI_TOUCH_TARGET, min(76f, height * 0.085f))
+        val statsMargin = width * 0.055f
+        val stats = UiBounds(
+            statsMargin,
+            playY + playHeight + sectionGap,
+            width - statsMargin * 2f,
+            statsHeight
+        )
+        val iconSize = max(MIN_UI_TOUCH_TARGET, min(48f, width * 0.13f))
+        val topMargin = max(8f, height * 0.025f)
+        val brandGap = max(8f, height * 0.0125f)
+        val iconY = height - topMargin - iconSize
+        val brandY = max(stats.top + brandGap, height * 0.72f)
+        val maxBrandHeight = (height - topMargin - brandGap - brandY).coerceAtLeast(0f)
+        val brandHeight = min(min(width * 0.55f, height * 0.25f), maxBrandHeight)
+        val brandWidth = min(width * 0.84f, brandHeight * 2f)
+
+        HomeScreenLayout(
+            brand = UiBounds((width - brandWidth) / 2f, brandY, brandWidth, brandHeight),
+            stats = stats,
+            info = UiBounds(margin, iconY, iconSize, iconSize),
+            settings = UiBounds(width - margin - iconSize, iconY, iconSize, iconSize),
+            play = UiBounds((width - playWidth) / 2f, playY, playWidth, playHeight),
+            levels = UiBounds(secondaryMargin, secondaryY, secondaryWidth, secondaryHeight),
+            tutorial = UiBounds(
+                secondaryMargin + secondaryWidth + secondaryButtonGap,
+                secondaryY,
+                secondaryWidth,
+                secondaryHeight
+            ),
+            about = footerButtons[0],
+            rate = footerButtons[1],
+            exit = footerButtons[2]
+        )
+    } else {
+        val margin = max(12f, width * 0.04f)
+        val iconSize = max(MIN_UI_TOUCH_TARGET, min(48f, height * 0.15f))
+        val iconY = height - max(8f, height * 0.04f) - iconSize
+        val footerHeight = max(MIN_UI_TOUCH_TARGET, min(58f, height * 0.14f))
+        val footerGap = max(4f, width * 0.012f)
+        val footerMargin = width * 0.06f
+        val footerWidth = (width - footerMargin * 2f - footerGap * 2f) / 3f
+        val footerY = max(8f, height * 0.04f)
+        val footerButtons = (0..2).map { index ->
+            UiBounds(footerMargin + index * (footerWidth + footerGap), footerY, footerWidth, footerHeight)
+        }
+        val actionLeft = width * 0.54f
+        val actionWidth = width * 0.4f
+        val secondaryGap = max(7f, width * 0.015f)
+        val secondaryWidth = (actionWidth - secondaryGap) / 2f
+        val secondaryHeight = max(48f, min(58f, height * 0.17f))
+        val secondaryY = height * 0.29f
+        val playHeight = max(56f, min(78f, height * 0.2f))
+        HomeScreenLayout(
+            brand = UiBounds(width * 0.13f, height * 0.5f, width * 0.4f, height * 0.42f),
+            stats = UiBounds(width * 0.08f, height * 0.235f, width * 0.42f, height * 0.14f),
+            info = UiBounds(margin, iconY, iconSize, iconSize),
+            settings = UiBounds(width - margin - iconSize, iconY, iconSize, iconSize),
+            play = UiBounds(actionLeft, height * 0.5f, actionWidth, playHeight),
+            levels = UiBounds(actionLeft, secondaryY, secondaryWidth, secondaryHeight),
+            tutorial = UiBounds(actionLeft + secondaryWidth + secondaryGap, secondaryY, secondaryWidth, secondaryHeight),
+            about = footerButtons[0],
+            rate = footerButtons[1],
+            exit = footerButtons[2]
+        )
+    }
 }
 
 class HomeScreen(
@@ -161,36 +243,35 @@ class HomeScreen(
     private val onLevels: () -> Unit,
     private val onSettings: () -> Unit,
     private val onExit: () -> Unit,
+    private val onHowToPlay: () -> Unit,
+    private val onAbout: () -> Unit,
+    private val onRateUs: () -> Unit,
     uiSettings: UiSettingsRepository,
-    carTextures: Map<String, Texture> = emptyMap(),
-    private val bestMoves: Int = 0
+    private val progressSummary: HomeProgressSummary,
+    carTextures: Map<String, Texture> = emptyMap()
 ) : UiGameScreen(textures, environmentTextures, carTextures, uiSettings) {
-    private val actionLayout: HomeActionLayout
-        get() = homeActionLayout(ui.viewport.worldWidth, ui.viewport.worldHeight)
-    private val playButton: UiBounds
-        get() = actionLayout.play
-    private val levelsButton: UiBounds
-        get() = actionLayout.levels
-    private val settingsButton: UiBounds
-        get() = actionLayout.settings
-    private val portraitBestMovesPanel: UiBounds
-        get() {
-            val width = ui.viewport.worldWidth
-            val height = ui.viewport.worldHeight
-            return UiBounds(width * 0.11f, height * 0.655f, width * 0.78f, max(48f, height * 0.065f))
-        }
-    private val landscapeBestMovesPanel: UiBounds
-        get() {
-            val width = ui.viewport.worldWidth
-            val height = ui.viewport.worldHeight
-            return UiBounds(width * 0.06f, height * 0.63f, width * 0.42f, max(44f, height * 0.12f))
-        }
+    private var layout = homeScreenLayout(ui.viewport.worldWidth, ui.viewport.worldHeight)
+
+    override fun resize(width: Int, height: Int) {
+        super.resize(width, height)
+        layout = homeScreenLayout(ui.viewport.worldWidth, ui.viewport.worldHeight)
+    }
 
     override val input: InputProcessor = object : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
             if (pointer != 0 || button != 0) return false
             val point = ui.unproject(screenX, screenY)
-            listOf(playButton, levelsButton, settingsButton)
+            val layout = layout
+            listOf(
+                layout.play,
+                layout.levels,
+                layout.tutorial,
+                layout.info,
+                layout.settings,
+                layout.about,
+                layout.rate,
+                layout.exit
+            )
                 .firstOrNull { buttonContains(it, point.x, point.y) }
                 ?.let { pressButton(pointer, it, point.x, point.y) }
             return true
@@ -207,10 +288,15 @@ class HomeScreen(
             val point = ui.unproject(screenX, screenY)
             val released = releaseButton(pointer, point.x, point.y)
             if (released != null) uiSettings.vibrateIfEnabled()
+            val layout = layout
             when (released) {
-                playButton -> onPlay()
-                levelsButton -> onLevels()
-                settingsButton -> onSettings()
+                layout.play -> onPlay()
+                layout.levels -> onLevels()
+                layout.tutorial -> onHowToPlay()
+                layout.info, layout.about -> onAbout()
+                layout.settings -> onSettings()
+                layout.rate -> onRateUs()
+                layout.exit -> onExit()
             }
             return true
         }
@@ -219,99 +305,59 @@ class HomeScreen(
     }
 
     override fun render(delta: Float) {
-        ui.begin(backdrop = UiBackdrop.MODERN_MENU)
-        val (width, height) = screenSize()
-        if (height >= width) {
-            drawHomeBrand(UiBounds(width * 0.11f, height * 0.755f, width * 0.78f, height * 0.1f))
-            drawBestMovesPanel(portraitBestMovesPanel)
-            ui.drawParkingPreview(
-                UiBounds(width * 0.09f, height * 0.33f, width * 0.82f, height * 0.28f),
-                ScreenUi.HOME_CAR_PATH
-            )
-            ui.drawText(
-                "CLEAR A PATH",
-                width / 2f,
-                height * 0.29f,
-                MUTED,
-                0.78f,
-                width * 0.7f
-            )
-        } else {
-            drawHomeBrand(UiBounds(width * 0.06f, height * 0.78f, width * 0.42f, height * 0.16f))
-            drawBestMovesPanel(landscapeBestMovesPanel)
-            ui.drawParkingPreview(
-                UiBounds(width * 0.06f, height * 0.13f, width * 0.42f, height * 0.46f),
-                ScreenUi.HOME_CAR_PATH
-            )
-        }
-        ui.drawModernButton(
-            playButton,
-            "PLAY",
-            primary = true,
-            pressed = buttonPressed(playButton)
+        val layout = layout
+        ui.begin(backdrop = UiBackdrop.HOME_SCENE)
+        drawHomeBrand(layout.brand)
+        ui.drawHomeStatsPanel(
+            layout.stats,
+            progressSummary.personalBestLevel,
+            progressSummary.starsEarned,
+            progressSummary.totalStars
         )
-        ui.drawModernButton(
-            levelsButton,
-            "LEVELS",
-            pressed = buttonPressed(levelsButton)
+        ui.drawHomeImageButton(
+            layout.info,
+            ScreenUi.HOME_INFO_BUTTON_PATH,
+            buttonPressed(layout.info)
         )
-        ui.drawModernButton(
-            settingsButton,
-            "SETTINGS",
-            pressed = buttonPressed(settingsButton)
+        ui.drawHomeImageButton(
+            layout.settings,
+            ScreenUi.HOME_SETTINGS_BUTTON_PATH,
+            buttonPressed(layout.settings)
+        )
+        ui.drawHomePlayButton(
+            layout.play,
+            pressed = buttonPressed(layout.play)
+        )
+        ui.drawHomeImageButton(
+            layout.levels,
+            ScreenUi.HOME_LEVELS_BUTTON_PATH,
+            buttonPressed(layout.levels)
+        )
+        ui.drawHomeImageButton(
+            layout.tutorial,
+            ScreenUi.HOME_HOW_TO_PLAY_BUTTON_PATH,
+            buttonPressed(layout.tutorial)
+        )
+        ui.drawHomeImageButton(
+            layout.about,
+            ScreenUi.HOME_ABOUT_BUTTON_PATH,
+            buttonPressed(layout.about)
+        )
+        ui.drawHomeImageButton(
+            layout.rate,
+            ScreenUi.HOME_RATE_BUTTON_PATH,
+            buttonPressed(layout.rate)
+        )
+        ui.drawHomeImageButton(
+            layout.exit,
+            ScreenUi.HOME_EXIT_BUTTON_PATH,
+            buttonPressed(layout.exit)
         )
         ui.finishFrame(delta)
     }
 
     private fun drawHomeBrand(bounds: UiBounds) {
-        val iconSize = min(bounds.height, bounds.width * 0.23f)
-        val iconBounds = UiBounds(
-            bounds.left,
-            bounds.bottom + (bounds.height - iconSize) / 2f,
-            iconSize,
-            iconSize
-        )
-        val textLeft = iconBounds.right + bounds.width * 0.05f
-        val textWidth = (bounds.right - textLeft).coerceAtLeast(0f)
-        val textCenter = textLeft + textWidth / 2f
-        ui.drawGameIcon(iconBounds)
-        ui.drawText(
-            "CAR PARKING",
-            textCenter,
-            bounds.bottom + bounds.height * 0.68f,
-            WHITE,
-            1.08f,
-            textWidth
-        )
-        ui.drawText(
-            "PUZZLE",
-            textCenter,
-            bounds.bottom + bounds.height * 0.15f,
-            GOLD,
-            1.16f,
-            textWidth
-        )
-    }
-
-    private fun drawBestMovesPanel(bounds: UiBounds) {
-        ui.drawModernPanel(bounds, fillAlpha = 0.96f)
-        val baseline = bounds.bottom + bounds.height * 0.5f
-        ui.drawText(
-            "PERSONAL BEST",
-            bounds.left + bounds.width * 0.3f,
-            baseline,
-            MUTED,
-            0.72f,
-            bounds.width * 0.46f
-        )
-        ui.drawText(
-            if (bestMoves > 0) "$bestMoves MOVES" else "NO RECORD",
-            bounds.left + bounds.width * 0.77f,
-            baseline,
-            if (bestMoves > 0) GOLD else MUTED,
-            0.84f,
-            bounds.width * 0.4f
-        )
+        ui.drawFittedSpriteExact(ScreenUi.HOME_TITLE_PATH, bounds)
     }
 
 }

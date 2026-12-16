@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.606s</div>
+<div class="counter">0.556s</div>
 <p>duration</p>
 </div>
 </td>
@@ -76,17 +76,17 @@
 </thead>
 <tr>
 <td class="success">BFS distinguishes unsolvable level and search limit exhaustion()</td>
-<td class="success">0.007s</td>
+<td class="success">0.005s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">BFS returns shortest two-move solution with requested blocker slide()</td>
-<td class="success">0.002s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">BFS solution replays through engine()</td>
-<td class="success">0.001s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -101,12 +101,12 @@
 </tr>
 <tr>
 <td class="success">clearance timer spans car moves and stops only after all cars leave()</td>
-<td class="success">0.003s</td>
+<td class="success">0.005s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">configured square board sizes validate and BFS solves using their dimensions()</td>
-<td class="success">0.013s</td>
+<td class="success">0.018s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -121,7 +121,7 @@
 </tr>
 <tr>
 <td class="success">initial placement is valid()</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -131,7 +131,7 @@
 </tr>
 <tr>
 <td class="success">invalid target orientation is rejected()</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -141,17 +141,17 @@
 </tr>
 <tr>
 <td class="success">level one blocks a front exit behind the target and accepts a clear side exit()</td>
-<td class="success">0.009s</td>
+<td class="success">0.007s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">level one completes its solver-validated vehicles and triggers victory exactly once()</td>
-<td class="success">0.271s</td>
+<td class="success">0.227s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">move counter counts a multi-cell slide once()</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -166,7 +166,7 @@
 </tr>
 <tr>
 <td class="success">movement distance stops at blockers and board boundary()</td>
-<td class="success">0.001s</td>
+<td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -176,32 +176,32 @@
 </tr>
 <tr>
 <td class="success">open parking rejects reverse exits and blocked front paths()</td>
-<td class="success">0.002s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">open parking requires every car to use its configured front exit()</td>
 <td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">out of bounds vehicle is rejected()</td>
-<td class="success">0.002s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">overlapping vehicles are rejected()</td>
+<td class="success">open parking requires every car to use its configured front exit()</td>
 <td class="success">0s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
+<td class="success">out of bounds vehicle is rejected()</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">overlapping vehicles are rejected()</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
 <td class="success">partially blocked slide records once when applied to last legal cell()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">rectangular board validates and BFS solves with all four exits present()</td>
-<td class="success">0.004s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -211,17 +211,17 @@
 </tr>
 <tr>
 <td class="success">repeated blocked taps do not prevent a later legal exit()</td>
-<td class="success">0.001s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">repeated pedestrian blocks roll back occupancy and allow unlimited retries()</td>
-<td class="success">0.238s</td>
+<td class="success">0.222s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">simultaneous exit routes that cross are serialized()</td>
-<td class="success">0.012s</td>
+<td class="success">0.018s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -231,7 +231,7 @@
 </tr>
 <tr>
 <td class="success">tap starts a front exit immediately and keeps occupancy until the car clears()</td>
-<td class="success">0.002s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -246,7 +246,7 @@
 </tr>
 <tr>
 <td class="success">target escape is blocked by a vehicle at every exit side()</td>
-<td class="success">0.002s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -256,7 +256,7 @@
 </tr>
 <tr>
 <td class="success">target escapes through each matching exit direction()</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -266,12 +266,12 @@
 </tr>
 <tr>
 <td class="success">vehicles cannot use a rear exit even when the level exposes both sides()</td>
-<td class="success">0.004s</td>
+<td class="success">0.005s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">victory waits for all departures and triggers exactly once()</td>
-<td class="success">0s</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -284,7 +284,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 8.13</a> at 16-Dec-2026, 2:46:32 pm</p>
+<a href="https://www.gradle.org">Gradle 8.13</a> at 17-Dec-2026, 12:01:17 am</p>
 </div>
 </div>
 </body>

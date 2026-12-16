@@ -149,12 +149,11 @@ android\build\outputs\apk\debug\android-debug.apk
 To install and launch it on a connected, authorized device:
 
 ```powershell
-adb devices
-adb install -r android\build\outputs\apk\debug\android-debug.apk
-adb shell am start -n com.traffic.escape.compat/.AndroidLauncher
+adb devices -l
+.\scripts\deploy-phone.ps1
 ```
 
-Alternatively, install through Gradle with `.\gradlew.bat :android:installDebug`.
+The toolkit resolves the configured device and uses explicit `adb -s <serial>` targeting. For manual ADB operations, include `-s <serial>` on every device-specific command; do not rely on ADB's implicit device selection when more than one device is connected.
 
 ### Fast phone development
 
@@ -170,19 +169,68 @@ The PowerShell scripts serialize their own Gradle builds and phone deployments. 
 .\scripts\restart-game.ps1
 .\scripts\logcat.ps1 -Clear
 .\scripts\sync-assets.ps1
+.\scripts\cleanup-logs.ps1
 ```
 
-Connect one authorized device with USB debugging enabled. Set `ANDROID_SDK_ROOT` or `ANDROID_HOME` if the SDK is not at `C:\Android\Sdk`. Pass `-Serial <adb-serial>` to scripts when multiple devices are connected. Press Ctrl+C to stop the long-running development, log, or sync commands. Shutdown markers let VS Code close background tasks after cleanup. The combined workflow stops only its own Logcat and asset-sync jobs; it does not terminate Gradle daemons or IDE processes. A named mutex prevents a second combined workflow or duplicate Logcat/sync watcher from starting.
+Set `ANDROID_SDK_ROOT` or `ANDROID_HOME` if the SDK is not at `C:\Android\Sdk`. Configure the target device as described in [Wireless and device configuration](#wireless-and-device-configuration) before running toolkit commands. The resolver never picks an arbitrary device: Auto mode selects the configured Wi-Fi device first, then uses only the configured USB fallback. Press Ctrl+C to stop the long-running development, log, or sync commands. The combined workflow supervises dedicated Logcat and asset-sync processes using stop-file handoff; services verify the supervisor's PID, executable path, and start time and exit if it disappears. Logcat publishes readiness only after a live stream and a device log-buffer read both succeed. The selected serial is passed unchanged to deployment and both workers. Wireless reconnection is bounded by the configured timeout; USB retains its existing wait behavior. Shutdown checks the owned process identities and prints `DEV_SHUTDOWN_COMPLETE` only after cleanup is confirmed. A named mutex prevents a second combined workflow or duplicate Logcat/sync watcher from starting.
 
-The **Start Development Environment** and individual commands are also available from VS Code's **Terminal → Run Task** menu. Generated `.gradle`, `.kotlin`, and `build` paths are excluded from workspace watchers/search to reduce IDE contention with Gradle outputs. If `processDebugResources` still reports a locked `R.jar`, inspect the specific lock holder and restart only that owning IDE service; do not terminate all Java processes.
+### Wireless and device configuration
+
+The local [device configuration](dev-tools/device-config.json) is ignored by Git because it contains device-specific network and executable paths. Start from [device-config.example.json](dev-tools/device-config.example.json) if needed, then set:
+
+- `connectionMode` to `auto`, `wifi`, or `usb`.
+- `wireless.host` to the phone's **current** Wi-Fi IP or host name and `wireless.port` to its ADB TCP/debugging port. The phone and PC must be reachable on the same local network; DHCP may change the phone's IP.
+- `wireless.connectionTimeoutSeconds` to the bounded connect/reconnect wait (1–120 seconds).
+- `usb.serial` to the configured ADB USB serial. Auto is strictly Wi-Fi-first, so set `wireless.preferWireless` to `true`; if Wi-Fi is unavailable, the configured USB device is used only when `fallbackEnabled` is true. Choose `connectionMode: "usb"` to force USB.
+- `scrcpy.executablePath` to the full path of `scrcpy.exe`; it is not searched for on `PATH`. `scrcpy.noAudio` controls the optional `--no-audio` flag.
+
+```powershell
+# Inspect connected transports and the configured target
+.\scripts\check-devices.ps1
+
+# Connect or disconnect the configured Wi-Fi transport
+.\scripts\connect-wireless.ps1
+.\scripts\disconnect-wireless.ps1
+
+# Normal development uses the selected device (Auto by default)
+.\scripts\dev.ps1
+.\scripts\deploy-phone.ps1
+.\scripts\restart-game.ps1
+.\scripts\logcat.ps1
+
+# Mirror the currently selected device
+.\scripts\scrcpy.ps1
+```
+
+In `usb` mode, toolkit deployment, game restart, Logcat, and scrcpy use only `usb.serial`. In `wifi` mode, they use only `wireless.host:port` and fail rather than falling back to USB. In `auto` mode, Wi-Fi is checked/connected and verified with `adb devices` plus `adb -s HOST:PORT get-state`; only then is it selected. If Wi-Fi fails, Auto may use the configured USB serial when fallback is enabled. Multiple other connected devices are ignored. An explicit `-Serial` must match one of the configured devices. Once selected, the serial does not change during a deployment or active development session.
+
+#### Explicit USB-to-Wi-Fi bootstrap
+
+`.\scripts\wireless-bootstrap.ps1` is an explicit opt-in command. It runs `adb -s <configured-usb-serial> tcpip <configured-port>`, then connects to the configured Wi-Fi host. Normal startup never enables TCP mode. This `adb tcpip` method is distinct from Android's **Wireless debugging** pairing flow, which uses pairing codes and may use a dynamically assigned port; configure the resulting connect host/port when using that flow. Do not expose ADB TCP port 5555 to untrusted networks. Use a trusted private network and firewall, keep USB debugging enabled, and do not assume the phone's address stays permanent.
+
+To switch back after using `adb tcpip`, change `connectionMode` to `usb`, then issue `adb -s <wireless-host>:<port> usb` while the wireless transport is reachable and run `.\scripts\disconnect-wireless.ps1`. The `usb` command returns adbd to USB mode; it does not stop or restart the PC's ADB server. Reconnect the USB cable and check the configured serial with `.\scripts\check-devices.ps1`.
+
+If Wi-Fi fails, verify the phone's current IP, port, same-network reachability, authorization prompt, and the selected mode in `device-config.json`. For Android Wireless debugging, ensure pairing has completed and use the connect port shown by Android, not necessarily 5555. The configured ADB backend remains `ADB_USB_LEGACY=1` / Native; wireless connections do not restart a healthy ADB server or alter that backend.
+
+On Windows with Android Platform Tools 37.0.3, the toolkit sets `ADB_USB_LEGACY=1` before any ADB command. This selects the legacy/native USB backend; `ADB_LIBUSB=0` does not disable the newer `LIBADBUSB` backend. Startup verifies the backend actually reported by `adb server-status` and refuses to continue if it still reports `LIBADBUSB`. If a running server conflicts, the toolkit restarts it only when its reported executable path matches the selected Android SDK's `adb.exe`; an unowned server is left untouched and the workflow fails safely. A verified server is reused. Restarting the SDK-owned server may briefly disconnect devices, which the development services wait to reconnect. The setting is inherited by child PowerShell and ADB processes. Toolkit scripts intentionally enforce this backend, so an inherited environment value cannot override it. For a non-toolkit experiment with the default backend, use a separate PowerShell session, remove `ADB_USB_LEGACY` there (`Remove-Item Env:ADB_USB_LEGACY -ErrorAction SilentlyContinue`), restart only a verified SDK-owned server if needed, and confirm the result with `adb server-status`; changing the environment alone does not switch a running server.
+
+### Toolkit logs and cleanup
+
+- **ADB server:** `%TEMP%\adb.log`, written by the ADB server. When it exceeds 5 MB, the toolkit safely stops the server, rotates the file to `.1`, shifts older rotations, and restarts the server with the configured backend. At most three rotated files (`adb.log.1`–`adb.log.3`) are retained. The long-running development, Logcat, and asset-sync processes check periodically for an oversized ADB log. A manual cleanup leaves an active ADB log alone.
+- **Logcat sessions:** `%LOCALAPPDATA%\CarParkingPuzzle\logs\logcat\logcat-<UTC timestamp>-<PID>-<GUID>.log`, containing the filtered lines shown by the toolkit. Each session is capped at 10 MB; console output continues after the file reaches its cap. The three latest session logs are retained, and active/locked files are protected.
+- **Development workflows:** `%LOCALAPPDATA%\CarParkingPuzzle\logs\dev\dev-<UTC timestamp>-<PID>-<GUID>.log`, written by PowerShell transcription. Logs older than seven days are removed. Automatic retention cleanup runs after deployment so it does not delay the deployment itself.
+
+Run `.\scripts\cleanup-logs.ps1` for manual cleanup. It reports each deleted path and reclaimed bytes, skips active or locked files, and only operates on the toolkit's named logs and ADB rotations; it does not scan or delete source files, assets, Gradle data, APKs, or other user files. Cleanup is safe to run repeatedly.
+
+The existing **Start Development Environment** and new **Android: Start Development (Auto)**, **Connect Wireless Device**, **Deploy to Selected Device**, **Launch scrcpy**, **Check Connected Devices**, **Disconnect Wireless Device**, and **Bootstrap USB to Wi-Fi (Explicit)** tasks are available from VS Code's **Terminal → Run Task** menu. The combined task runs PowerShell directly so Ctrl+C reaches the supervisor instead of an intermediate shell. Generated `.gradle`, `.kotlin`, and `build` paths are excluded from workspace watchers/search to reduce IDE contention with Gradle outputs. If `processDebugResources` still reports a locked `R.jar`, inspect the specific lock holder and restart only that owning IDE service; do not terminate all Java processes.
 
 ### Runtime UI and asset preview
 
-The debug APK exposes a developer overlay with **F1** or three quick taps at the top-center edge. It starts hidden and is gated by Android `BuildConfig.DEBUG`. The overlay displays the active screen, FPS, viewport dimensions, and whether runtime UI configuration is enabled. Its controls toggle UI configuration on/off, reload JSON, restore defaults, reload supported textures, and close the overlay. Touches outside the overlay continue to the game screen.
+The debug APK exposes a developer overlay with **F1** or three quick taps at the top-center edge. It starts hidden and is gated by Android `BuildConfig.DEBUG`. The overlay displays the active screen, FPS, viewport dimensions, and whether runtime UI configuration is enabled. Its controls toggle UI configuration on/off, reload JSON, restore defaults, reload supported textures, and close the overlay. The activation gesture is observed without consuming gameplay touches; only touches within the visible panel are handled by the overlay.
 
-Edit [`dev-tools/ui-config.json`](dev-tools/ui-config.json); the companion [`dev-tools/ui-config.example.json`](dev-tools/ui-config.example.json) shows the supported JSON shape. The sync task transfers the config and requests a safe reload without rebuilding. Per-screen settings support button/panel offsets and size scales, font scale, text alignment, background/button/panel colors (six-digit RGB), border-radius scale, and spacing scale. Invalid values use defaults. Screen keys are lowercase kebab-case class names without the `Screen` suffix; gameplay uses `gameplay`.
+Edit [`dev-tools/ui-config.json`](dev-tools/ui-config.json); the companion [`dev-tools/ui-config.example.json`](dev-tools/ui-config.example.json) shows the supported JSON shape. The file watcher transfers config changes and requests a safe reload without rebuilding. The overlay's **Reload UI** control reloads the device's current config manually; **Reset defaults** switches to safe defaults and removes the external config. Per-screen settings support button/panel offsets and size scales, font scale, text alignment, background/button/panel colors (six-digit RGB), border-radius scale, and spacing scale. Invalid values use safe defaults with diagnostics. Screen keys are lowercase kebab-case class names without the `Screen` suffix; gameplay uses `gameplay`.
 
-PNG changes under `assets/` are copied to the app-specific external `dev-tools/assets/` directory, then reloaded between rendered frames. Runtime overrides must match the dimensions registered in the existing UI, car, environment, effect, or pedestrian catalogs. Deleted overrides fall back to packaged assets. Unsupported or dimension-mismatched files are rejected and leave the current texture intact. No override files or developer controls are packaged as release assets; release builds do not enable the runtime.
+PNG creations, edits, renames, and deletions under `assets/` are watched automatically. Changed files are copied to the app-specific external `dev-tools/assets/` directory via a temporary file and published only after transfer completes; the runtime reload request is sent afterward and applied on the render thread. Runtime overrides must match the dimensions registered in the existing UI, car, environment, effect, or pedestrian catalogs. Deleted overrides fall back to packaged assets. Unsupported or dimension-mismatched files are rejected and leave the current texture intact. The overlay's **Reload assets** control reloads supported overrides already on the device; it does not copy files from the PC. Non-PNG assets and Kotlin/Gradle source changes require a rebuild and redeployment. Developer controls and external override access are gated by `BuildConfig.DEBUG`.
 
 The core test suite currently passes with 189 tests. Android build and connected-device results are recorded after running the workflow for this change; prior device/build notes in the status and changelog files are historical.
 

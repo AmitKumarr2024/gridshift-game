@@ -96,6 +96,25 @@ internal class BlockedExitFailureCounter(private val attemptLimit: Int = 3) {
     }
 }
 
+internal class HintBudget(private val capacity: Int = GameHud.MAX_HINTS_PER_LEVEL) {
+    var remaining: Int = capacity
+        private set
+
+    init {
+        require(capacity > 0)
+    }
+
+    fun consume(): Boolean {
+        if (remaining == 0) return false
+        remaining--
+        return true
+    }
+
+    fun refill() {
+        remaining = capacity
+    }
+}
+
 class GameScreen(
     private val level: LevelDefinition,
     private val carTextures: Map<String, Texture>,
@@ -119,6 +138,7 @@ class GameScreen(
     private val victoryTrigger = LevelVictoryTrigger()
     private val clearanceTimer = ClearanceTimer()
     private val blockedExitFailureCounter = BlockedExitFailureCounter()
+    private val hintBudget = HintBudget()
     private var nextCollisionAttemptId = 0L
     private var lastCollisionFeedbackAttemptId: Long? = null
     private val worldCamera = OrthographicCamera()
@@ -331,7 +351,9 @@ class GameScreen(
             engine.vehicles.size,
             undoEnabled = canUndoLastMove(),
             pressedControl = pressedControl.takeIf { pressedControlInside },
-            uiScale = uiSettings.settings.uiScale
+            uiScale = uiSettings.settings.uiScale,
+            hintsRemaining = hintBudget.remaining,
+            delta = dt
         )
         if (winVisible) {
             hud.drawWinOverlay(completionStats(), layout, uiLayout)
@@ -497,6 +519,8 @@ class GameScreen(
 
     private fun resetLevel() {
         hintGeneration++
+        hintSearchState = null
+        hintBudget.refill()
         state = engine.initialState
         undoHistory.clear()
         vehicleMovementController.reset()
@@ -534,6 +558,12 @@ class GameScreen(
         }
         if (hintSearchState == state) {
             hintText = "Finding hint..."
+            vehicleHint = null
+            hintTimer = HINT_DISPLAY_SECONDS
+            return
+        }
+        if (!hintBudget.consume()) {
+            hintText = "No hints remaining"
             vehicleHint = null
             hintTimer = HINT_DISPLAY_SECONDS
             return

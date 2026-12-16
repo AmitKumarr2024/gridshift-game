@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.GameLayoutTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-16T09:16:29.676Z" hostname="ASUS-TUF-AMIT" time="0.023">
+<testsuite name="com.traffic.escape.compat.GameLayoutTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-16T18:31:14.246Z" hostname="ASUS-TUF-AMIT" time="0.021">
   <properties/>
-  <testcase name="configured rectangular boards retain square cells in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.003"/>
-  <testcase name="default rectangular board fits and stays centered in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.006"/>
+  <testcase name="configured rectangular boards retain square cells in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.001"/>
+  <testcase name="default rectangular board fits and stays centered in portrait and landscape()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.009"/>
   <testcase name="every logical cell center remains touch-mapped on the 8 by 12 board()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.001"/>
   <testcase name="restart button bounds are usable in both orientations()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.001"/>
-  <testcase name="portrait device composition gives the parking board a prominent viewport share()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.004"/>
-  <testcase name="parking board clears the HUD and bottom touch controls across aspect ratios()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.002"/>
+  <testcase name="portrait device composition gives the parking board a prominent viewport share()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.003"/>
+  <testcase name="parking board clears the HUD and bottom touch controls across aspect ratios()" classname="com.traffic.escape.compat.GameLayoutTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

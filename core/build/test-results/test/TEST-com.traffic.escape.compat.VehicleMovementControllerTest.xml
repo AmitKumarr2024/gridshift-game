@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.VehicleMovementControllerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-16T09:16:32.357Z" hostname="ASUS-TUF-AMIT" time="0.04">
+<testsuite name="com.traffic.escape.compat.VehicleMovementControllerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-16T18:31:16.914Z" hostname="ASUS-TUF-AMIT" time="0.035">
   <properties/>
-  <testcase name="negative drag moves a vehicle backward along its lane()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.014"/>
-  <testcase name="drag follows a bounded fixed step and release commits a legal lane move()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.006"/>
+  <testcase name="negative drag moves a vehicle backward along its lane()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.015"/>
+  <testcase name="drag follows a bounded fixed step and release commits a legal lane move()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.004"/>
   <testcase name="one-cell in-board drag commits and increments the move counter exactly once()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.001"/>
   <testcase name="sub-cell drag that settles at origin does not count as a move()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.001"/>
-  <testcase name="blocked vehicle impact identifies the struck car()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.007"/>
+  <testcase name="blocked vehicle impact identifies the struck car()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.003"/>
   <testcase name="repeated blocked drag produces another impact only after contact clears()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.001"/>
   <testcase name="conflicting in-flight routes block the new drag reservation()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.001"/>
-  <testcase name="parking boundary impact identifies curb and valid exit drag stays eligible()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.003"/>
-  <testcase name="released non-conflicting movements animate simultaneously()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.002"/>
+  <testcase name="parking boundary impact identifies curb and valid exit drag stays eligible()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.001"/>
+  <testcase name="released non-conflicting movements animate simultaneously()" classname="com.traffic.escape.compat.VehicleMovementControllerTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

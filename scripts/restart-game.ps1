@@ -8,7 +8,8 @@ $ErrorActionPreference = 'Stop'
 
 $packageName = 'com.traffic.escape.compat'
 $adb = Get-AdbPath
-$device = Resolve-AuthorizedAndroidDevice -AdbPath $adb -Serial $Serial
+$selectedDevice = Resolve-ToolkitAndroidDevice -AdbPath $adb -Serial $Serial
+$device = $selectedDevice.Serial
 $installedPath = & $adb -s $device shell pm path $packageName
 if ($LASTEXITCODE -ne 0 -or -not ($installedPath -match '^package:')) {
     throw "$packageName is not installed on device $device. Run scripts\deploy-phone.ps1 first."

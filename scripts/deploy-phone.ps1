@@ -10,7 +10,8 @@ $success = $false
 try {
     $mutex = Enter-DevMutex -Name 'TrafficPuzzlePhoneDeployment' -TimeoutSeconds 900
     $adb = Get-AdbPath
-    $device = Resolve-AuthorizedAndroidDevice -AdbPath $adb -Serial $Serial
+    $selectedDevice = Resolve-ToolkitAndroidDevice -AdbPath $adb -Serial $Serial
+    $device = $selectedDevice.Serial
 
     $gradleFile = Join-Path $script:ProjectRoot 'android\build.gradle.kts'
     $gradleText = Get-Content -Path $gradleFile -Raw
@@ -22,11 +23,6 @@ try {
     }
 
     Write-Host "Deploying $packageName to authorized device $device..."
-    & $adb start-server
-    if ($LASTEXITCODE -ne 0) {
-        throw 'ADB server failed to start.'
-    }
-
     & (Join-Path $PSScriptRoot 'build-android.ps1')
     if ($LASTEXITCODE -ne 0) {
         throw 'The debug build failed. The phone was not updated or launched.'
@@ -40,28 +36,13 @@ try {
         throw "No debug APK was produced in '$apkDirectory'."
     }
 
-    & $adb -s $device install -r -t $apk.FullName
-    if ($LASTEXITCODE -ne 0) {
-        throw "APK installation failed on device $device."
-    }
-
-    $installedPath = & $adb -s $device shell pm path $packageName
-    if ($LASTEXITCODE -ne 0 -or -not ($installedPath -match '^package:')) {
-        throw "Could not verify that $packageName is installed on device $device."
-    }
-    & $adb -s $device shell am force-stop $packageName
-    if ($LASTEXITCODE -ne 0) {
-        throw "Could not stop the previous $packageName process before launch."
-    }
-    & $adb -s $device shell am start -n "$packageName/.AndroidLauncher"
-    if ($LASTEXITCODE -ne 0) {
-        throw "The installed game could not be launched on device $device."
-    }
+    Invoke-ToolkitAndroidDeployment -AdbPath $adb -Serial $device `
+        -ApkPath $apk.FullName -PackageName $packageName
 
     $success = $true
 }
 catch {
-    Write-Error $_
+    Write-Host ("Deployment error: " + $_.ToString()) -ForegroundColor Red
     throw
 }
 finally {

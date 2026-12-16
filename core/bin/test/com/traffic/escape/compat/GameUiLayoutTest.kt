@@ -7,13 +7,39 @@ import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameUiLayout
 import com.traffic.escape.compat.ui.UiBounds
 import com.traffic.escape.compat.ui.UiAssetCatalog
+import com.traffic.escape.compat.ui.formatHintBadgeCount
 import com.traffic.escape.compat.ui.fitHudTextScale
+import com.traffic.escape.compat.screens.HintBudget
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class GameUiLayoutTest {
+    @Test
+    fun `hint budget runs out and refills when the level restarts`() {
+        val budget = HintBudget()
+
+        assertEquals(3, budget.remaining)
+        assertTrue(budget.consume())
+        assertTrue(budget.consume())
+        assertTrue(budget.consume())
+        assertEquals(0, budget.remaining)
+        assertFalse(budget.consume())
+
+        budget.refill()
+
+        assertEquals(3, budget.remaining)
+    }
+
+    @Test
+    fun `hint badge count formats single double and capped values`() {
+        assertEquals("3", formatHintBadgeCount(3))
+        assertEquals("10", formatHintBadgeCount(10))
+        assertEquals("99", formatHintBadgeCount(99))
+        assertEquals("99+", formatHintBadgeCount(100))
+    }
+
     @Test
     fun `parking board stays clear of HUD and action hit regions across aspect ratios`() {
         listOf(
@@ -32,6 +58,7 @@ class GameUiLayoutTest {
                 val hud = GameHudLayout.create(screen, controls)
                 val board = UiBounds(screen.boardLeft, screen.boardBottom, screen.boardWidth, screen.boardHeight)
 
+                assertTrue(hud.topBar.width >= width * 0.93f)
                 assertFalse(overlaps(board, hud.topBar), "Board overlaps the unified HUD at ${width}x$height.")
                 hud.reservedBounds.forEach { reserved ->
                     assertFalse(overlaps(board, reserved), "Board overlaps $reserved at ${width}x$height.")
@@ -113,9 +140,12 @@ class GameUiLayoutTest {
             }
             assertTrue(hud.statusPanel.bottom > controls.pause.bottom)
             assertTrue(hud.statusPanel.top < controls.pause.top)
-            assertTrue(statusCards.all {
-                it.height <= minOf(44f, screen.screenHeight * 0.1f) + 0.01f
-            })
+            val expectedStatusHeight = if (width > height) {
+                minOf(40f, height * 0.08f, controls.pause.height * 0.7f)
+            } else {
+                minOf(56f, height * 0.08f, controls.pause.height * 0.92f)
+            }
+            assertEquals(expectedStatusHeight, hud.statusPanel.height, 0.01f)
             val separatePanels = listOf(
                 hud.statusPanel,
                 controls.pause, controls.restart, controls.undo, controls.hint
@@ -236,12 +266,14 @@ class GameUiLayoutTest {
                     val screen = GameLayout.create(width, height, board)
                     val ui = GameUiLayout.create(screen, density)
                     val restartSprite = UiAssetCatalog.sprite("restart-button")
+                    val hintMessageSprite = UiAssetCatalog.sprite("gameplay-hint-message-panel")
 
                     assertEquals(
                         restartSprite.width.toFloat() / restartSprite.height,
                         ui.restartButton.width / ui.restartButton.height,
                         0.0001f
                     )
+                    assertEquals(3f, hintMessageSprite.width.toFloat() / hintMessageSprite.height, 0.0001f)
                     assertEquals(
                         430f / 488f,
                         ui.completionPanel.width / ui.completionPanel.height,

@@ -13,6 +13,8 @@ import com.traffic.escape.compat.data.LevelRepository
 import com.traffic.escape.compat.dev.DeveloperRuntime
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.screens.HomeScreen
+import com.traffic.escape.compat.screens.homeProgressSummary
+import com.traffic.escape.compat.screens.AboutAction
 import com.traffic.escape.compat.screens.AboutActionHandler
 import com.traffic.escape.compat.screens.AboutScreen
 import com.traffic.escape.compat.screens.NoOpAboutActionHandler
@@ -28,7 +30,6 @@ import com.traffic.escape.compat.screens.SplashScreen
 import com.traffic.escape.compat.screens.StartupLoadingScreen
 import com.traffic.escape.compat.screens.SettingsScreen
 import com.traffic.escape.compat.screens.VictoryScreen
-import com.traffic.escape.compat.screens.homeBestMoves
 import com.traffic.escape.compat.solver.BfsSolver
 import com.traffic.escape.compat.solver.SolverResult
 import com.traffic.escape.compat.settings.NoOpScreenOrientationController
@@ -215,12 +216,16 @@ class TrafficEscapeGame(
                 onLevels = { showLevels() },
                 onSettings = { showSettings() },
                 onExit = { Gdx.app.exit() },
+                onHowToPlay = { showTutorial() },
+                onAbout = { showAbout() },
+                onRateUs = {
+                    aboutActionHandler.launch(AboutAction.RATE) {
+                        Gdx.app.postRunnable { showAbout() }
+                    }
+                },
                 uiSettings = uiSettings,
-                carTextures = carTextures,
-                bestMoves = homeBestMoves(
-                    levels.map(LevelDefinition::id),
-                    progress.currentLevelId()
-                ) { levelId -> progress.bestMoves(levelId) }
+                progressSummary = homeProgressSummary(levels.map(LevelDefinition::id), progress),
+                carTextures = carTextures
             ),
             push = false
         )

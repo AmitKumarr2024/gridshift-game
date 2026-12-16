@@ -32,6 +32,7 @@ data class GameControlsLayout(
             val config = DeveloperUiConfigContext.current?.screen("gameplay")
             val landscape = width > height
             val margin = min(18f, width * 0.045f)
+            val topMargin = min(12f, width * 0.03f)
             val gap = min(14f, width * 0.04f) * (config?.spacingScale ?: 1f)
             val availableActionWidth = if (landscape) {
                 min(96f, (width - margin * 2f - gap) / 2f)
@@ -46,13 +47,16 @@ data class GameControlsLayout(
             } else {
                 min(18f, height * 0.04f)
             }
-            val pauseSize = min(48f, min(width * 0.14f, height * 0.12f)).coerceAtLeast(44f)
-            val top = height - margin - pauseSize
+            val pauseSize = min(
+                if (landscape) 48f else 60f,
+                min(width * 0.14f, height * 0.12f)
+            ).coerceAtLeast(44f)
+            val top = height - topMargin - pauseSize
             fun configured(bounds: UiBounds): UiBounds = config?.buttons?.apply(bounds) ?: bounds
 
             return GameControlsLayout(
-                pause = configured(UiBounds(margin, top, pauseSize, pauseSize)),
-                restart = configured(UiBounds(width - margin - pauseSize, top, pauseSize, pauseSize)),
+                pause = configured(UiBounds(topMargin, top, pauseSize, pauseSize)),
+                restart = configured(UiBounds(width - topMargin - pauseSize, top, pauseSize, pauseSize)),
                 undo = configured(UiBounds(margin + actionInset, bottom, actionWidth, actionHeight)),
                 hint = configured(
                     UiBounds(

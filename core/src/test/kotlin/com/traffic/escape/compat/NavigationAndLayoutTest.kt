@@ -15,8 +15,9 @@ import com.traffic.escape.compat.screens.settingsRowBounds
 import com.traffic.escape.compat.screens.ScreenNavigation
 import com.traffic.escape.compat.screens.ScreenRoute
 import com.traffic.escape.compat.screens.dispatchBackAction
-import com.traffic.escape.compat.screens.homeActionLayout
-import com.traffic.escape.compat.screens.homeBestMoves
+import com.traffic.escape.compat.screens.homeScreenLayout
+import com.traffic.escape.compat.screens.homeProgressSummary
+import com.traffic.escape.compat.screens.HomeProgressSummary
 import com.traffic.escape.compat.model.BoardSize
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
@@ -168,6 +169,19 @@ class NavigationAndLayoutTest {
     }
 
     @Test
+    fun `home progress summary reflects completed levels and their saved stars`() {
+        val progress = LevelProgressRepository(MemoryLevelProgressStore())
+        val levelIds = listOf("level-1", "level-2", "level-3")
+
+        assertEquals(HomeProgressSummary(null, 0, 9), homeProgressSummary(levelIds, progress))
+
+        progress.recordCompletion("level-1", 2)
+        progress.recordCompletion("level-3", 1)
+
+        assertEquals(HomeProgressSummary(3, 3, 9), homeProgressSummary(levelIds, progress))
+    }
+
+    @Test
     fun `ui settings persist scale vibration and orientation`() {
         val preferences = MemoryPreferences()
         val appliedOrientations = mutableListOf<ScreenOrientation>()
@@ -231,36 +245,52 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `home actions fit without overlap in portrait and landscape layouts`() {
+    fun `home elements fit without overlap in portrait and landscape layouts`() {
             listOf(320f to 400f, 400f to 800f, 568f to 320f, 800f to 400f, 1280f to 720f)
                 .forEach { (width, height) ->
-                    val buttons = homeActionLayout(width, height).let {
-                        listOf(it.play, it.levels, it.settings)
-                    }
-                    assertTrue(buttons.all {
+                    val layout = homeScreenLayout(width, height)
+                    val elements = listOf(
+                        layout.brand,
+                        layout.stats,
+                        layout.play,
+                        layout.levels,
+                        layout.tutorial,
+                        layout.info,
+                        layout.settings,
+                        layout.about,
+                        layout.rate,
+                        layout.exit
+                    )
+                    assertTrue(elements.all {
                         it.left >= 0f && it.bottom >= 0f && it.right <= width && it.top <= height
-                    }, "Home actions exceed the viewport at ${width}x$height: $buttons")
-                    buttons.indices.forEach { first ->
-                        (first + 1 until buttons.size).forEach { second ->
-                            val a = buttons[first]
-                            val b = buttons[second]
+                    }, "Home elements exceed the viewport at ${width}x$height: $elements")
+                    val interactiveElements = elements.drop(1)
+                    interactiveElements.indices.forEach { first ->
+                        (first + 1 until interactiveElements.size).forEach { second ->
+                            val a = interactiveElements[first]
+                            val b = interactiveElements[second]
                             assertTrue(
                                 a.right <= b.left || b.right <= a.left || a.top <= b.bottom || b.top <= a.bottom,
-                                "Home actions $first and $second overlap at ${width}x$height."
+                                "Home controls $first and $second overlap at ${width}x$height."
                             )
                         }
                     }
+                    listOf(
+                        layout.stats,
+                        layout.play,
+                        layout.levels,
+                        layout.tutorial,
+                        layout.about,
+                        layout.rate,
+                        layout.exit
+                    ).forEach { element ->
+                        assertTrue(
+                            layout.brand.right <= element.left || element.right <= layout.brand.left ||
+                                layout.brand.top <= element.bottom || element.top <= layout.brand.bottom,
+                            "Home brand overlaps a content element at ${width}x$height."
+                        )
+                    }
                 }
-    }
-
-    @Test
-    fun `home best moves prefers the current level and does not invent an empty record`() {
-        val records = mapOf("level-1" to 14, "level-2" to 9)
-        val lookup: (String) -> Int = { records[it] ?: 0 }
-
-        assertEquals(9, homeBestMoves(records.keys.toList(), "level-2", lookup))
-        assertEquals(14, homeBestMoves(records.keys.toList(), "missing", lookup))
-        assertEquals(0, homeBestMoves(emptyList(), null) { error("No level should be queried.") })
     }
 
     @Test

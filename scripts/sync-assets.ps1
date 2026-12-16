@@ -1,7 +1,11 @@
 param(
     [string]$Serial,
     [int]$DebounceMilliseconds = 350,
-    [string]$ReadyFile
+    [string]$ReadyFile,
+    [string]$StopFile,
+    [int]$OwnerProcessId = 0,
+    [long]$OwnerStartTimeUtcTicks = 0,
+    [string]$OwnerExecutablePath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,7 +17,13 @@ $assetRoot = Join-Path $script:ProjectRoot 'assets'
 $configFile = Join-Path $script:ProjectRoot 'dev-tools\ui-config.json'
 $remoteRoot = "/sdcard/Android/data/$packageName/files/dev-tools"
 $adb = Get-AdbPath
-$device = Resolve-AuthorizedAndroidDevice -AdbPath $adb -Serial $Serial
+$selectedDevice = Resolve-ToolkitAndroidDevice -AdbPath $adb -Serial $Serial
+$device = $selectedDevice.Serial
+$reconnectTimeoutSeconds = $selectedDevice.ReconnectTimeoutSeconds
+if ($OwnerProcessId -gt 0 -and -not (Test-WorkflowProcessOwner -OwnerProcessId $OwnerProcessId `
+        -OwnerStartTimeUtcTicks $OwnerStartTimeUtcTicks -OwnerExecutablePath $OwnerExecutablePath)) {
+    throw 'The development workflow supervisor is no longer running.'
+}
 if (-not (Test-Path $assetRoot -PathType Container)) {
     throw "Source asset directory '$assetRoot' does not exist."
 }
@@ -45,20 +55,48 @@ function Register-QueuedEvent {
 
 function Invoke-AdbChecked {
     param([string[]]$Arguments, [string]$FailureMessage)
-    $previousErrorActionPreference = $ErrorActionPreference
-    try {
-        $ErrorActionPreference = 'Continue'
-        $output = @(& $adb -s $device @Arguments 2>&1)
-        $exitCode = $LASTEXITCODE
-    } finally {
-        $ErrorActionPreference = $previousErrorActionPreference
-    }
+    while ($true) {
+        if ($StopFile -and (Test-Path -LiteralPath $StopFile -PathType Leaf)) {
+            throw 'Asset synchronization shutdown was requested.'
+        }
+        if ($OwnerProcessId -gt 0 -and -not (Test-WorkflowProcessOwner `
+                    -OwnerProcessId $OwnerProcessId `
+                    -OwnerStartTimeUtcTicks $OwnerStartTimeUtcTicks `
+                    -OwnerExecutablePath $OwnerExecutablePath)) {
+            throw 'The development workflow supervisor is no longer running.'
+        }
+        if (-not (Wait-ForAuthorizedAndroidDevice -AdbPath $adb -Serial $device `
+                    -StopFile $StopFile -OwnerProcessId $OwnerProcessId `
+                    -OwnerStartTimeUtcTicks $OwnerStartTimeUtcTicks `
+                    -OwnerExecutablePath $OwnerExecutablePath `
+                    -TimeoutSeconds $reconnectTimeoutSeconds)) {
+            throw 'Asset synchronization stopped while waiting for the Android device.'
+        }
 
-    $outputText = @($output | ForEach-Object { $_.ToString() })
-    if ($exitCode -ne 0) {
-        throw "$FailureMessage`n$($outputText -join "`n")"
+        $previousErrorActionPreference = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            $output = @(& $adb -s $device @Arguments 2>&1)
+            $exitCode = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $previousErrorActionPreference
+        }
+
+        $outputText = @($output | ForEach-Object { $_.ToString() })
+        if ($exitCode -eq 0) {
+            return $outputText
+        }
+
+        $errorText = $outputText -join "`n"
+        $connection = Get-AndroidDeviceConnection -AdbPath $adb -Serial $device
+        if ((Test-AdbTransportFailure -Output $errorText) -or
+            $connection.Status -ne 'Connected') {
+            Write-Warning "$FailureMessage ADB transport interrupted; waiting for $device to reconnect. $errorText"
+            Start-Sleep -Milliseconds 500
+            continue
+        }
+        throw "$FailureMessage`n$errorText"
     }
-    return $outputText
 }
 
 function Wait-ForStableFile {
@@ -92,9 +130,12 @@ function Copy-AssetToDevice {
     param([string]$Path, [System.Collections.Generic.List[string]]$Requests)
     $relative = Get-SafeRelativePath -Path $Path -Root $assetRoot
     if (-not $relative) { return }
+    $remoteFile = "$remoteRoot/assets/$relative"
+    $remoteDirectory = $remoteFile -replace '/[^/]+$', ''
+    $remoteTemporary = "$remoteFile.uploading"
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
-        $remoteFile = "$remoteRoot/assets/$relative"
-        Invoke-AdbChecked -Arguments @('shell', 'rm', '-f', $remoteFile) -FailureMessage "Could not remove deleted asset '$relative'."
+        Invoke-AdbChecked -Arguments @('shell', 'rm', '-f', $remoteFile, $remoteTemporary) `
+            -FailureMessage "Could not remove deleted asset '$relative'."
         $Requests.Add("delete:$relative")
         Write-Host "Removed development override: $relative"
         return
@@ -103,12 +144,27 @@ function Copy-AssetToDevice {
         Write-Warning "Asset '$relative' did not settle to a stable file; it will be retried on the next change."
         return
     }
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        Invoke-AdbChecked -Arguments @('shell', 'rm', '-f', $remoteFile, $remoteTemporary) `
+            -FailureMessage "Could not remove asset '$relative' deleted during synchronization."
+        $Requests.Add("delete:$relative")
+        Write-Host "Removed development override: $relative"
+        return
+    }
 
-    $remoteFile = "$remoteRoot/assets/$relative"
-    $remoteDirectory = $remoteFile -replace '/[^/]+$', ''
-    $remoteTemporary = "$remoteFile.uploading"
     Invoke-AdbChecked -Arguments @('shell', 'mkdir', '-p', $remoteDirectory) -FailureMessage "Could not create the device asset directory for '$relative'."
-    Invoke-AdbChecked -Arguments @('push', $Path, $remoteTemporary) -FailureMessage "Could not transfer asset '$relative'."
+    try {
+        Invoke-AdbChecked -Arguments @('push', $Path, $remoteTemporary) -FailureMessage "Could not transfer asset '$relative'."
+    } catch {
+        if (Test-Path -LiteralPath $Path -PathType Leaf) {
+            throw
+        }
+        Invoke-AdbChecked -Arguments @('shell', 'rm', '-f', $remoteFile, $remoteTemporary) `
+            -FailureMessage "Could not remove asset '$relative' deleted during synchronization."
+        $Requests.Add("delete:$relative")
+        Write-Host "Removed development override: $relative"
+        return
+    }
     Invoke-AdbChecked -Arguments @('shell', 'mv', '-f', $remoteTemporary, $remoteFile) -FailureMessage "Could not atomically publish asset '$relative'."
     $Requests.Add($relative)
     Write-Host "Synced development asset: $relative"
@@ -178,10 +234,34 @@ try {
     Copy-UiConfigToDevice -Requests $initialRequests
     Publish-ReloadRequest -Requests $initialRequests
     if ($ReadyFile) {
-        Set-Content -LiteralPath $ReadyFile -Value $PID -Encoding Ascii
+        $syncProcess = Get-Process -Id $PID
+        $readyMetadata = [ordered]@{
+            ProcessId = $PID
+            StartTimeUtcTicks = $syncProcess.StartTime.ToUniversalTime().Ticks
+            ExecutablePath = [string]$syncProcess.Path
+            StopFile = $StopFile
+        } | ConvertTo-Json -Compress
+        $temporaryReadyFile = "$ReadyFile.uploading"
+        Set-Content -LiteralPath $temporaryReadyFile -Value $readyMetadata -Encoding Ascii
+        Move-Item -LiteralPath $temporaryReadyFile -Destination $ReadyFile -Force
     }
 
-    while ($true) {
+    $lastOwnerPoll = [DateTime]::MinValue
+    $lastAdbLogMaintenance = [DateTime]::UtcNow
+    while (-not ($StopFile -and (Test-Path -LiteralPath $StopFile -PathType Leaf))) {
+        if (([DateTime]::UtcNow - $lastAdbLogMaintenance).TotalMinutes -ge 1) {
+            Initialize-AdbUsbBackend -AdbPath $adb
+            $lastAdbLogMaintenance = [DateTime]::UtcNow
+        }
+        if ($OwnerProcessId -gt 0 -and
+            ([DateTime]::UtcNow - $lastOwnerPoll).TotalSeconds -ge 1) {
+            if (-not (Test-WorkflowProcessOwner -OwnerProcessId $OwnerProcessId `
+                    -OwnerStartTimeUtcTicks $OwnerStartTimeUtcTicks `
+                    -OwnerExecutablePath $OwnerExecutablePath)) {
+                break
+            }
+            $lastOwnerPoll = [DateTime]::UtcNow
+        }
         $firstEvent = $null
         if (-not $events.TryDequeue([ref]$firstEvent)) {
             Start-Sleep -Milliseconds 150
@@ -197,8 +277,13 @@ try {
             $nextEvent = $null
         }
 
-        $requests = [System.Collections.Generic.List[string]]::new()
+        $latestEvents = @{}
         foreach ($event in $batch) {
+            $latestEvents[$event.Path] = $event
+        }
+
+        $requests = [System.Collections.Generic.List[string]]::new()
+        foreach ($event in $latestEvents.Values) {
             if ($event.Action -eq 'Config') {
                 Copy-UiConfigToDevice -Requests $requests
             } elseif ($event.Action -eq 'ConfigDeleted') {
@@ -225,6 +310,7 @@ finally {
         Remove-Item -LiteralPath $tempMarker -Force -ErrorAction SilentlyContinue
         if ($ReadyFile) {
             Remove-Item -LiteralPath $ReadyFile -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath "$ReadyFile.uploading" -Force -ErrorAction SilentlyContinue
         }
     } finally {
         try {

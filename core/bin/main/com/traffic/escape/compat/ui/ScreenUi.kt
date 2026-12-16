@@ -6,7 +6,9 @@ import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.GlyphLayout
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
+import com.badlogic.gdx.math.Matrix4
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.viewport.ScreenViewport
 import com.badlogic.gdx.utils.Align
@@ -18,6 +20,7 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 internal const val SCREEN_FADE_DURATION_SECONDS = 0.18f
 
@@ -59,6 +62,23 @@ enum class UiButtonSymbol {
     SETTINGS
 }
 
+enum class UiHomeButtonStyle {
+    BLUE,
+    PURPLE,
+    METALLIC
+}
+
+enum class UiHomeGlyph {
+    INFO,
+    SETTINGS,
+    GRID,
+    HELP,
+    ABOUT,
+    STAR,
+    GAMES,
+    EXIT
+}
+
 enum class UiSettingGlyph {
     VIBRATION,
     SCALE,
@@ -76,6 +96,7 @@ enum class UiAboutActionGlyph {
 enum class UiBackdrop {
     CITY,
     HOME,
+    HOME_SCENE,
     MODERN_MENU,
     SPLASH,
     LOADING,
@@ -98,8 +119,20 @@ class ScreenUi(
     private val shapes = ShapeRenderer()
     private val font = GameFont.create()
     private val glyphs = GlyphLayout()
+    private val italicTextTransform = Matrix4()
+    private val savedTextTransform = Matrix4()
     private val pointer = Vector3()
     private var transitionElapsed = 0f
+    private var homeAnimationElapsed = 0f
+    private val homePlayArrowRegion by lazy {
+        val texture = textures[HOME_PLAY_ARROW_PATH]
+            ?: error("No loaded UI texture is mapped to '$HOME_PLAY_ARROW_PATH'.")
+        TextureRegion(texture)
+    }
+    private val homePlayArrowMirroredRegion by lazy {
+        TextureRegion(homePlayArrowRegion).apply { flip(true, false) }
+    }
+    private val homePlayArrowTint = Color.WHITE.cpy()
     private val transitionShade = Color(0f, 0f, 0f, 1f)
     private val scale: Float
         get() = min(viewport.worldWidth / 360f, viewport.worldHeight / 700f)
@@ -136,6 +169,8 @@ class ScreenUi(
     }
 
     fun finishFrame(delta: Float) {
+        homeAnimationElapsed = (homeAnimationElapsed + delta.coerceAtLeast(0f)) %
+            HOME_ANIMATION_LOOP_SECONDS
         transitionElapsed = (transitionElapsed + delta.coerceAtLeast(0f))
             .coerceAtMost(SCREEN_FADE_DURATION_SECONDS)
         val alpha = screenFadeOverlayAlpha(transitionElapsed)
@@ -1712,6 +1747,611 @@ class ScreenUi(
         )
     }
 
+    fun drawHomeBrandPlate(bounds: UiBounds) {
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = HOME_SHADOW
+        fillHomeSlantedRibbon(bounds, 0f, -2f)
+        shapes.color = HOME_BRAND_BORDER
+        fillHomeSlantedRibbon(bounds, 0f, 0f)
+        shapes.color = HOME_BRAND_PLATE
+        fillHomeSlantedRibbon(bounds, 2f, 1f)
+        shapes.color = HOME_BRAND_GLOSS
+        shapes.rect(bounds.left + bounds.width * 0.18f, bounds.top - 2.5f, bounds.width * 0.64f, 1.2f)
+        shapes.end()
+    }
+
+    fun drawHomeBrandRibbon(bounds: UiBounds) {
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = HOME_SHADOW
+        fillHomeSlantedRibbon(bounds, 0f, -1.5f)
+        shapes.color = HOME_BRAND_RIBBON_BORDER
+        fillHomeSlantedRibbon(bounds, 0f, 0f)
+        shapes.color = HOME_BRAND_RIBBON
+        fillHomeSlantedRibbon(bounds, 2f, 1f)
+        shapes.color = HOME_BRAND_RIBBON_GLOSS
+        shapes.rect(
+            bounds.left + bounds.width * 0.16f,
+            bounds.bottom + bounds.height * 0.77f,
+            bounds.width * 0.68f,
+            max(1f, bounds.height * 0.035f)
+        )
+        shapes.end()
+    }
+
+    fun drawHomeParkingBadge(bounds: UiBounds) {
+        val radius = min(bounds.width * 0.2f, bounds.height * 0.2f)
+        val inset = max(1.5f, min(bounds.width, bounds.height) * 0.035f)
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = HOME_SHADOW
+        fillHomeRoundRect(bounds.left + 1f, bounds.bottom - 2f, bounds.width, bounds.height, radius)
+        shapes.color = HOME_PARKING_BADGE_BORDER
+        fillHomeRoundRect(bounds.left, bounds.bottom, bounds.width, bounds.height, radius)
+        fillHomeGradientRoundRect(
+            bounds.left + inset,
+            bounds.bottom + inset,
+            bounds.width - inset * 2f,
+            bounds.height - inset * 2f,
+            max(1f, radius - inset),
+            HOME_PARKING_BLUE_BOTTOM,
+            HOME_PARKING_BLUE_TOP
+        )
+        shapes.color = HOME_PARKING_BADGE_GLOSS
+        fillHomeRoundRect(
+            bounds.left + bounds.width * 0.16f,
+            bounds.bottom + bounds.height * 0.84f,
+            bounds.width * 0.68f,
+            max(1f, bounds.height * 0.035f),
+            radius * 0.2f
+        )
+        shapes.end()
+        val stroke = bounds.width * 0.115f
+        val x = bounds.left + bounds.width * 0.22f
+        val y = bounds.bottom + bounds.height * 0.15f
+        val width = bounds.width * 0.56f
+        val height = bounds.height * 0.7f
+        val shadowOffset = max(0.6f, viewport.unitsPerPixel)
+        val pRadius = stroke * 0.24f
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = HOME_BRAND_SHADOW
+        fillHomeRoundRect(x + shadowOffset, y - shadowOffset, stroke, height, pRadius)
+        fillHomeRoundRect(
+            x + shadowOffset,
+            y + height * 0.68f - shadowOffset,
+            width,
+            stroke,
+            pRadius
+        )
+        fillHomeRoundRect(
+            x + width * 0.76f + shadowOffset,
+            y + height * 0.43f - shadowOffset,
+            stroke,
+            height * 0.28f,
+            pRadius
+        )
+        fillHomeRoundRect(
+            x + shadowOffset,
+            y + height * 0.42f - shadowOffset,
+            width * 0.88f,
+            stroke,
+            pRadius
+        )
+        shapes.color = Color.WHITE
+        fillHomeRoundRect(x, y, stroke, height, pRadius)
+        fillHomeRoundRect(x, y + height * 0.68f, width, stroke, pRadius)
+        fillHomeRoundRect(x + width * 0.76f, y + height * 0.43f, stroke, height * 0.28f, pRadius)
+        fillHomeRoundRect(x, y + height * 0.42f, width * 0.88f, stroke, pRadius)
+        shapes.end()
+    }
+
+    fun drawHomeTrafficCone(bounds: UiBounds) {
+        val centerX = bounds.left + bounds.width / 2f
+        val baseY = bounds.bottom + bounds.height * 0.12f
+        val topY = bounds.bottom + bounds.height * 0.96f
+        val halfBase = bounds.width * 0.39f
+        val stripeBottomY = bounds.bottom + bounds.height * 0.36f
+        val stripeTopY = bounds.bottom + bounds.height * 0.51f
+        val sideSpan = topY - baseY
+        val stripeBottomHalf = halfBase * (topY - stripeBottomY) / sideSpan
+        val stripeTopHalf = halfBase * (topY - stripeTopY) / sideSpan
+
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = HOME_CONE_SHADOW
+        fillHomeRoundRect(
+            bounds.left + bounds.width * 0.04f,
+            bounds.bottom,
+            bounds.width * 0.92f,
+            bounds.height * 0.13f,
+            bounds.height * 0.06f
+        )
+        shapes.color = HOME_CONE_ORANGE
+        shapes.triangle(centerX, topY, centerX - halfBase, baseY, centerX + halfBase, baseY)
+        shapes.color = HOME_CONE_WHITE
+        shapes.triangle(
+            centerX - stripeBottomHalf,
+            stripeBottomY,
+            centerX + stripeBottomHalf,
+            stripeBottomY,
+            centerX + stripeTopHalf,
+            stripeTopY
+        )
+        shapes.triangle(
+            centerX - stripeBottomHalf,
+            stripeBottomY,
+            centerX + stripeTopHalf,
+            stripeTopY,
+            centerX - stripeTopHalf,
+            stripeTopY
+        )
+        shapes.end()
+    }
+
+    fun drawHomeBrandText(
+        text: String,
+        centerX: Float,
+        baselineY: Float,
+        color: Color,
+        fontScale: Float,
+        maxWidth: Float,
+        maxHeight: Float
+    ) {
+        val shadowOffset = max(0.65f, viewport.unitsPerPixel)
+        val weightOffset = max(0.75f, viewport.unitsPerPixel * 1.25f)
+        drawText(
+            text,
+            centerX + shadowOffset,
+            baselineY - shadowOffset,
+            HOME_BRAND_SHADOW,
+            fontScale,
+            maxWidth,
+            maxHeight,
+            HOME_BRAND_ITALIC_SHEAR
+        )
+        drawText(text, centerX - weightOffset, baselineY, color, fontScale, maxWidth, maxHeight, HOME_BRAND_ITALIC_SHEAR)
+        drawText(text, centerX + weightOffset, baselineY, color, fontScale, maxWidth, maxHeight, HOME_BRAND_ITALIC_SHEAR)
+        drawText(text, centerX, baselineY, color, fontScale, maxWidth, maxHeight, HOME_BRAND_ITALIC_SHEAR)
+    }
+
+    fun drawHomeStatsPanel(
+        bounds: UiBounds,
+        personalBestLevel: Int?,
+        starsEarned: Int,
+        totalStars: Int
+    ) {
+        val radius = min(bounds.height * 0.22f, 20f)
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = HOME_SHADOW
+        fillHomeRoundRect(bounds.left, bounds.bottom - 3f, bounds.width, bounds.height, radius)
+        shapes.color = HOME_PANEL_BORDER
+        fillHomeRoundRect(bounds.left, bounds.bottom, bounds.width, bounds.height, radius)
+        fillHomeGradientRoundRect(
+            bounds.left + 1.5f,
+            bounds.bottom + 1.5f,
+            bounds.width - 3f,
+            bounds.height - 3f,
+            radius - 1.5f,
+            HOME_PANEL,
+            HOME_PANEL_TOP
+        )
+        shapes.color = HOME_PANEL_HIGHLIGHT
+        shapes.rect(bounds.left + radius, bounds.top - 2f, bounds.width - radius * 2f, 1.2f)
+        shapes.color = HOME_PANEL_DIVIDER
+        shapes.rect(
+            bounds.left + bounds.width * 0.5f,
+            bounds.bottom + bounds.height * 0.18f,
+            1f,
+            bounds.height * 0.64f
+        )
+        shapes.end()
+
+        val iconSize = min(bounds.height * 0.52f, 36f)
+        val iconY = bounds.bottom + (bounds.height - iconSize) / 2f
+        drawFittedSprite(
+            TROPHY_ICON_PATH,
+            UiBounds(bounds.left + bounds.width * 0.055f, iconY, iconSize, iconSize)
+        )
+        drawFittedSprite(
+            STAR_GOLD_PATH,
+            UiBounds(bounds.left + bounds.width * 0.535f, iconY, iconSize, iconSize)
+        )
+
+        val leftCenter = bounds.left + bounds.width * 0.33f
+        val rightCenter = bounds.left + bounds.width * 0.82f
+        val labelY = bounds.bottom + bounds.height * 0.68f
+        val valueY = bounds.bottom + bounds.height * 0.31f
+        val groupWidth = bounds.width * 0.31f
+        drawText("Personal Best", leftCenter, labelY, HOME_MUTED, scale * 0.68f, groupWidth)
+        drawText(
+            personalBestLevel?.let { "Level $it" } ?: "No record",
+            leftCenter,
+            valueY,
+            HOME_GOLD,
+            scale * 0.92f,
+            groupWidth,
+            bounds.height * 0.28f
+        )
+        drawText("Stars Earned", rightCenter, labelY, HOME_MUTED, scale * 0.68f, groupWidth)
+        drawText(
+            "$starsEarned / $totalStars",
+            rightCenter,
+            valueY,
+            HOME_GOLD,
+            scale * 0.92f,
+            groupWidth,
+            bounds.height * 0.28f
+        )
+    }
+
+    fun drawHomePlayButton(bounds: UiBounds, pressed: Boolean = false) {
+        val pressedBounds = homeImageButtonBounds(bounds, pressed)
+        drawSpriteFit(HOME_PLAY_BUTTON_PATH, pressedBounds)
+        drawHomePlayChevrons(pressedBounds)
+    }
+
+    fun drawHomeImageButton(bounds: UiBounds, path: String, pressed: Boolean = false) {
+        drawSpriteFit(path, homeImageButtonBounds(bounds, pressed))
+    }
+
+    private fun homeImageButtonBounds(bounds: UiBounds, pressed: Boolean): UiBounds {
+        val configuredBounds = configuredButtonBounds(bounds)
+        val pressScale = if (pressed) 0.97f else 1f
+        return UiBounds(
+            configuredBounds.left + configuredBounds.width * (1f - pressScale) / 2f,
+            configuredBounds.bottom + configuredBounds.height * (1f - pressScale) / 2f,
+            configuredBounds.width * pressScale,
+            configuredBounds.height * pressScale
+        )
+    }
+
+    fun drawHomeButton(
+        bounds: UiBounds,
+        label: String,
+        style: UiHomeButtonStyle,
+        glyph: UiHomeGlyph? = null,
+        pressed: Boolean = false,
+        compact: Boolean = false
+    ) {
+        val configuredBounds = configuredButtonBounds(bounds)
+        val pressScale = if (pressed) 0.97f else 1f
+        val bounds = UiBounds(
+            configuredBounds.left + configuredBounds.width * (1f - pressScale) / 2f,
+            configuredBounds.bottom + configuredBounds.height * (1f - pressScale) / 2f,
+            configuredBounds.width * pressScale,
+            configuredBounds.height * pressScale
+        )
+        val radius = when {
+            compact -> min(bounds.height * 0.27f, 22f)
+            style == UiHomeButtonStyle.METALLIC -> min(bounds.height * 0.2f, 24f)
+            else -> min(bounds.height * 0.36f, 24f)
+        }
+        val border: Color
+        val face: Color
+        val pressedFace: Color
+        val highlight: Color
+        val gradientTop: Color
+        val textColor: Color
+        when (style) {
+            UiHomeButtonStyle.BLUE -> {
+                border = HOME_BLUE_BORDER
+                face = HOME_BLUE_FACE
+                pressedFace = HOME_BLUE_PRESSED
+                highlight = HOME_BLUE_HIGHLIGHT
+                gradientTop = highlight
+                textColor = Color.WHITE
+            }
+            UiHomeButtonStyle.PURPLE -> {
+                border = HOME_PURPLE_BORDER
+                face = HOME_PURPLE_FACE
+                pressedFace = HOME_PURPLE_PRESSED
+                highlight = HOME_PURPLE_HIGHLIGHT
+                gradientTop = highlight
+                textColor = Color.WHITE
+            }
+            UiHomeButtonStyle.METALLIC -> {
+                border = HOME_METAL_BORDER
+                face = HOME_METAL_FACE
+                pressedFace = HOME_METAL_PRESSED
+                highlight = HOME_METAL_HIGHLIGHT
+                gradientTop = HOME_METAL_TOP_FACE
+                textColor = Color.WHITE
+            }
+        }
+
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = HOME_SHADOW
+        fillHomeRoundRect(bounds.left, bounds.bottom - if (pressed) 1f else 3f, bounds.width, bounds.height, radius)
+        shapes.color = border
+        fillHomeRoundRect(bounds.left, bounds.bottom, bounds.width, bounds.height, radius)
+        val inset = 2f
+        if (pressed) {
+            shapes.color = pressedFace
+            fillHomeRoundRect(
+                bounds.left + inset,
+                bounds.bottom + inset,
+                bounds.width - inset * 2f,
+                bounds.height - inset * 2f,
+                max(1f, radius - inset)
+            )
+        } else {
+            fillHomeGradientRoundRect(
+                bounds.left + inset,
+                bounds.bottom + inset,
+                bounds.width - inset * 2f,
+                bounds.height - inset * 2f,
+                max(1f, radius - inset),
+                face,
+                gradientTop
+            )
+        }
+        shapes.color = highlight
+        fillHomeRoundRect(
+            bounds.left + bounds.width * 0.07f,
+            bounds.bottom + bounds.height * 0.78f,
+            bounds.width * 0.86f,
+            max(1f, bounds.height * 0.045f),
+            max(1f, radius * 0.35f)
+        )
+        shapes.end()
+
+        glyph?.let {
+            val iconSize = when {
+                label.isBlank() -> min(bounds.width, bounds.height) * 0.58f
+                compact -> min(bounds.height * 0.39f, bounds.width * 0.38f)
+                else -> min(bounds.height * 0.46f, bounds.width * 0.22f)
+            }
+            val iconBounds = if (compact) {
+                UiBounds(
+                    bounds.left + (bounds.width - iconSize) / 2f,
+                    bounds.bottom + bounds.height * 0.52f,
+                    iconSize,
+                    iconSize
+                )
+            } else if (label.isBlank()) {
+                UiBounds(
+                    bounds.left + (bounds.width - iconSize) / 2f,
+                    bounds.bottom + (bounds.height - iconSize) / 2f,
+                    iconSize,
+                    iconSize
+                )
+            } else {
+                UiBounds(
+                    bounds.left + bounds.width * 0.12f,
+                    bounds.bottom + (bounds.height - iconSize) / 2f,
+                    iconSize,
+                    iconSize
+                )
+            }
+            drawHomeGlyph(iconBounds, it)
+        }
+        if (label.isNotBlank()) {
+            val labelCenter = if (compact) bounds.left + bounds.width / 2f else
+                bounds.left + bounds.width * if (glyph == null) 0.5f else 0.61f
+            val labelY = bounds.bottom + if (compact) bounds.height * 0.17f else bounds.height * 0.45f
+            val labelScale = scale * if (compact) 0.58f else 0.95f
+            val labelWidth = bounds.width * if (compact) 0.94f else if (glyph == null) 0.88f else 0.68f
+            val labelHeight = bounds.height * if (compact) 0.3f else 0.58f
+            val textShadow = HOME_BUTTON_TEXT_SHADOW
+            val labelShear = if (compact) 0f else HOME_ACTION_ITALIC_SHEAR
+            drawText(
+                label,
+                labelCenter + 1.4f,
+                labelY - 1.8f,
+                textShadow,
+                labelScale,
+                labelWidth,
+                labelHeight,
+                labelShear
+            )
+            drawText(
+                label,
+                labelCenter - 0.7f,
+                labelY + 0.5f,
+                textShadow,
+                labelScale,
+                labelWidth,
+                labelHeight,
+                labelShear
+            )
+            drawText(
+                label,
+                labelCenter,
+                labelY,
+                textColor,
+                labelScale,
+                labelWidth,
+                labelHeight,
+                labelShear
+            )
+        }
+    }
+
+    private fun drawHomePlayChevrons(bounds: UiBounds) {
+        val availableSideSpace = min(bounds.left, viewport.worldWidth - bounds.right).coerceAtLeast(0f)
+        if (availableSideSpace <= 0f) return
+        val sideGap = min(max(3f, bounds.width * 0.025f), availableSideSpace * 0.1f)
+        val arrowWidth = min(bounds.height * 0.42f, (availableSideSpace - sideGap) * 0.76f)
+        if (arrowWidth <= 0f) return
+        val arrowHeight = arrowWidth * homePlayArrowRegion.regionHeight / homePlayArrowRegion.regionWidth
+        val centerY = bounds.bottom + bounds.height / 2f
+        val leftX = bounds.left - sideGap - arrowWidth
+        val rightX = bounds.right + sideGap
+        val cyclePhase = (homeAnimationElapsed % HOME_PLAY_CHEVRON_CYCLE_SECONDS) /
+            HOME_PLAY_CHEVRON_CYCLE_SECONDS
+        val easedProgress = cyclePhase * cyclePhase * cyclePhase *
+            (cyclePhase * (cyclePhase * 6f - 15f) + 10f)
+        val travel = min(arrowWidth * 0.3f, sideGap + arrowWidth * 0.1f)
+        val alpha = sin(cyclePhase * Math.PI.toFloat()).coerceIn(0f, 1f)
+
+        homePlayArrowTint.set(Color.WHITE)
+        homePlayArrowTint.a = alpha
+        batch.begin()
+        batch.color = homePlayArrowTint
+        batch.draw(
+            homePlayArrowRegion,
+            leftX + travel * easedProgress,
+            centerY - arrowHeight / 2f,
+            arrowWidth,
+            arrowHeight
+        )
+        batch.draw(
+            homePlayArrowMirroredRegion,
+            rightX - travel * easedProgress,
+            centerY - arrowHeight / 2f,
+            arrowWidth,
+            arrowHeight
+        )
+        batch.color = Color.WHITE
+        batch.end()
+    }
+
+    fun drawHomeIconButton(bounds: UiBounds, glyph: UiHomeGlyph, pressed: Boolean = false) {
+        drawHomeButton(bounds, "", UiHomeButtonStyle.METALLIC, glyph, pressed)
+    }
+
+    private fun drawHomeGlyph(bounds: UiBounds, glyph: UiHomeGlyph) {
+        val centerX = bounds.left + bounds.width / 2f
+        val centerY = bounds.bottom + bounds.height / 2f
+        val size = min(bounds.width, bounds.height)
+        when (glyph) {
+            UiHomeGlyph.INFO, UiHomeGlyph.ABOUT ->
+                drawSettingsGlyph(bounds, UiSettingGlyph.ABOUT)
+            UiHomeGlyph.SETTINGS -> {
+                shapes.begin(ShapeRenderer.ShapeType.Filled)
+                shapes.color = HOME_GOLD
+                repeat(8) { index ->
+                    val angle = Math.toRadians(index * 45.0)
+                    shapes.circle(
+                        centerX + kotlin.math.cos(angle).toFloat() * size * 0.32f,
+                        centerY + kotlin.math.sin(angle).toFloat() * size * 0.32f,
+                        size * 0.11f,
+                        12
+                    )
+                }
+                shapes.circle(centerX, centerY, size * 0.32f, 24)
+                shapes.color = HOME_METAL_FACE
+                shapes.circle(centerX, centerY, size * 0.13f, 20)
+                shapes.end()
+            }
+            UiHomeGlyph.GRID -> {
+                val cell = size * 0.34f
+                val gap = size * 0.12f
+                shapes.begin(ShapeRenderer.ShapeType.Filled)
+                shapes.color = Color.WHITE
+                repeat(2) { row ->
+                    repeat(2) { column ->
+                        fillHomeRoundRect(
+                            centerX - cell - gap / 2f + column * (cell + gap),
+                            centerY - cell - gap / 2f + row * (cell + gap),
+                            cell,
+                            cell,
+                            size * 0.08f
+                        )
+                    }
+                }
+                shapes.end()
+            }
+            UiHomeGlyph.HELP -> {
+                shapes.begin(ShapeRenderer.ShapeType.Filled)
+                shapes.color = Color.WHITE
+                shapes.circle(centerX, centerY, size * 0.43f, 32)
+                shapes.end()
+                drawText("?", centerX, centerY - size * 0.08f, HOME_PURPLE_FACE, scale * 1.35f, size * 0.72f, size * 0.82f)
+            }
+            UiHomeGlyph.STAR -> drawFittedSprite(STAR_GOLD_PATH, bounds)
+            UiHomeGlyph.GAMES -> {
+                shapes.begin(ShapeRenderer.ShapeType.Filled)
+                shapes.color = Color.WHITE
+                fillHomeRoundRect(
+                    bounds.left + size * 0.1f,
+                    centerY - size * 0.22f,
+                    size * 0.8f,
+                    size * 0.44f,
+                    size * 0.19f
+                )
+                shapes.color = HOME_METAL_FACE
+                shapes.rect(centerX - size * 0.25f, centerY - size * 0.045f, size * 0.3f, size * 0.09f)
+                shapes.rect(centerX - size * 0.145f, centerY - size * 0.15f, size * 0.09f, size * 0.3f)
+                shapes.color = HOME_BLUE_FACE
+                shapes.circle(centerX + size * 0.22f, centerY + size * 0.08f, size * 0.055f, 12)
+                shapes.circle(centerX + size * 0.34f, centerY - size * 0.08f, size * 0.055f, 12)
+                shapes.end()
+            }
+            UiHomeGlyph.EXIT -> {
+                val radius = size * 0.34f
+                shapes.begin(ShapeRenderer.ShapeType.Line)
+                shapes.color = Color.WHITE
+                var previousX = centerX + kotlin.math.cos(Math.toRadians(135.0)).toFloat() * radius
+                var previousY = centerY + kotlin.math.sin(Math.toRadians(135.0)).toFloat() * radius
+                repeat(18) { index ->
+                    val angle = Math.toRadians(135.0 + (index + 1) * 15.0)
+                    val nextX = centerX + kotlin.math.cos(angle).toFloat() * radius
+                    val nextY = centerY + kotlin.math.sin(angle).toFloat() * radius
+                    shapes.line(previousX, previousY, nextX, nextY)
+                    previousX = nextX
+                    previousY = nextY
+                }
+                shapes.line(centerX, centerY + size * 0.05f, centerX, centerY + size * 0.44f)
+                shapes.end()
+            }
+        }
+    }
+
+    private fun fillHomeRoundRect(x: Float, y: Float, width: Float, height: Float, requestedRadius: Float) {
+        val radius = min(requestedRadius, min(width, height) / 2f).coerceAtLeast(0f)
+        shapes.rect(x + radius, y, max(0f, width - radius * 2f), height)
+        shapes.rect(x, y + radius, width, max(0f, height - radius * 2f))
+        shapes.circle(x + radius, y + radius, radius, HOME_ROUNDED_CORNER_SEGMENTS)
+        shapes.circle(x + width - radius, y + radius, radius, HOME_ROUNDED_CORNER_SEGMENTS)
+        shapes.circle(x + width - radius, y + height - radius, radius, HOME_ROUNDED_CORNER_SEGMENTS)
+        shapes.circle(x + radius, y + height - radius, radius, HOME_ROUNDED_CORNER_SEGMENTS)
+    }
+
+    private fun fillHomeSlantedRibbon(bounds: UiBounds, inset: Float, yOffset: Float) {
+        val left = bounds.left + inset
+        val bottom = bounds.bottom + inset + yOffset
+        val width = bounds.width - inset * 2f
+        val height = bounds.height - inset * 2f
+        val slant = min(width * 0.13f, height * 0.44f)
+        shapes.triangle(left + slant, bottom, left + width, bottom, left + width - slant, bottom + height)
+        shapes.triangle(left + slant, bottom, left + width - slant, bottom + height, left, bottom + height)
+    }
+
+    private fun fillHomeGradientRoundRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        requestedRadius: Float,
+        bottomColor: Color,
+        topColor: Color
+    ) {
+        val radius = min(requestedRadius, min(width, height) / 2f).coerceAtLeast(0f)
+        val pixelHeight = height / viewport.unitsPerPixel.coerceAtLeast(0.01f)
+        val steps = max(HOME_BUTTON_GRADIENT_STEPS, pixelHeight.toInt())
+        val stripHeight = height / steps
+        repeat(steps) { index ->
+            val fraction = (index + 0.5f) / steps
+            val edgeDistance = min(fraction * height, (1f - fraction) * height)
+            val cornerDepth = (radius - edgeDistance).coerceAtLeast(0f)
+            val inset = if (cornerDepth == 0f) {
+                0f
+            } else {
+                radius - sqrt((radius * radius - cornerDepth * cornerDepth).coerceAtLeast(0f))
+            }
+            shapes.color.set(
+                bottomColor.r + (topColor.r - bottomColor.r) * fraction,
+                bottomColor.g + (topColor.g - bottomColor.g) * fraction,
+                bottomColor.b + (topColor.b - bottomColor.b) * fraction,
+                bottomColor.a + (topColor.a - bottomColor.a) * fraction
+            )
+            shapes.rect(
+                x + inset,
+                y + index * stripHeight,
+                width - inset * 2f,
+                stripHeight + 0.5f
+            )
+        }
+    }
+
     fun drawModernLevelCard(
         bounds: UiBounds,
         levelNumber: Int,
@@ -1935,7 +2575,8 @@ class ScreenUi(
         color: Color = MENU_TEXT,
         fontScale: Float = scale,
         maxWidth: Float = Float.MAX_VALUE,
-        maxHeight: Float = Float.MAX_VALUE
+        maxHeight: Float = Float.MAX_VALUE,
+        italicShear: Float = 0f
     ) {
         val oldX = font.data.scaleX
         val oldY = font.data.scaleY
@@ -1951,7 +2592,6 @@ class ScreenUi(
             font.data.setScale(GameFont.atlasScale(effectiveScale * fit))
             glyphs.setText(font, text)
         }
-        batch.begin()
         val containerWidth = maxWidth.takeIf { it.isFinite() && it < Float.MAX_VALUE } ?: glyphs.width
         val textX = when (config?.textAlignment) {
             DeveloperTextAlignment.LEFT -> centerX - containerWidth / 2f
@@ -1960,9 +2600,19 @@ class ScreenUi(
         }
         val x = GameFont.snapToPixel(textX, viewport.unitsPerPixel)
         val y = GameFont.snapToPixel(baselineY, viewport.unitsPerPixel)
+        if (italicShear != 0f) {
+            savedTextTransform.set(batch.transformMatrix)
+            italicTextTransform.set(savedTextTransform)
+            val transformValues = italicTextTransform.`val`
+            transformValues[Matrix4.M01] += italicShear
+            transformValues[Matrix4.M03] -= italicShear * y
+            batch.setTransformMatrix(italicTextTransform)
+        }
+        batch.begin()
         font.color = color
         font.draw(batch, text, x, y)
         batch.end()
+        if (italicShear != 0f) batch.setTransformMatrix(savedTextTransform)
         font.data.setScale(oldX, oldY)
     }
 
@@ -2086,6 +2736,10 @@ class ScreenUi(
     private fun drawCityBackdrop(backdrop: UiBackdrop) {
         val width = viewport.worldWidth
         val height = viewport.worldHeight
+        if (backdrop == UiBackdrop.HOME_SCENE) {
+            drawHomeSceneBackdrop()
+            return
+        }
         if (backdrop == UiBackdrop.MODERN_MENU) {
             drawModernMenuBackdrop(width, height)
             return
@@ -2201,6 +2855,12 @@ class ScreenUi(
         shapes.rect(width * 0.08f, height * 0.08f, width * 0.14f, 1.5f)
         shapes.rect(width * 0.78f, height * 0.91f, width * 0.14f, 1.5f)
         shapes.end()
+    }
+
+    private fun drawHomeSceneBackdrop() {
+        check(drawCoverSpriteIfLoaded(HOME_SCENE_PATH)) {
+            "No loaded UI texture is mapped to '$HOME_SCENE_PATH'."
+        }
     }
 
     private fun drawCityRoad(width: Float, height: Float) {
@@ -2635,6 +3295,17 @@ class ScreenUi(
         const val TROPHY_ICON_PATH = "ui/icons/trophy-icon.png"
         const val GAME_ICON_PATH = "ui/brand/game-icon.png"
         const val SPLASH_SCENE_PATH = "ui/brand/splash-scene.jpg"
+        const val HOME_SCENE_PATH = "ui/brand/home-parking-scene.png"
+        const val HOME_TITLE_PATH = "ui/brand/home-title.png"
+        const val HOME_INFO_BUTTON_PATH = "ui/buttons/home-info-button.png"
+        const val HOME_SETTINGS_BUTTON_PATH = "ui/buttons/home-settings-button.png"
+        const val HOME_PLAY_BUTTON_PATH = "ui/buttons/home-play-button.png"
+        const val HOME_PLAY_ARROW_PATH = "ui/buttons/home-play-arrow.png"
+        const val HOME_LEVELS_BUTTON_PATH = "ui/buttons/home-levels-button.png"
+        const val HOME_HOW_TO_PLAY_BUTTON_PATH = "ui/buttons/home-how-to-play-button.png"
+        const val HOME_ABOUT_BUTTON_PATH = "ui/buttons/home-about-button.png"
+        const val HOME_RATE_BUTTON_PATH = "ui/buttons/home-rate-button.png"
+        const val HOME_EXIT_BUTTON_PATH = "ui/buttons/home-exit-button.png"
         const val LEVEL_CARD_LOCKED_PATH = "ui/level-cards/level-card-locked.png"
         const val LEVEL_CARD_UNLOCKED_01_PATH = "ui/level-cards/level-card-unlocked-01.png"
         const val LEVEL_CARD_UNLOCKED_02_PATH = "ui/level-cards/level-card-unlocked-02.png"
@@ -2667,6 +3338,48 @@ class ScreenUi(
         private val MENU_DISABLED = Color.valueOf("E8EDF1")
         private val MENU_SUCCESS = Color.valueOf("38835B")
         private const val MENU_GRADIENT_STEPS = 32
+        private const val HOME_BUTTON_GRADIENT_STEPS = 64
+        private const val HOME_ROUNDED_CORNER_SEGMENTS = 64
+        private val HOME_SHADOW = Color(0.01f, 0.03f, 0.07f, 0.78f)
+        private val HOME_BRAND_BORDER = Color.valueOf("273B4B")
+        private val HOME_BRAND_PLATE = Color(0.012f, 0.021f, 0.032f, 0.94f)
+        private val HOME_BRAND_GLOSS = Color(0.78f, 0.87f, 0.94f, 0.38f)
+        private val HOME_BRAND_SHADOW = Color.valueOf("081521")
+        private const val HOME_BRAND_ITALIC_SHEAR = 0.16f
+        private const val HOME_ACTION_ITALIC_SHEAR = 0.12f
+        private val HOME_PANEL_BORDER = Color.valueOf("4099C6")
+        private val HOME_PANEL = Color.valueOf("102B43")
+        private val HOME_PANEL_TOP = Color.valueOf("1A4D6C")
+        private val HOME_PANEL_HIGHLIGHT = Color(0.61f, 0.86f, 1f, 0.34f)
+        private val HOME_PANEL_DIVIDER = Color(0.48f, 0.75f, 0.91f, 0.42f)
+        private val HOME_MUTED = Color.valueOf("C5D8E7")
+        private val HOME_GOLD = Color.valueOf("FFD34D")
+        private const val HOME_ANIMATION_LOOP_SECONDS = 3.2f
+        private const val HOME_PLAY_CHEVRON_CYCLE_SECONDS = 1.6f
+        private val HOME_BUTTON_TEXT_SHADOW = Color(0.01f, 0.03f, 0.06f, 0.65f)
+        private val HOME_BLUE_BORDER = Color.valueOf("075B99")
+        private val HOME_BLUE_FACE = Color.valueOf("075AA5")
+        private val HOME_BLUE_PRESSED = Color.valueOf("075991")
+        private val HOME_BLUE_HIGHLIGHT = Color.valueOf("46C8F6")
+        private val HOME_PURPLE_BORDER = Color.valueOf("4D0A93")
+        private val HOME_PURPLE_FACE = Color.valueOf("5D12A7")
+        private val HOME_PURPLE_PRESSED = Color.valueOf("5D1297")
+        private val HOME_PURPLE_HIGHLIGHT = Color.valueOf("D348FF")
+        private val HOME_METAL_BORDER = Color.valueOf("536D82")
+        private val HOME_METAL_FACE = Color.valueOf("0C1B2B")
+        private val HOME_METAL_TOP_FACE = Color.valueOf("24394E")
+        private val HOME_METAL_PRESSED = Color.valueOf("203E56")
+        private val HOME_METAL_HIGHLIGHT = Color(0.74f, 0.88f, 0.98f, 0.42f)
+        private val HOME_BRAND_RIBBON_BORDER = Color.valueOf("B94D00")
+        private val HOME_BRAND_RIBBON = Color.valueOf("FFC21A")
+        private val HOME_BRAND_RIBBON_GLOSS = Color(1f, 0.97f, 0.72f, 0.72f)
+        private val HOME_PARKING_BADGE_BORDER = Color.valueOf("EAF4FF")
+        private val HOME_PARKING_BLUE_BOTTOM = Color.valueOf("0751A5")
+        private val HOME_PARKING_BLUE_TOP = Color.valueOf("1786F5")
+        private val HOME_PARKING_BADGE_GLOSS = Color(1f, 1f, 1f, 0.66f)
+        private val HOME_CONE_ORANGE = Color.valueOf("F15A16")
+        private val HOME_CONE_WHITE = Color.valueOf("FFF4E7")
+        private val HOME_CONE_SHADOW = Color.valueOf("243544")
         private val BLUE_FACE = Color.valueOf("1C6076")
         private val GREEN_FACE = Color.valueOf("19836A")
         private val ORANGE_FACE = Color.valueOf("C87935")

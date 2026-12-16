@@ -198,7 +198,7 @@ private class DeveloperOverlay(
 
         if (isModeGestureZone(screenX, screenY)) {
             togglePointer = pointer
-            return true
+            return false
         }
         return false
     }
@@ -214,7 +214,7 @@ private class DeveloperOverlay(
                 visible = !visible
                 tapCount = 0
             }
-            return true
+            return false
         }
 
         if (pointer == overlayPointer) {
