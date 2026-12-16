@@ -21,24 +21,24 @@ GridShift is an Android puzzle game prototype built with Kotlin and libGDX. Its 
 
 ## Gameplay
 
-The packaged Level 1 is an 8-column × 12-row board with 33 vehicles. Tap a vehicle to attempt its configured front-side exit; vehicles do not move by drag in the current gameplay screen. A blocked exit attempt records a collision, and the third collision triggers Game Over with Retry. The clearance timer starts on the first vehicle tap. Vehicles travel along the surrounding loop road and are removed after their exit journey; Victory is delayed until the required vehicles have cleared.
+The packaged Level 1 is an 8-column × 12-row board with 33 vehicles. Drag vehicles along their orientation-constrained lanes and toward configured exits; obstructed exit attempts record collisions, and the third collision opens the Level Failed screen with Retry and Levels actions. Failure does not record completion or change saved stars and best moves. The clearance timer starts on the first vehicle move. Vehicles travel along the surrounding loop road and are removed after their exit journey; Victory is delayed until the required vehicles have cleared.
 
 The current JSON level uses schema version 3 and records 33 optimal moves. The engine and loader also support rectangular boards and schema versions 1 and 2. Level definitions can describe exits on all four sides, but only the packaged level is playable in the app. Existing tests include alternate dimensions and exit directions.
 
 ## Implemented Features
 
-- Home, level-selection, gameplay, pause, settings, victory, and Game Over flows.
+- Splash and startup loading, home, level-selection, How to Play tutorial, gameplay, pause, settings, victory, and Level Failed flows.
 - Puzzle validation, front-side exits, collision/lives tracking, exit animation, timer, and completion statistics.
 - JSON parsing for schema versions 1–3, a BFS solver, and level-progress persistence through libGDX Preferences.
-- Progress records selected level, best stars, and best time. Only one level is currently packaged, so there is no playable next level.
+- Settings persist sound effects, music, vibration, UI scale, and orientation; Privacy remains in Settings, and a dedicated About screen provides Play Store rating, Android sharing, and configurable email contact actions.
+- Progress records selected level, best stars, best time, and best moves. The victory screen shows run statistics and offers replay, level selection, and next-level navigation when another level is available. Only one level is currently packaged, so there is no playable next level.
 - Car sprites, UI/environment assets, and visual effects are loaded through the shared `AssetManager`. Gameplay road geometry is drawn procedurally.
-- The Undo button is displayed as disabled and has no gameplay action. Hint reports the first immediately available exit; it does not request a BFS next move.
+- Undo restores the previous non-exit move. Hint runs a BFS search for the current board and highlights its suggested move.
 
 ## Planned and Partial Features
 
 - City decoration and pedestrian renderer classes/layouts exist but are not composed into the gameplay screen. City/environment artwork is used by menu backdrops; road tiles are not the gameplay road renderer.
 - Audio management and event hooks are present, but the asset audit has not confirmed the audible purpose of the files or their device playback; see the [audio audit](assets/audio/audio-audit-report.md).
-- Hint remains a simple available-exit suggestion; Undo is not implemented. There is no in-progress board restoration.
 - The level set, persistence/progression experience, and device coverage are limited by the single packaged level.
 
 ## Technology Stack
@@ -74,7 +74,7 @@ The Android application module is `android`; the reusable game and puzzle code i
 │   │   ├── data/       # JSON level and progress repositories
 │   │   ├── engine/     # board validation, movement, move counter
 │   │   ├── model/      # level, vehicle, board, exit, and move models
-│   │   ├── screens/    # Home, levels, gameplay, pause, settings, victory
+│   │   ├── screens/    # Splash, loading, home, levels, gameplay, pause, settings, victory
 │   │   ├── solver/     # BFS solver and difficulty analyzer
 │   │   └── ui/         # board rendering, HUD, and layout
 │   └── src/test/kotlin/
@@ -156,7 +156,35 @@ adb shell am start -n com.traffic.escape.compat/.AndroidLauncher
 
 Alternatively, install through Gradle with `.\gradlew.bat :android:installDebug`.
 
-The existing JUnit XML reports in `core/build/test-results/test` are dated 2026-12-12 and record 79 tests, with 3 failures, 0 errors, and 0 skips. Source currently contains 80 `@Test` annotations after moving a nested test to class scope; this phase did not run tests or builds, so the added test is not represented in those reports. Historical device/build claims remain in the status and changelog files and were not repeated as part of this audit.
+### Fast phone development
+
+The PowerShell scripts serialize their own Gradle builds and phone deployments. They use the existing Gradle 8.13 wrapper, incremental tasks, and do not run `clean`.
+
+```powershell
+# Build, install, launch, then keep Logcat and PNG/UI-config sync running
+.\scripts\dev.ps1
+
+# Independent commands
+.\scripts\build-android.ps1
+.\scripts\deploy-phone.ps1
+.\scripts\restart-game.ps1
+.\scripts\logcat.ps1 -Clear
+.\scripts\sync-assets.ps1
+```
+
+Connect one authorized device with USB debugging enabled. Set `ANDROID_SDK_ROOT` or `ANDROID_HOME` if the SDK is not at `C:\Android\Sdk`. Pass `-Serial <adb-serial>` to scripts when multiple devices are connected. Press Ctrl+C to stop the long-running development, log, or sync commands. Shutdown markers let VS Code close background tasks after cleanup. The combined workflow stops only its own Logcat and asset-sync jobs; it does not terminate Gradle daemons or IDE processes. A named mutex prevents a second combined workflow or duplicate Logcat/sync watcher from starting.
+
+The **Start Development Environment** and individual commands are also available from VS Code's **Terminal → Run Task** menu. Generated `.gradle`, `.kotlin`, and `build` paths are excluded from workspace watchers/search to reduce IDE contention with Gradle outputs. If `processDebugResources` still reports a locked `R.jar`, inspect the specific lock holder and restart only that owning IDE service; do not terminate all Java processes.
+
+### Runtime UI and asset preview
+
+The debug APK exposes a developer overlay with **F1** or three quick taps at the top-center edge. It starts hidden and is gated by Android `BuildConfig.DEBUG`. The overlay displays the active screen, FPS, viewport dimensions, and whether runtime UI configuration is enabled. Its controls toggle UI configuration on/off, reload JSON, restore defaults, reload supported textures, and close the overlay. Touches outside the overlay continue to the game screen.
+
+Edit [`dev-tools/ui-config.json`](dev-tools/ui-config.json); the companion [`dev-tools/ui-config.example.json`](dev-tools/ui-config.example.json) shows the supported JSON shape. The sync task transfers the config and requests a safe reload without rebuilding. Per-screen settings support button/panel offsets and size scales, font scale, text alignment, background/button/panel colors (six-digit RGB), border-radius scale, and spacing scale. Invalid values use defaults. Screen keys are lowercase kebab-case class names without the `Screen` suffix; gameplay uses `gameplay`.
+
+PNG changes under `assets/` are copied to the app-specific external `dev-tools/assets/` directory, then reloaded between rendered frames. Runtime overrides must match the dimensions registered in the existing UI, car, environment, effect, or pedestrian catalogs. Deleted overrides fall back to packaged assets. Unsupported or dimension-mismatched files are rejected and leave the current texture intact. No override files or developer controls are packaged as release assets; release builds do not enable the runtime.
+
+The core test suite currently passes with 189 tests. Android build and connected-device results are recorded after running the workflow for this change; prior device/build notes in the status and changelog files are historical.
 
 ## Roadmap
 

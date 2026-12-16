@@ -1,7 +1,7 @@
 -- Merging decision tree log ---
 manifest
-ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:1:1-20:12
-MERGED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:1:1-20:12
+ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:1:1-23:12
+MERGED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:1:1-23:12
 INJECTED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\debug\AndroidManifest.xml:1:1-10:12
 INJECTED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\debug\AndroidManifest.xml:1:1-10:12
 INJECTED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\debug\AndroidManifest.xml:1:1-10:12
@@ -24,18 +24,22 @@ MERGED from [androidx.arch.core:core-runtime:2.2.0] C:\Users\amitc\.gradle\cache
 		INJECTED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\debug\AndroidManifest.xml
 	xmlns:android
 		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:1:11-69
+uses-permission#android.permission.VIBRATE
+ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:2:5-66
+	android:name
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:2:22-63
 uses-feature#0x00020000
-ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:2:5-4:35
+ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:3:5-5:35
 MERGED from [com.badlogicgames.gdx:gdx-backend-android:1.14.2] C:\Users\amitc\.gradle\caches\8.13\transforms\aa326887323464215116decbbd4c6fe7\transformed\gdx-backend-android-1.14.2\AndroidManifest.xml:7:5-9:35
 MERGED from [com.badlogicgames.gdx:gdx-backend-android:1.14.2] C:\Users\amitc\.gradle\caches\8.13\transforms\aa326887323464215116decbbd4c6fe7\transformed\gdx-backend-android-1.14.2\AndroidManifest.xml:7:5-9:35
 	android:glEsVersion
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:3:9-41
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:4:9-41
 	android:required
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:4:9-32
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:5:9-32
 application
-ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:6:5-19:19
-MERGED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:6:5-19:19
-MERGED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:6:5-19:19
+ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:7:5-22:19
+MERGED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:7:5-22:19
+MERGED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:7:5-22:19
 INJECTED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\debug\AndroidManifest.xml:2:5-9:19
 MERGED from [androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:28:5-89
 MERGED from [androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:28:5-89
@@ -50,32 +54,38 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\am
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.17.0] C:\Users\amitc\.gradle\caches\8.13\transforms\91596220925d2cb358158f7d09e2a0ff\transformed\core-1.17.0\AndroidManifest.xml:28:18-86
 	android:label
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:8:9-51
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:8:9-51
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:10:9-41
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:10:9-41
+	android:roundIcon
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:11:9-48
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:11:9-48
+	android:icon
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:9:9-43
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:9:9-43
 	android:allowBackup
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:7:9-36
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:7:9-36
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:8:9-36
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:8:9-36
 	android:theme
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:9:9-72
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:9:9-72
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:12:9-72
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:12:9-72
 activity#com.traffic.escape.compat.AndroidLauncher
-ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:10:9-18:20
+ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:13:9-21:20
 	android:exported
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:13:13-36
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:16:13-36
 	android:configChanges
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:12:13-83
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:15:13-83
 	android:name
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:11:13-44
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:14:13-44
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:14:13-17:29
+ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:17:13-20:29
 action#android.intent.action.MAIN
-ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:15:17-69
+ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:18:17-69
 	android:name
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:15:25-66
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:18:25-66
 category#android.intent.category.LAUNCHER
-ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:16:17-77
+ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:19:17-77
 	android:name
-		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:16:27-74
+		ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\main\AndroidManifest.xml:19:27-74
 activity#com.traffic.escape.compat.VehiclePreviewActivity
 ADDED from D:\Amit\A Developer\Android\game\project traffic puzzle\android\src\debug\AndroidManifest.xml:3:9-8:79
 	android:screenOrientation

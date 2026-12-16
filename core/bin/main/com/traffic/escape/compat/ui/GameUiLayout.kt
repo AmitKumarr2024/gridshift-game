@@ -1,5 +1,6 @@
 package com.traffic.escape.compat.ui
 
+import com.traffic.escape.compat.dev.DeveloperUiConfigContext
 import kotlin.math.max
 import kotlin.math.min
 
@@ -24,7 +25,6 @@ data class GameUiLayout(
     val completionPanel: UiBounds,
     val victoryBadge: UiBounds,
     val completionActions: List<UiBounds>,
-    val retryAction: UiBounds,
     val moveTextCenterX: Float,
     val moveTextBaselineY: Float,
     val moveTextMaxWidth: Float
@@ -32,11 +32,10 @@ data class GameUiLayout(
     fun containsCompletionAction(x: Float, y: Float): Boolean =
         completionActions.any { it.contains(x, y) }
 
-    fun containsRetryAction(x: Float, y: Float): Boolean = retryAction.contains(x, y)
-
     companion object {
         fun create(screen: GameLayout, density: Float): GameUiLayout {
             require(density > 0f) { "Screen density must be positive." }
+            val config = DeveloperUiConfigContext.current?.screen("gameplay")
             val restartSprite = UiAssetCatalog.sprite("restart-button")
             val restartScale = min(
                 1f / density,
@@ -47,7 +46,12 @@ data class GameUiLayout(
             )
             val restartWidth = restartSprite.width * restartScale
             val restartHeight = restartSprite.height * restartScale
-            val restartBounds = UiBounds(
+            val restartBounds = config?.buttons?.apply(UiBounds(
+                left = screen.restartLeft + 8f,
+                bottom = screen.restartBottom + (screen.restartHeight - restartHeight) / 2f,
+                width = restartWidth,
+                height = restartHeight
+            )) ?: UiBounds(
                 left = screen.restartLeft + 8f,
                 bottom = screen.restartBottom + (screen.restartHeight - restartHeight) / 2f,
                 width = restartWidth,
@@ -63,7 +67,12 @@ data class GameUiLayout(
             )
             val panelWidth = PANEL_DESIGN_WIDTH * panelScale
             val panelHeight = PANEL_DESIGN_HEIGHT * panelScale
-            val panel = UiBounds(
+            val panel = config?.panels?.apply(UiBounds(
+                left = (screen.screenWidth - panelWidth) / 2f,
+                bottom = screen.screenHeight * 0.4f - panelHeight / 2f,
+                width = panelWidth,
+                height = panelHeight
+            )) ?: UiBounds(
                 left = (screen.screenWidth - panelWidth) / 2f,
                 bottom = screen.screenHeight * 0.4f - panelHeight / 2f,
                 width = panelWidth,
@@ -79,7 +88,12 @@ data class GameUiLayout(
             )
             val badgeWidth = BADGE_DESIGN_WIDTH * badgeScale
             val badgeHeight = BADGE_DESIGN_HEIGHT * badgeScale
-            val badge = UiBounds(
+            val badge = config?.panels?.apply(UiBounds(
+                left = (screen.screenWidth - badgeWidth) / 2f,
+                bottom = panel.top + max(4f, screen.cellSize * 0.08f),
+                width = badgeWidth,
+                height = badgeHeight
+            )) ?: UiBounds(
                 left = (screen.screenWidth - badgeWidth) / 2f,
                 bottom = panel.top + max(4f, screen.cellSize * 0.08f),
                 width = badgeWidth,
@@ -101,8 +115,7 @@ data class GameUiLayout(
                     panelAction(0.07f, 0.055f, 0.23f, 0.19f),
                     panelAction(0.34f, 0.055f, 0.22f, 0.19f),
                     panelAction(0.59f, 0.055f, 0.34f, 0.19f)
-                ),
-                retryAction = panelAction(0.25f, 0.2f, 0.5f, 0.18f),
+                ).map { config?.buttons?.apply(it) ?: it },
                 moveTextCenterX = panel.left + panel.width * 0.68f,
                 moveTextBaselineY = panel.bottom + panel.height * 0.35f,
                 moveTextMaxWidth = panel.width * 0.4f

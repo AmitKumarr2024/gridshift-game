@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.NavigationAndLayoutTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-15T06:02:35.060Z" hostname="ASUS-TUF-AMIT" time="0.034">
+<testsuite name="com.traffic.escape.compat.NavigationAndLayoutTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-16T09:16:30.005Z" hostname="ASUS-TUF-AMIT" time="0.093">
   <properties/>
-  <testcase name="coin balance defaults to zero without granting coins()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.011"/>
-  <testcase name="navigation stack returns to the previous route and can reset home()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.004"/>
-  <testcase name="level completion preserves best stars and unlocks the following available level()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.002"/>
-  <testcase name="saved coin balance survives level selection and repository recreation()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
-  <testcase name="level grid swipes scroll in the finger direction and clamp to content()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.003"/>
+  <testcase name="cancelled level loading returns to the tutorial screen()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.006"/>
+  <testcase name="settings controls fit without overlap in portrait and landscape layouts()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.013"/>
+  <testcase name="coin balance defaults to zero without granting coins()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.008"/>
+  <testcase name="Android back and escape dispatch the supplied screen action()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.004"/>
+  <testcase name="back routing preserves gameplay through pause settings and duplicate routes()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="navigation stack returns to the previous route and can reset home()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="level completion preserves best stars and unlocks the following available level()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="saved coin balance survives level selection and repository recreation()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.002"/>
   <testcase name="fixed camera keeps the board and city sidewalk inside portrait and landscape screens()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.002"/>
-  <testcase name="fixed camera keeps board cells directly touchable in portrait and landscape()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.002"/>
+  <testcase name="home best moves prefers the current level and does not invent an empty record()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.003"/>
+  <testcase name="about screen returns to settings()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="fixed camera keeps board cells directly touchable in portrait and landscape()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="home actions fit without overlap in portrait and landscape layouts()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.003"/>
+  <testcase name="level page arrows stay within the available page range()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="ui settings persist scale vibration and orientation()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.023"/>
+  <testcase name="level pages only include real levels and never leave the page count empty()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
+  <testcase name="ui scale is clamped to supported bounds()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.004"/>
   <testcase name="undo hint restart and pause controls remain inside the fixed gameplay viewport()" classname="com.traffic.escape.compat.NavigationAndLayoutTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

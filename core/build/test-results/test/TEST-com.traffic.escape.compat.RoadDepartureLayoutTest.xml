@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.RoadDepartureLayoutTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-15T06:02:36.119Z" hostname="ASUS-TUF-AMIT" time="0.411">
+<testsuite name="com.traffic.escape.compat.RoadDepartureLayoutTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-16T09:16:31.405Z" hostname="ASUS-TUF-AMIT" time="0.64">
   <properties/>
-  <testcase name="projected departure roads and vehicle sprites avoid HUD across supported layouts()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.29"/>
-  <testcase name="pedestrian routes cross the departure road at each connected exit side()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.005"/>
-  <testcase name="projected departure destinations clear the viewport across aspect ratios()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.035"/>
-  <testcase name="same edge parking access lanes remain distinct and decorations avoid the shared road network()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.028"/>
-  <testcase name="perimeter road connects all four sides with rounded corners()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.002"/>
-  <testcase name="every packaged parking access joins a connected side outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.025"/>
-  <testcase name="same-edge routes converge on the corresponding perimeter outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.007"/>
-  <testcase name="bottom and right perimeter routes are connected around their corner()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.0"/>
-  <testcase name="every designated opening remains connected to all four perimeter outlets()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.002"/>
-  <testcase name="every packaged vehicle follows its access lane to a connected side outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.009"/>
+  <testcase name="projected departure roads and vehicle sprites avoid HUD across supported layouts()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.334"/>
+  <testcase name="pedestrian routes cross the departure road at each connected exit side()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.008"/>
+  <testcase name="projected departure destinations clear the viewport across aspect ratios()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.157"/>
+  <testcase name="same edge parking access lanes remain distinct and decorations avoid the shared road network()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.042"/>
+  <testcase name="perimeter road connects all four sides with rounded corners()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.007"/>
+  <testcase name="every packaged parking access joins a connected side outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.049"/>
+  <testcase name="same-edge routes converge on the corresponding perimeter outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.014"/>
+  <testcase name="bottom and right perimeter routes are connected around their corner()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.002"/>
+  <testcase name="every designated opening remains connected to all four perimeter outlets()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.003"/>
+  <testcase name="every packaged vehicle follows its access lane to a connected side outlet()" classname="com.traffic.escape.compat.RoadDepartureLayoutTest" time="0.014"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

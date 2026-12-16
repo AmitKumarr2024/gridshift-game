@@ -18,6 +18,32 @@ internal fun <T> spriteOrPlaceholder(spriteId: String, sprites: Map<String, T>, 
     sprites[spriteId] ?: placeholder
 
 internal object VehicleSpriteLayout {
+    fun fitForVehicle(vehicle: Vehicle, targetVehicleId: String, cellSize: Float): SpriteFit {
+        val sourceBounds = CarSpriteCatalog.skinFor(vehicle, targetVehicleId).sprite.visibleBounds
+        return fitForVehicle(
+            vehicleLength = vehicle.length,
+            cellSize = cellSize,
+            sourceWidth = sourceBounds.width.toFloat(),
+            sourceHeight = sourceBounds.height.toFloat()
+        )
+    }
+
+    fun fitForVehicle(
+        vehicleLength: Int,
+        cellSize: Float,
+        sourceWidth: Float,
+        sourceHeight: Float
+    ): SpriteFit {
+        require(vehicleLength > 0)
+        return fitForVehicle(
+            maxWidth = cellSize * (1f - VEHICLE_INSET * 2f),
+            maxHeight = vehicleLength * cellSize * (1f - VEHICLE_INSET * 2f),
+            sourceWidth = sourceWidth,
+            sourceHeight = sourceHeight,
+            vehicleLength = vehicleLength
+        )
+    }
+
     fun fit(maxWidth: Float, maxHeight: Float, sourceWidth: Float, sourceHeight: Float): SpriteFit {
         require(maxWidth > 0f && maxHeight > 0f && sourceWidth > 0f && sourceHeight > 0f)
         val scale = min(maxWidth / sourceWidth, maxHeight / sourceHeight)
@@ -41,6 +67,8 @@ internal object VehicleSpriteLayout {
         ExitSide.TOP -> 0f
         ExitSide.BOTTOM -> -180f
     }
+
+    private const val VEHICLE_INSET = 0.025f
 }
 
 data class VehicleHint(
@@ -146,11 +174,10 @@ class VehicleRenderer(
         val skin = CarSpriteCatalog.skinFor(vehicle, targetVehicleId)
         val region = spriteOrPlaceholder(skin.id, spriteRegions, placeholderRegion)
         val fit = VehicleSpriteLayout.fitForVehicle(
-            maxWidth = cellSize * (1f - VEHICLE_INSET * 2f),
-            maxHeight = vehicle.length * cellSize * (1f - VEHICLE_INSET * 2f),
+            vehicleLength = vehicle.length,
+            cellSize = cellSize,
             sourceWidth = region.regionWidth.toFloat(),
-            sourceHeight = region.regionHeight.toFloat(),
-            vehicleLength = vehicle.length
+            sourceHeight = region.regionHeight.toFloat()
         )
         batch.draw(
             region,
@@ -167,8 +194,6 @@ class VehicleRenderer(
     }
 
     private companion object {
-        const val VEHICLE_INSET = 0.025f
-
         fun createPlaceholderTexture(): Texture {
             val pixmap = Pixmap(64, 96, Pixmap.Format.RGBA8888)
             pixmap.setColor(0f, 0f, 0f, 0f)

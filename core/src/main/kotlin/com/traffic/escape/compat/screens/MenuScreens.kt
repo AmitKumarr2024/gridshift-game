@@ -11,28 +11,46 @@ import com.traffic.escape.compat.audio.GameAudioManager
 import com.traffic.escape.compat.data.LevelProgressRepository
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.LevelCompletionStats
+import com.traffic.escape.compat.settings.ScreenOrientation
+import com.traffic.escape.compat.settings.UiSettingsRepository
 import com.traffic.escape.compat.ui.ScreenUi
 import com.traffic.escape.compat.ui.UiBounds
 import com.traffic.escape.compat.ui.UiBackdrop
+import com.traffic.escape.compat.ui.UiAboutActionGlyph
 import com.traffic.escape.compat.ui.UiButtonStyle
 import com.traffic.escape.compat.ui.UiButtonSymbol
 import com.traffic.escape.compat.ui.LevelCardState
+import com.traffic.escape.compat.ui.MIN_UI_TOUCH_TARGET
+import com.traffic.escape.compat.ui.UiButtonPressState
 import kotlin.math.max
 import kotlin.math.min
 
 abstract class UiGameScreen(
     protected val textures: Map<String, Texture>,
-    environmentTextures: Map<String, Texture> = emptyMap()
+    environmentTextures: Map<String, Texture> = emptyMap(),
+    carTextures: Map<String, Texture> = emptyMap(),
+    protected val uiSettings: UiSettingsRepository
 ) : ScreenAdapter() {
-    protected val ui = ScreenUi(textures, environmentTextures)
+    protected val ui = ScreenUi(
+        textures,
+        environmentTextures,
+        carTextures,
+        uiSettings,
+        developerScreenName()
+    )
+    protected val buttonPressState = UiButtonPressState()
+    private var activeOriginalButton: UiBounds? = null
     protected abstract val input: InputProcessor
 
     override fun show() {
         Gdx.input.setCatchKey(Input.Keys.BACK, true)
+        Gdx.input.setCatchKey(Input.Keys.ESCAPE, true)
         Gdx.input.inputProcessor = input
     }
 
     override fun hide() {
+        buttonPressState.cancel()
+        activeOriginalButton = null
         if (Gdx.input.inputProcessor === input) Gdx.input.inputProcessor = null
     }
 
@@ -41,16 +59,35 @@ abstract class UiGameScreen(
     override fun dispose() = ui.dispose()
 
     protected fun backKey(keycode: Int, action: () -> Unit): Boolean {
-        if (keycode != Input.Keys.BACK && keycode != Input.Keys.ESCAPE) return false
-        action()
-        return true
+        return dispatchBackAction(keycode, Input.Keys.BACK, Input.Keys.ESCAPE, action)
     }
 
     protected fun screenSize() = ui.viewport.worldWidth to ui.viewport.worldHeight
 
+    protected fun buttonContains(bounds: UiBounds, x: Float, y: Float): Boolean =
+        ui.configuredButtonBounds(bounds).contains(x, y)
+
+    protected fun pressButton(pointer: Int, bounds: UiBounds, x: Float, y: Float): Boolean {
+        val configuredBounds = ui.configuredButtonBounds(bounds)
+        if (!buttonPressState.press(pointer, configuredBounds, x, y)) return false
+        activeOriginalButton = bounds
+        return true
+    }
+
+    protected fun releaseButton(pointer: Int, x: Float, y: Float): UiBounds? {
+        if (buttonPressState.release(pointer, x, y) == null) {
+            activeOriginalButton = null
+            return null
+        }
+        return activeOriginalButton.also { activeOriginalButton = null }
+    }
+
+    protected fun buttonPressed(bounds: UiBounds): Boolean =
+        buttonPressState.isPressed(ui.configuredButtonBounds(bounds))
+
     protected fun centeredButton(index: Int, count: Int, width: Float, height: Float): UiBounds {
         val (screenWidth, screenHeight) = screenSize()
-        val step = height * 1.28f
+        val step = height * 1.28f * ui.spacingScale()
         val firstCenterY = screenHeight * 0.51f + step * (count - 1) / 2f
         return UiBounds(
             left = (screenWidth - width) / 2f,
@@ -60,14 +97,61 @@ abstract class UiGameScreen(
         )
     }
 
+    private fun developerScreenName(): String =
+        javaClass.simpleName
+            .removeSuffix("Screen")
+            .replace(Regex("([a-z0-9])([A-Z])"), "\$1-\$2")
+            .lowercase()
+            .ifBlank { "default" }
+
     companion object {
-        val WHITE = Color.WHITE
-        val GOLD = Color(1f, 0.78f, 0.16f, 1f)
-        val MUTED = Color(0.65f, 0.75f, 0.86f, 1f)
+        val WHITE = Color.valueOf("243542")
+        val GOLD = Color.valueOf("9B661F")
+        val MUTED = Color.valueOf("657986")
         val LOCK_ICON = "ui/icons/lock-icon.png"
         val STAR_GOLD = "ui/icons/star-gold.png"
         val STAR_OUTLINE = "ui/icons/star-outline.png"
     }
+}
+
+internal data class HomeActionLayout(
+    val play: UiBounds,
+    val levels: UiBounds,
+    val settings: UiBounds
+)
+
+internal fun homeActionLayout(width: Float, height: Float): HomeActionLayout {
+    require(width > 0f && height > 0f)
+    val buttonHeight = max(MIN_UI_TOUCH_TARGET, min(62f, height * 0.085f))
+    return if (height >= width) {
+        val buttonWidth = min(width * 0.86f, 360f)
+        HomeActionLayout(
+            play = UiBounds((width - buttonWidth) / 2f, height * 0.185f, buttonWidth, buttonHeight),
+            levels = UiBounds(width * 0.07f, height * 0.075f, (buttonWidth - 10f) / 2f, buttonHeight),
+            settings = UiBounds(
+                width * 0.07f + (buttonWidth + 10f) / 2f,
+                height * 0.075f,
+                (buttonWidth - 10f) / 2f,
+                buttonHeight
+            )
+        )
+    } else {
+        val buttonWidth = min(width * 0.4f, 340f)
+        HomeActionLayout(
+            play = UiBounds(width * 0.55f, height * 0.41f, buttonWidth, buttonHeight),
+            levels = UiBounds(width * 0.55f, height * 0.23f, width * 0.18f, buttonHeight),
+            settings = UiBounds(width * 0.77f, height * 0.23f, width * 0.18f, buttonHeight)
+        )
+    }
+}
+
+internal fun homeBestMoves(
+    levelIds: List<String>,
+    currentLevelId: String?,
+    bestMovesForLevel: (String) -> Int
+): Int {
+    val selectedLevelId = currentLevelId?.takeIf { it in levelIds } ?: levelIds.firstOrNull() ?: return 0
+    return bestMovesForLevel(selectedLevelId).coerceAtLeast(0)
 }
 
 class HomeScreen(
@@ -75,40 +159,161 @@ class HomeScreen(
     environmentTextures: Map<String, Texture>,
     private val onPlay: () -> Unit,
     private val onLevels: () -> Unit,
-    private val onSettings: () -> Unit
-) : UiGameScreen(textures, environmentTextures) {
-    private val buttonWidth: Float
-        get() = min(ui.viewport.worldWidth * 0.68f, ui.viewport.worldHeight * 0.65f)
+    private val onSettings: () -> Unit,
+    private val onExit: () -> Unit,
+    uiSettings: UiSettingsRepository,
+    carTextures: Map<String, Texture> = emptyMap(),
+    private val bestMoves: Int = 0
+) : UiGameScreen(textures, environmentTextures, carTextures, uiSettings) {
+    private val actionLayout: HomeActionLayout
+        get() = homeActionLayout(ui.viewport.worldWidth, ui.viewport.worldHeight)
     private val playButton: UiBounds
-        get() = centeredButton(0, 3, buttonWidth, ui.viewport.worldHeight * 0.09f)
+        get() = actionLayout.play
     private val levelsButton: UiBounds
-        get() = centeredButton(1, 3, buttonWidth, ui.viewport.worldHeight * 0.09f)
+        get() = actionLayout.levels
     private val settingsButton: UiBounds
-        get() = centeredButton(2, 3, buttonWidth, ui.viewport.worldHeight * 0.09f)
+        get() = actionLayout.settings
+    private val portraitBestMovesPanel: UiBounds
+        get() {
+            val width = ui.viewport.worldWidth
+            val height = ui.viewport.worldHeight
+            return UiBounds(width * 0.11f, height * 0.655f, width * 0.78f, max(48f, height * 0.065f))
+        }
+    private val landscapeBestMovesPanel: UiBounds
+        get() {
+            val width = ui.viewport.worldWidth
+            val height = ui.viewport.worldHeight
+            return UiBounds(width * 0.06f, height * 0.63f, width * 0.42f, max(44f, height * 0.12f))
+        }
 
     override val input: InputProcessor = object : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            listOf(playButton, levelsButton, settingsButton)
+                .firstOrNull { buttonContains(it, point.x, point.y) }
+                ?.let { pressButton(pointer, it, point.x, point.y) }
+            return true
+        }
+
+        override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
             if (pointer != 0) return false
             val point = ui.unproject(screenX, screenY)
-            when {
-                playButton.contains(point.x, point.y) -> onPlay()
-                levelsButton.contains(point.x, point.y) -> onLevels()
-                settingsButton.contains(point.x, point.y) -> onSettings()
+            return buttonPressState.drag(pointer, point.x, point.y)
+        }
+
+        override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            val released = releaseButton(pointer, point.x, point.y)
+            if (released != null) uiSettings.vibrateIfEnabled()
+            when (released) {
+                playButton -> onPlay()
+                levelsButton -> onLevels()
+                settingsButton -> onSettings()
             }
             return true
         }
 
-        override fun keyDown(keycode: Int): Boolean = backKey(keycode) {}
+        override fun keyDown(keycode: Int): Boolean = backKey(keycode, onExit)
     }
 
     override fun render(delta: Float) {
-        ui.begin(backdrop = UiBackdrop.HOME)
+        ui.begin(backdrop = UiBackdrop.MODERN_MENU)
         val (width, height) = screenSize()
-        ui.drawBrandLogo(width / 2f, height * 0.73f, width * 0.9f)
-        ui.drawPillButton(playButton, "PLAY", UiButtonStyle.GREEN, UiButtonSymbol.PLAY)
-        ui.drawPillButton(levelsButton, "LEVELS", UiButtonStyle.ORANGE, UiButtonSymbol.GRID)
-        ui.drawPillButton(settingsButton, "SETTINGS", UiButtonStyle.BLUE, UiButtonSymbol.SETTINGS)
+        if (height >= width) {
+            drawHomeBrand(UiBounds(width * 0.11f, height * 0.755f, width * 0.78f, height * 0.1f))
+            drawBestMovesPanel(portraitBestMovesPanel)
+            ui.drawParkingPreview(
+                UiBounds(width * 0.09f, height * 0.33f, width * 0.82f, height * 0.28f),
+                ScreenUi.HOME_CAR_PATH
+            )
+            ui.drawText(
+                "CLEAR A PATH",
+                width / 2f,
+                height * 0.29f,
+                MUTED,
+                0.78f,
+                width * 0.7f
+            )
+        } else {
+            drawHomeBrand(UiBounds(width * 0.06f, height * 0.78f, width * 0.42f, height * 0.16f))
+            drawBestMovesPanel(landscapeBestMovesPanel)
+            ui.drawParkingPreview(
+                UiBounds(width * 0.06f, height * 0.13f, width * 0.42f, height * 0.46f),
+                ScreenUi.HOME_CAR_PATH
+            )
+        }
+        ui.drawModernButton(
+            playButton,
+            "PLAY",
+            primary = true,
+            pressed = buttonPressed(playButton)
+        )
+        ui.drawModernButton(
+            levelsButton,
+            "LEVELS",
+            pressed = buttonPressed(levelsButton)
+        )
+        ui.drawModernButton(
+            settingsButton,
+            "SETTINGS",
+            pressed = buttonPressed(settingsButton)
+        )
+        ui.finishFrame(delta)
     }
+
+    private fun drawHomeBrand(bounds: UiBounds) {
+        val iconSize = min(bounds.height, bounds.width * 0.23f)
+        val iconBounds = UiBounds(
+            bounds.left,
+            bounds.bottom + (bounds.height - iconSize) / 2f,
+            iconSize,
+            iconSize
+        )
+        val textLeft = iconBounds.right + bounds.width * 0.05f
+        val textWidth = (bounds.right - textLeft).coerceAtLeast(0f)
+        val textCenter = textLeft + textWidth / 2f
+        ui.drawGameIcon(iconBounds)
+        ui.drawText(
+            "CAR PARKING",
+            textCenter,
+            bounds.bottom + bounds.height * 0.68f,
+            WHITE,
+            1.08f,
+            textWidth
+        )
+        ui.drawText(
+            "PUZZLE",
+            textCenter,
+            bounds.bottom + bounds.height * 0.15f,
+            GOLD,
+            1.16f,
+            textWidth
+        )
+    }
+
+    private fun drawBestMovesPanel(bounds: UiBounds) {
+        ui.drawModernPanel(bounds, fillAlpha = 0.96f)
+        val baseline = bounds.bottom + bounds.height * 0.5f
+        ui.drawText(
+            "PERSONAL BEST",
+            bounds.left + bounds.width * 0.3f,
+            baseline,
+            MUTED,
+            0.72f,
+            bounds.width * 0.46f
+        )
+        ui.drawText(
+            if (bestMoves > 0) "$bestMoves MOVES" else "NO RECORD",
+            bounds.left + bounds.width * 0.77f,
+            baseline,
+            if (bestMoves > 0) GOLD else MUTED,
+            0.84f,
+            bounds.width * 0.4f
+        )
+    }
+
 }
 
 class LevelSelectionScreen(
@@ -117,98 +322,148 @@ class LevelSelectionScreen(
     private val levels: List<LevelDefinition>,
     private val progress: LevelProgressRepository,
     private val onSelect: (LevelDefinition) -> Unit,
-    private val onBack: () -> Unit
-) : UiGameScreen(textures, environmentTextures) {
-    private var scrollOffset = 0f
-    private var touchStartY = 0f
-    private var touchStartScroll = 0f
-    private var dragged = false
-    private val itemCount = max(30, levels.size)
+    private val onBack: () -> Unit,
+    uiSettings: UiSettingsRepository
+) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
+    private var currentPage = 0
+    private var pressedCardIndex: Int? = null
     private val levelIds = levels.map(LevelDefinition::id)
-    private val columns = 4
+    private val pageCount = levelSelectionPageCount(levels.size)
+    private val levelsOnPage: Int
+        get() = (levels.size - levelSelectionPageStart(currentPage)).coerceIn(0, LEVELS_PER_PAGE)
+    private val columns: Int
+        get() = levelsOnPage.coerceIn(1, LEVEL_SELECTION_COLUMNS)
+    private val rows: Int
+        get() = if (levelsOnPage == 0) 1 else (levelsOnPage + columns - 1) / columns
+    private val sparsePage: Boolean
+        get() = levelsOnPage <= 2
 
     private val backButton: UiBounds
         get() {
-            val size = min(ui.viewport.worldWidth * 0.14f, 54f)
+            val size = min(ui.viewport.worldWidth * 0.14f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
             return UiBounds(12f, ui.viewport.worldHeight - size - 12f, size, size)
         }
-    private val listTop: Float
-        get() = ui.viewport.worldHeight * 0.74f
-    private val listBottom: Float
-        get() = listTop - (visibleRows * cardHeight + (visibleRows - 1) * rowGap)
+    private val gridTop: Float
+        get() = ui.viewport.worldHeight * if (sparsePage) 0.77f else 0.81f
+    private val gridBottom: Float
+        get() = ui.viewport.worldHeight * if (sparsePage) 0.23f else 0.18f
     private val cardHeight: Float
-        get() = min(78f, min(ui.viewport.worldHeight * 0.1f, ui.viewport.worldWidth * 0.22f))
+        get() {
+            val heightLimited = (gridTop - gridBottom - rowGap * (rows - 1)) / rows
+            val widthLimited = (
+                ui.viewport.worldWidth - 32f - (columns - 1) * columnGap
+                ) / columns / (158f / 202f)
+            val preferredHeight = if (sparsePage) {
+                min(300f, ui.viewport.worldHeight * 0.36f)
+            } else {
+                150f
+            }
+            return min(preferredHeight, min(heightLimited, widthLimited))
+        }
     private val rowGap: Float
-        get() = max(5f, cardHeight * 0.1f)
+        get() = max(4f, min(8f, ui.viewport.worldHeight * 0.01f))
     private val columnGap: Float
         get() = max(5f, ui.viewport.worldWidth * 0.018f)
-    private val visibleRows = 4
-    private val rowStep: Float
-        get() = cardHeight + rowGap
     private val columnStep: Float
         get() = cardWidth + columnGap
     private val cardWidth: Float
-        get() = (ui.viewport.worldWidth - 24f - (columns - 1) * columnGap) / columns
-    private val gridLeft: Float
-        get() = (ui.viewport.worldWidth - (columns * cardWidth + (columns - 1) * columnGap)) / 2f
-    private val cardStep: Float
-        get() = rowStep
-    private val totalRows: Int
-        get() = (itemCount + columns - 1) / columns
-    private val maxScroll: Float
-        get() = (totalRows * cardStep - (listTop - listBottom)).coerceAtLeast(0f)
+        get() = min(
+            cardHeight * (158f / 202f),
+            (ui.viewport.worldWidth - 32f - (columns - 1) * columnGap) / columns
+        )
+    private val gridContentHeight: Float
+        get() = rows * cardHeight + (rows - 1) * rowGap
+    private val firstRowTop: Float
+        get() = (gridTop + gridBottom + gridContentHeight) / 2f
     private val previousPageButton: UiBounds
-        get() = UiBounds(ui.viewport.worldWidth * 0.16f, ui.viewport.worldHeight * 0.075f, 38f, 38f)
+        get() = UiBounds(
+            ui.viewport.worldWidth * 0.16f,
+            ui.viewport.worldHeight * 0.075f,
+            MIN_UI_TOUCH_TARGET,
+            MIN_UI_TOUCH_TARGET
+        )
     private val nextPageButton: UiBounds
-        get() = UiBounds(ui.viewport.worldWidth * 0.74f, ui.viewport.worldHeight * 0.075f, 38f, 38f)
+        get() = UiBounds(
+            ui.viewport.worldWidth * 0.74f,
+            ui.viewport.worldHeight * 0.075f,
+            MIN_UI_TOUCH_TARGET,
+            MIN_UI_TOUCH_TARGET
+        )
+
+    private fun cardBounds(slot: Int): UiBounds {
+        val row = slot / columns
+        val column = slot % columns
+        val rowStart = row * columns
+        val itemsInRow = min(columns, levelsOnPage - rowStart)
+        val rowWidth = itemsInRow * cardWidth + (itemsInRow - 1) * columnGap
+        val rowLeft = (ui.viewport.worldWidth - rowWidth) / 2f
+        val top = firstRowTop - row * (cardHeight + rowGap)
+        return UiBounds(rowLeft + column * columnStep, top - cardHeight, cardWidth, cardHeight)
+    }
+
+    private fun cardAt(x: Float, y: Float): Pair<Int, UiBounds>? {
+        if (y !in gridBottom..gridTop) return null
+        val pageStart = levelSelectionPageStart(currentPage)
+        for (slot in 0 until levelsOnPage) {
+            val bounds = cardBounds(slot)
+            if (buttonContains(bounds, x, y)) return (pageStart + slot) to bounds
+        }
+        return null
+    }
 
     override val input: InputProcessor = object : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer != 0) return false
+            if (pointer != 0 || button != 0) return false
             val point = ui.unproject(screenX, screenY)
-            if (backButton.contains(point.x, point.y)) {
-                onBack()
+            if (buttonContains(backButton, point.x, point.y)) {
+                pressButton(pointer, backButton, point.x, point.y)
                 return true
             }
-            touchStartY = point.y
-            touchStartScroll = scrollOffset
-            dragged = false
-            return point.y in listBottom..listTop ||
-                previousPageButton.contains(point.x, point.y) ||
-                nextPageButton.contains(point.x, point.y)
+            when {
+                currentPage > 0 && buttonContains(previousPageButton, point.x, point.y) -> {
+                    pressButton(pointer, previousPageButton, point.x, point.y)
+                    return true
+                }
+                currentPage < pageCount - 1 && buttonContains(nextPageButton, point.x, point.y) -> {
+                    pressButton(pointer, nextPageButton, point.x, point.y)
+                    return true
+                }
+            }
+            pressedCardIndex = null
+            val card = cardAt(point.x, point.y)
+            val levelIndex = card?.first
+            if (
+                levelIndex != null &&
+                levelIndex in levels.indices &&
+                progress.isUnlocked(levelIds, levelIndex)
+            ) {
+                pressedCardIndex = levelIndex
+                pressButton(pointer, card.second, point.x, point.y)
+            }
+            return point.y in gridBottom..gridTop
         }
 
         override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
             if (pointer != 0) return false
-            val y = ui.unproject(screenX, screenY).y
-            if (kotlin.math.abs(y - touchStartY) > 8f) dragged = true
-            if (dragged) scrollOffset = levelSelectionScrollOffset(touchStartScroll, touchStartY, y, maxScroll)
-            return true
+            val point = ui.unproject(screenX, screenY)
+            return buttonPressState.drag(pointer, point.x, point.y)
         }
 
         override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer != 0 || dragged) return true
+            if (pointer != 0 || button != 0) return false
             val point = ui.unproject(screenX, screenY)
-            if (previousPageButton.contains(point.x, point.y)) {
-                scrollOffset = (scrollOffset - visibleRows * cardStep).coerceAtLeast(0f)
-                return true
-            }
-            if (nextPageButton.contains(point.x, point.y)) {
-                scrollOffset = (scrollOffset + visibleRows * cardStep).coerceAtMost(maxScroll)
-                return true
-            }
-            if (point.y !in listBottom..listTop || point.x !in gridLeft..(gridLeft + columns * columnStep - columnGap)) {
-                return true
-            }
-            val column = ((point.x - gridLeft) / columnStep).toInt()
-            val row = ((listTop - point.y + scrollOffset) / rowStep).toInt()
-            if (column !in 0 until columns || row < 0) return true
-            val boundsTop = listTop - row * rowStep + scrollOffset
-            val boundsBottom = boundsTop - cardHeight
-            if (point.y !in boundsBottom..boundsTop) return true
-            val index = row * columns + column
-            if (index in levels.indices && progress.isUnlocked(levelIds, index)) {
-                onSelect(levels[index])
+            val pressedIndex = pressedCardIndex
+            val released = releaseButton(pointer, point.x, point.y)
+            if (released != null) uiSettings.vibrateIfEnabled()
+            pressedCardIndex = null
+            when {
+                released == backButton -> onBack()
+                released == previousPageButton ->
+                    currentPage = levelSelectionPageAfter(currentPage, pageCount, -1)
+                released == nextPageButton ->
+                    currentPage = levelSelectionPageAfter(currentPage, pageCount, 1)
+                released != null && pressedIndex != null && pressedIndex in levels.indices &&
+                    progress.isUnlocked(levelIds, pressedIndex) -> onSelect(levels[pressedIndex])
             }
             return true
         }
@@ -217,28 +472,43 @@ class LevelSelectionScreen(
     }
 
     override fun render(delta: Float) {
-        ui.begin()
+        ui.begin(backdrop = UiBackdrop.MODERN_MENU)
         val (width, height) = screenSize()
-        ui.drawFittedSprite("ui/buttons/back-button.png", backButton)
-        ui.drawPillButton(
-            UiBounds(width * 0.23f, height * 0.88f, width * 0.54f, min(44f, height * 0.07f)),
-            "SELECT LEVEL",
-            UiButtonStyle.BLUE
+        if (!sparsePage) {
+            val panelWidth = width * 0.95f
+            ui.drawModernPanel(
+                UiBounds(
+                    (width - panelWidth) / 2f,
+                    gridBottom - 8f,
+                    panelWidth,
+                    gridTop - gridBottom + 16f
+                )
+            )
+        }
+        ui.drawModernButton(
+            backButton,
+            "<",
+            pressed = buttonPressed(backButton)
         )
-        val totalStars = levels.sumOf { progress.stars(it.id) }
-        ui.drawPillButton(
-            UiBounds(width * 0.77f, height * 0.91f, width * 0.2f, min(34f, height * 0.06f)),
-            totalStars.toString(),
-            UiButtonStyle.BLUE,
-            iconPath = ScreenUi.STAR_GOLD_PATH
+        ui.drawText(
+            "LEVEL SELECT",
+            width / 2f,
+            height * 0.92f,
+            WHITE,
+            1.12f,
+            width * 0.7f
         )
-        repeat(itemCount) { index ->
-            val row = index / columns
-            val column = index % columns
-            val top = listTop - row * cardStep + scrollOffset
-            val bottom = top - cardHeight
-            if (bottom > listTop || top < listBottom) return@repeat
-            val bounds = UiBounds(gridLeft + column * columnStep, bottom, cardWidth, cardHeight)
+        ui.drawText(
+            if (levelsOnPage == 1) "1 CHALLENGE READY" else "CHOOSE A CHALLENGE",
+            width / 2f,
+            height * 0.865f,
+            MUTED,
+            0.72f,
+            width * 0.7f
+        )
+        repeat(levelsOnPage) { slot ->
+            val bounds = cardBounds(slot)
+            val index = levelSelectionPageStart(currentPage) + slot
             val level = levels.getOrNull(index)
             val unlocked = level != null && progress.isUnlocked(levelIds, index)
             val current = level?.id == progress.currentLevelId()
@@ -249,19 +519,210 @@ class LevelSelectionScreen(
                 else -> LevelCardState.UNLOCKED
             }
             val levelStars = level?.let { progress.stars(it.id) } ?: 0
-            ui.drawLevelCard(bounds, index + 1, levelStars, cardState)
+            ui.drawModernLevelCard(
+                bounds,
+                index + 1,
+                levelStars,
+                cardState,
+                pressed = buttonPressed(bounds)
+            )
         }
-        val pageCount = max(1, (totalRows + visibleRows - 1) / visibleRows)
-        val currentPage = (scrollOffset / (visibleRows * cardStep)).toInt().coerceIn(0, pageCount - 1)
-        ui.drawCircleButton(previousPageButton, "<", currentPage > 0)
-        ui.drawPageDots(width / 2f, height * 0.095f, pageCount, currentPage)
-        ui.drawCircleButton(nextPageButton, ">", currentPage < pageCount - 1)
-        ui.drawText("Swipe or tap arrows to browse", width / 2f, height * 0.025f, MUTED, 0.7f)
+        if (levelsOnPage == 0) {
+            ui.drawText("NO LEVELS AVAILABLE", width / 2f, height * 0.5f, MUTED, 0.9f, width * 0.8f)
+        } else if (levelsOnPage == 1) {
+            ui.drawText("TAP THE CARD TO PLAY", width / 2f, height * 0.105f, MUTED, 0.72f, width * 0.8f)
+        }
+        if (pageCount > 1) {
+            ui.drawModernButton(
+                previousPageButton,
+                "<",
+                enabled = currentPage > 0,
+                pressed = buttonPressed(previousPageButton)
+            )
+            ui.drawPageDots(width / 2f, height * 0.095f, pageCount, currentPage)
+            ui.drawModernButton(
+                nextPageButton,
+                ">",
+                enabled = currentPage < pageCount - 1,
+                pressed = buttonPressed(nextPageButton)
+            )
+            ui.drawText(
+                "${currentPage + 1} / $pageCount",
+                width / 2f,
+                max(12f, height * 0.035f),
+                MUTED,
+                0.8f
+            )
+        }
+        ui.finishFrame(delta)
     }
 }
 
-internal fun levelSelectionScrollOffset(startOffset: Float, startY: Float, currentY: Float, maxScroll: Float): Float =
-    (startOffset + currentY - startY).coerceIn(0f, maxScroll)
+internal const val LEVELS_PER_PAGE = 20
+internal const val LEVEL_SELECTION_COLUMNS = 4
+internal const val LEVEL_SELECTION_ROWS = 5
+
+internal fun levelSelectionPageCount(levelCount: Int): Int {
+    require(levelCount >= 0)
+    val requiredPages = (levelCount + LEVELS_PER_PAGE - 1) / LEVELS_PER_PAGE
+    return max(1, requiredPages)
+}
+
+internal fun levelSelectionPageStart(pageIndex: Int): Int {
+    require(pageIndex >= 0)
+    return pageIndex * LEVELS_PER_PAGE
+}
+
+internal fun levelSelectionPageAfter(currentPage: Int, pageCount: Int, direction: Int): Int {
+    require(pageCount > 0)
+    require(currentPage in 0 until pageCount)
+    require(direction == -1 || direction == 1)
+    return (currentPage + direction).coerceIn(0, pageCount - 1)
+}
+
+class HowToPlayScreen(
+    textures: Map<String, Texture>,
+    environmentTextures: Map<String, Texture>,
+    carTextures: Map<String, Texture>,
+    private val onBack: () -> Unit,
+    private val onStartPlaying: () -> Unit,
+    uiSettings: UiSettingsRepository
+) : UiGameScreen(textures, environmentTextures, carTextures, uiSettings) {
+    private var currentPage = 0
+    private val panel: UiBounds
+        get() = UiBounds(
+            ui.viewport.worldWidth * 0.06f,
+            ui.viewport.worldHeight * 0.04f,
+            ui.viewport.worldWidth * 0.88f,
+            ui.viewport.worldHeight * 0.84f
+        )
+    private val backButton: UiBounds
+        get() {
+            val size = min(ui.viewport.worldWidth * 0.14f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
+            return UiBounds(12f, ui.viewport.worldHeight - size - 12f, size, size)
+        }
+    private val illustration: UiBounds
+        get() {
+            val width = ui.viewport.worldWidth
+            val height = ui.viewport.worldHeight
+            val illustrationWidth = width * 0.76f
+            val illustrationHeight = min(height * 0.36f, illustrationWidth * 0.82f)
+            return UiBounds((width - illustrationWidth) / 2f, height * 0.49f,
+                illustrationWidth, illustrationHeight)
+        }
+    private val previousButton: UiBounds
+        get() {
+            val size = max(MIN_UI_TOUCH_TARGET, min(54f, ui.viewport.worldHeight * 0.075f))
+            return UiBounds(14f, ui.viewport.worldHeight * 0.055f, size, size)
+        }
+    private val nextButton: UiBounds
+        get() {
+            val size = max(MIN_UI_TOUCH_TARGET, min(54f, ui.viewport.worldHeight * 0.075f))
+            return UiBounds(ui.viewport.worldWidth - size - 14f, ui.viewport.worldHeight * 0.055f, size, size)
+        }
+    private val startButton: UiBounds
+        get() {
+            val width = ui.viewport.worldWidth * 0.64f
+            val height = max(MIN_UI_TOUCH_TARGET, min(58f, ui.viewport.worldHeight * 0.09f))
+            return UiBounds((ui.viewport.worldWidth - width) / 2f, ui.viewport.worldHeight * 0.17f,
+                width, height)
+        }
+
+    override val input: InputProcessor = object : InputAdapter() {
+        override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            when {
+                buttonContains(backButton, point.x, point.y) ->
+                    pressButton(pointer, backButton, point.x, point.y)
+                buttonContains(previousButton, point.x, point.y) && currentPage > 0 ->
+                    pressButton(pointer, previousButton, point.x, point.y)
+                buttonContains(nextButton, point.x, point.y) && currentPage < PAGE_COUNT - 1 ->
+                    pressButton(pointer, nextButton, point.x, point.y)
+                currentPage == PAGE_COUNT - 1 && buttonContains(startButton, point.x, point.y) ->
+                    pressButton(pointer, startButton, point.x, point.y)
+            }
+            return true
+        }
+
+        override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
+            if (pointer != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            return buttonPressState.drag(pointer, point.x, point.y)
+        }
+
+        override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            val released = releaseButton(pointer, point.x, point.y)
+            if (released != null) uiSettings.vibrateIfEnabled()
+            when (released) {
+                backButton -> onBack()
+                previousButton -> currentPage = (currentPage - 1).coerceAtLeast(0)
+                nextButton -> currentPage = (currentPage + 1).coerceAtMost(PAGE_COUNT - 1)
+                startButton -> if (currentPage == PAGE_COUNT - 1) onStartPlaying()
+            }
+            return true
+        }
+
+        override fun keyDown(keycode: Int): Boolean = backKey(keycode, onBack)
+    }
+
+    override fun render(delta: Float) {
+        ui.begin(backdrop = UiBackdrop.TUTORIAL)
+        val (width, height) = screenSize()
+        ui.drawPanel(panel)
+        ui.drawTitle("HOW TO PLAY")
+        ui.drawBackButton(backButton, pressed = buttonPressed(backButton))
+        ui.drawTutorialIllustration(illustration, currentPage)
+        val instruction = when (currentPage) {
+            0 -> "Slide the cars to create a clear path\nand move the green car to the exit."
+            1 -> "Move blocking cars out of the green car's path,\nthen slide it toward the exit."
+            else -> "Tap Undo to reverse your last move. Hint shows a\nsuggested next move when you get stuck."
+        }
+        ui.drawText(instruction, width / 2f, height * 0.39f, WHITE, 0.84f, width * 0.82f,
+            maxHeight = height * 0.09f)
+        if (currentPage == 0) {
+            ui.drawText(
+                "Horizontal cars slide left/right; vertical cars slide up/down.",
+                width / 2f,
+                height * 0.295f,
+                MUTED,
+                0.68f,
+                width * 0.82f
+            )
+        }
+        if (currentPage == PAGE_COUNT - 1) {
+            ui.drawPillButton(
+                startButton,
+                "START PLAYING",
+                UiButtonStyle.GREEN,
+                symbol = UiButtonSymbol.PLAY,
+                pressed = buttonPressed(startButton),
+                glossy = true
+            )
+        }
+        val navigationY = previousButton.bottom + previousButton.height / 2f
+        ui.drawCircleButton(
+            previousButton,
+            "<",
+            enabled = currentPage > 0,
+            pressed = buttonPressed(previousButton)
+        )
+        ui.drawTutorialProgressDots(width / 2f, navigationY, PAGE_COUNT, currentPage)
+        ui.drawCircleButton(
+            nextButton,
+            ">",
+            enabled = currentPage < PAGE_COUNT - 1,
+            pressed = buttonPressed(nextButton)
+        )
+        ui.finishFrame(delta)
+    }
+
+    private companion object {
+        const val PAGE_COUNT = 3
+    }
+}
 
 class PauseScreen(
     textures: Map<String, Texture>,
@@ -269,21 +730,44 @@ class PauseScreen(
     private val onResume: () -> Unit,
     private val onRestart: () -> Unit,
     private val onSettings: () -> Unit,
-    private val onHome: () -> Unit
-) : UiGameScreen(textures, environmentTextures) {
+    private val onHome: () -> Unit,
+    uiSettings: UiSettingsRepository
+) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
     private val buttons: List<UiBounds>
-        get() = (0..3).map { centeredButton(it, 4, ui.viewport.worldWidth * 0.7f, ui.viewport.worldHeight * 0.085f) }
+        get() = (0..3).map {
+            centeredButton(
+                it,
+                4,
+                ui.viewport.worldWidth * 0.7f,
+                max(MIN_UI_TOUCH_TARGET, ui.viewport.worldHeight * 0.085f)
+            )
+        }
 
     override val input: InputProcessor = object : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            buttons.firstOrNull { buttonContains(it, point.x, point.y) }
+                ?.let { pressButton(pointer, it, point.x, point.y) }
+            return true
+        }
+
+        override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
             if (pointer != 0) return false
             val point = ui.unproject(screenX, screenY)
-            val index = buttons.indexOfFirst { it.contains(point.x, point.y) }
-            when (index) {
-                0 -> onResume()
-                1 -> onRestart()
-                2 -> onSettings()
-                3 -> onHome()
+            return buttonPressState.drag(pointer, point.x, point.y)
+        }
+
+        override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            val released = releaseButton(pointer, point.x, point.y)
+            if (released != null) uiSettings.vibrateIfEnabled()
+            when (released) {
+                buttons[0] -> onResume()
+                buttons[1] -> onRestart()
+                buttons[2] -> onSettings()
+                buttons[3] -> onHome()
             }
             return true
         }
@@ -293,8 +777,9 @@ class PauseScreen(
 
     override fun render(delta: Float) {
         ui.begin()
+        val (width, height) = screenSize()
         ui.drawTitle("PAUSED")
-        ui.drawPanel(UiBounds(ui.viewport.worldWidth * 0.08f, ui.viewport.worldHeight * 0.2f, ui.viewport.worldWidth * 0.84f, ui.viewport.worldHeight * 0.62f))
+        ui.drawPanel(UiBounds(width * 0.08f, height * 0.2f, width * 0.84f, height * 0.62f))
         listOf("RESUME", "RESTART", "SETTINGS", "HOME").forEachIndexed { index, text ->
             val icon = when (index) {
                 0 -> "ui/buttons/resume-button.png"
@@ -302,90 +787,254 @@ class PauseScreen(
                 2 -> "ui/icons/settings-icon.png"
                 else -> "ui/buttons/home-button.png"
             }
-            ui.drawButton(buttons[index], text, spritePath = icon)
+            ui.drawButton(
+                buttons[index],
+                text,
+                spritePath = icon,
+                pressed = buttonPressed(buttons[index])
+            )
         }
+        ui.finishFrame(delta)
     }
 }
 
 class VictoryScreen(
     textures: Map<String, Texture>,
     environmentTextures: Map<String, Texture>,
-    private val level: LevelDefinition,
     private val completion: LevelCompletionStats,
     private val stars: Int,
+    private val bestMoves: Int,
     private val nextAvailable: Boolean,
     private val onReplay: () -> Unit,
     private val onNext: () -> Unit,
-    private val onHome: () -> Unit
-) : UiGameScreen(textures, environmentTextures) {
-    private val buttons: List<UiBounds>
+    private val onLevels: () -> Unit,
+    uiSettings: UiSettingsRepository
+) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
+    private var elapsed = 0f
+    private val nextButton: UiBounds
+        get() = UiBounds(
+            ui.viewport.worldWidth * 0.13f,
+            ui.viewport.worldHeight * 0.235f,
+            ui.viewport.worldWidth * 0.74f,
+            max(MIN_UI_TOUCH_TARGET, min(64f, ui.viewport.worldHeight * 0.09f))
+        )
+    private val secondaryButtons: List<UiBounds>
         get() {
-            val screenWidth = ui.viewport.worldWidth
-            val screenHeight = ui.viewport.worldHeight
-            val margin = screenWidth * 0.055f
-            val gap = screenWidth * 0.025f
-            val width = (screenWidth - margin * 2f - gap * 2f) / 3f
-            val height = min(50f, screenHeight * 0.07f)
-            return (0..2).map { index ->
-                UiBounds(margin + index * (width + gap), screenHeight * 0.08f, width, height)
+            val width = ui.viewport.worldWidth
+            val margin = width * 0.1f
+            val gap = width * 0.06f
+            val buttonWidth = (width - margin * 2f - gap) / 2f
+            val buttonHeight = max(MIN_UI_TOUCH_TARGET, min(54f, ui.viewport.worldHeight * 0.075f))
+            return (0..1).map { index ->
+                UiBounds(margin + index * (buttonWidth + gap), ui.viewport.worldHeight * 0.1f,
+                    buttonWidth, buttonHeight)
             }
         }
+    private val buttons: List<UiBounds>
+        get() = listOf(nextButton) + secondaryButtons
 
     override val input: InputProcessor = object : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer != 0) return false
+            if (pointer != 0 || button != 0) return false
             val point = ui.unproject(screenX, screenY)
-            when {
-                buttons[0].contains(point.x, point.y) -> onHome()
-                buttons[1].contains(point.x, point.y) -> onReplay()
-                buttons[2].contains(point.x, point.y) && nextAvailable -> onNext()
+            buttons.forEachIndexed { index, bounds ->
+                if ((index != 0 || nextAvailable) && buttonContains(bounds, point.x, point.y)) {
+                    pressButton(pointer, bounds, point.x, point.y)
+                }
             }
             return true
         }
 
-        override fun keyDown(keycode: Int): Boolean = backKey(keycode, onHome)
+        override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
+            if (pointer != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            return buttonPressState.drag(pointer, point.x, point.y)
+        }
+
+        override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            val released = releaseButton(pointer, point.x, point.y)
+            if (released != null) uiSettings.vibrateIfEnabled()
+            when (released) {
+                buttons[0] -> if (nextAvailable) onNext()
+                buttons[1] -> onReplay()
+                buttons[2] -> onLevels()
+            }
+            return true
+        }
+
+        override fun keyDown(keycode: Int): Boolean = backKey(keycode, onLevels)
     }
 
     override fun render(delta: Float) {
-        ui.begin()
+        elapsed += delta.coerceAtLeast(0f)
+        ui.begin(backdrop = UiBackdrop.VICTORY)
         val (width, height) = screenSize()
-        ui.drawPaperPanel(UiBounds(width * 0.06f, height * 0.18f, width * 0.88f, height * 0.68f))
-        ui.drawStars(stars, width / 2f, height * 0.81f, min(width * 0.15f, height * 0.11f), width * 0.62f)
+        ui.drawVictoryConfetti(elapsed)
+        ui.drawCelebrationStars(
+            stars,
+            width / 2f,
+            height * 0.87f,
+            min(width * 0.18f, height * 0.12f),
+            width * 0.72f,
+            elapsed
+        )
+        val badgeSize = min(width * 0.15f, height * 0.11f)
+        ui.drawFittedSpriteExact(
+            ScreenUi.VICTORY_BADGE_PATH,
+            UiBounds(width * 0.08f, height * 0.665f, badgeSize, badgeSize)
+        )
+        ui.drawVictoryRibbon(
+            UiBounds(width * 0.23f, height * 0.68f, width * 0.66f, min(66f, height * 0.1f)),
+            "Level Complete!"
+        )
+        val statistics = UiBounds(width * 0.12f, height * 0.4f, width * 0.76f, min(190f, height * 0.23f))
+        ui.drawPanel(statistics, fillAlpha = 0.96f)
+        val rows = listOf(
+            "MOVES" to completion.moves.toString(),
+            "BEST MOVES" to bestMoves.toString(),
+            "CARS CLEARED" to completion.carsCleared.toString()
+        )
+        val rowHeight = statistics.height / rows.size
+        rows.forEachIndexed { index, (label, value) ->
+            val baseline = statistics.top - rowHeight * (index + 0.63f)
+            if (index == 1) {
+                ui.drawFittedSpriteExact(
+                    ScreenUi.TROPHY_ICON_PATH,
+                    UiBounds(
+                        statistics.left + statistics.width * 0.06f,
+                        baseline - rowHeight * 0.17f,
+                        rowHeight * 0.38f,
+                        rowHeight * 0.34f
+                    )
+                )
+            }
+            ui.drawText(label, statistics.left + statistics.width * 0.43f, baseline, MUTED, 0.78f,
+                statistics.width * 0.52f)
+            ui.drawText(value, statistics.left + statistics.width * 0.81f, baseline, WHITE, 0.92f,
+                statistics.width * 0.18f)
+        }
         ui.drawPillButton(
-            UiBounds(width * 0.1f, height * 0.68f, width * 0.8f, min(58f, height * 0.09f)),
-            "LEVEL COMPLETE",
-            UiButtonStyle.RED
+            buttons[0],
+            "NEXT LEVEL",
+            if (nextAvailable) UiButtonStyle.GREEN else UiButtonStyle.DISABLED,
+            iconPath = "ui/buttons/play-button.png",
+            enabled = nextAvailable,
+            pressed = buttonPressed(buttons[0]),
+            glossy = true
         )
-        ui.drawText(level.title, width / 2f, height * 0.61f, GOLD, 0.95f, width * 0.75f)
-        ui.drawPaperPanel(UiBounds(width * 0.16f, height * 0.43f, width * 0.68f, height * 0.16f))
-        ui.drawText(
-            "CARS ${completion.carsCleared}  COLLISIONS ${completion.collisions}",
-            width / 2f,
-            height * 0.54f,
-            WHITE,
-            0.78f,
-            width * 0.62f
+        ui.drawPillButton(
+            buttons[1],
+            "REPLAY",
+            UiButtonStyle.BLUE,
+            iconPath = "ui/buttons/restart-button.png",
+            pressed = buttonPressed(buttons[1]),
+            glossy = true
         )
-        ui.drawText(
-            "LIVES ${completion.livesRemaining}  MOVES ${completion.moves}",
-            width / 2f,
-            height * 0.48f,
-            WHITE,
-            0.78f,
-            width * 0.62f
-        )
-        ui.drawPillButton(buttons[0], "HOME", UiButtonStyle.BLUE, iconPath = "ui/buttons/home-button.png")
-        ui.drawPillButton(buttons[1], "REPLAY", UiButtonStyle.BLUE, iconPath = "ui/buttons/restart-button.png")
         ui.drawPillButton(
             buttons[2],
-            "NEXT",
-            if (nextAvailable) UiButtonStyle.GREEN else UiButtonStyle.DISABLED,
-            symbol = UiButtonSymbol.PLAY,
-            enabled = nextAvailable
+            "LEVELS",
+            UiButtonStyle.BLUE,
+            symbol = UiButtonSymbol.GRID,
+            pressed = buttonPressed(buttons[2]),
+            glossy = true
         )
         if (!nextAvailable) {
             ui.drawText("More levels are not installed yet.", width / 2f, height * 0.045f, MUTED, 0.7f)
         }
+        ui.finishFrame(delta)
+    }
+}
+
+class LevelFailedScreen(
+    textures: Map<String, Texture>,
+    environmentTextures: Map<String, Texture>,
+    private val onRetry: () -> Unit,
+    private val onLevels: () -> Unit,
+    uiSettings: UiSettingsRepository
+) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
+    private val retryButton: UiBounds
+        get() = UiBounds(
+            ui.viewport.worldWidth * 0.13f,
+            ui.viewport.worldHeight * 0.255f,
+            ui.viewport.worldWidth * 0.74f,
+            max(MIN_UI_TOUCH_TARGET, min(64f, ui.viewport.worldHeight * 0.09f))
+        )
+    private val levelsButton: UiBounds
+        get() = UiBounds(
+            ui.viewport.worldWidth * 0.18f,
+            ui.viewport.worldHeight * 0.12f,
+            ui.viewport.worldWidth * 0.64f,
+            max(MIN_UI_TOUCH_TARGET, min(56f, ui.viewport.worldHeight * 0.075f))
+        )
+
+    override val input: InputProcessor = object : InputAdapter() {
+        override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            listOf(retryButton, levelsButton).firstOrNull { buttonContains(it, point.x, point.y) }
+                ?.let { pressButton(pointer, it, point.x, point.y) }
+            return true
+        }
+
+        override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
+            if (pointer != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            return buttonPressState.drag(pointer, point.x, point.y)
+        }
+
+        override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            val released = releaseButton(pointer, point.x, point.y)
+            if (released != null) uiSettings.vibrateIfEnabled()
+            when (released) {
+                retryButton -> onRetry()
+                levelsButton -> onLevels()
+            }
+            return true
+        }
+
+        override fun keyDown(keycode: Int): Boolean = backKey(keycode, onLevels)
+    }
+
+    override fun render(delta: Float) {
+        ui.begin(backdrop = UiBackdrop.FAILED)
+        val (width, height) = screenSize()
+        ui.drawFailureIcon(width / 2f, height * 0.83f, min(width * 0.32f, height * 0.19f))
+        ui.drawFailureBarrier(
+            UiBounds(width * 0.2f, height * 0.64f, width * 0.6f, min(70f, height * 0.1f))
+        )
+        ui.drawFailureRibbon(
+            UiBounds(width * 0.11f, height * 0.51f, width * 0.78f, min(64f, height * 0.09f)),
+            "Level Failed!"
+        )
+        ui.drawText(
+            "Try again with fewer moves.",
+            width / 2f,
+            height * 0.455f,
+            WHITE,
+            0.9f,
+            width * 0.82f
+        )
+        ui.drawPillButton(
+            retryButton,
+            "RETRY",
+            UiButtonStyle.GREEN,
+            iconPath = "ui/buttons/restart-button.png",
+            pressed = buttonPressed(retryButton),
+            glossy = true
+        )
+        ui.drawPillButton(
+            levelsButton,
+            "LEVELS",
+            UiButtonStyle.BLUE,
+            symbol = UiButtonSymbol.GRID,
+            pressed = buttonPressed(levelsButton),
+            glossy = true
+        )
+        ui.finishFrame(delta)
     }
 }
 
@@ -393,101 +1042,481 @@ class SettingsScreen(
     textures: Map<String, Texture>,
     environmentTextures: Map<String, Texture>,
     private val audioManager: GameAudioManager,
-    private val onBack: () -> Unit
-) : UiGameScreen(textures, environmentTextures) {
+    uiSettings: UiSettingsRepository,
+    private val onBack: () -> Unit,
+    private val onAbout: () -> Unit = {}
+) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
+    private enum class InfoPage {
+        Privacy
+    }
+
     private val backButton: UiBounds
         get() {
-            val size = min(ui.viewport.worldWidth * 0.14f, 54f)
+            val size = min(ui.viewport.worldWidth * 0.14f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
             return UiBounds(12f, ui.viewport.worldHeight - size - 12f, size, size)
         }
     private val panel: UiBounds
-        get() = UiBounds(ui.viewport.worldWidth * 0.08f, ui.viewport.worldHeight * 0.2f, ui.viewport.worldWidth * 0.84f, ui.viewport.worldHeight * 0.56f)
-    private val musicToggle: UiBounds
-        get() = UiBounds(panel.left + panel.width * 0.72f, panel.bottom + panel.height * 0.72f, panel.width * 0.2f, panel.height * 0.13f)
-    private val sfxToggle: UiBounds
-        get() = UiBounds(panel.left + panel.width * 0.72f, panel.bottom + panel.height * 0.48f, panel.width * 0.2f, panel.height * 0.13f)
-    private val musicSlider: UiBounds
-        get() = UiBounds(panel.left + panel.width * 0.26f, panel.bottom + panel.height * 0.31f, panel.width * 0.66f, panel.height * 0.045f)
-    private val sfxSlider: UiBounds
-        get() = UiBounds(panel.left + panel.width * 0.26f, panel.bottom + panel.height * 0.13f, panel.width * 0.66f, panel.height * 0.045f)
+        get() {
+            return UiBounds(
+                ui.viewport.worldWidth * 0.06f,
+                ui.viewport.worldHeight * 0.005f,
+                ui.viewport.worldWidth * 0.88f,
+                ui.viewport.worldHeight * 0.99f
+            )
+        }
+    private var infoPage: InfoPage? = null
     private var activeSlider: UiBounds? = null
+
+    private fun rowBounds(index: Int): UiBounds {
+        return settingsRowBounds(index, ui.viewport.worldWidth, ui.viewport.worldHeight)
+    }
+
+    private fun toggleBounds(index: Int): UiBounds {
+        val row = rowBounds(index)
+        val width = row.width * 0.28f
+        val height = min(row.height, max(MIN_UI_TOUCH_TARGET, row.height * 0.72f))
+        val centerY = row.bottom + row.height * 0.5f
+        return UiBounds(row.left + row.width * 0.68f, centerY - height / 2f, width, height)
+    }
+
+    private val musicToggle: UiBounds get() = toggleBounds(1)
+    private val sfxToggle: UiBounds get() = toggleBounds(0)
+    private val vibrationToggle: UiBounds get() = toggleBounds(2)
+    private val musicVolumeSlider: UiBounds get() = audioVolumeSlider(1)
+    private val sfxVolumeSlider: UiBounds get() = audioVolumeSlider(0)
+    private val orientationButtons: List<UiBounds>
+        get() {
+            val row = rowBounds(3)
+            val gap = max(3f, row.width * 0.015f)
+            val totalWidth = row.width * 0.57f
+            val width = (totalWidth - gap * 2f) / 3f
+            val left = row.left + row.width * 0.4f
+            return (0..2).map { index ->
+                UiBounds(left + index * (width + gap), row.bottom, width, row.height)
+            }
+        }
+    private val privacyAboutButtons: List<UiBounds>
+        get() = listOf(rowBounds(4), rowBounds(5))
+
+    private fun audioVolumeSlider(index: Int): UiBounds {
+        val row = rowBounds(index)
+        return UiBounds(row.left + row.width * 0.07f, row.bottom + row.height * 0.12f, row.width * 0.52f, 7f)
+    }
+
+    private fun sliderTouchBounds(bounds: UiBounds): UiBounds {
+        val height = max(MIN_UI_TOUCH_TARGET, bounds.height)
+        return UiBounds(bounds.left, bounds.bottom + (bounds.height - height) / 2f, bounds.width, height)
+    }
 
     override val input: InputProcessor = object : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer != 0) return false
+            if (pointer != 0 || button != 0) return false
             val point = ui.unproject(screenX, screenY)
             when {
-                backButton.contains(point.x, point.y) -> onBack()
-                musicToggle.contains(point.x, point.y) -> audioManager.setMusicEnabled(!audioManager.settings.musicEnabled)
-                sfxToggle.contains(point.x, point.y) -> audioManager.setSfxEnabled(!audioManager.settings.sfxEnabled)
-                musicSlider.contains(point.x, point.y) -> {
-                    activeSlider = musicSlider
-                    setVolume(musicSlider, point.x) { audioManager.setMusicVolume(it) }
+                buttonContains(backButton, point.x, point.y) ->
+                    pressButton(pointer, backButton, point.x, point.y)
+                infoPage != null -> Unit
+                buttonContains(musicToggle, point.x, point.y) ->
+                    pressButton(pointer, musicToggle, point.x, point.y)
+                buttonContains(sfxToggle, point.x, point.y) ->
+                    pressButton(pointer, sfxToggle, point.x, point.y)
+                buttonContains(vibrationToggle, point.x, point.y) ->
+                    pressButton(pointer, vibrationToggle, point.x, point.y)
+                orientationButtons.any { buttonContains(it, point.x, point.y) } -> {
+                    val bounds = orientationButtons.first { buttonContains(it, point.x, point.y) }
+                    pressButton(pointer, bounds, point.x, point.y)
                 }
-                sfxSlider.contains(point.x, point.y) -> {
-                    activeSlider = sfxSlider
-                    setVolume(sfxSlider, point.x) { audioManager.setSfxVolume(it) }
+                privacyAboutButtons.any { buttonContains(it, point.x, point.y) } -> {
+                    val bounds = privacyAboutButtons.first { buttonContains(it, point.x, point.y) }
+                    pressButton(pointer, bounds, point.x, point.y)
+                }
+                buttonContains(sliderTouchBounds(musicVolumeSlider), point.x, point.y) -> {
+                    activeSlider = musicVolumeSlider
+                    setVolume(musicVolumeSlider, point.x) { audioManager.setMusicVolume(it) }
+                }
+                buttonContains(sliderTouchBounds(sfxVolumeSlider), point.x, point.y) -> {
+                    activeSlider = sfxVolumeSlider
+                    setVolume(sfxVolumeSlider, point.x) { audioManager.setSfxVolume(it) }
                 }
             }
             return true
         }
 
         override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
+            if (pointer != 0) return false
             val slider = activeSlider ?: return false
             val x = ui.unproject(screenX, screenY).x
             when (slider) {
-                musicSlider -> setVolume(slider, x) { audioManager.setMusicVolume(it) }
-                sfxSlider -> setVolume(slider, x) { audioManager.setSfxVolume(it) }
+                musicVolumeSlider -> setVolume(slider, x) { audioManager.setMusicVolume(it) }
+                sfxVolumeSlider -> setVolume(slider, x) { audioManager.setSfxVolume(it) }
             }
             return true
         }
 
         override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            val released = releaseButton(pointer, point.x, point.y)
             activeSlider = null
+            if (released != null) uiSettings.vibrateIfEnabled()
+            when {
+                released == backButton -> {
+                    if (infoPage == null) onBack() else infoPage = null
+                }
+                released == musicToggle ->
+                    audioManager.setMusicEnabled(!audioManager.settings.musicEnabled)
+                released == sfxToggle ->
+                    audioManager.setSfxEnabled(!audioManager.settings.sfxEnabled)
+                released == vibrationToggle ->
+                    uiSettings.setVibrationEnabled(!uiSettings.settings.vibrationEnabled)
+                released != null && released in orientationButtons ->
+                    uiSettings.setOrientation(ORIENTATIONS[orientationButtons.indexOf(released)])
+                released == privacyAboutButtons[0] -> infoPage = InfoPage.Privacy
+                released == privacyAboutButtons[1] -> onAbout()
+            }
             return true
         }
 
-        override fun keyDown(keycode: Int): Boolean = backKey(keycode, onBack)
+        override fun keyDown(keycode: Int): Boolean = backKey(keycode) {
+            if (infoPage == null) onBack() else infoPage = null
+        }
     }
 
     private fun setVolume(bounds: UiBounds, x: Float, apply: (Float) -> Unit) {
         apply(((x - bounds.left) / bounds.width).coerceIn(0f, 1f))
     }
 
+    private fun drawToggle(
+        rowIndex: Int,
+        label: String,
+        enabled: Boolean,
+        toggle: UiBounds
+    ) {
+        val row = rowBounds(rowIndex)
+        ui.drawText(
+            label,
+            row.left + row.width * 0.34f,
+            row.bottom + row.height * 0.45f,
+            WHITE,
+            0.9f,
+            row.width * 0.58f
+        )
+        ui.drawModernSwitch(toggle, enabled, pressed = buttonPressed(toggle))
+    }
+
+    private fun drawAudioToggle(
+        rowIndex: Int,
+        enabled: Boolean,
+        toggle: UiBounds,
+        volumeSlider: UiBounds,
+        volume: Float
+    ) {
+        val row = rowBounds(rowIndex)
+        ui.drawText(
+            if (rowIndex == 0) "SOUND EFFECTS" else "MUSIC",
+            row.left + row.width * 0.34f,
+            row.bottom + row.height * 0.67f,
+            WHITE,
+            0.82f,
+            row.width * 0.58f
+        )
+        ui.drawModernSwitch(toggle, enabled, pressed = buttonPressed(toggle))
+        ui.drawModernSlider(volumeSlider, volume, pressed = activeSlider == volumeSlider)
+    }
+
+    override fun render(delta: Float) {
+        ui.begin(backdrop = UiBackdrop.MODERN_MENU)
+        ui.drawModernPanel(panel,         fillAlpha = 0.58f)
+        ui.drawText(
+            when (infoPage) {
+                InfoPage.Privacy -> "PRIVACY"
+                null -> "SETTINGS"
+            },
+            ui.viewport.worldWidth / 2f,
+            ui.viewport.worldHeight * 0.955f,
+            WHITE,
+            1.12f,
+            ui.viewport.worldWidth * 0.72f
+        )
+        ui.drawText(
+            "PREFERENCES",
+            ui.viewport.worldWidth / 2f,
+            ui.viewport.worldHeight * 0.89f,
+            MUTED,
+            0.72f,
+            ui.viewport.worldWidth * 0.7f
+        )
+        ui.drawModernButton(
+            backButton,
+            "<",
+            pressed = buttonPressed(backButton)
+        )
+        if (infoPage != null) {
+            drawInfoPage(infoPage!!)
+            ui.finishFrame(delta)
+            return
+        }
+        val settings = audioManager.settings
+        for (index in 0 until SETTINGS_ROW_COUNT) {
+            ui.drawModernPanel(rowBounds(index), fillAlpha = 0.94f)
+        }
+        drawAudioToggle(0, settings.sfxEnabled, sfxToggle, sfxVolumeSlider, settings.sfxVolume)
+        drawAudioToggle(1, settings.musicEnabled, musicToggle, musicVolumeSlider, settings.musicVolume)
+        drawToggle(2, "VIBRATION", uiSettings.settings.vibrationEnabled, vibrationToggle)
+        drawOrientationRow()
+        val privacyAbout = privacyAboutButtons
+        ui.drawModernActionRow(
+            privacyAbout[0],
+            "PRIVACY",
+            pressed = buttonPressed(privacyAbout[0])
+        )
+        ui.drawModernActionRow(
+            privacyAbout[1],
+            "ABOUT",
+            pressed = buttonPressed(privacyAbout[1])
+        )
+        ui.finishFrame(delta)
+    }
+
+    private fun drawOrientationRow() {
+        val row = rowBounds(3)
+        ui.drawText(
+            "ORIENTATION",
+            row.left + row.width * 0.22f,
+            row.bottom + row.height * 0.47f,
+            MUTED,
+            0.76f,
+            row.width * 0.34f
+        )
+        orientationButtons.forEachIndexed { index, bounds ->
+            val orientation = ORIENTATIONS[index]
+            val selected = uiSettings.settings.orientation == orientation
+            ui.drawModernButton(
+                bounds,
+                ORIENTATION_LABELS[index],
+                primary = selected,
+                pressed = buttonPressed(bounds)
+            )
+        }
+    }
+
+    private fun drawInfoPage(page: InfoPage) {
+        val centerX = panel.left + panel.width / 2f
+        val maxWidth = panel.width * 0.84f
+        val lines = when (page) {
+            InfoPage.Privacy -> listOf(
+                "Progress and preferences are stored",
+                "locally on this device.",
+                "This game does not request account sign-in",
+                "or network access."
+            )
+        }
+        val firstY = panel.bottom + panel.height * 0.69f
+        lines.forEachIndexed { index, line ->
+            ui.drawText(
+                line,
+                centerX,
+                firstY - index * panel.height * 0.12f,
+                if (index == 0) GOLD else WHITE,
+                if (index == 0) 0.9f else 0.78f,
+                maxWidth
+            )
+        }
+    }
+
+    private companion object {
+        val ORIENTATIONS = listOf(
+            ScreenOrientation.Auto,
+            ScreenOrientation.Portrait,
+            ScreenOrientation.Landscape
+        )
+        val ORIENTATION_LABELS = listOf("AUTO", "PORTRAIT", "LANDSCAPE")
+    }
+}
+
+internal const val SETTINGS_ROW_COUNT = 6
+
+internal fun settingsRowBounds(index: Int, width: Float, height: Float): UiBounds {
+    require(index in 0 until SETTINGS_ROW_COUNT)
+    require(width > 0f && height > 0f)
+
+    val panel = UiBounds(width * 0.06f, height * 0.005f, width * 0.88f, height * 0.99f)
+    if (width > height) {
+        val gap = max(4f, min(8f, panel.height * 0.018f))
+        val rowHeight = min(
+            80f,
+            max(MIN_UI_TOUCH_TARGET, (panel.height * 0.72f - gap * 3f) / 4f)
+        )
+        val columnGap = max(8f, panel.width * 0.035f)
+        val columnWidth = (panel.width - 24f - columnGap) / 2f
+        val column = if (index < 4) 0 else 1
+        val row = if (index < 4) index else index - 4
+        val firstTop = panel.bottom + panel.height * 0.84f
+        val top = firstTop - row * (rowHeight + gap)
+        return UiBounds(
+            panel.left + 12f + column * (columnWidth + columnGap),
+            top - rowHeight,
+            columnWidth,
+            rowHeight
+        )
+    }
+
+    val gap = max(1.5f, min(6f, panel.height * 0.006f))
+    val regular = max(MIN_UI_TOUCH_TARGET, min(52f, panel.height * 0.065f))
+    val audio = max(MIN_UI_TOUCH_TARGET, min(58f, panel.height * 0.072f))
+    val orientation = max(54f, min(72f, panel.height * 0.095f))
+    val heights = listOf(audio, audio, regular, orientation, regular, regular)
+    val contentHeight = heights.sum() + gap * (SETTINGS_ROW_COUNT - 1)
+    val firstTop = max(
+        min(panel.bottom + (panel.height + contentHeight) / 2f, height * 0.86f),
+        panel.bottom + contentHeight
+    )
+    val offset = (0 until index).fold(0f) { total, row -> total + heights[row] + gap }
+    return UiBounds(
+        panel.left + 12f,
+        firstTop - offset - heights[index],
+        panel.width - 24f,
+        heights[index]
+    )
+}
+
+class AboutScreen(
+    textures: Map<String, Texture>,
+    environmentTextures: Map<String, Texture>,
+    uiSettings: UiSettingsRepository,
+    private val actionHandler: AboutActionHandler,
+    private val onBack: () -> Unit
+) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
+    private var feedback: String? = null
+
+    private val panel: UiBounds
+        get() = UiBounds(
+            ui.viewport.worldWidth * 0.06f,
+            ui.viewport.worldHeight * 0.035f,
+            ui.viewport.worldWidth * 0.88f,
+            ui.viewport.worldHeight * 0.92f
+        )
+    private val backButton: UiBounds
+        get() {
+            val size = min(ui.viewport.worldWidth * 0.14f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
+            return UiBounds(12f, ui.viewport.worldHeight - size - 12f, size, size)
+        }
+    private val actionHeight: Float
+        get() = max(MIN_UI_TOUCH_TARGET, min(58f, ui.viewport.worldHeight * 0.075f))
+    private val actionGap: Float
+        get() = max(4f, min(10f, ui.viewport.worldHeight * 0.015f))
+    private val actionButtons: List<UiBounds>
+        get() {
+            val bottom = panel.bottom + panel.height * 0.05f
+            return (0..2).map { index ->
+                val offset = (2 - index) * (actionHeight + actionGap)
+                UiBounds(panel.left + panel.width * 0.08f, bottom + offset,
+                    panel.width * 0.84f, actionHeight)
+            }
+        }
+    private val actionDefinitions = listOf(
+        Triple(AboutAction.RATE, "RATE US", UiAboutActionGlyph.RATING),
+        Triple(AboutAction.SHARE, "SHARE GAME", UiAboutActionGlyph.SHARE),
+        Triple(AboutAction.CONTACT, "CONTACT US", UiAboutActionGlyph.CONTACT)
+    )
+
+    override val input: InputProcessor = object : InputAdapter() {
+        override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            (listOf(backButton) + actionButtons)
+                .firstOrNull { buttonContains(it, point.x, point.y) }
+                ?.let { pressButton(pointer, it, point.x, point.y) }
+            return true
+        }
+
+        override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
+            if (pointer != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            return buttonPressState.drag(pointer, point.x, point.y)
+        }
+
+        override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (pointer != 0 || button != 0) return false
+            val point = ui.unproject(screenX, screenY)
+            val released = releaseButton(pointer, point.x, point.y)
+            if (released != null) uiSettings.vibrateIfEnabled()
+            when {
+                released == backButton -> onBack()
+                released != null && released in actionButtons -> launchAction(actionButtons.indexOf(released))
+            }
+            return true
+        }
+
+        override fun keyDown(keycode: Int): Boolean = backKey(keycode, onBack)
+    }
+
+    private fun launchAction(index: Int) {
+        val (action) = actionDefinitions[index]
+        feedback = null
+        actionHandler.launch(action) {
+            val message = when (action) {
+                AboutAction.RATE -> "Google Play and browser are unavailable."
+                AboutAction.SHARE -> "No app is available to share."
+                AboutAction.CONTACT -> "Contact method is unavailable."
+            }
+            Gdx.app.postRunnable { feedback = message }
+        }
+    }
+
     override fun render(delta: Float) {
         ui.begin()
         val (width, height) = screenSize()
-        ui.drawTitle("SETTINGS")
-        ui.drawFittedSprite("ui/buttons/back-button.png", backButton)
         ui.drawPanel(panel)
-        val settings = audioManager.settings
-        ui.drawText("MUSIC", panel.left + panel.width * 0.46f, panel.bottom + panel.height * 0.78f, WHITE, 1f)
-        ui.drawFittedSprite(
-            if (settings.musicEnabled) ScreenUi.MUSIC_ON_PATH else ScreenUi.MUSIC_OFF_PATH,
-            UiBounds(panel.left + panel.width * 0.1f, panel.bottom + panel.height * 0.715f, panel.height * 0.15f, panel.height * 0.15f)
+        ui.drawTitle("ABOUT")
+        ui.drawBackButton(backButton, pressed = buttonPressed(backButton))
+        val iconSize = min(min(width * 0.48f, height * 0.25f), 180f)
+        ui.drawGameIcon(
+            UiBounds((width - iconSize) / 2f, height * 0.58f, iconSize, iconSize)
         )
-        ui.drawPillButton(
-            musicToggle,
-            if (settings.musicEnabled) "ON" else "OFF",
-            if (settings.musicEnabled) UiButtonStyle.GREEN else UiButtonStyle.DISABLED
+        ui.drawText(
+            "CAR PARKING PUZZLE",
+            width / 2f,
+            height * 0.56f,
+            WHITE,
+            0.88f,
+            width * 0.8f
         )
-        ui.drawText("SFX", panel.left + panel.width * 0.46f, panel.bottom + panel.height * 0.54f, WHITE, 1f)
-        ui.drawFittedSprite(
-            if (settings.sfxEnabled) ScreenUi.SOUND_ON_PATH else ScreenUi.SOUND_OFF_PATH,
-            UiBounds(panel.left + panel.width * 0.1f, panel.bottom + panel.height * 0.475f, panel.height * 0.15f, panel.height * 0.15f)
+        ui.drawText(
+            "v1.0.0 · Powered by dailyseeto.com",
+            width / 2f,
+            height * 0.535f,
+            MUTED,
+            0.72f,
+            width * 0.84f
         )
-        ui.drawPillButton(
-            sfxToggle,
-            if (settings.sfxEnabled) "ON" else "OFF",
-            if (settings.sfxEnabled) UiButtonStyle.GREEN else UiButtonStyle.DISABLED
-        )
-        drawSlider(musicSlider, settings.musicVolume, "Music volume")
-        drawSlider(sfxSlider, settings.sfxVolume, "SFX volume")
-        ui.drawText("Changes are saved automatically.", width / 2f, height * 0.12f, MUTED, 0.72f)
-    }
-
-    private fun drawSlider(bounds: UiBounds, value: Float, label: String) {
-        ui.drawText(label, bounds.left + bounds.width / 2f, bounds.top + 16f, MUTED, 0.7f)
-        ui.drawSlider(bounds, value)
+        val description = if (width > height) {
+            "A fun and challenging parking puzzle game. Slide the cars, solve the puzzle, and escape!"
+        } else {
+            "A fun and challenging parking puzzle game.\nSlide the cars, solve the puzzle, and escape!"
+        }
+        ui.drawText(description, width / 2f, height * 0.47f, WHITE, 0.7f, panel.width * 0.82f,
+            maxHeight = height * 0.085f)
+        val actions = actionButtons
+        actionDefinitions.forEachIndexed { index, (_, label, glyph) ->
+            ui.drawAboutAction(
+                actions[index],
+                label,
+                glyph,
+                pressed = buttonPressed(actions[index])
+            )
+        }
+        feedback?.let {
+            ui.drawText(
+                it,
+                width / 2f,
+                height * 0.39f,
+                GOLD,
+                0.62f,
+                panel.width * 0.88f,
+                maxHeight = 28f
+            )
+        }
+        ui.finishFrame(delta)
     }
 }

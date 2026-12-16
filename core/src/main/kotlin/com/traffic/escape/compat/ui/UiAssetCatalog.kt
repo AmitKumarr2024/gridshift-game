@@ -13,22 +13,35 @@ data class UiSprite(
 
 object UiAssetCatalog {
     val sprites = listOf(
+        UiSprite("splash-scene", "ui/brand/splash-scene.jpg", 1024, 1536),
+        UiSprite("splash-puzzle", "ui/brand/splash-puzzle.png", 640, 640),
+        UiSprite("game-icon", "ui/brand/game-icon.png", 640, 640),
         UiSprite("restart-button", "ui/buttons/restart-button.png", 126, 132),
         UiSprite("hint-button", "ui/buttons/hint-button.png", 127, 133),
         UiSprite("pause-button", "ui/buttons/pause-button.png", 118, 133),
         UiSprite("resume-button", "ui/buttons/resume-button.png", 120, 131),
         UiSprite("home-button", "ui/buttons/home-button.png", 113, 124),
         UiSprite("back-button", "ui/buttons/back-button.png", 112, 119),
+        UiSprite("play-button", "ui/buttons/play-button.png", 297, 140),
+        UiSprite("counter-bar", "ui/hud/counter-bar.png", 681, 97),
         UiSprite("settings-icon", "ui/icons/settings-icon.png", 119, 129),
-        UiSprite("coin-icon", "ui/icons/coin-icon.png", 112, 112),
         UiSprite("star-gold", "ui/icons/star-gold.png", 96, 94),
         UiSprite("star-silver", "ui/icons/star-silver.png", 91, 90),
         UiSprite("star-outline", "ui/icons/star-outline.png", 89, 89),
+        UiSprite("trophy-icon", "ui/icons/trophy-icon.png", 159, 118),
         UiSprite("lock-icon", "ui/icons/lock-icon.png", 90, 108),
         UiSprite("sound-on-icon", "ui/icons/sound-on-icon.png", 92, 98),
         UiSprite("sound-off-icon", "ui/icons/sound-off-icon.png", 94, 97),
         UiSprite("music-on-icon", "ui/icons/music-on-icon.png", 92, 98),
-        UiSprite("music-off-icon", "ui/icons/music-off-icon.png", 92, 97)
+        UiSprite("music-off-icon", "ui/icons/music-off-icon.png", 92, 97),
+        UiSprite("settings-panel", "ui/settings/settings-panel.png", 400, 144),
+        UiSprite("sound-settings-row", "ui/settings/sound-settings-row.png", 394, 66),
+        UiSprite("music-settings-row", "ui/settings/music-settings-row.png", 394, 67),
+        UiSprite("level-card-locked", "ui/level-cards/level-card-locked.png", 160, 202),
+        UiSprite("level-card-unlocked-01", "ui/level-cards/level-card-unlocked-01.png", 158, 202),
+        UiSprite("level-card-unlocked-02", "ui/level-cards/level-card-unlocked-02.png", 158, 202),
+        UiSprite("level-complete-panel", "ui/panels/level-complete-panel.png", 430, 488),
+        UiSprite("victory-badge", "ui/badges/victory-badge.png", 225, 230)
     )
     val assetPaths = sprites.map(UiSprite::path)
 

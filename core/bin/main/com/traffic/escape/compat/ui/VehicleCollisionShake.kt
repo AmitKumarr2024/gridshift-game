@@ -77,6 +77,13 @@ class VehicleCollisionShake {
         elapsedSeconds = DURATION_SECONDS
     }
 
+    fun clearVehicle(vehicleId: String) {
+        when (vehicleId) {
+            this.vehicleId -> reset()
+            struckVehicleId -> struckVehicleId = null
+        }
+    }
+
     private companion object {
         const val DURATION_SECONDS = 0.28f
         const val AMPLITUDE_CELLS = 0.06f

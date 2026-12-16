@@ -114,10 +114,32 @@ internal object DustEffectTiming {
     private const val DUST_PUFF_END_SCALE = 1.15f
 }
 
+internal open class VehicleOwnedEffect {
+    var active = false
+    var vehicleId = ""
+}
+
+internal object ExitEffectCleanup {
+    fun clearVehicle(
+        vehicleId: String,
+        trailStates: MutableMap<String, *>,
+        skids: Array<out VehicleOwnedEffect>,
+        dustPuffs: Array<out VehicleOwnedEffect>
+    ) {
+        trailStates.remove(vehicleId)
+        skids.forEach { effect ->
+            if (effect.active && effect.vehicleId == vehicleId) effect.active = false
+        }
+        dustPuffs.forEach { effect ->
+            if (effect.active && effect.vehicleId == vehicleId) effect.active = false
+        }
+    }
+}
+
 data class ExitMotion(
     val vehicleId: String,
     val vehicle: Vehicle,
-    val pose: DrivePose
+    var pose: DrivePose
 )
 
 class VisualEffectsRenderer(
@@ -269,7 +291,13 @@ class VisualEffectsRenderer(
         skidEffects.forEach { it.active = false }
         dustPuffs.forEach { it.active = false }
         exitTrailStates.clear()
+        activeVehicleIds.clear()
         victoryTimeline.reset()
+    }
+
+    fun clearExitVehicle(vehicleId: String) {
+        ExitEffectCleanup.clearVehicle(vehicleId, exitTrailStates, skidEffects, dustPuffs)
+        activeVehicleIds.remove(vehicleId)
     }
 
     private fun drawMovementEffects() {
@@ -309,6 +337,7 @@ class VisualEffectsRenderer(
         val directionY = sin(headingRadians).toFloat()
         val rearOffset = motion.vehicle.length * cell * TRAIL_REAR_OFFSET
         target.active = true
+        target.vehicleId = motion.vehicleId
         target.age = 0f
         target.x = motion.pose.x - directionX * (rearOffset + cell * DUST_OFFSET_CELLS)
         target.y = motion.pose.y - directionY * (rearOffset + cell * DUST_OFFSET_CELLS)
@@ -509,17 +538,14 @@ class VisualEffectsRenderer(
         var cellSize = 0f
     }
 
-    private class SkidEffect {
-        var active = false
-        var vehicleId = ""
+    private class SkidEffect : VehicleOwnedEffect() {
         var elapsed = 0f
         var x = 0f
         var y = 0f
         var rotation = 0f
     }
 
-    private class DustPuff {
-        var active = false
+    private class DustPuff : VehicleOwnedEffect() {
         var age = 0f
         var x = 0f
         var y = 0f

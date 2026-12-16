@@ -258,7 +258,7 @@ class PedestrianWalker(
 }
 
 data class PedestrianVehicleObstacle(
-    val pose: DrivePose,
+    var pose: DrivePose,
     val vehicle: Vehicle,
     val cellSize: Float
 )
@@ -358,7 +358,20 @@ data class PedestrianCrossingMarking(
     val tangentX: Float,
     val tangentY: Float,
     val roadWidth: Float
-)
+) {
+    private val bounds by lazy { RoadSurfaceGeometry.crossingBounds(this) }
+
+    fun overlapsVehicle(pose: DrivePose, vehicle: Vehicle, cellSize: Float): Boolean =
+        DriveCollision.overlapsRectangle(
+            pose,
+            vehicle,
+            cellSize,
+            bounds.left,
+            bounds.bottom,
+            bounds.right,
+            bounds.top
+        )
+}
 
 object PedestrianLayout {
     private const val MAX_WALKERS = 4

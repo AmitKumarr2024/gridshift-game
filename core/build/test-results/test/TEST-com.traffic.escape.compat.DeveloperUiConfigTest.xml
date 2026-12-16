@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.DeveloperUiConfigTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T09:16:29.406Z" hostname="ASUS-TUF-AMIT" time="0.033">
+  <properties/>
+  <testcase name="invalidFieldsFallBackWithoutRejectingOtherScreenValues()" classname="com.traffic.escape.compat.DeveloperUiConfigTest" time="0.025"/>
+  <testcase name="parsesScreenLayoutAndStyleValues()" classname="com.traffic.escape.compat.DeveloperUiConfigTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -4,24 +4,51 @@ import com.badlogic.gdx.Preferences
 import com.traffic.escape.compat.data.PreferencesLevelProgressStore
 import com.traffic.escape.compat.data.LevelProgressRepository
 import com.traffic.escape.compat.data.LevelProgressStore
-import com.traffic.escape.compat.screens.levelSelectionScrollOffset
+import com.traffic.escape.compat.screens.LEVELS_PER_PAGE
+import com.traffic.escape.compat.screens.LEVEL_SELECTION_COLUMNS
+import com.traffic.escape.compat.screens.LEVEL_SELECTION_ROWS
+import com.traffic.escape.compat.screens.levelSelectionPageAfter
+import com.traffic.escape.compat.screens.levelSelectionPageCount
+import com.traffic.escape.compat.screens.levelSelectionPageStart
+import com.traffic.escape.compat.screens.SETTINGS_ROW_COUNT
+import com.traffic.escape.compat.screens.settingsRowBounds
 import com.traffic.escape.compat.screens.ScreenNavigation
 import com.traffic.escape.compat.screens.ScreenRoute
+import com.traffic.escape.compat.screens.dispatchBackAction
+import com.traffic.escape.compat.screens.homeActionLayout
+import com.traffic.escape.compat.screens.homeBestMoves
 import com.traffic.escape.compat.model.BoardSize
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.model.Vehicle
+import com.traffic.escape.compat.settings.PreferencesUiSettingsStore
+import com.traffic.escape.compat.settings.ScreenOrientation
+import com.traffic.escape.compat.settings.ScreenOrientationController
+import com.traffic.escape.compat.settings.UiSettings
+import com.traffic.escape.compat.settings.UiSettingsRepository
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.GameUiLayout
 import com.traffic.escape.compat.ui.RoadEnvironmentLayout
+import com.traffic.escape.compat.ui.UiBounds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class NavigationAndLayoutTest {
+    @Test
+    fun `Android back and escape dispatch the supplied screen action`() {
+        var actions = 0
+        val back: () -> Unit = { actions++; Unit }
+
+        assertFalse(dispatchBackAction(7, 4, 27, back))
+        assertTrue(dispatchBackAction(4, 4, 27, back))
+        assertTrue(dispatchBackAction(27, 4, 27, back))
+        assertEquals(2, actions)
+    }
+
     @Test
     fun `navigation stack returns to the previous route and can reset home`() {
         val navigation = ScreenNavigation()
@@ -39,6 +66,50 @@ class NavigationAndLayoutTest {
         navigation.goHome()
         assertEquals(ScreenRoute.HOME, navigation.current)
         assertEquals(ScreenRoute.HOME, navigation.back())
+        assertEquals(null, navigation.previous)
+    }
+
+    @Test
+    fun `cancelled level loading returns to the tutorial screen`() {
+        val navigation = ScreenNavigation()
+        navigation.navigate(ScreenRoute.TUTORIAL)
+        navigation.navigate(ScreenRoute.LOADING)
+
+        assertEquals(ScreenRoute.TUTORIAL, navigation.back())
+        assertEquals(ScreenRoute.HOME, navigation.back())
+    }
+
+    @Test
+    fun `about screen returns to settings`() {
+        val navigation = ScreenNavigation()
+        navigation.navigate(ScreenRoute.GAMEPLAY)
+        navigation.navigate(ScreenRoute.PAUSE)
+        navigation.navigate(ScreenRoute.SETTINGS)
+        navigation.navigate(ScreenRoute.ABOUT)
+
+        assertTrue(navigation.isGameplayPaused)
+        assertEquals(ScreenRoute.SETTINGS, navigation.back())
+        assertTrue(navigation.isGameplayPaused)
+    }
+
+    @Test
+    fun `back routing preserves gameplay through pause settings and duplicate routes`() {
+        val navigation = ScreenNavigation()
+        navigation.navigate(ScreenRoute.LEVELS)
+        navigation.navigate(ScreenRoute.GAMEPLAY)
+        navigation.navigate(ScreenRoute.PAUSE)
+        navigation.navigate(ScreenRoute.PAUSE)
+
+        assertEquals(ScreenRoute.GAMEPLAY, navigation.previous)
+        navigation.navigate(ScreenRoute.SETTINGS)
+        assertTrue(navigation.isGameplayPaused)
+        assertEquals(ScreenRoute.PAUSE, navigation.back())
+        assertTrue(navigation.isGameplayPaused)
+        assertEquals(ScreenRoute.GAMEPLAY, navigation.back())
+        assertFalse(navigation.isGameplayPaused)
+        assertEquals(ScreenRoute.LEVELS, navigation.back())
+        assertEquals(ScreenRoute.HOME, navigation.back())
+        assertEquals(ScreenRoute.HOME, navigation.back())
     }
 
     @Test
@@ -52,9 +123,13 @@ class NavigationAndLayoutTest {
         progress.recordCompletion("level-1", 1)
         assertEquals(24_000L, progress.recordBestTime("level-1", 24_000L))
         assertEquals(24_000L, progress.recordBestTime("level-1", 31_000L))
+        assertEquals(6, progress.recordBestMoves("level-1", 6))
+        assertEquals(4, progress.recordBestMoves("level-1", 4))
+        assertEquals(4, progress.recordBestMoves("level-1", 8))
 
         assertEquals(2, progress.stars("level-1"))
         assertEquals(24_000L, progress.bestTimeMillis("level-1"))
+        assertEquals(4, progress.bestMoves("level-1"))
         assertTrue(progress.isUnlocked(listOf("level-1", "level-2"), 1))
         assertEquals(3, LevelProgressRepository.starsForMoves(4, 4))
         assertEquals(2, LevelProgressRepository.starsForMoves(6, 4))
@@ -66,6 +141,9 @@ class NavigationAndLayoutTest {
         val preferences = MemoryPreferences()
         preferences.putInteger("coins", 20)
         val initialProgress = LevelProgressRepository(PreferencesLevelProgressStore(preferences))
+        initialProgress.recordCompletion("level-1", 2)
+        initialProgress.recordBestTime("level-1", 24_000L)
+        initialProgress.recordBestMoves("level-1", 7)
 
         assertEquals(20, initialProgress.coinBalance())
         assertEquals(30, initialProgress.addCoins(10))
@@ -74,6 +152,11 @@ class NavigationAndLayoutTest {
         val restartedProgress = LevelProgressRepository(PreferencesLevelProgressStore(preferences))
 
         assertEquals(30, restartedProgress.coinBalance())
+        assertEquals(2, restartedProgress.stars("level-1"))
+        assertEquals(24_000L, restartedProgress.bestTimeMillis("level-1"))
+        assertEquals(7, restartedProgress.bestMoves("level-1"))
+        assertTrue(restartedProgress.isUnlocked(listOf("level-1", "level-2"), 1))
+        assertEquals("level-1", preferences.getString("current-level"))
         assertEquals(30, preferences.getInteger("coins", 0))
     }
 
@@ -82,6 +165,102 @@ class NavigationAndLayoutTest {
         val progress = LevelProgressRepository(PreferencesLevelProgressStore(MemoryPreferences()))
 
         assertEquals(0, progress.coinBalance())
+    }
+
+    @Test
+    fun `ui settings persist scale vibration and orientation`() {
+        val preferences = MemoryPreferences()
+        val appliedOrientations = mutableListOf<ScreenOrientation>()
+        val controller = object : ScreenOrientationController {
+            override fun applyOrientation(orientation: ScreenOrientation) {
+                appliedOrientations += orientation
+            }
+        }
+        val repository = UiSettingsRepository(PreferencesUiSettingsStore(preferences), controller)
+
+        assertEquals(UiSettings(), repository.settings)
+        repository.setVibrationEnabled(true)
+        repository.setUiScale(1.15f)
+        repository.setOrientation(ScreenOrientation.Landscape)
+        repository.markTutorialSeen()
+
+        assertEquals(
+            UiSettings(true, 1.15f, ScreenOrientation.Landscape, tutorialSeen = true),
+            PreferencesUiSettingsStore(preferences).load()
+        )
+        assertEquals(listOf(ScreenOrientation.Auto, ScreenOrientation.Landscape), appliedOrientations)
+    }
+
+    @Test
+    fun `ui scale is clamped to supported bounds`() {
+        val repository = UiSettingsRepository(
+            PreferencesUiSettingsStore(MemoryPreferences()),
+            object : ScreenOrientationController {
+                override fun applyOrientation(orientation: ScreenOrientation) = Unit
+            }
+        )
+
+        repository.setUiScale(5f)
+        assertEquals(UiSettings.MAX_UI_SCALE, repository.settings.uiScale)
+        repository.setUiScale(0f)
+        assertEquals(UiSettings.MIN_UI_SCALE, repository.settings.uiScale)
+    }
+
+    @Test
+    fun `settings controls fit without overlap in portrait and landscape layouts`() {
+        listOf(320f to 400f, 320f to 568f, 400f to 800f, 568f to 320f, 800f to 400f, 1280f to 720f)
+            .forEach { (width, height) ->
+                val panel = UiBounds(width * 0.06f, height * 0.005f, width * 0.88f, height * 0.99f)
+                val rows = (0 until SETTINGS_ROW_COUNT).map { settingsRowBounds(it, width, height) }
+
+                assertTrue(rows.all {
+                    it.left >= panel.left && it.right <= panel.right &&
+                        it.bottom >= panel.bottom && it.top <= height * 0.88f
+                }, "Settings rows exceed the panel at ${width}x$height: $rows")
+                rows.indices.forEach { first ->
+                    (first + 1 until rows.size).forEach { second ->
+                        val a = rows[first]
+                        val b = rows[second]
+                        assertTrue(
+                            a.right <= b.left || b.right <= a.left || a.top <= b.bottom || b.top <= a.bottom,
+                            "Settings rows $first and $second overlap at ${width}x$height."
+                        )
+                    }
+                }
+            }
+    }
+
+    @Test
+    fun `home actions fit without overlap in portrait and landscape layouts`() {
+            listOf(320f to 400f, 400f to 800f, 568f to 320f, 800f to 400f, 1280f to 720f)
+                .forEach { (width, height) ->
+                    val buttons = homeActionLayout(width, height).let {
+                        listOf(it.play, it.levels, it.settings)
+                    }
+                    assertTrue(buttons.all {
+                        it.left >= 0f && it.bottom >= 0f && it.right <= width && it.top <= height
+                    }, "Home actions exceed the viewport at ${width}x$height: $buttons")
+                    buttons.indices.forEach { first ->
+                        (first + 1 until buttons.size).forEach { second ->
+                            val a = buttons[first]
+                            val b = buttons[second]
+                            assertTrue(
+                                a.right <= b.left || b.right <= a.left || a.top <= b.bottom || b.top <= a.bottom,
+                                "Home actions $first and $second overlap at ${width}x$height."
+                            )
+                        }
+                    }
+                }
+    }
+
+    @Test
+    fun `home best moves prefers the current level and does not invent an empty record`() {
+        val records = mapOf("level-1" to 14, "level-2" to 9)
+        val lookup: (String) -> Int = { records[it] ?: 0 }
+
+        assertEquals(9, homeBestMoves(records.keys.toList(), "level-2", lookup))
+        assertEquals(14, homeBestMoves(records.keys.toList(), "missing", lookup))
+        assertEquals(0, homeBestMoves(emptyList(), null) { error("No level should be queried.") })
     }
 
     @Test
@@ -131,9 +310,6 @@ class NavigationAndLayoutTest {
                 assertTrue(bounds.left >= 0f && bounds.bottom >= 0f)
                 assertTrue(bounds.right <= width && bounds.top <= height)
             }
-            val retry = GameUiLayout.create(layout, density = 1f).retryAction
-            assertTrue(retry.left >= 0f && retry.bottom >= 0f)
-            assertTrue(retry.right <= width && retry.top <= height)
             assertTrue(controls.undo.right < controls.hint.left)
             assertTrue(controls.pause.right < controls.restart.left)
             assertTrue(controls.pause.bottom > controls.undo.top)
@@ -141,15 +317,28 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `level grid swipes scroll in the finger direction and clamp to content`() {
-        assertEquals(120f, levelSelectionScrollOffset(0f, 200f, 320f, 500f))
-        assertEquals(0f, levelSelectionScrollOffset(100f, 320f, 220f, 500f))
-        assertEquals(500f, levelSelectionScrollOffset(450f, 200f, 400f, 500f))
+    fun `level pages only include real levels and never leave the page count empty`() {
+        assertEquals(LEVELS_PER_PAGE, LEVEL_SELECTION_COLUMNS * LEVEL_SELECTION_ROWS)
+        assertEquals(20, LEVELS_PER_PAGE)
+        assertEquals(1, levelSelectionPageCount(0))
+        assertEquals(1, levelSelectionPageCount(1))
+        assertEquals(5, levelSelectionPageCount(100))
+        assertEquals(6, levelSelectionPageCount(101))
+        assertEquals(80, levelSelectionPageStart(4))
+    }
+
+    @Test
+    fun `level page arrows stay within the available page range`() {
+        assertEquals(0, levelSelectionPageAfter(0, 5, -1))
+        assertEquals(1, levelSelectionPageAfter(0, 5, 1))
+        assertEquals(4, levelSelectionPageAfter(4, 5, 1))
+        assertEquals(3, levelSelectionPageAfter(4, 5, -1))
     }
 
     private class MemoryLevelProgressStore : LevelProgressStore {
         private val savedStars = mutableMapOf<String, Int>()
         private val savedBestTimes = mutableMapOf<String, Long>()
+        private val savedBestMoves = mutableMapOf<String, Int>()
         private var selectedLevel: String? = null
         private var savedCoins = 0
 
@@ -163,6 +352,12 @@ class NavigationAndLayoutTest {
 
         override fun saveBestTimeMillis(levelId: String, timeMillis: Long) {
             savedBestTimes[levelId] = timeMillis
+        }
+
+        override fun bestMoves(levelId: String): Int = savedBestMoves[levelId] ?: 0
+
+        override fun saveBestMoves(levelId: String, moves: Int) {
+            savedBestMoves[levelId] = moves
         }
 
         override fun currentLevelId(): String? = selectedLevel

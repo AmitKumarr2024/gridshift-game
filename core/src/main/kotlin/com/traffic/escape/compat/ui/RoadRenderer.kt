@@ -124,6 +124,16 @@ object RoadSurfaceGeometry {
         }
     }
 
+    fun crossingBounds(crossing: PedestrianCrossingMarking): DecorationBounds {
+        val stripes = crossingStripes(crossing)
+        return DecorationBounds(
+            left = stripes.minOf { minOf(it.first.x, it.second.x, it.third.x, it.fourth.x) },
+            bottom = stripes.minOf { minOf(it.first.y, it.second.y, it.third.y, it.fourth.y) },
+            right = stripes.maxOf { maxOf(it.first.x, it.second.x, it.third.x, it.fourth.x) },
+            top = stripes.maxOf { maxOf(it.first.y, it.second.y, it.third.y, it.fourth.y) }
+        )
+    }
+
     private fun interpolate(
         start: RoadCenterlinePoint,
         end: RoadCenterlinePoint,

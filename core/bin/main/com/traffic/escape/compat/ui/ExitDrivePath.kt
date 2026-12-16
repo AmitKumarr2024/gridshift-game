@@ -12,9 +12,11 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.sqrt
 
 enum class ExitDrivePhase {
     CAR_ENTERING_ROAD,
+    ROAD_TRAVEL,
     CAR_DEPARTING,
     RETURNING_TO_PARKING,
     LEVEL_COMPLETE
@@ -25,6 +27,73 @@ data class DrivePose(
     val y: Float,
     val rotationDegrees: Float
 )
+
+data class SpriteScreenBounds(
+    val left: Float,
+    val bottom: Float,
+    val right: Float,
+    val top: Float
+) {
+    fun isOutside(width: Float, height: Float): Boolean =
+        right <= 0f || left >= width || top <= 0f || bottom >= height
+}
+
+object TransformedSpriteBounds {
+    fun calculate(
+        pose: DrivePose,
+        spriteWidth: Float,
+        spriteHeight: Float,
+        projection: WorldProjection? = null
+    ): SpriteScreenBounds {
+        require(spriteWidth > 0f && spriteHeight > 0f)
+        val radians = Math.toRadians(pose.rotationDegrees.toDouble())
+        val widthAxisX = kotlin.math.cos(radians).toFloat()
+        val widthAxisY = kotlin.math.sin(radians).toFloat()
+        val heightAxisX = -widthAxisY
+        val heightAxisY = widthAxisX
+        val projectedWidthAxis = projection?.projectDirection(widthAxisX, widthAxisY)
+            ?: WorldPoint(widthAxisX, widthAxisY)
+        val projectedHeightAxis = projection?.projectDirection(heightAxisX, heightAxisY)
+            ?: WorldPoint(heightAxisX, heightAxisY)
+        val center = projection?.project(pose.x, pose.y) ?: WorldPoint(pose.x, pose.y)
+        val halfWidth = spriteWidth / 2f
+        val halfHeight = spriteHeight / 2f
+        val extentX = kotlin.math.abs(projectedWidthAxis.x) * halfWidth +
+            kotlin.math.abs(projectedHeightAxis.x) * halfHeight
+        val extentY = kotlin.math.abs(projectedWidthAxis.y) * halfWidth +
+            kotlin.math.abs(projectedHeightAxis.y) * halfHeight
+        return SpriteScreenBounds(
+            left = center.x - extentX,
+            bottom = center.y - extentY,
+            right = center.x + extentX,
+            top = center.y + extentY
+        )
+    }
+
+    fun projectedHalfExtents(
+        rotationDegrees: Float,
+        spriteWidth: Float,
+        spriteHeight: Float,
+        projection: WorldProjection? = null
+    ): WorldPoint {
+        require(spriteWidth > 0f && spriteHeight > 0f)
+        val radians = Math.toRadians(rotationDegrees.toDouble())
+        val widthAxisX = kotlin.math.cos(radians).toFloat()
+        val widthAxisY = kotlin.math.sin(radians).toFloat()
+        val heightAxisX = -widthAxisY
+        val heightAxisY = widthAxisX
+        val projectedWidthAxis = projection?.projectDirection(widthAxisX, widthAxisY)
+            ?: WorldPoint(widthAxisX, widthAxisY)
+        val projectedHeightAxis = projection?.projectDirection(heightAxisX, heightAxisY)
+            ?: WorldPoint(heightAxisX, heightAxisY)
+        return WorldPoint(
+            x = kotlin.math.abs(projectedWidthAxis.x) * spriteWidth / 2f +
+                kotlin.math.abs(projectedHeightAxis.x) * spriteHeight / 2f,
+            y = kotlin.math.abs(projectedWidthAxis.y) * spriteWidth / 2f +
+                kotlin.math.abs(projectedHeightAxis.y) * spriteHeight / 2f
+        )
+    }
+}
 
 data class RoadCenterlinePoint(
     val x: Float,
@@ -161,17 +230,46 @@ class ExitDrivePath private constructor(
     val networkPoint: Pair<Float, Float>,
     val departureDirection: Pair<Float, Float>,
     val destination: Pair<Float, Float>,
-    val roadWidth: Float
+    val roadWidth: Float,
+    private val screenWidth: Float,
+    private val screenHeight: Float,
+    private val projection: WorldProjection?
 ) {
     private val corridorCache = ConcurrentHashMap<ExitDrivePath, CorridorResult>()
 
     fun phaseAt(distance: Float): ExitDrivePhase = when {
         distance >= totalDistance -> ExitDrivePhase.LEVEL_COMPLETE
         distance < parkingClearDistance -> ExitDrivePhase.CAR_ENTERING_ROAD
+        distance < networkDistance -> ExitDrivePhase.ROAD_TRAVEL
         else -> ExitDrivePhase.CAR_DEPARTING
     }
 
-    fun poseAt(distance: Float): DrivePose = interpolatedPoseAt(samples, distance)
+    fun poseAt(distance: Float): DrivePose =
+        interpolatedPoseAt(samples, distance)
+
+    fun isSpriteOutsideViewport(
+        pose: DrivePose,
+        spriteWidth: Float,
+        spriteHeight: Float,
+        currentProjection: WorldProjection? = projection,
+        currentScreenWidth: Float = screenWidth,
+        currentScreenHeight: Float = screenHeight
+    ): Boolean = TransformedSpriteBounds.calculate(
+        pose,
+        spriteWidth,
+        spriteHeight,
+        currentProjection
+    ).isOutside(currentScreenWidth, currentScreenHeight)
+
+    fun poseBeyondDestination(distance: Float): DrivePose {
+        require(distance >= 0f && distance.isFinite())
+        val endPose = poseAt(totalDistance)
+        return DrivePose(
+            x = endPose.x + departureDirection.first * distance,
+            y = endPose.y + departureDirection.second * distance,
+            rotationDegrees = endPose.rotationDegrees
+        )
+    }
 
     fun roadCenterlinePoints(maxStepDistance: Float): List<RoadCenterlinePoint> =
         roadPointsBetween(parkingAccessDistance, totalDistance, maxStepDistance)
@@ -208,10 +306,18 @@ class ExitDrivePath private constructor(
                 }
             }
         }
+        val sharedStart = thisStart
+        val otherSharedStart = otherStart
+        if (sharedStart == null || otherSharedStart == null) {
+            val result = CorridorResult(null)
+            corridorCache.putIfAbsent(other, result)
+            other.corridorCache.putIfAbsent(this, result)
+            return corridorCache[other]?.corridor
+        }
         val shared = SharedCorridor(
-            thisStartDistance = minOf(thisStart ?: queueDistanceToNetwork, queueDistanceToNetwork),
+            thisStartDistance = minOf(sharedStart, queueDistanceToNetwork),
             thisEndDistance = totalDistance,
-            otherStartDistance = minOf(otherStart ?: other.queueDistanceToNetwork, other.queueDistanceToNetwork),
+            otherStartDistance = minOf(otherSharedStart, other.queueDistanceToNetwork),
             otherEndDistance = other.totalDistance
         )
         val result = CorridorResult(shared)
@@ -234,7 +340,12 @@ class ExitDrivePath private constructor(
         }
     }
 
-    internal data class PathSample(val x: Float, val y: Float, val distance: Float)
+    internal data class PathSample(
+        val x: Float,
+        val y: Float,
+        val distance: Float,
+        var rotationDegrees: Float = 0f
+    )
 
     internal data class SharedCorridor(
         val thisStartDistance: Float,
@@ -255,7 +366,8 @@ class ExitDrivePath private constructor(
     companion object {
         private const val DESTINATION_MARGIN_CELLS = 0.2f
         private const val HUD_CLEARANCE_CELLS = 0.2f
-        private const val TURN_RADIUS_CELL_RATIO = 0.2f
+        private const val TURN_RADIUS_CELL_RATIO = 0.45f
+        private const val ORIENTATION_SMOOTHING_CELLS = 0.25f
         private const val VEHICLE_INSET_RATIO = 0.075f
         private const val DIRECTION_EPSILON = 0.0001f
 
@@ -264,49 +376,77 @@ class ExitDrivePath private constructor(
             distance: Float
         ): DrivePose {
             val targetDistance = distance.coerceIn(0f, samples.last().distance)
-        var low = 0
-        var high = samples.lastIndex
-        while (low + 1 < high) {
-            val middle = (low + high) ushr 1
-            if (samples[middle].distance < targetDistance) low = middle else high = middle
-        }
-        val start = samples[low]
-        val end = samples[high]
-        val segmentDistance = end.distance - start.distance
-        val progress = if (segmentDistance > 0f) {
-            ((targetDistance - start.distance) / segmentDistance).coerceIn(0f, 1f)
-        } else {
-            0f
-        }
-        val currentHeading = headingBetween(start, end)
-        val previousHeading = if (low > 0) {
-            headingBetween(samples[low - 1], start)
-        } else {
-            currentHeading
-        }
-        val nextHeading = if (high < samples.lastIndex) {
-            headingBetween(end, samples[high + 1])
-        } else {
-            currentHeading
-        }
-        val startHeading = interpolateHeading(previousHeading, currentHeading, 0.5f)
-        val endHeading = interpolateHeading(currentHeading, nextHeading, 0.5f)
-        val heading = interpolateHeading(startHeading, endHeading, progress)
+            var low = 0
+            var high = samples.lastIndex
+            while (low + 1 < high) {
+                val middle = (low + high) ushr 1
+                if (samples[middle].distance < targetDistance) low = middle else high = middle
+            }
+            val start = samples[low]
+            val end = samples[high]
+            val segmentDistance = end.distance - start.distance
+            val progress = if (segmentDistance > 0f) {
+                ((targetDistance - start.distance) / segmentDistance).coerceIn(0f, 1f)
+            } else {
+                0f
+            }
+            val rotationDelta = ((end.rotationDegrees - start.rotationDegrees + 540f) % 360f) - 180f
             return DrivePose(
                 x = start.x + (end.x - start.x) * progress,
                 y = start.y + (end.y - start.y) * progress,
-                rotationDegrees = heading - 90f
+                rotationDegrees = start.rotationDegrees + rotationDelta * progress
             )
         }
 
-        private fun headingBetween(start: PathSample, end: PathSample): Float =
-            Math.toDegrees(atan2((end.y - start.y).toDouble(), (end.x - start.x).toDouble())).toFloat()
+        private fun withSmoothedHeadings(
+            samples: List<PathSample>,
+            smoothingDistance: Float
+        ) {
+            var startIndex = 0
+            var endIndex = 0
+            val lastSegment = samples.lastIndex - 1
+            for (sample in samples) {
+                val startDistance = (sample.distance - smoothingDistance).coerceAtLeast(0f)
+                val endDistance = (sample.distance + smoothingDistance)
+                    .coerceAtMost(samples.last().distance)
+                while (startIndex < lastSegment &&
+                    samples[startIndex + 1].distance < startDistance
+                ) {
+                    startIndex++
+                }
+                while (endIndex < lastSegment &&
+                    samples[endIndex + 1].distance < endDistance
+                ) {
+                    endIndex++
+                }
+                val startX = coordinateAt(samples, startIndex, startDistance, useX = true)
+                val startY = coordinateAt(samples, startIndex, startDistance, useX = false)
+                val endX = coordinateAt(samples, endIndex, endDistance, useX = true)
+                val endY = coordinateAt(samples, endIndex, endDistance, useX = false)
+                val rotation = Math.toDegrees(
+                    atan2((endY - startY).toDouble(), (endX - startX).toDouble())
+                ).toFloat() - 90f
+                sample.rotationDegrees = rotation
+            }
+        }
 
-        private fun interpolateHeading(from: Float, to: Float, progress: Float): Float {
-            var delta = (to - from) % 360f
-            if (delta > 180f) delta -= 360f
-            if (delta < -180f) delta += 360f
-            return from + delta * progress
+        private fun coordinateAt(
+            samples: List<PathSample>,
+            startIndex: Int,
+            distance: Float,
+            useX: Boolean
+        ): Float {
+            val start = samples[startIndex]
+            val end = samples[startIndex + 1]
+            val segmentDistance = end.distance - start.distance
+            val progress = if (segmentDistance > 0f) {
+                ((distance - start.distance) / segmentDistance).coerceIn(0f, 1f)
+            } else {
+                0f
+            }
+            val startCoordinate = if (useX) start.x else start.y
+            val endCoordinate = if (useX) end.x else end.y
+            return startCoordinate + (endCoordinate - startCoordinate) * progress
         }
 
         fun create(
@@ -326,8 +466,13 @@ class ExitDrivePath private constructor(
             val access = parkingAccessPoint(layout, exit)
             val start = vehicleCenter(layout, vehicle, startPosition)
             val metrics = RoadEnvironmentLayout.roadMetrics(layout)
+            val spriteFit = VehicleSpriteLayout.fitForVehicle(
+                vehicle,
+                level.targetVehicleId,
+                layout.cellSize
+            )
             val radius = min(
-                metrics.roadWidth * 0.25f,
+                metrics.roadWidth * 0.55f,
                 layout.cellSize * TURN_RADIUS_CELL_RATIO
             )
             val candidates = RoadNetworkLayout.outletSides(exit, layout).map { outletSide ->
@@ -335,14 +480,13 @@ class ExitDrivePath private constructor(
                     level,
                     layout,
                     exit,
-                    vehicle,
-                    startPosition,
                     projection,
                     metrics,
                     radius,
                     start,
                     access,
-                    outletSide
+                    outletSide,
+                    spriteFit
                 )
             }
             val selected = candidates.firstOrNull { candidate ->
@@ -353,7 +497,10 @@ class ExitDrivePath private constructor(
             )
             val parkingClearDistance = selected.samples.firstOrNull { sample ->
                 !DriveCollision.overlapsRectangle(
-                    interpolatedPoseAt(selected.samples, sample.distance),
+                    interpolatedPoseAt(
+                        selected.samples,
+                        sample.distance
+                    ),
                     vehicle,
                     layout.cellSize,
                     layout.boardLeft,
@@ -375,7 +522,10 @@ class ExitDrivePath private constructor(
                 networkPoint = selected.networkPoint,
                 departureDirection = selected.departureDirection,
                 destination = selected.destination,
-                roadWidth = metrics.roadWidth
+                roadWidth = metrics.roadWidth,
+                screenWidth = layout.screenWidth,
+                screenHeight = layout.screenHeight,
+                projection = projection
             )
         }
 
@@ -383,14 +533,13 @@ class ExitDrivePath private constructor(
             level: LevelDefinition,
             layout: GameLayout,
             exit: Exit,
-            vehicle: Vehicle,
-            startPosition: Position,
             projection: WorldProjection?,
             metrics: RoadSurfaceMetrics,
             radius: Float,
             start: Pair<Float, Float>,
             access: Pair<Float, Float>,
-            outletSide: ExitSide
+            outletSide: ExitSide,
+            spriteFit: SpriteFit
         ): PathCandidate {
             val direction = when (outletSide) {
                 ExitSide.LEFT -> -1f to 0f
@@ -398,34 +547,39 @@ class ExitDrivePath private constructor(
                 ExitSide.TOP -> 0f to 1f
                 ExitSide.BOTTOM -> 0f to -1f
             }
-            val route = RoadNetworkLayout.routeToOutlet(level, layout, exit, outletSide)
+            val route = RoadNetworkLayout.directSideDepartureRoute(level, layout, exit, outletSide)
             val junction = route[route.lastIndex - 1]
-            val networkPoint = RoadCenterlinePoint(
-                junction.x + direction.first * radius,
-                junction.y + direction.second * radius
-            )
+            val networkPoint =
+                junction.x + direction.first * radius to junction.y + direction.second * radius
             val destination = offScreenDestination(
                 layout,
-                networkPoint.x to networkPoint.y,
+                networkPoint,
                 direction,
-                vehicle,
+                spriteFit,
                 projection
             )
             val centerline = route.dropLast(1).map { it.x to it.y } + listOf(destination)
             val builder = PathBuilder(start.first, start.second, layout.cellSize)
             builder.roundedPolyline(listOf(start) + centerline, radius)
             val parkingAccessDistance = builder.distanceAt(access)
-            val networkDistance = builder.distanceAt(networkPoint.x to networkPoint.y)
+            val networkDistance = builder.distanceAt(
+                networkPoint,
+                parkingAccessDistance
+            )
             val queueDistanceToNetwork = networkDistance
-            builder.lineTo(destination.first, destination.second)
             val (samples, totalDistance) = builder.build()
+            withSmoothedHeadings(
+                samples,
+                layout.cellSize * ORIENTATION_SMOOTHING_CELLS
+            )
+            val networkPose = interpolatedPoseAt(samples, networkDistance)
             return PathCandidate(
                 samples = samples,
                 totalDistance = totalDistance,
                 parkingAccessDistance = parkingAccessDistance,
                 networkDistance = networkDistance,
                 queueDistanceToNetwork = queueDistanceToNetwork,
-                networkPoint = networkPoint.x to networkPoint.y,
+                networkPoint = networkPose.x to networkPose.y,
                 departureDirection = direction,
                 destination = destination
             )
@@ -505,51 +659,39 @@ class ExitDrivePath private constructor(
             layout: GameLayout,
             start: Pair<Float, Float>,
             direction: Pair<Float, Float>,
-            vehicle: Vehicle,
+            spriteFit: SpriteFit,
             projection: WorldProjection?
         ): Pair<Float, Float> {
-            val bodyLength = vehicle.length * layout.cellSize * (1f - 2f * VEHICLE_INSET_RATIO)
-            val margin = bodyLength / 2f + layout.cellSize * DESTINATION_MARGIN_CELLS
-            val horizontalDistance = when {
-                direction.first > DIRECTION_EPSILON ->
-                    (layout.screenWidth + margin - start.first) / direction.first
-                direction.first < -DIRECTION_EPSILON ->
-                    (-margin - start.first) / direction.first
-                else -> Float.POSITIVE_INFINITY
-            }
-            val verticalDistance = when {
-                direction.second > DIRECTION_EPSILON ->
-                    (layout.screenHeight + margin - start.second) / direction.second
-                direction.second < -DIRECTION_EPSILON ->
-                    (-margin - start.second) / direction.second
-                else -> Float.POSITIVE_INFINITY
-            }
-            val worldDistance = min(horizontalDistance, verticalDistance)
-            val projectedDistance = projection?.let {
-                val projectedStart = it.project(start.first, start.second)
-                val projectedDirection = it.projectDirection(direction.first, direction.second)
-                val projectedRadius = it.projectedBoundsRadius(bodyLength / 2f, layout.cellSize / 2f)
-                val projectedMarginX = projectedRadius.x +
-                    it.fitScale * layout.cellSize * DESTINATION_MARGIN_CELLS
-                val projectedMarginY = projectedRadius.y +
-                    it.fitScale * layout.cellSize * DESTINATION_MARGIN_CELLS
-                val distanceToHorizontalEdge = when {
+            val rotation = Math.toDegrees(
+                atan2(direction.second.toDouble(), direction.first.toDouble())
+            ).toFloat() - 90f
+            val extents = TransformedSpriteBounds.projectedHalfExtents(
+                rotation,
+                spriteFit.width,
+                spriteFit.height,
+                projection
+            )
+            val projectedStart = projection?.project(start.first, start.second)
+                ?: WorldPoint(start.first, start.second)
+            val projectedDirection = projection?.projectDirection(direction.first, direction.second)
+                ?: WorldPoint(direction.first, direction.second)
+            val distance = min(
+                when {
                     projectedDirection.x > DIRECTION_EPSILON ->
-                        (layout.screenWidth + projectedMarginX - projectedStart.x) / projectedDirection.x
+                        (layout.screenWidth + extents.x - projectedStart.x) / projectedDirection.x
                     projectedDirection.x < -DIRECTION_EPSILON ->
-                        (-projectedMarginX - projectedStart.x) / projectedDirection.x
+                        (-extents.x - projectedStart.x) / projectedDirection.x
                     else -> Float.POSITIVE_INFINITY
-                }
-                val distanceToVerticalEdge = when {
+                },
+                when {
                     projectedDirection.y > DIRECTION_EPSILON ->
-                        (layout.screenHeight + projectedMarginY - projectedStart.y) / projectedDirection.y
+                        (layout.screenHeight + extents.y - projectedStart.y) / projectedDirection.y
                     projectedDirection.y < -DIRECTION_EPSILON ->
-                        (-projectedMarginY - projectedStart.y) / projectedDirection.y
+                        (-extents.y - projectedStart.y) / projectedDirection.y
                     else -> Float.POSITIVE_INFINITY
                 }
-                min(distanceToHorizontalEdge, distanceToVerticalEdge)
-            } ?: 0f
-            val distance = maxOf(worldDistance, projectedDistance)
+            ) + (projection?.fitScale ?: 1f) * layout.cellSize *
+                DESTINATION_MARGIN_CELLS / hypot(projectedDirection.x, projectedDirection.y)
             require(distance.isFinite() && distance > 0f) {
                 "The road exit direction must lead toward a screen edge."
             }
@@ -563,20 +705,27 @@ class ExitDrivePath private constructor(
         var distance = 0f
             private set
 
-        fun distanceAt(point: Pair<Float, Float>): Float {
+        fun distanceAt(point: Pair<Float, Float>, minimumDistance: Float = 0f): Float {
             var nearestDistance = 0f
             var nearestSquaredDistance = Float.POSITIVE_INFINITY
             for (index in 0 until samples.lastIndex) {
                 val start = samples[index]
                 val end = samples[index + 1]
+                if (end.distance < minimumDistance) continue
                 val deltaX = end.x - start.x
                 val deltaY = end.y - start.y
                 val segmentLengthSquared = deltaX * deltaX + deltaY * deltaY
+                val minimumProgress = if (end.distance > start.distance) {
+                    ((minimumDistance - start.distance) / (end.distance - start.distance))
+                        .coerceIn(0f, 1f)
+                } else {
+                    0f
+                }
                 val progress = if (segmentLengthSquared <= DISTANCE_EPSILON) {
                     0f
                 } else {
                     (((point.first - start.x) * deltaX + (point.second - start.y) * deltaY) /
-                        segmentLengthSquared).coerceIn(0f, 1f)
+                        segmentLengthSquared).coerceIn(minimumProgress, 1f)
                 }
                 val offsetX = point.first - (start.x + deltaX * progress)
                 val offsetY = point.second - (start.y + deltaY * progress)
@@ -604,13 +753,11 @@ class ExitDrivePath private constructor(
                 val incomingLength = hypot(incomingX, incomingY)
                 val outgoingLength = hypot(outgoingX, outgoingY)
                 val cross = incomingX * outgoingY - incomingY * outgoingX
-                val dot = incomingX * outgoingX + incomingY * outgoingY
                 if (
                     radius <= DISTANCE_EPSILON ||
                     incomingLength <= DISTANCE_EPSILON ||
                     outgoingLength <= DISTANCE_EPSILON ||
-                    kotlin.math.abs(cross) <= DISTANCE_EPSILON ||
-                    dot < 0f
+                    kotlin.math.abs(cross) <= DISTANCE_EPSILON
                 ) {
                     lineTo(corner.first, corner.second)
                     continue
@@ -683,7 +830,7 @@ class ExitDrivePath private constructor(
             const val TURN_CONTROL_RATIO = 0.5522848f
         }
 
-        fun build(): Pair<List<PathSample>, Float> = samples.toList() to distance
+        fun build(): Pair<List<PathSample>, Float> = samples to distance
 
         private fun append(x: Float, y: Float) {
             val previous = samples.last()
@@ -698,7 +845,8 @@ class ExitDrivePath private constructor(
 
 class ExitDriveSequence(
     val path: ExitDrivePath,
-    private val speed: Float
+    private val speed: Float,
+    private val acceleration: Float = speed * DEFAULT_ACCELERATION_FACTOR
 ) {
     var phase: ExitDrivePhase = path.phaseAt(0f)
         private set
@@ -706,15 +854,25 @@ class ExitDriveSequence(
         private set
     var distanceTravelled: Float = 0f
         private set
+    val currentSpeed: Float
+        get() = if (returningToParking) {
+            returnProfile?.speedAt(returnStartDistance - distanceTravelled) ?: 0f
+        } else {
+            outboundProfile.speedAt(distanceTravelled)
+        }
     private var elapsedSeconds = 0f
-    private val durationSeconds = path.totalDistance / speed * 2f
+    private val outboundProfile: KinematicMotionProfile
     private var returningToParking = false
     private var returnStartDistance = 0f
     private var returnElapsedSeconds = 0f
-    private var returnDurationSeconds = 0f
+    private var returnProfile: KinematicMotionProfile? = null
+    private var departureExtensionDistance = 0f
+    private var departureExtensionSpeed = 0f
 
     init {
         require(speed > 0f)
+        require(acceleration > 0f)
+        outboundProfile = KinematicMotionProfile(path.totalDistance, speed, acceleration)
     }
 
     val isComplete: Boolean
@@ -734,11 +892,12 @@ class ExitDriveSequence(
     }
 
     fun previewDistance(deltaSeconds: Float): Float {
-        require(deltaSeconds >= 0f)
+        require(deltaSeconds >= 0f && deltaSeconds.isFinite())
         return if (returningToParking) {
-            returnDistanceAt(returnElapsedSeconds + deltaSeconds)
+            returnStartDistance - requireNotNull(returnProfile)
+                .distanceAt(returnElapsedSeconds + deltaSeconds)
         } else {
-            distanceAt(elapsedSeconds + deltaSeconds)
+            outboundProfile.distanceAt(elapsedSeconds + deltaSeconds)
         }
     }
 
@@ -748,33 +907,35 @@ class ExitDriveSequence(
         return advanceToDistance(previewDistance(deltaSeconds))
     }
 
+    fun advanceBeyondDestination(deltaSeconds: Float): DrivePose {
+        require(deltaSeconds >= 0f && deltaSeconds.isFinite())
+        if (!isComplete || deltaSeconds == 0f) return pose
+        val nextSpeed = min(speed, departureExtensionSpeed + acceleration * deltaSeconds)
+        departureExtensionDistance += (departureExtensionSpeed + nextSpeed) * 0.5f * deltaSeconds
+        departureExtensionSpeed = nextSpeed
+        distanceTravelled = path.totalDistance + departureExtensionDistance
+        pose = path.poseBeyondDestination(departureExtensionDistance)
+        return pose
+    }
+
     fun startReturnToParking() {
         if (returningToParking || isComplete) return
         returningToParking = true
         returnStartDistance = distanceTravelled
         returnElapsedSeconds = 0f
-        returnDurationSeconds = if (returnStartDistance <= DISTANCE_EPSILON) {
-            0f
-        } else {
-            returnStartDistance / speed * 2f
-        }
+        returnProfile = KinematicMotionProfile(returnStartDistance, speed, acceleration)
         phase = ExitDrivePhase.RETURNING_TO_PARKING
     }
 
     fun advanceToDistance(distance: Float): DrivePose {
         if (returningToParking) {
             require(distance in 0f..distanceTravelled)
-            val progress = if (returnStartDistance <= DISTANCE_EPSILON) {
-                1f
-            } else {
-                1f - distance / returnStartDistance
-            }
-            returnElapsedSeconds = inverseSmoothstep(progress) * returnDurationSeconds
+            returnElapsedSeconds = requireNotNull(returnProfile)
+                .elapsedAt(returnStartDistance - distance)
             phase = ExitDrivePhase.RETURNING_TO_PARKING
         } else {
             require(distance in distanceTravelled..path.totalDistance)
-            val progress = (distance / path.totalDistance).coerceIn(0f, 1f)
-            elapsedSeconds = inverseSmoothstep(progress) * durationSeconds
+            elapsedSeconds = outboundProfile.elapsedAt(distance)
             phase = path.phaseAt(distance)
         }
         distanceTravelled = distance
@@ -782,43 +943,78 @@ class ExitDriveSequence(
         return pose
     }
 
-    private fun distanceAt(elapsed: Float): Float {
-        val progress = (elapsed / durationSeconds).coerceIn(0f, 1f)
-        return path.totalDistance * smoothstep(progress)
+    private companion object {
+        const val DISTANCE_EPSILON = 0.0001f
+        const val DEFAULT_ACCELERATION_FACTOR = 2f
+    }
+}
+
+private class KinematicMotionProfile(
+    private val distance: Float,
+    maximumSpeed: Float,
+    private val acceleration: Float
+) {
+    private val peakSpeed = min(maximumSpeed, sqrt(distance * acceleration))
+    private val accelerationTime = if (peakSpeed > DISTANCE_EPSILON) peakSpeed / acceleration else 0f
+    private val accelerationDistance = 0.5f * peakSpeed * peakSpeed / acceleration
+    private val cruiseDistance = (distance - accelerationDistance * 2f).coerceAtLeast(0f)
+    private val cruiseTime = if (peakSpeed > DISTANCE_EPSILON) cruiseDistance / peakSpeed else 0f
+    private val duration = accelerationTime * 2f + cruiseTime
+
+    fun distanceAt(elapsedSeconds: Float): Float {
+        if (distance <= DISTANCE_EPSILON || elapsedSeconds <= 0f) return 0f
+        val elapsed = elapsedSeconds.coerceAtMost(duration)
+        return when {
+            elapsed < accelerationTime ->
+                (0.5f * acceleration * elapsed * elapsed).coerceAtMost(distance)
+            elapsed < accelerationTime + cruiseTime ->
+                accelerationDistance + peakSpeed * (elapsed - accelerationTime)
+            else -> {
+                val remaining = duration - elapsed
+                distance - 0.5f * acceleration * remaining * remaining
+            }
+        }.coerceIn(0f, distance)
     }
 
-    private fun returnDistanceAt(elapsed: Float): Float {
-        if (returnStartDistance <= DISTANCE_EPSILON) return 0f
-        val progress = (elapsed / returnDurationSeconds).coerceIn(0f, 1f)
-        return returnStartDistance * (1f - smoothstep(progress))
+    fun elapsedAt(travelledDistance: Float): Float {
+        if (distance <= DISTANCE_EPSILON) return 0f
+        val travelled = travelledDistance.coerceIn(0f, distance)
+        return when {
+            travelled <= accelerationDistance ->
+                sqrt(2f * travelled / acceleration)
+            travelled < distance - accelerationDistance ->
+                accelerationTime + (travelled - accelerationDistance) / peakSpeed
+            else -> duration - sqrt(2f * (distance - travelled) / acceleration)
+        }.coerceIn(0f, duration)
     }
 
-    private fun inverseSmoothstep(value: Float): Float {
-        var low = 0f
-        var high = 1f
-        repeat(INVERSE_STEPS) {
-            val middle = (low + high) / 2f
-            if (smoothstep(middle) < value) low = middle else high = middle
-        }
-        return (low + high) / 2f
+    fun speedAt(travelledDistance: Float): Float {
+        if (distance <= DISTANCE_EPSILON) return 0f
+        val travelled = travelledDistance.coerceIn(0f, distance)
+        return when {
+            travelled <= accelerationDistance ->
+                sqrt(2f * acceleration * travelled)
+            travelled >= distance - accelerationDistance ->
+                sqrt(2f * acceleration * (distance - travelled))
+            else -> peakSpeed
+        }.coerceAtMost(peakSpeed)
     }
-
-    private fun smoothstep(value: Float): Float =
-        value * value * (3f - 2f * value)
 
     private companion object {
         const val DISTANCE_EPSILON = 0.0001f
-        const val INVERSE_STEPS = 24
     }
 }
 
 data class ActiveExitDrive(
     val vehicleId: String,
     val vehicle: Vehicle,
-    val sequence: ExitDriveSequence
+    val sequence: ExitDriveSequence,
+    val pedestrianCrossing: PedestrianCrossingMarking? = null
 )
 
 object ExitDriveSafety {
+    private const val VEHICLE_COLLISION_HALF_LENGTH_RATIO = 0.425f
+
     fun advance(
         drives: List<ActiveExitDrive>,
         deltaSeconds: Float,
@@ -826,57 +1022,70 @@ object ExitDriveSafety {
         shouldYield: (ActiveExitDrive, DrivePose) -> Boolean = { _, _ -> false }
     ): List<ActiveExitDrive> {
         require(deltaSeconds >= 0f)
-        val pedestrianImpacts = mutableListOf<ActiveExitDrive>()
-        val sharedCorridors =
-            Array(drives.size) { arrayOfNulls<ExitDrivePath.SharedCorridor>(drives.size) }
-        drives.indices.forEach { firstIndex ->
-            for (secondIndex in firstIndex + 1 until drives.size) {
-                val firstPath = drives[firstIndex].sequence.path
-                val secondPath = drives[secondIndex].sequence.path
-                val shared = firstPath.sharedCorridor(secondPath, cellSize)
-                sharedCorridors[firstIndex][secondIndex] = shared
-                sharedCorridors[secondIndex][firstIndex] = shared?.reversed()
-            }
-        }
+        var pedestrianImpacts: MutableList<ActiveExitDrive>? = null
         var index = 0
         while (index < drives.size) {
             val drive = drives[index]
             val sequence = drive.sequence
-            val leaderIndex = queueLeaderIndex(drives, index, sharedCorridors)
+            if (sequence.isComplete) {
+                index++
+                continue
+            }
             var candidateDistance = sequence.previewDistance(deltaSeconds)
             if (!sequence.isReturningToParking &&
-                (shouldYield(drive, sequence.pose) ||
-                    shouldYield(drive, sequence.path.poseAt(candidateDistance)))
+                (shouldYieldAtCrossing(drive, sequence.pose, cellSize, shouldYield) ||
+                    shouldYieldAtCrossing(
+                        drive,
+                        sequence.path.poseAt(candidateDistance),
+                        cellSize,
+                        shouldYield
+                    ))
             ) {
                 sequence.startReturnToParking()
-                pedestrianImpacts += drive
+                val impacts = pedestrianImpacts ?: mutableListOf<ActiveExitDrive>().also {
+                    pedestrianImpacts = it
+                }
+                impacts += drive
                 candidateDistance = sequence.previewDistance(deltaSeconds)
             }
             if (sequence.isReturningToParking &&
-                shouldYield(drive, sequence.path.poseAt(candidateDistance))
+                shouldYieldAtCrossing(
+                    drive,
+                    sequence.path.poseAt(candidateDistance),
+                    cellSize,
+                    shouldYield
+                )
             ) {
                 candidateDistance = sequence.distanceTravelled
             }
-            if (leaderIndex >= 0 && !sequence.isReturningToParking) {
-                val leader = drives[leaderIndex]
-                val followerCorridor = requireNotNull(sharedCorridors[index][leaderIndex])
-                val leaderCorridor = requireNotNull(sharedCorridors[leaderIndex][index])
-                val leaderClearance = leader.vehicle.length * cellSize +
-                    leader.sequence.path.roadWidth / 2f
-                if (leader.sequence.distanceTravelled <
-                    minOf(
-                        leaderCorridor.thisEndDistance + leaderClearance,
-                        leader.sequence.path.totalDistance
-                    )
-                ) {
-                    val followerClearance = drive.vehicle.length * cellSize +
-                        sequence.path.roadWidth / 2f
-                    val holdingDistance =
-                        (followerCorridor.thisStartDistance - followerClearance).coerceAtLeast(0f)
-                    candidateDistance = minOf(
-                        candidateDistance,
-                        maxOf(sequence.distanceTravelled, holdingDistance)
-                    )
+            if (!sequence.isReturningToParking) {
+                var otherIndex = 0
+                while (otherIndex < drives.size) {
+                    if (otherIndex != index) {
+                        val other = drives[otherIndex]
+                        val shared = sequence.path.sharedCorridor(other.sequence.path, cellSize)
+                        val thisLeads = sequence.path.queueDistanceToNetwork <
+                            other.sequence.path.queueDistanceToNetwork ||
+                            (sequence.path.queueDistanceToNetwork ==
+                                other.sequence.path.queueDistanceToNetwork &&
+                                drive.vehicleId < other.vehicleId)
+                        if (shared != null && !thisLeads && !other.sequence.isComplete &&
+                            !other.sequence.isReturningToParking &&
+                            other.sequence.distanceTravelled <= shared.otherEndDistance
+                        ) {
+                            val stoppingGap =
+                                (drive.vehicle.length + other.vehicle.length) * cellSize *
+                                    VEHICLE_COLLISION_HALF_LENGTH_RATIO +
+                                    maxOf(sequence.path.roadWidth, other.sequence.path.roadWidth) / 2f
+                            val safeStopDistance =
+                                (shared.thisStartDistance - stoppingGap).coerceAtLeast(0f)
+                            candidateDistance = minOf(
+                                candidateDistance,
+                                maxOf(sequence.distanceTravelled, safeStopDistance)
+                            )
+                        }
+                    }
+                    otherIndex++
                 }
             }
             val candidatePoseAfterYield = sequence.path.poseAt(candidateDistance)
@@ -900,38 +1109,15 @@ object ExitDriveSafety {
             }
             index++
         }
-        return pedestrianImpacts
+        return pedestrianImpacts ?: emptyList()
     }
 
-    private fun queueLeaderIndex(
-        drives: List<ActiveExitDrive>,
-        followerIndex: Int,
-        sharedCorridors: Array<Array<ExitDrivePath.SharedCorridor?>>
-    ): Int {
-        val follower = drives[followerIndex]
-        var leaderIndex = -1
-        var index = 0
-        while (index < drives.size) {
-            if (index != followerIndex) {
-                val candidate = drives[index]
-                if (sharedCorridors[followerIndex][index] != null &&
-                    precedes(candidate, follower)
-                ) {
-                    if (leaderIndex < 0 || precedes(drives[leaderIndex], candidate)) {
-                        leaderIndex = index
-                    }
-                }
-            }
-            index++
-        }
-        return leaderIndex
-    }
-
-    private fun precedes(first: ActiveExitDrive, second: ActiveExitDrive): Boolean {
-        val distanceOrder = first.sequence.path.queueDistanceToNetwork.compareTo(
-            second.sequence.path.queueDistanceToNetwork
-        )
-        return distanceOrder < 0 || (distanceOrder == 0 && first.vehicleId < second.vehicleId)
-    }
-
+    private fun shouldYieldAtCrossing(
+        drive: ActiveExitDrive,
+        pose: DrivePose,
+        cellSize: Float,
+        shouldYield: (ActiveExitDrive, DrivePose) -> Boolean
+    ): Boolean =
+        drive.pedestrianCrossing?.overlapsVehicle(pose, drive.vehicle, cellSize) == true &&
+            shouldYield(drive, pose)
 }

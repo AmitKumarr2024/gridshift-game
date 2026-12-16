@@ -1,6 +1,5 @@
 package com.traffic.escape.compat
 
-import com.traffic.escape.compat.engine.CollisionTracker
 import com.traffic.escape.compat.engine.MoveResult
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.engine.TapExitController
@@ -42,35 +41,34 @@ class VehicleCollisionShakeTest {
     }
 
     @Test
-    fun `blocked taps animate without changing positions or occupancy and still reach game over`() {
+    fun `repeated blocked taps do not prevent a later legal exit`() {
         val level = blockedLevel()
         val engine = PuzzleEngine(level)
-        val collisions = CollisionTracker()
-        val controller = TapExitController(engine, collisions)
+        val controller = TapExitController(engine)
         val shake = VehicleCollisionShake()
         val state = engine.initialState
         val occupied = engine.occupiedCells(state)
 
-        repeat(3) {
+        repeat(5) {
             val blocked = assertIs<TapExitResult.Blocked>(controller.tap(state, "target"))
             shake.start("target")
             shake.advance(0.04f)
 
+            assertEquals("blocker", blocked.blockerId)
             assertEquals(state, engine.initialState)
             assertEquals(occupied, engine.occupiedCells(state))
-            assertTrue(blocked.status.counted)
         }
 
-        assertTrue(collisions.gameOver)
-        assertEquals(3, collisions.collisions)
+        val started = assertIs<TapExitResult.Started>(controller.tap(state, "blocker"))
+        val moved = assertIs<MoveResult.Success>(engine.applyMove(state, started.move))
+        assertTrue(moved.state.clearedVehicleIds.contains("blocker"))
     }
 
     @Test
     fun `valid exit remains accepted while a different vehicle is shaking`() {
         val level = blockedLevel()
         val engine = PuzzleEngine(level)
-        val collisions = CollisionTracker()
-        val controller = TapExitController(engine, collisions)
+        val controller = TapExitController(engine)
         val shake = VehicleCollisionShake()
         shake.start("target")
 
@@ -79,7 +77,6 @@ class VehicleCollisionShakeTest {
 
         assertTrue(moved.state.departingVehicleIds.isEmpty())
         assertTrue(moved.state.clearedVehicleIds.contains("blocker"))
-        assertEquals(0, collisions.collisions)
         assertEquals(0f, shake.horizontalOffsetFor("blocker", 100f))
     }
 

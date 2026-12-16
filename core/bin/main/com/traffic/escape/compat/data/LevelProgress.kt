@@ -8,6 +8,8 @@ interface LevelProgressStore {
     fun saveStars(levelId: String, stars: Int)
     fun bestTimeMillis(levelId: String): Long
     fun saveBestTimeMillis(levelId: String, timeMillis: Long)
+    fun bestMoves(levelId: String): Int
+    fun saveBestMoves(levelId: String, moves: Int)
     fun currentLevelId(): String?
     fun saveCurrentLevelId(levelId: String)
     fun coinBalance(): Int
@@ -35,6 +37,15 @@ class PreferencesLevelProgressStore(
         preferences.flush()
     }
 
+    override fun bestMoves(levelId: String): Int =
+        preferences.getInteger(bestMovesKey(levelId), 0).coerceAtLeast(0)
+
+    override fun saveBestMoves(levelId: String, moves: Int) {
+        require(moves > 0)
+        preferences.putInteger(bestMovesKey(levelId), moves)
+        preferences.flush()
+    }
+
     override fun currentLevelId(): String? =
         preferences.getString(CURRENT_LEVEL_KEY).takeIf(String::isNotBlank)
 
@@ -55,6 +66,7 @@ class PreferencesLevelProgressStore(
 
     private fun starsKey(levelId: String) = "stars.$levelId"
     private fun bestTimeKey(levelId: String) = "best-time.$levelId"
+    private fun bestMovesKey(levelId: String) = "best-moves.$levelId"
 
     private companion object {
         const val PREFERENCES_NAME = "gridshift-progress"
@@ -67,6 +79,7 @@ class PreferencesLevelProgressStore(
 class LevelProgressRepository(private val store: LevelProgressStore) {
     fun stars(levelId: String): Int = store.stars(levelId).coerceIn(0, MAX_STARS)
     fun bestTimeMillis(levelId: String): Long = store.bestTimeMillis(levelId)
+    fun bestMoves(levelId: String): Int = store.bestMoves(levelId).coerceAtLeast(0)
 
     fun coinBalance(): Int = store.coinBalance().coerceAtLeast(0)
 
@@ -89,6 +102,15 @@ class LevelProgressRepository(private val store: LevelProgressStore) {
         val previous = store.bestTimeMillis(levelId)
         val best = if (previous == 0L) timeMillis else minOf(previous, timeMillis)
         store.saveBestTimeMillis(levelId, best)
+        return best
+    }
+
+    fun recordBestMoves(levelId: String, moves: Int): Int {
+        require(levelId.isNotBlank())
+        require(moves > 0)
+        val previous = store.bestMoves(levelId)
+        val best = if (previous <= 0) moves else minOf(previous, moves)
+        store.saveBestMoves(levelId, best)
         return best
     }
 

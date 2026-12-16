@@ -4,6 +4,7 @@ import com.traffic.escape.compat.model.BoardState
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.Move
 import com.traffic.escape.compat.model.Orientation
+import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.model.Vehicle
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -20,7 +21,8 @@ data class VehicleMotionImpact(
     val struckVehicleId: String? = null,
     val curbId: String? = null,
     val normalX: Float,
-    val normalY: Float
+    val normalY: Float,
+    val outcome: MovementOutcome = MovementOutcome.BLOCKED
 )
 
 data class VehicleMotionCompletion(
@@ -28,7 +30,14 @@ data class VehicleMotionCompletion(
     val move: Move?,
     val exitRequested: Boolean,
     val exitDirection: Int? = null
-)
+) {
+    val outcome: MovementOutcome
+        get() = when {
+            exitRequested -> MovementOutcome.EXITED
+            move != null -> MovementOutcome.MOVED
+            else -> MovementOutcome.IGNORED
+        }
+}
 
 data class VehicleMovementTuning(
     val accelerationCellsPerSecondSquared: Float = 8f
@@ -42,22 +51,39 @@ class VehicleMovementController(
     private val engine: PuzzleEngine,
     private val tuning: VehicleMovementTuning = VehicleMovementTuning()
 ) {
-    private var activeMotion: ActiveMotion? = null
-    private var accumulator = 0f
+    private val activeMotions = linkedMapOf<String, ActiveMotion>()
+    private var draggingVehicleId: String? = null
 
     val activeVehicleId: String?
-        get() = activeMotion?.vehicle?.id
+        get() = draggingVehicleId ?: activeMotions.keys.firstOrNull()
+
+    val isDragging: Boolean
+        get() = draggingVehicleId != null
+
+    val movingVehicleIds: Set<String>
+        get() = activeMotions.keys.toSet()
+
+    val reservedCells: Set<Position>
+        get() = activeMotions.values.flatMapTo(linkedSetOf()) { it.reservedCells }
+
+    fun reservedCellsExcept(vehicleId: String): Set<Position> =
+        activeMotions.values
+            .filter { it.vehicle.id != vehicleId }
+            .flatMapTo(linkedSetOf()) { it.reservedCells }
+
+    fun isMoving(vehicleId: String): Boolean = vehicleId in activeMotions
 
     fun begin(state: BoardState, vehicleId: String, maximumSpeedCellsPerSecond: Float): Boolean {
-        if (activeMotion != null || !maximumSpeedCellsPerSecond.isFinite() ||
-            maximumSpeedCellsPerSecond <= 0f || engine.isLevelComplete(state)
+        if (draggingVehicleId != null || !maximumSpeedCellsPerSecond.isFinite() ||
+            maximumSpeedCellsPerSecond <= 0f || engine.isLevelComplete(state) ||
+            vehicleId in activeMotions
         ) return false
         val index = engine.vehicles.indexOfFirst { it.id == vehicleId }
         if (index < 0 || engine.isVehicleCleared(state, vehicleId) ||
             vehicleId in state.departingVehicleIds
         ) return false
         val vehicle = engine.vehicles[index]
-        activeMotion = ActiveMotion(
+        val motion = ActiveMotion(
             vehicle = vehicle,
             originRow = state.positions[index].row,
             originColumn = state.positions[index].column,
@@ -65,100 +91,99 @@ class VehicleMovementController(
             positiveLimit = engine.maxMovementDistance(state, vehicleId, 1),
             maximumSpeed = maximumSpeedCellsPerSecond
         )
-        accumulator = 0f
+        motion.reservedCells = routeCells(motion, 0f)
+        if (reservationOwner(motion.reservedCells, vehicleId) != null) return false
+        activeMotions[vehicleId] = motion
+        draggingVehicleId = vehicleId
         return true
     }
 
     fun dragTo(state: BoardState, requestedDeltaCells: Float): VehicleMotionImpact? {
-        val motion = activeMotion ?: return null
+        val vehicleId = draggingVehicleId ?: return null
+        val motion = activeMotions[vehicleId] ?: return null
         if (motion.released || !requestedDeltaCells.isFinite()) return null
 
-        val limit = if (requestedDeltaCells < 0f) motion.negativeLimit else motion.positiveLimit
-        val clamped = requestedDeltaCells.coerceIn(-motion.negativeLimit.toFloat(), motion.positiveLimit.toFloat())
-        motion.targetOffset = clamped
+        val direction = if (requestedDeltaCells < 0f) -1 else 1
+        val limit = if (direction < 0) motion.negativeLimit else motion.positiveLimit
+        val clamped = requestedDeltaCells.coerceIn(
+            -motion.negativeLimit.toFloat(),
+            motion.positiveLimit.toFloat()
+        )
         val beyondLimit = abs(requestedDeltaCells) > limit + EXIT_DRAG_OVERTRAVEL_CELLS
-        if (!beyondLimit) {
-            motion.exitRequested = false
+        val canExit = beyondLimit && canExitInDirection(state, motion.vehicle, direction)
+        val candidateRoute = routeCells(motion, clamped, includeExit = canExit, state = state, direction = direction)
+        val blockingVehicleId = reservationOwner(candidateRoute, vehicleId)
+        if (blockingVehicleId != null) {
+            return blockedImpact(motion, direction, blockingVehicleId)
+        }
+
+        motion.targetOffset = clamped
+        motion.reservedCells = candidateRoute
+        motion.exitRequested = canExit
+        motion.exitDirection = if (canExit) direction else 0
+
+        if (!beyondLimit || canExit) {
             motion.impactLatched = false
             return null
         }
-
-        val direction = requestedDeltaCells.sign.toInt()
-        if (canExitInDirection(state, motion.vehicle, direction)) {
-            motion.exitRequested = true
-            motion.exitDirection = direction
-            return null
-        }
-        motion.exitRequested = false
-        motion.exitDirection = 0
-        if (motion.impactLatched) return null
-        motion.impactLatched = true
-
-        val blocker = engine.blockingVehicle(state, motion.vehicle.id, direction)
-        if (blocker != null) {
-            return VehicleMotionImpact(
-                movingVehicleId = motion.vehicle.id,
-                struckVehicleId = blocker,
-                normalX = if (motion.vehicle.orientation == Orientation.HORIZONTAL) direction.toFloat() else 0f,
-                normalY = if (motion.vehicle.orientation == Orientation.VERTICAL) -direction.toFloat() else 0f
-            )
-        }
-
-        val side = when (motion.vehicle.orientation) {
-            Orientation.HORIZONTAL -> if (direction < 0) ExitSide.LEFT else ExitSide.RIGHT
-            Orientation.VERTICAL -> if (direction < 0) ExitSide.TOP else ExitSide.BOTTOM
-        }
-        return VehicleMotionImpact(
-            movingVehicleId = motion.vehicle.id,
-            curbId = side.name.lowercase(),
-            normalX = if (motion.vehicle.orientation == Orientation.HORIZONTAL) direction.toFloat() else 0f,
-            normalY = if (motion.vehicle.orientation == Orientation.VERTICAL) -direction.toFloat() else 0f
+        return blockedImpact(
+            motion,
+            direction,
+            engine.blockingVehicle(state, vehicleId, direction)
         )
     }
 
     fun release() {
-        val motion = activeMotion ?: return
+        val vehicleId = draggingVehicleId ?: return
+        val motion = activeMotions[vehicleId] ?: return
         if (motion.released) return
         motion.released = true
         motion.targetOffset = if (motion.exitRequested) {
-            (motion.exitDirection * if (motion.exitDirection < 0) motion.negativeLimit else motion.positiveLimit).toFloat()
+            (motion.exitDirection * if (motion.exitDirection < 0) motion.negativeLimit else motion.positiveLimit)
+                .toFloat()
         } else {
             motion.targetOffset.roundToInt()
                 .coerceIn(-motion.negativeLimit, motion.positiveLimit)
                 .toFloat()
         }
+        draggingVehicleId = null
     }
 
     fun advance(deltaSeconds: Float): VehicleMotionCompletion? {
         require(deltaSeconds >= 0f && deltaSeconds.isFinite())
-        val motion = activeMotion ?: return null
-        accumulator = (accumulator + deltaSeconds.coerceAtMost(MAX_FRAME_STEP_SECONDS))
-            .coerceAtMost(FIXED_STEP_SECONDS * MAX_CATCH_UP_STEPS)
-
-        var steps = 0
-        while (accumulator >= FIXED_STEP_SECONDS && steps < MAX_CATCH_UP_STEPS) {
-            simulateStep(motion, FIXED_STEP_SECONDS)
-            accumulator -= FIXED_STEP_SECONDS
-            steps++
+        val frameStep = deltaSeconds.coerceAtMost(MAX_FRAME_STEP_SECONDS)
+        activeMotions.values.forEach { motion ->
+            motion.accumulator = (motion.accumulator + frameStep)
+                .coerceAtMost(FIXED_STEP_SECONDS * MAX_CATCH_UP_STEPS)
+            var steps = 0
+            while (motion.accumulator >= FIXED_STEP_SECONDS && steps < MAX_CATCH_UP_STEPS) {
+                simulateStep(motion, FIXED_STEP_SECONDS)
+                motion.accumulator -= FIXED_STEP_SECONDS
+                steps++
+            }
         }
-        if (!motion.released || abs(motion.offset - motion.targetOffset) > SETTLED_EPSILON ||
-            abs(motion.velocity) > SETTLED_EPSILON
-        ) return null
 
-        val deltaCells = motion.offset.roundToInt()
+        val completed = activeMotions.values.firstOrNull { motion ->
+            motion.released &&
+                abs(motion.offset - motion.targetOffset) <= SETTLED_EPSILON &&
+                abs(motion.velocity) <= SETTLED_EPSILON
+        } ?: return null
+        val deltaCells = completed.offset.roundToInt()
         val completion = VehicleMotionCompletion(
-            vehicleId = motion.vehicle.id,
-            move = deltaCells.takeIf { it != 0 }?.let { Move(motion.vehicle.id, it) },
-            exitRequested = motion.exitRequested,
-            exitDirection = motion.exitDirection.takeIf { motion.exitRequested }
+            vehicleId = completed.vehicle.id,
+            move = deltaCells.takeIf { it != 0 }?.let { Move(completed.vehicle.id, it) },
+            exitRequested = completed.exitRequested,
+            exitDirection = completed.exitDirection.takeIf { completed.exitRequested }
         )
-        activeMotion = null
-        accumulator = 0f
+        activeMotions.remove(completed.vehicle.id)
         return completion
     }
 
-    fun pose(): VehicleMotionPose? {
-        val motion = activeMotion ?: return null
+    fun pose(): VehicleMotionPose? =
+        (draggingVehicleId ?: activeMotions.keys.firstOrNull())?.let(::pose)
+
+    fun pose(vehicleId: String): VehicleMotionPose? {
+        val motion = activeMotions[vehicleId] ?: return null
         return when (motion.vehicle.orientation) {
             Orientation.HORIZONTAL -> VehicleMotionPose(
                 motion.vehicle.id,
@@ -173,9 +198,103 @@ class VehicleMovementController(
         }
     }
 
+    fun poses(): List<VehicleMotionPose> = activeMotions.keys.mapNotNull(::pose)
+
     fun reset() {
-        activeMotion = null
-        accumulator = 0f
+        activeMotions.clear()
+        draggingVehicleId = null
+    }
+
+    private fun blockedImpact(
+        motion: ActiveMotion,
+        direction: Int,
+        struckVehicleId: String?
+    ): VehicleMotionImpact? {
+        if (motion.impactLatched) return null
+        motion.impactLatched = true
+        val curbId = if (struckVehicleId == null) {
+            when (motion.vehicle.orientation) {
+                Orientation.HORIZONTAL -> if (direction < 0) ExitSide.LEFT else ExitSide.RIGHT
+                Orientation.VERTICAL -> if (direction < 0) ExitSide.TOP else ExitSide.BOTTOM
+            }.name.lowercase()
+        } else {
+            null
+        }
+        return VehicleMotionImpact(
+            movingVehicleId = motion.vehicle.id,
+            struckVehicleId = struckVehicleId,
+            curbId = curbId,
+            normalX = if (motion.vehicle.orientation == Orientation.HORIZONTAL) direction.toFloat() else 0f,
+            normalY = if (motion.vehicle.orientation == Orientation.VERTICAL) -direction.toFloat() else 0f
+        )
+    }
+
+    private fun routeCells(
+        motion: ActiveMotion,
+        targetOffset: Float,
+        includeExit: Boolean = false,
+        state: BoardState? = null,
+        direction: Int = 0
+    ): Set<Position> {
+        val target = targetOffset.roundToInt()
+        val cells = linkedSetOf<Position>()
+        val start = minOf(0, target)
+        val end = maxOf(0, target)
+        for (offset in start..end) {
+            repeat(motion.vehicle.length) { bodyOffset ->
+                cells += when (motion.vehicle.orientation) {
+                    Orientation.HORIZONTAL -> Position(
+                        motion.originRow,
+                        motion.originColumn + offset + bodyOffset
+                    )
+                    Orientation.VERTICAL -> Position(
+                        motion.originRow + offset + bodyOffset,
+                        motion.originColumn
+                    )
+                }
+            }
+        }
+        if (includeExit && state != null) {
+            val index = engine.vehicles.indexOfFirst { it.id == motion.vehicle.id }
+            val anchor = state.positions[index]
+            val side = when (motion.vehicle.orientation) {
+                Orientation.HORIZONTAL -> if (direction < 0) ExitSide.LEFT else ExitSide.RIGHT
+                Orientation.VERTICAL -> if (direction < 0) ExitSide.TOP else ExitSide.BOTTOM
+            }
+            val exit = engine.level.exits.firstOrNull {
+                it.side == side && engine.canVehicleExit(state, motion.vehicle.id, it)
+            }
+            if (exit != null) {
+                val deltaCells = when (side) {
+                    ExitSide.RIGHT -> engine.level.board.columns - anchor.column
+                    ExitSide.LEFT -> -anchor.column - motion.vehicle.length
+                    ExitSide.TOP -> -anchor.row - motion.vehicle.length
+                    ExitSide.BOTTOM -> engine.level.board.rows - anchor.row
+                }
+                cells += engine.exitPathCells(state, Move(motion.vehicle.id, deltaCells, escapes = true))
+            }
+        }
+        return cells
+    }
+
+    private fun reservationOwner(cells: Set<Position>, exceptVehicleId: String): String? =
+        activeMotions.values.firstOrNull { motion ->
+            motion.vehicle.id != exceptVehicleId && motion.reservedCells.any(cells::contains)
+        }?.vehicle?.id
+
+    private fun canExitInDirection(state: BoardState, vehicle: Vehicle, direction: Int): Boolean {
+        val side = when (vehicle.orientation) {
+            Orientation.HORIZONTAL -> if (direction < 0) ExitSide.LEFT else ExitSide.RIGHT
+            Orientation.VERTICAL -> if (direction < 0) ExitSide.TOP else ExitSide.BOTTOM
+        }
+        val index = engine.vehicles.indexOfFirst { it.id == vehicle.id }
+        val exit = engine.level.exits.firstOrNull { candidate ->
+            candidate.side == side && when (side) {
+                ExitSide.LEFT, ExitSide.RIGHT -> state.positions[index].row == candidate.position
+                ExitSide.TOP, ExitSide.BOTTOM -> state.positions[index].column == candidate.position
+            }
+        } ?: return false
+        return engine.canVehicleExit(state, vehicle.id, exit)
     }
 
     private fun simulateStep(motion: ActiveMotion, deltaSeconds: Float) {
@@ -202,20 +321,6 @@ class VehicleMovementController(
         }
     }
 
-    private fun canExitInDirection(state: BoardState, vehicle: Vehicle, direction: Int): Boolean {
-        val side = when (vehicle.orientation) {
-            Orientation.HORIZONTAL -> if (direction < 0) ExitSide.LEFT else ExitSide.RIGHT
-            Orientation.VERTICAL -> if (direction < 0) ExitSide.TOP else ExitSide.BOTTOM
-        }
-        val exit = engine.level.exits.firstOrNull { candidate ->
-            candidate.side == side && when (side) {
-                ExitSide.LEFT, ExitSide.RIGHT -> state.positions[engine.vehicles.indexOf(vehicle)].row == candidate.position
-                ExitSide.TOP, ExitSide.BOTTOM -> state.positions[engine.vehicles.indexOf(vehicle)].column == candidate.position
-            }
-        } ?: return false
-        return engine.canVehicleExit(state, vehicle.id, exit)
-    }
-
     private class ActiveMotion(
         val vehicle: Vehicle,
         val originRow: Int,
@@ -224,6 +329,7 @@ class VehicleMovementController(
         val positiveLimit: Int,
         val maximumSpeed: Float
     ) {
+        var accumulator = 0f
         var offset = 0f
         var velocity = 0f
         var targetOffset = 0f
@@ -231,6 +337,7 @@ class VehicleMovementController(
         var exitDirection = 0
         var released = false
         var impactLatched = false
+        var reservedCells: Set<Position> = emptySet()
     }
 
     private companion object {

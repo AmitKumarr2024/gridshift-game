@@ -60,9 +60,7 @@ data class GameLayout(
                 val topHudBottom = minOf(
                     controls.pause.bottom,
                     controls.restart.bottom,
-                    hud.levelPanel.bottom,
-                    hud.movePanel.bottom,
-                    hud.carsPanel.bottom
+                    hud.statusPanel.bottom
                 )
                 val bottomControlsTop = maxOf(controls.undo.top, controls.hint.top)
                 val gap = min(8f, min(width, height) * GAMEPLAY_GAP_RATIO)

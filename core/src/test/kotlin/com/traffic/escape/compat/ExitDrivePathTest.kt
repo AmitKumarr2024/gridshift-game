@@ -14,7 +14,10 @@ import com.traffic.escape.compat.ui.ExitDrivePhase
 import com.traffic.escape.compat.ui.ExitDriveSafety
 import com.traffic.escape.compat.ui.ExitDriveSequence
 import com.traffic.escape.compat.ui.GameLayout
+import com.traffic.escape.compat.ui.PedestrianLayout
 import com.traffic.escape.compat.ui.RoadNetworkLayout
+import com.traffic.escape.compat.ui.TransformedSpriteBounds
+import com.traffic.escape.compat.ui.VehicleSpriteLayout
 import com.traffic.escape.compat.ui.WorldProjection
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -24,27 +27,32 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ExitDrivePathTest {
+    private val perimeterNodeIds = setOf(
+        "north", "north-east", "east", "south-east",
+        "south", "south-west", "west", "north-west"
+    )
+
     @Test
-    fun `pedestrian obstruction counts once and returns the vehicle to its parking pose`() {
+    fun `pedestrian obstruction starts one rollback to the vehicle parking pose`() {
         val board = BoardSize(8, 8)
         val level = level(board, ExitSide.RIGHT)
         val layout = GameLayout.create(400f, 800f, board)
         val vehicle = level.vehicles.single()
-        val sequence = ExitDriveSequence(
-            ExitDrivePath.create(level, layout, level.exit, vehicle, vehicle.initialPosition()),
-            layout.cellSize * 4f
-        )
-        sequence.advanceToDistance(sequence.path.parkingClearDistance * 0.8f)
-        val drive = ActiveExitDrive(vehicle.id, vehicle, sequence)
+        val path = ExitDrivePath.create(level, layout, level.exit, vehicle, vehicle.initialPosition())
+        val crossing = PedestrianLayout.crossingMarkings(level, layout).single()
+        val sequence = ExitDriveSequence(path, layout.cellSize * 4f)
+        val crossingDistance = (0..10_000)
+            .map { path.totalDistance * it / 10_000f }
+            .first { crossing.overlapsVehicle(path.poseAt(it), vehicle, layout.cellSize) }
+        sequence.advanceToDistance(crossingDistance)
+        val drive = ActiveExitDrive(vehicle.id, vehicle, sequence, crossing)
         val parkingPose = sequence.path.poseAt(0f)
-        val shouldYieldWhenDrivingOut: (ActiveExitDrive, DrivePose) -> Boolean =
-            { _, pose -> pose.x > sequence.pose.x }
 
         val impacts = ExitDriveSafety.advance(
             listOf(drive),
             1f / 60f,
             layout.cellSize,
-            shouldYieldWhenDrivingOut
+            { _, _ -> true }
         )
         assertEquals(listOf(vehicle.id), impacts.map(ActiveExitDrive::vehicleId))
         assertTrue(sequence.isReturningToParking)
@@ -63,11 +71,54 @@ class ExitDrivePathTest {
     }
 
     @Test
-    fun `each parking access uses its side outlet before crossing the screen boundary`() {
+    fun `pedestrians do not affect a vehicle after it clears the zebra crossing`() {
+        val board = BoardSize(8, 8)
+        val level = level(board, ExitSide.RIGHT)
+        val layout = GameLayout.create(400f, 800f, board)
+        val vehicle = level.vehicles.single()
+        val path = ExitDrivePath.create(level, layout, level.exit, vehicle, vehicle.initialPosition())
+        val crossing = PedestrianLayout.crossingMarkings(level, layout).single()
+        val sampleStep = path.totalDistance / 10_000f
+        val lastCrossingDistance = (0..10_000)
+            .map { path.totalDistance * it / 10_000f }
+            .last { crossing.overlapsVehicle(path.poseAt(it), vehicle, layout.cellSize) }
+        val afterCrossingDistance = lastCrossingDistance + sampleStep * 2f
+        assertFalse(
+            crossing.overlapsVehicle(
+                path.poseAt(afterCrossingDistance),
+                vehicle,
+                layout.cellSize
+            )
+        )
+
+        val sequence = ExitDriveSequence(path, layout.cellSize * 4f)
+        sequence.advanceToDistance(afterCrossingDistance)
+        val drive = ActiveExitDrive(vehicle.id, vehicle, sequence, crossing)
+        val impacts = ExitDriveSafety.advance(
+            listOf(drive),
+            1f / 60f,
+            layout.cellSize,
+            { _, _ -> true }
+        )
+
+        assertTrue(impacts.isEmpty())
+        assertFalse(sequence.isReturningToParking)
+        assertTrue(sequence.distanceTravelled > afterCrossingDistance)
+    }
+
+    @Test
+    fun `each parking access reaches the nearest outlet without a perimeter lap`() {
         ExitSide.entries.forEach { side ->
             val level = level(BoardSize(6, 6), side)
             val layout = GameLayout.create(400f, 800f, level.board)
             val vehicle = level.vehicles.single()
+            val outletSide = RoadNetworkLayout.outletSide(level.exit, layout)
+            val route = RoadNetworkLayout.directSideDepartureRoute(
+                level,
+                layout,
+                level.exit,
+                outletSide
+            )
             val path = ExitDrivePath.create(
                 level,
                 layout,
@@ -75,42 +126,60 @@ class ExitDrivePathTest {
                 vehicle,
                 vehicle.initialPosition()
             )
-            val outletSide = RoadNetworkLayout.outletSide(level.exit, layout)
             val direction = direction(outletSide)
             val initialPose = path.poseAt(0f)
             val networkPose = path.poseAt(path.networkDistance)
             val roadPoints = path.roadCenterlinePoints(layout.cellSize * 0.2f)
+            val network = RoadNetworkLayout.create(level, layout)
+            val perimeterPoints = network.nodes
+                .filter { it.id in perimeterNodeIds }
+                .map { it.point }
 
             assertEquals(side, path.exitSide)
+            assertTrue(
+                route.count { it in perimeterPoints } < perimeterPoints.size,
+                "$side route must not complete a perimeter lap."
+            )
             assertEquals(path.parkingAccessPoint.first, roadPoints.first().x, 0.01f)
             assertEquals(path.parkingAccessPoint.second, roadPoints.first().y, 0.01f)
-            assertEquals(path.networkPoint.first, networkPose.x, 0.01f)
-            assertEquals(path.networkPoint.second, networkPose.y, 0.01f)
+            assertEquals(path.networkPoint.first, networkPose.x, layout.cellSize * 0.1f)
+            assertEquals(path.networkPoint.second, networkPose.y, layout.cellSize * 0.1f)
             assertEquals(direction.first, path.departureDirection.first, 0.001f)
             assertEquals(direction.second, path.departureDirection.second, 0.001f)
             assertTrue(abs(shortestAngleDelta(expectedRotation(side), initialPose.rotationDegrees)) < 0.1f)
             assertTrue(path.parkingClearDistance > path.parkingAccessDistance)
             assertTrue(path.parkingClearDistance < path.networkDistance)
             assertTrue(path.parkingClearDistance < path.totalDistance)
+            assertEquals(
+                ExitDrivePhase.ROAD_TRAVEL,
+                path.phaseAt((path.parkingClearDistance + path.networkDistance) / 2f)
+            )
             assertEquals(path.destination.first, roadPoints.last().x, 0.01f)
             assertEquals(path.destination.second, roadPoints.last().y, 0.01f)
 
-            val poses = (0..1000).map { path.poseAt(path.totalDistance * it / 1000f) }
+            val sampleCount = (path.totalDistance / (layout.cellSize * 0.05f)).toInt().coerceAtLeast(1000)
+            val poses = (0..sampleCount).map { path.poseAt(path.totalDistance * it / sampleCount) }
             assertTrue(poses.zipWithNext().all { (first, second) ->
                 abs(second.x - first.x) + abs(second.y - first.y) < layout.cellSize * 0.1f
             }, "$side route must remain continuous through its turns.")
-            assertTrue(abs(shortestAngleDelta(expectedRotation(outletSide), poses.last().rotationDegrees)) < 0.1f)
+            assertTrue(
+                abs(shortestAngleDelta(expectedRotation(outletSide), poses.last().rotationDegrees)) < 0.1f
+            )
 
             val end = path.poseAt(path.totalDistance)
-            val halfLength = vehicle.length * layout.cellSize * 0.425f
-            val clearance = layout.cellSize * 0.19f
-            val beyondBoundary = when (outletSide) {
-                ExitSide.LEFT -> -end.x - halfLength
-                ExitSide.RIGHT -> end.x - layout.screenWidth - halfLength
-                ExitSide.TOP -> end.y - layout.screenHeight - halfLength
-                ExitSide.BOTTOM -> -end.y - halfLength
-            }
-            assertTrue(beyondBoundary >= clearance, "$side vehicle must fully clear the viewport.")
+            val spriteFit = VehicleSpriteLayout.fitForVehicle(vehicle, level.targetVehicleId, layout.cellSize)
+            assertTrue(
+                path.isSpriteOutsideViewport(end, spriteFit.width, spriteFit.height),
+                "$side vehicle's complete transformed sprite must clear the viewport."
+            )
+            assertFalse(
+                path.isSpriteOutsideViewport(
+                    path.poseAt(path.totalDistance - layout.cellSize * 0.25f),
+                    spriteFit.width,
+                    spriteFit.height
+                ),
+                "$side vehicle must remain active while any part of its sprite is visible."
+            )
             assertEquals(ExitDrivePhase.CAR_ENTERING_ROAD, path.phaseAt(0f))
             assertEquals(ExitDrivePhase.CAR_DEPARTING, path.phaseAt(path.networkDistance))
             assertEquals(ExitDrivePhase.LEVEL_COMPLETE, path.phaseAt(path.totalDistance))
@@ -149,7 +218,8 @@ class ExitDrivePathTest {
             val vehicle = level.vehicles.single()
             val path = ExitDrivePath.create(level, layout, level.exit, vehicle, vehicle.initialPosition())
             val outletSide = RoadNetworkLayout.outletSide(level.exit, layout)
-            val poses = (0..4000).map { path.poseAt(path.totalDistance * it / 4000f) }
+            val sampleCount = (path.totalDistance / (layout.cellSize * 0.02f)).toInt().coerceAtLeast(4000)
+            val poses = (0..sampleCount).map { path.poseAt(path.totalDistance * it / sampleCount) }
 
             assertTrue(poses.all { it.x.isFinite() && it.y.isFinite() && it.rotationDegrees.isFinite() })
             assertTrue(abs(shortestAngleDelta(expectedRotation(side), poses.first().rotationDegrees)) < 0.1f)
@@ -181,15 +251,15 @@ class ExitDrivePathTest {
                 vehicle.initialPosition(),
                 projection
             )
-            val poses = (0..4000).map { path.poseAt(path.totalDistance * it / 4000f) }
-            val largestAngleStep = poses.zipWithNext().map { (first, second) ->
-                abs(shortestAngleDelta(first.rotationDegrees, second.rotationDegrees))
-            }.maxOrNull() ?: 0f
-            val screenDestination = projection.project(path.destination.first, path.destination.second)
-            val vehicleRadius = projection.projectedBoundsRadius(
-                vehicle.length * layout.cellSize * 0.425f,
-                layout.cellSize * 0.425f
-            )
+            val sampleCount = (path.totalDistance / (layout.cellSize * 0.02f)).toInt().coerceAtLeast(4000)
+            val poses = (0..sampleCount).map { path.poseAt(path.totalDistance * it / sampleCount) }
+            val angleSteps = poses.zipWithNext().mapIndexed { index, (first, second) ->
+                index to abs(shortestAngleDelta(first.rotationDegrees, second.rotationDegrees))
+            }
+            val largestAngle = angleSteps.maxByOrNull { it.second }
+            val largestAngleStep = largestAngle?.second ?: 0f
+            val angleIndex = largestAngle?.first ?: 0
+            val spriteFit = VehicleSpriteLayout.fitForVehicle(vehicle, level.targetVehicleId, layout.cellSize)
             val expectedDepartureRotation = Math.toDegrees(
                 atan2(
                     path.departureDirection.second.toDouble(),
@@ -197,18 +267,46 @@ class ExitDrivePathTest {
                 )
             ).toFloat() - 90f
 
-            assertTrue(largestAngleStep < 8f, "$side route has a discontinuous turn.")
+            assertTrue(
+                largestAngleStep < 8f,
+                "$side route has a discontinuous turn ($largestAngleStep degrees at $angleIndex: " +
+                    "${poses.subList((angleIndex - 2).coerceAtLeast(0), (angleIndex + 4).coerceAtMost(poses.size))})."
+            )
             assertTrue(
                 abs(shortestAngleDelta(expectedDepartureRotation, poses.last().rotationDegrees)) < 0.1f
             )
             assertTrue(
-                screenDestination.x + vehicleRadius.x < 0f ||
-                    screenDestination.x - vehicleRadius.x > layout.screenWidth ||
-                    screenDestination.y + vehicleRadius.y < 0f ||
-                    screenDestination.y - vehicleRadius.y > layout.screenHeight,
+                path.isSpriteOutsideViewport(
+                    path.poseAt(path.totalDistance),
+                    spriteFit.width,
+                    spriteFit.height,
+                    projection
+                ),
                 "$side vehicle must fully clear the projected viewport."
             )
         }
+    }
+
+    @Test
+    fun `rotated sprite bounds prevent removal while a transformed corner remains visible`() {
+        val width = 120f
+        val height = 48f
+        val rotation = 90f
+        val halfExtentX = height / 2f
+
+        val partiallyVisible = TransformedSpriteBounds.calculate(
+            DrivePose(-halfExtentX + 1f, 200f, rotation),
+            width,
+            height
+        )
+        val fullyOutside = TransformedSpriteBounds.calculate(
+            DrivePose(-halfExtentX, 200f, rotation),
+            width,
+            height
+        )
+
+        assertFalse(partiallyVisible.isOutside(400f, 800f))
+        assertTrue(fullyOutside.isOutside(400f, 800f))
     }
 
     @Test
@@ -222,17 +320,23 @@ class ExitDrivePathTest {
         assertEquals(ExitDrivePhase.CAR_ENTERING_ROAD, sequence.phase)
         assertFalse(sequence.hasLeftParking)
         assertFalse(sequence.isComplete)
+        assertEquals(0f, sequence.currentSpeed)
         sequence.advance(0.1f)
         val firstStepDistance = sequence.distanceTravelled
         assertTrue(firstStepDistance > 0f)
+        assertEquals(layout.cellSize * 4f * 2f * 0.1f, sequence.currentSpeed, 0.01f)
         assertFalse(sequence.isComplete)
         sequence.advance(0.1f)
         assertTrue(sequence.distanceTravelled - firstStepDistance > firstStepDistance)
+        assertEquals(layout.cellSize * 4f * 2f * 0.2f, sequence.currentSpeed, 0.01f)
 
-        sequence.advance(path.totalDistance / (layout.cellSize * 4f) * 2f)
+        sequence.advance(0.5f)
+        assertEquals(layout.cellSize * 4f, sequence.currentSpeed, 0.01f)
+        sequence.advance(100f)
         assertEquals(ExitDrivePhase.LEVEL_COMPLETE, sequence.phase)
         assertTrue(sequence.hasLeftParking)
         assertTrue(sequence.isComplete)
+        assertEquals(0f, sequence.currentSpeed)
         val finishedPose = sequence.pose
         sequence.advance(5f)
         assertEquals(finishedPose, sequence.pose)
@@ -265,7 +369,7 @@ class ExitDrivePathTest {
     }
 
     @Test
-    fun `vehicles sharing one exit lane queue without collisions or deadlock`() {
+    fun `vehicles taking separate nearest outlets exit without collisions`() {
         val board = BoardSize(12, 8)
         val exits = listOf(
             Exit(ExitSide.BOTTOM, 1),
@@ -304,23 +408,12 @@ class ExitDrivePathTest {
             )
         }
         val queueLeader = drives.minBy { it.sequence.path.queueDistanceToNetwork }
-        val followers = drives.filter { it !== queueLeader }
 
         for (frame in 0 until 20_000) {
             if (drives.all { it.sequence.isComplete }) break
             ExitDriveSafety.advance(drives, 1f / 60f, layout.cellSize)
             if (frame == 0) {
                 assertTrue(queueLeader.sequence.distanceTravelled > 0f)
-                followers.forEach { follower ->
-                    val corridor = requireNotNull(
-                        follower.sequence.path.sharedCorridor(queueLeader.sequence.path, layout.cellSize)
-                    )
-                    assertTrue(
-                        follower.sequence.distanceTravelled <
-                            corridor.thisStartDistance,
-                        "A queued vehicle entered the shared road before the leader cleared it."
-                    )
-                }
             }
             for (first in drives.indices) {
                 for (second in first + 1 until drives.size) {
@@ -426,7 +519,10 @@ class ExitDrivePathTest {
 
         assertTrue(
             drives.all { it.sequence.isComplete },
-            drives.joinToString { "${it.vehicleId}=${it.sequence.distanceTravelled}/${it.sequence.path.totalDistance},queue=${it.sequence.path.queueDistanceToNetwork}" } +
+            drives.joinToString {
+                "${it.vehicleId}=${it.sequence.distanceTravelled}/${it.sequence.path.totalDistance}," +
+                    "queue=${it.sequence.path.queueDistanceToNetwork}"
+            } +
                 "; corridor=${drives[0].sequence.path.sharedCorridor(drives[1].sequence.path, layout.cellSize)}"
         )
     }

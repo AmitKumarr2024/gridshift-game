@@ -73,22 +73,35 @@ val copyEnvironmentAssets by tasks.registering(Copy::class) {
 val copyUiAssets by tasks.registering(Copy::class) {
     from(rootProject.file("assets")) {
         include(
+            "ui/brand/splash-scene.jpg",
+            "ui/brand/splash-puzzle.png",
+            "ui/brand/game-icon.png",
             "ui/buttons/restart-button.png",
             "ui/buttons/hint-button.png",
             "ui/buttons/pause-button.png",
             "ui/buttons/resume-button.png",
             "ui/buttons/home-button.png",
             "ui/buttons/back-button.png",
+            "ui/buttons/play-button.png",
+            "ui/hud/counter-bar.png",
             "ui/icons/settings-icon.png",
-            "ui/icons/coin-icon.png",
             "ui/icons/star-gold.png",
             "ui/icons/star-silver.png",
             "ui/icons/star-outline.png",
+            "ui/icons/trophy-icon.png",
             "ui/icons/lock-icon.png",
             "ui/icons/sound-on-icon.png",
             "ui/icons/sound-off-icon.png",
             "ui/icons/music-on-icon.png",
-            "ui/icons/music-off-icon.png"
+            "ui/icons/music-off-icon.png",
+            "ui/settings/settings-panel.png",
+            "ui/settings/sound-settings-row.png",
+            "ui/settings/music-settings-row.png",
+            "ui/level-cards/level-card-locked.png",
+            "ui/level-cards/level-card-unlocked-01.png",
+            "ui/level-cards/level-card-unlocked-02.png",
+            "ui/panels/level-complete-panel.png",
+            "ui/badges/victory-badge.png"
         )
     }
     into(packagedUiAssets)
@@ -143,6 +156,9 @@ val copyFontAssets by tasks.registering(Copy::class) {
 
 android {
     namespace = "com.traffic.escape.compat"
+    buildFeatures {
+        buildConfig = true
+    }
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
@@ -151,7 +167,7 @@ android {
         minSdk = 23
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
     }
 
     compileOptions {

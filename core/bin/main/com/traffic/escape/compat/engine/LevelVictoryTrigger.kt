@@ -6,10 +6,9 @@ internal class LevelVictoryTrigger {
 
     fun tryTrigger(
         levelComplete: Boolean,
-        hasActiveDepartures: Boolean,
-        gameOver: Boolean
+        hasActiveDepartures: Boolean
     ): Boolean {
-        if (isTriggered || !levelComplete || hasActiveDepartures || gameOver) return false
+        if (isTriggered || !levelComplete || hasActiveDepartures) return false
         isTriggered = true
         return true
     }

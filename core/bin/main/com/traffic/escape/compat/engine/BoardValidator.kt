@@ -129,19 +129,13 @@ object BoardValidator {
                     errors += "Vehicle '${vehicle.id}' front side must match its orientation."
                 }
                 val hasAlignedExit = level.exits.any { exit ->
-                    (level.schemaVersion >= FLEXIBLE_EXIT_SCHEMA || exit.side == vehicle.frontSide) &&
-                        when (exit.side) {
+                    exit.side == vehicle.frontSide && when (exit.side) {
                         ExitSide.LEFT, ExitSide.RIGHT -> exit.position == vehicle.row
                         ExitSide.TOP, ExitSide.BOTTOM -> exit.position == vehicle.column
                     }
                 }
                 if (!hasAlignedExit) {
-                    val requirement = if (level.schemaVersion >= FLEXIBLE_EXIT_SCHEMA) {
-                        "an exit matching its movement axis"
-                    } else {
-                        "an exit on its front side"
-                    }
-                    errors += "Vehicle '${vehicle.id}' must align with $requirement."
+                    errors += "Vehicle '${vehicle.id}' must align with an exit on its front side."
                 }
             }
 
@@ -157,7 +151,7 @@ object BoardValidator {
             errors += "Target vehicle '${level.targetVehicleId}' must exist exactly once."
         } else {
             val hasAlignedExit = level.exits.any { exit ->
-                when (exit.side) {
+                exit.side == target.frontSide && when (exit.side) {
                     ExitSide.LEFT, ExitSide.RIGHT ->
                         target.orientation == Orientation.HORIZONTAL && target.row == exit.position
                     ExitSide.TOP, ExitSide.BOTTOM ->
@@ -165,7 +159,7 @@ object BoardValidator {
                 }
             }
             if (!hasAlignedExit) {
-                errors += "Target vehicle must align with an exit matching its orientation."
+                errors += "Target vehicle must align with an exit on its front side."
             }
         }
 
@@ -187,5 +181,4 @@ object BoardValidator {
     }
 
     private const val MAX_PEDESTRIAN_POPULATION = 4
-    private const val FLEXIBLE_EXIT_SCHEMA = 5
 }

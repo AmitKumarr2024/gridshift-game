@@ -375,49 +375,6 @@ class MoveCounter {
     }
 }
 
-data class CollisionStatus(
-    val collisions: Int,
-    val livesRemaining: Int,
-    val gameOver: Boolean,
-    val counted: Boolean
-)
-
-class CollisionTracker(private val maximumCollisions: Int = 3) {
-    private var lastAttemptId: Long? = null
-    private var nextAttemptId = 0L
-    var collisions: Int = 0
-        private set
-    val livesRemaining: Int
-        get() = (maximumCollisions - collisions).coerceAtLeast(0)
-    val gameOver: Boolean
-        get() = collisions >= maximumCollisions
-
-    init {
-        require(maximumCollisions > 0)
-    }
-
-    fun newAttemptId(): Long {
-        nextAttemptId++
-        return nextAttemptId
-    }
-
-    fun recordCollision(attemptId: Long): CollisionStatus {
-        if (attemptId == lastAttemptId || gameOver) {
-            return CollisionStatus(collisions, livesRemaining, gameOver, counted = false)
-        }
-        nextAttemptId = maxOf(nextAttemptId, attemptId)
-        lastAttemptId = attemptId
-        collisions++
-        return CollisionStatus(collisions, livesRemaining, gameOver, counted = true)
-    }
-
-    fun reset() {
-        lastAttemptId = null
-        nextAttemptId = 0L
-        collisions = 0
-    }
-}
-
 class ClearanceTimer {
     var elapsedSeconds: Float = 0f
         private set
@@ -450,14 +407,13 @@ class ClearanceTimer {
 
 sealed interface TapExitResult {
     data class Started(val move: Move, val exit: Exit) : TapExitResult
-    data class Blocked(val blockerId: String, val status: CollisionStatus) : TapExitResult
+    data class Blocked(val blockerId: String) : TapExitResult
     data class Waiting(val blockerId: String?) : TapExitResult
     data object Ignored : TapExitResult
 }
 
 class TapExitController(
-    private val engine: PuzzleEngine,
-    private val collisions: CollisionTracker
+    private val engine: PuzzleEngine
 ) {
     private val reservations = linkedMapOf<String, Reservation>()
 
@@ -465,11 +421,10 @@ class TapExitController(
         get() = reservations.keys
 
     fun tap(state: BoardState, vehicleId: String, requestedDirection: Int? = null): TapExitResult {
-        if (collisions.gameOver || engine.isLevelComplete(state) ||
+        if (engine.isLevelComplete(state) ||
             engine.isVehicleCleared(state, vehicleId) || vehicleId in reservations
         ) return TapExitResult.Ignored
 
-        val attemptId = collisions.newAttemptId()
         val move = engine.exitMoves(state).firstOrNull {
             it.vehicleId == vehicleId &&
                 (requestedDirection == null || it.deltaCells.compareTo(0) == requestedDirection.compareTo(0))
@@ -482,7 +437,7 @@ class TapExitController(
             }
             val blockerId = engine.blockingVehicle(state, vehicleId, frontDirection)
             if (blockerId == null || blockerId in reservations) return TapExitResult.Waiting(blockerId)
-            return TapExitResult.Blocked(blockerId, collisions.recordCollision(attemptId))
+            return TapExitResult.Blocked(blockerId)
         }
 
         val route = engine.exitPathCells(state, move)

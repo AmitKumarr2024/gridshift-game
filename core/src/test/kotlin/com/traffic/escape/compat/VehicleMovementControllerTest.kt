@@ -88,10 +88,9 @@ class VehicleMovementControllerTest {
     }
 
     @Test
-    fun `blocked vehicle impact identifies the struck car without changing collision lives`() {
+    fun `blocked vehicle impact identifies the struck car`() {
         val engine = PuzzleEngine(blockedLevel())
         val controller = VehicleMovementController(engine)
-        val collisionTracker = com.traffic.escape.compat.engine.CollisionTracker()
 
         assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
         val impact = controller.dragTo(engine.initialState, 1.4f)
@@ -100,27 +99,21 @@ class VehicleMovementControllerTest {
         assertEquals(MovementOutcome.BLOCKED, impact.outcome)
         assertEquals("blocker", impact.struckVehicleId)
         assertNull(impact.curbId)
-        assertEquals(0, collisionTracker.collisions)
-        assertEquals(3, collisionTracker.livesRemaining)
     }
 
     @Test
-    fun `repeated blocked drag updates count once for one gesture`() {
+    fun `repeated blocked drag produces another impact only after contact clears`() {
         val engine = PuzzleEngine(blockedLevel())
         val controller = VehicleMovementController(engine)
-        val collisions = com.traffic.escape.compat.engine.CollisionTracker()
 
         assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
         val firstImpact = assertNotNull(controller.dragTo(engine.initialState, 1.4f))
-        assertTrue(collisions.recordCollision(7L).counted)
         assertNull(controller.dragTo(engine.initialState, 1.6f))
         assertNull(controller.dragTo(engine.initialState, 1.5f))
         assertNull(controller.dragTo(engine.initialState, 1f))
         val repeatedImpact = assertNotNull(controller.dragTo(engine.initialState, 1.4f))
 
         assertEquals(firstImpact.struckVehicleId, repeatedImpact.struckVehicleId)
-        assertFalse(collisions.recordCollision(7L).counted)
-        assertEquals(1, collisions.collisions)
     }
 
     @Test

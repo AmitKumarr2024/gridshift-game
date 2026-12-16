@@ -5,6 +5,7 @@ import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.sqrt
 
 data class RoadNetworkNode(
     val id: String,
@@ -18,6 +19,16 @@ data class RoadNetworkSegment(
     val centerline: List<RoadCenterlinePoint>
 )
 
+data class RoadLoopJourneyRoute(
+    val centerline: List<RoadCenterlinePoint>,
+    val loopJourneyCenterline: List<RoadCenterlinePoint>,
+    val loopStartPoint: RoadCenterlinePoint,
+    val loopEndPoint: RoadCenterlinePoint,
+    val loopStartPosition: Float,
+    val loopJourneyDistance: Float,
+    val loopPerimeterLength: Float
+)
+
 data class RoadNetwork(
     val nodes: List<RoadNetworkNode>,
     val segments: List<RoadNetworkSegment>,
@@ -29,12 +40,14 @@ data class RoadNetwork(
 
     fun route(from: String, to: String): List<RoadCenterlinePoint>? {
         if (from !in nodesById || to !in nodesById) return null
-        val previous = mutableMapOf<String, Pair<String, RoadNetworkSegment>?>()
-        val pending = ArrayDeque<String>()
-        pending.addLast(from)
-        previous[from] = null
+        val previous = mutableMapOf<String, Pair<String, RoadNetworkSegment>>()
+        val distances = mutableMapOf(from to 0f)
+        val pending = mutableListOf(from)
+        val visited = mutableSetOf<String>()
         while (pending.isNotEmpty()) {
-            val current = pending.removeFirst()
+            val current = pending.minBy { distances.getValue(it) }
+            pending.remove(current)
+            if (!visited.add(current)) continue
             if (current == to) break
             segments.forEach { segment ->
                 val next = when (current) {
@@ -42,13 +55,17 @@ data class RoadNetwork(
                     segment.to -> segment.from
                     else -> return@forEach
                 }
-                if (next !in previous) {
-                    previous[next] = current to segment
-                    pending.addLast(next)
+                if (next !in visited) {
+                    val candidateDistance = distances.getValue(current) + segment.length
+                    if (candidateDistance < (distances[next] ?: Float.POSITIVE_INFINITY)) {
+                        distances[next] = candidateDistance
+                        previous[next] = current to segment
+                        if (next !in pending) pending += next
+                    }
                 }
             }
         }
-        if (to !in previous) return null
+        if (to !in distances) return null
 
         val reversed = mutableListOf<Pair<String, RoadNetworkSegment>>()
         var current = to
@@ -64,6 +81,17 @@ data class RoadNetwork(
         }
         return path
     }
+
+    private val RoadNetworkSegment.length: Float
+        get() {
+            var result = 0f
+            for (index in 0 until centerline.lastIndex) {
+                val deltaX = centerline[index + 1].x - centerline[index].x
+                val deltaY = centerline[index + 1].y - centerline[index].y
+                result += sqrt(deltaX * deltaX + deltaY * deltaY)
+            }
+            return result
+        }
 
     private val nodesById: Set<String> = nodes.mapTo(mutableSetOf()) { it.id }
 }
@@ -179,17 +207,71 @@ object RoadNetworkLayout {
         layout: GameLayout,
         exit: Exit,
         outletSide: ExitSide = outletSide(exit, layout)
+    ): List<RoadCenterlinePoint> =
+        loopJourneyRouteToOutlet(level, layout, exit, outletSide).centerline
+
+    fun directSideDepartureRoute(
+        level: LevelDefinition,
+        layout: GameLayout,
+        exit: Exit,
+        outletSide: ExitSide = outletSide(exit, layout)
     ): List<RoadCenterlinePoint> {
         val network = create(level, layout)
         val opening = network.openings[exit]
             ?: throw IllegalArgumentException("Exit '$exit' is not part of this road network.")
         val outlet = network.outlets.getValue(outletSide)
-        val approach = approachNode(exit, layout, outletSide)
-        val openingRoute = network.route(opening, approach)
-        val perimeterRoute = network.route(approach, outlet)
-        return requireNotNull(openingRoute?.dropLast(1)?.plus(perimeterRoute.orEmpty())) {
-            "Exit '$exit' has no connected road route to its selected outlet."
+        return requireNotNull(network.route(opening, outlet)) {
+            "Exit '$exit' has no connected road route to the $outletSide outlet."
         }
+    }
+
+    fun loopJourneyRouteToOutlet(
+        level: LevelDefinition,
+        layout: GameLayout,
+        exit: Exit,
+        outletSide: ExitSide = outletSide(exit, layout)
+    ): RoadLoopJourneyRoute {
+        val network = create(level, layout)
+        val opening = network.openings[exit]
+            ?: throw IllegalArgumentException("Exit '$exit' is not part of this road network.")
+        val outlet = network.outlets.getValue(outletSide)
+        val approach = approachNode(exit)
+        val openingRoute = network.route(opening, approach)
+        val outletNode = outletNodeId(outletSide)
+        val outboundRoute = network.route(outletNode, outlet)
+        val accessToApproach = requireNotNull(openingRoute) {
+            "Exit '$exit' has no connected road route to its loop entry."
+        }
+        val departureRoute = requireNotNull(outboundRoute) {
+            "The $outletSide road has no connected departure segment."
+        }
+        val ring = loopRing(network)
+        val outletDistance = ring.distanceOf(outletNode)
+        val startDistance = ring.wrap(outletDistance + ring.length * LOOP_JOURNEY_ENTRY_FRACTION)
+        val approachDistance = ring.distanceOf(approach)
+        val connector = ring.arc(
+            approachDistance,
+            ring.clockwiseDistance(approachDistance, startDistance),
+            clockwise = true
+        )
+        val loopJourney = ring.arc(
+            startDistance,
+            ring.length * LOOP_JOURNEY_FRACTION,
+            clockwise = true
+        )
+        val centerline = accessToApproach
+            .plus(connector.drop(1))
+            .plus(loopJourney.drop(1))
+            .plus(departureRoute.drop(1))
+        return RoadLoopJourneyRoute(
+            centerline = centerline,
+            loopJourneyCenterline = loopJourney,
+            loopStartPoint = loopJourney.first(),
+            loopEndPoint = loopJourney.last(),
+            loopStartPosition = startDistance,
+            loopJourneyDistance = ring.length * LOOP_JOURNEY_FRACTION,
+            loopPerimeterLength = ring.length
+        )
     }
 
     fun outletSide(exit: Exit, layout: GameLayout): ExitSide = when (exit.side) {
@@ -297,37 +379,11 @@ object RoadNetworkLayout {
         ExitSide.LEFT -> "west"
     }
 
-    private fun approachNode(exit: Exit, layout: GameLayout, outlet: ExitSide): String {
-        val upper = when (exit.side) {
-            ExitSide.LEFT, ExitSide.RIGHT -> exit.position < layout.board.rows / 2
-            ExitSide.TOP, ExitSide.BOTTOM -> exit.position < layout.board.columns / 2
-        }
-        return when (exit.side) {
-            ExitSide.TOP -> when (outlet) {
-                ExitSide.LEFT -> "north-west"
-                ExitSide.RIGHT -> "north-east"
-                ExitSide.TOP -> "north"
-                ExitSide.BOTTOM -> if (upper) "north-west" else "north-east"
-            }
-            ExitSide.BOTTOM -> when (outlet) {
-                ExitSide.LEFT -> "south-west"
-                ExitSide.RIGHT -> "south-east"
-                ExitSide.BOTTOM -> "south"
-                ExitSide.TOP -> if (upper) "south-west" else "south-east"
-            }
-            ExitSide.LEFT -> when (outlet) {
-                ExitSide.TOP -> "north-west"
-                ExitSide.BOTTOM -> "south-west"
-                ExitSide.LEFT -> if (upper) "north-west" else "south-west"
-                ExitSide.RIGHT -> if (upper) "north-west" else "south-west"
-            }
-            ExitSide.RIGHT -> when (outlet) {
-                ExitSide.TOP -> "north-east"
-                ExitSide.BOTTOM -> "south-east"
-                ExitSide.RIGHT -> if (upper) "north-east" else "south-east"
-                ExitSide.LEFT -> if (upper) "north-east" else "south-east"
-            }
-        }
+    private fun approachNode(exit: Exit): String = when (exit.side) {
+        ExitSide.TOP -> "north-east"
+        ExitSide.RIGHT -> "south-east"
+        ExitSide.BOTTOM -> "south-west"
+        ExitSide.LEFT -> "north-west"
     }
 
     private fun adjacentNodeIds(side: ExitSide): List<String> = when (side) {
@@ -337,8 +393,98 @@ object RoadNetworkLayout {
         ExitSide.LEFT -> listOf("north-west", "west", "south-west")
     }
 
+    private fun loopRing(network: RoadNetwork): LoopRing {
+        val ringNodeIds = listOf(
+            "north",
+            "north-east",
+            "east",
+            "south-east",
+            "south",
+            "south-west",
+            "west",
+            "north-west"
+        )
+        val points = ringNodeIds.map { id ->
+            network.nodes.first { it.id == id }.point
+        }
+        val distances = FloatArray(points.size)
+        for (index in 0 until points.lastIndex) {
+            val next = points[(index + 1) % points.size]
+            distances[index + 1] = distances[index] +
+                kotlin.math.hypot(next.x - points[index].x, next.y - points[index].y)
+        }
+        return LoopRing(ringNodeIds, points, distances, distances.last() +
+            kotlin.math.hypot(points.first().x - points.last().x, points.first().y - points.last().y))
+    }
+
+    private fun outletNodeId(side: ExitSide): String = when (side) {
+        ExitSide.TOP -> "north"
+        ExitSide.RIGHT -> "east"
+        ExitSide.BOTTOM -> "south"
+        ExitSide.LEFT -> "west"
+    }
+
+    private class LoopRing(
+        private val nodeIds: List<String>,
+        private val points: List<RoadCenterlinePoint>,
+        private val distances: FloatArray,
+        val length: Float
+    ) {
+        fun distanceOf(nodeId: String): Float =
+            distances[nodeIds.indexOf(nodeId).also { require(it >= 0) }]
+
+        fun wrap(distance: Float): Float = ((distance % length) + length) % length
+
+        fun clockwiseDistance(from: Float, to: Float): Float = wrap(to - from)
+
+        fun arc(startDistance: Float, travelDistance: Float, clockwise: Boolean): List<RoadCenterlinePoint> {
+            require(travelDistance in 0f..length)
+            val start = wrap(startDistance)
+            val result = mutableListOf(pointAt(start))
+            val intermediatePoints = mutableListOf<Pair<Float, RoadCenterlinePoint>>()
+            points.indices.forEach { index ->
+                val offset = if (clockwise) {
+                    wrap(distances[index] - start)
+                } else {
+                    wrap(start - distances[index])
+                }
+                if (offset > LOOP_DISTANCE_EPSILON &&
+                    offset < travelDistance - LOOP_DISTANCE_EPSILON
+                ) {
+                    intermediatePoints += offset to points[index]
+                }
+            }
+            intermediatePoints.sortBy { it.first }
+            intermediatePoints.forEach { (_, point) -> result += point }
+            result += pointAt(wrap(start + if (clockwise) travelDistance else -travelDistance))
+            return result
+        }
+
+        private fun pointAt(distance: Float): RoadCenterlinePoint {
+            val wrappedDistance = wrap(distance)
+            val index = points.indices.first { candidate ->
+                val nextIndex = (candidate + 1) % points.size
+                wrappedDistance >= distances[candidate] &&
+                    (nextIndex == 0 || wrappedDistance <= distances[nextIndex])
+            }
+            val nextIndex = (index + 1) % points.size
+            val startDistance = distances[index]
+            val endDistance = if (nextIndex == 0) length else distances[nextIndex]
+            val progress = (wrappedDistance - startDistance) / (endDistance - startDistance)
+            val start = points[index]
+            val end = points[nextIndex]
+            return RoadCenterlinePoint(
+                start.x + (end.x - start.x) * progress,
+                start.y + (end.y - start.y) * progress
+            )
+        }
+    }
+
     private const val OUTBOUND_DISTANCE_VIEWPORTS = 2.5f
     private const val CORNER_RADIUS_ROAD_RATIO = 1.3f
     private const val CORNER_RADIUS_CELL_RATIO = 1.05f
     private const val CORNER_CURVE_STEPS = 8
+    private const val LOOP_JOURNEY_FRACTION = 0.92f
+    private const val LOOP_JOURNEY_ENTRY_FRACTION = 1f - LOOP_JOURNEY_FRACTION
+    private const val LOOP_DISTANCE_EPSILON = 0.0001f
 }

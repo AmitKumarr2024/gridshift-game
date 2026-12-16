@@ -1,0 +1,46 @@
+{
+  "screens": {
+    "home": {
+      "buttons": {
+        "offsetX": 0,
+        "offsetY": 12,
+        "widthScale": 1.05,
+        "heightScale": 1
+      },
+      "panels": {
+        "offsetX": 0,
+        "offsetY": 0,
+        "widthScale": 1,
+        "heightScale": 1
+      },
+      "fontScale": 1.05,
+      "textAlignment": "center",
+      "backgroundColor": "F2F7FA",
+      "buttonColor": "287F89",
+      "panelColor": "FFFFFF",
+      "borderRadiusScale": 1.1,
+      "spacingScale": 1.05
+    },
+    "gameplay": {
+      "buttons": {
+        "offsetX": 0,
+        "offsetY": 0,
+        "widthScale": 1,
+        "heightScale": 1
+      },
+      "panels": {
+        "offsetX": 0,
+        "offsetY": 0,
+        "widthScale": 1,
+        "heightScale": 1
+      },
+      "fontScale": 1,
+      "textAlignment": "center",
+      "backgroundColor": "F0F7FF",
+      "buttonColor": "287F89",
+      "panelColor": "FFFFFF",
+      "borderRadiusScale": 1,
+      "spacingScale": 1
+    }
+  }
+}

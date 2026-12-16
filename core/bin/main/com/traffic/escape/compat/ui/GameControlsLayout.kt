@@ -1,11 +1,13 @@
 package com.traffic.escape.compat.ui
 
+import com.traffic.escape.compat.dev.DeveloperUiConfigContext
 import kotlin.math.max
 import kotlin.math.min
 
 enum class GameControl {
     Pause,
     Restart,
+    Undo,
     Hint
 }
 
@@ -19,6 +21,7 @@ data class GameControlsLayout(
         when {
             pause.contains(x, y) -> GameControl.Pause
             restart.contains(x, y) -> GameControl.Restart
+            undo.contains(x, y) -> GameControl.Undo
             hint.contains(x, y) -> GameControl.Hint
             else -> null
         }
@@ -26,9 +29,10 @@ data class GameControlsLayout(
     companion object {
         fun create(width: Float, height: Float): GameControlsLayout {
             require(width > 0f && height > 0f) { "Screen dimensions must be positive." }
+            val config = DeveloperUiConfigContext.current?.screen("gameplay")
             val landscape = width > height
             val margin = min(18f, width * 0.045f)
-            val gap = min(14f, width * 0.04f)
+            val gap = min(14f, width * 0.04f) * (config?.spacingScale ?: 1f)
             val availableActionWidth = if (landscape) {
                 min(96f, (width - margin * 2f - gap) / 2f)
             } else {
@@ -42,21 +46,22 @@ data class GameControlsLayout(
             } else {
                 min(18f, height * 0.04f)
             }
-            val pauseSize = min(48f, min(width * 0.14f, height * 0.12f))
+            val pauseSize = min(48f, min(width * 0.14f, height * 0.12f)).coerceAtLeast(44f)
             val top = height - margin - pauseSize
+            fun configured(bounds: UiBounds): UiBounds = config?.buttons?.apply(bounds) ?: bounds
+
             return GameControlsLayout(
-                pause = UiBounds(margin, top, pauseSize, pauseSize),
-                restart = UiBounds(width - margin - pauseSize, top, pauseSize, pauseSize),
-                undo = UiBounds(margin + actionInset, bottom, actionWidth, actionHeight),
-                hint = UiBounds(
-                    if (landscape) {
-                        width - margin - actionWidth
-                    } else {
-                        margin + availableActionWidth + gap + actionInset
-                    },
-                    bottom,
-                    actionWidth,
-                    actionHeight
+                pause = configured(UiBounds(margin, top, pauseSize, pauseSize)),
+                restart = configured(UiBounds(width - margin - pauseSize, top, pauseSize, pauseSize)),
+                undo = configured(UiBounds(margin + actionInset, bottom, actionWidth, actionHeight)),
+                hint = configured(
+                    UiBounds(
+                        if (landscape) width - margin - actionWidth
+                        else margin + availableActionWidth + gap + actionInset,
+                        bottom,
+                        actionWidth,
+                        actionHeight
+                    )
                 )
             )
         }

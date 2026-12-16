@@ -80,9 +80,7 @@ data class Move(
 data class LevelCompletionStats(
     val moves: Int,
     val elapsedTimeMillis: Long,
-    val carsCleared: Int,
-    val collisions: Int,
-    val livesRemaining: Int
+    val carsCleared: Int
 )
 
 enum class PedestrianArea {

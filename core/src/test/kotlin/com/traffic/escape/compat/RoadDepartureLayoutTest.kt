@@ -22,6 +22,7 @@ import com.traffic.escape.compat.ui.RoadDepartureLayout
 import com.traffic.escape.compat.ui.RoadDepartureRoute
 import com.traffic.escape.compat.ui.RoadNetworkLayout
 import com.traffic.escape.compat.ui.UiBounds
+import com.traffic.escape.compat.ui.VehicleSpriteLayout
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -81,13 +82,7 @@ class RoadDepartureLayoutTest {
                     hypot(second.x - first.x, second.y - first.y) <= layout.cellSize * 0.201f
                 })
                 assertEntryLaneAlignment(route, path)
-                assertDestinationIsOffscreen(route, vehicle.length, layout)
-                assertProjectedDestinationIsOffscreen(
-                    route.destination,
-                    vehicle.length,
-                    layout,
-                    projection
-                )
+                assertProjectedDestinationIsOffscreen(path, vehicle, level, layout, projection)
                 assertTrue(
                     network.isConnected(
                         network.openings.getValue(route.exit),
@@ -160,12 +155,18 @@ class RoadDepartureLayoutTest {
                 val layout = GameLayout.create(width, height, level.board)
                 val projection = projectionFor(level, layout)
                 RoadDepartureLayout.create(level, layout, projection).forEach { route ->
-                    assertProjectedDestinationIsOffscreen(
-                        route.destination,
-                        route.vehicleLength,
+                    val vehicle = level.vehicles.first {
+                        it.length == route.vehicleLength && vehicleCanUseExit(level, it, route.exit)
+                    }
+                    val path = ExitDrivePath.create(
+                        level,
                         layout,
+                        route.exit,
+                        vehicle,
+                        vehicle.initialPosition(),
                         projection
                     )
+                    assertProjectedDestinationIsOffscreen(path, vehicle, level, layout, projection)
                 }
             }
         }
@@ -202,12 +203,7 @@ class RoadDepartureLayoutTest {
                 assertTrue(path.parkingAccessDistance < path.networkDistance)
                 assertTrue(path.networkDistance < path.totalDistance)
                 assertTrue(path.destination != path.networkPoint)
-                assertProjectedDestinationIsOffscreen(
-                    path.destination,
-                    vehicle.length,
-                    layout,
-                    projection
-                )
+                assertProjectedDestinationIsOffscreen(path, vehicle, level, layout, projection)
             }
         }
     }
@@ -388,7 +384,6 @@ class RoadDepartureLayoutTest {
         completionPanel = UiBounds(0f, 0f, 0f, 0f),
         victoryBadge = UiBounds(0f, 0f, 0f, 0f),
         completionActions = emptyList(),
-        retryAction = UiBounds(0f, 0f, 0f, 0f),
         moveTextCenterX = 0f,
         moveTextBaselineY = 0f,
         moveTextMaxWidth = 0f
@@ -400,37 +395,23 @@ class RoadDepartureLayoutTest {
         assertEquals(path.parkingAccessPoint.second, entry.y, 0.01f)
     }
 
-    private fun assertDestinationIsOffscreen(
-        route: RoadDepartureRoute,
-        vehicleLength: Int,
-        layout: GameLayout
-    ) {
-        val halfBodyLength = vehicleLength * layout.cellSize * 0.425f
-        val beyondScreen = maxOf(
-            -route.destination.first - halfBodyLength,
-            route.destination.first - layout.screenWidth - halfBodyLength,
-            -route.destination.second - halfBodyLength,
-            route.destination.second - layout.screenHeight - halfBodyLength
-        )
-        assertTrue(beyondScreen >= layout.cellSize * 0.19f)
-    }
-
     private fun assertProjectedDestinationIsOffscreen(
-        destination: Pair<Float, Float>,
-        vehicleLength: Int,
+        path: ExitDrivePath,
+        vehicle: Vehicle,
+        level: LevelDefinition,
         layout: GameLayout,
         projection: WorldProjection
     ) {
-        val center = projection.project(destination.first, destination.second)
-        val bodyLength = vehicleLength * layout.cellSize * 0.85f
-        val radius = projection.projectedBoundsRadius(bodyLength / 2f, layout.cellSize / 2f)
-        val entirelyOutside = center.x + radius.x < 0f ||
-            center.x - radius.x > layout.screenWidth ||
-            center.y + radius.y < 0f ||
-            center.y - radius.y > layout.screenHeight
         assertTrue(
-            entirelyOutside,
-            "Projected vehicle at $center remains visible for ${layout.screenWidth}x${layout.screenHeight}."
+            path.isSpriteOutsideViewport(
+                path.poseAt(path.totalDistance),
+                VehicleSpriteLayout.fitForVehicle(vehicle, level.targetVehicleId, layout.cellSize).width,
+                VehicleSpriteLayout.fitForVehicle(vehicle, level.targetVehicleId, layout.cellSize).height,
+                projection,
+                layout.screenWidth,
+                layout.screenHeight
+            ),
+            "Projected vehicle remains visible for ${layout.screenWidth}x${layout.screenHeight}."
         )
     }
 

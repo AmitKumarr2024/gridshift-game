@@ -8,8 +8,10 @@ import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.ui.EffectAssetCatalog
 import com.traffic.escape.compat.ui.EffectGeometry
 import com.traffic.escape.compat.ui.DustEffectTiming
+import com.traffic.escape.compat.ui.ExitEffectCleanup
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.MovementEffectTiming
+import com.traffic.escape.compat.ui.VehicleOwnedEffect
 import com.traffic.escape.compat.ui.VictoryEffectTimeline
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,6 +71,28 @@ class VisualEffectsTest {
         assertTrue(DustEffectTiming.sizeScale(0.3f) > DustEffectTiming.sizeScale(0f))
         assertEquals(0f, DustEffectTiming.alpha(DustEffectTiming.LIFETIME_SECONDS))
         assertEquals(1f, DustEffectTiming.progress(DustEffectTiming.LIFETIME_SECONDS))
+    }
+
+    @Test
+    fun `exit cleanup removes only the completed vehicle trail skid and dust state`() {
+        val trails = mutableMapOf("departed" to "trail", "active" to "trail")
+        val skids = arrayOf(
+            VehicleOwnedEffect().apply { active = true; vehicleId = "departed" },
+            VehicleOwnedEffect().apply { active = true; vehicleId = "active" }
+        )
+        val dust = arrayOf(
+            VehicleOwnedEffect().apply { active = true; vehicleId = "departed" },
+            VehicleOwnedEffect().apply { active = true; vehicleId = "active" }
+        )
+
+        ExitEffectCleanup.clearVehicle("departed", trails, skids, dust)
+
+        assertFalse("departed" in trails)
+        assertTrue("active" in trails)
+        assertFalse(skids[0].active)
+        assertTrue(skids[1].active)
+        assertFalse(dust[0].active)
+        assertTrue(dust[1].active)
     }
 
     @Test

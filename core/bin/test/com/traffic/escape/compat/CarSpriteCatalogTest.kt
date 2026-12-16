@@ -7,6 +7,7 @@ import com.traffic.escape.compat.ui.CarSpriteCatalog
 import com.traffic.escape.compat.ui.VehicleHintDirection
 import com.traffic.escape.compat.ui.VehicleSpriteLayout
 import com.traffic.escape.compat.ui.VehicleVisualType
+import com.traffic.escape.compat.ui.spriteOrPlaceholder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -21,10 +22,29 @@ class CarSpriteCatalogTest {
             setOf(
                 VehicleVisualType.COMPACT,
                 VehicleVisualType.SEDAN,
+                VehicleVisualType.HATCHBACK,
+                VehicleVisualType.SPORTS,
+                VehicleVisualType.TAXI,
                 VehicleVisualType.SUV,
+                VehicleVisualType.PICKUP,
                 VehicleVisualType.VAN
             ),
             CarSpriteCatalog.skins.map { it.type }.toSet()
+        )
+        assertEquals(
+            mapOf(
+                "cars/taxi/yellow-taxi.png" to VehicleVisualType.TAXI,
+                "cars/sports/purple-sports.png" to VehicleVisualType.SPORTS,
+                "cars/sports/lime-sports.png" to VehicleVisualType.SPORTS,
+                "cars/sports/orange-striped-sports.png" to VehicleVisualType.SPORTS,
+                "cars/hatchback/orange-hatchback.png" to VehicleVisualType.HATCHBACK,
+                "cars/hatchback/pink-hatchback.png" to VehicleVisualType.HATCHBACK,
+                "cars/suv/blue-pickup.png" to VehicleVisualType.PICKUP,
+                "cars/suv/white-suv.png" to VehicleVisualType.SUV
+            ),
+            CarSpriteCatalog.skins
+                .filter { it.type in setOf(VehicleVisualType.TAXI, VehicleVisualType.SPORTS, VehicleVisualType.HATCHBACK, VehicleVisualType.PICKUP, VehicleVisualType.SUV) }
+                .associate { it.sprite.path to it.type }
         )
     }
 
@@ -77,6 +97,22 @@ class CarSpriteCatalogTest {
             assertTrue(sprite.visibleBounds.x + sprite.visibleBounds.width <= sprite.width)
             assertTrue(sprite.visibleBounds.y + sprite.visibleBounds.height <= sprite.height)
         }
+    }
+
+    @Test
+    fun `missing sprite resolves to the renderer placeholder instead of failing catalog lookup`() {
+        assertEquals(null, CarSpriteCatalog.spriteFor("sedan.red", emptySet()))
+        assertEquals(
+            "neutral placeholder",
+            spriteOrPlaceholder("sedan.red", emptyMap(), "neutral placeholder")
+        )
+        assertEquals(
+            CarSpriteCatalog.skins.first { it.id == "sedan.red" }.sprite,
+            CarSpriteCatalog.spriteFor(
+                "sedan.red",
+                setOf(CarSpriteCatalog.skins.first { it.id == "sedan.red" }.sprite.path)
+            )
+        )
     }
 
     @Test
@@ -146,17 +182,27 @@ class CarSpriteCatalogTest {
 
     @Test
     fun `vehicle artwork rotates to face each exit without changing its aspect ratio`() {
-        val image = CarSpriteCatalog.skins.first().sprite.visibleBounds
-        val fit = VehicleSpriteLayout.fit(
-            maxWidth = 80f,
-            maxHeight = 170f,
-            sourceWidth = image.width.toFloat(),
-            sourceHeight = image.height.toFloat()
-        )
         assertEquals(90f, VehicleSpriteLayout.rotationForExit(ExitSide.LEFT))
         assertEquals(-90f, VehicleSpriteLayout.rotationForExit(ExitSide.RIGHT))
         assertEquals(0f, VehicleSpriteLayout.rotationForExit(ExitSide.TOP))
         assertEquals(-180f, VehicleSpriteLayout.rotationForExit(ExitSide.BOTTOM))
-        assertEquals(image.width.toFloat() / image.height, fit.width / fit.height, 0.001f)
+
+        for (cellSize in listOf(30f, 50f, 100f)) {
+            for (length in 2..3) {
+                CarSpriteCatalog.sprites.forEach { sprite ->
+                    val bounds = sprite.visibleBounds
+                    val fit = VehicleSpriteLayout.fitForVehicle(
+                        maxWidth = cellSize * 0.95f,
+                        maxHeight = length * cellSize * 0.95f,
+                        sourceWidth = bounds.width.toFloat(),
+                        sourceHeight = bounds.height.toFloat(),
+                        vehicleLength = length
+                    )
+                    assertTrue(fit.width <= cellSize * 0.95f + 0.001f)
+                    assertTrue(fit.height <= length * cellSize * 0.95f + 0.001f)
+                    assertEquals(bounds.width.toFloat() / bounds.height, fit.width / fit.height, 0.001f)
+                }
+            }
+        }
     }
 }
