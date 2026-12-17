@@ -162,6 +162,7 @@ val copyUiAssets by tasks.registering(Copy::class) {
             "ui/about/about-rate-button.png",
             "ui/about/about-share-button.png",
             "ui/about/about-contact-button.png",
+            "ui/level-select/*.png",
             "ui/level-cards/level-card-locked.png",
             "ui/level-cards/level-card-unlocked-01.png",
             "ui/level-cards/level-card-unlocked-02.png",

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.ExitDrivePathTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:57:50.676Z" hostname="ASUS-TUF-AMIT" time="0.166">
+<testsuite name="com.traffic.escape.compat.ExitDrivePathTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:36:27.391Z" hostname="ASUS-TUF-AMIT" time="0.224">
   <properties/>
   <testcase name="exit sequence accelerates smoothly and completes only after offscreen departure()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.012"/>
-  <testcase name="pedestrian obstruction starts one rollback to the vehicle parking pose()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.019"/>
-  <testcase name="each parking access reaches the nearest outlet without a perimeter lap()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.009"/>
-  <testcase name="side road paths turn smoothly from parking into a connected outlet()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.019"/>
-  <testcase name="moving vehicle boxes cannot overlap while parallel traffic may pass side by side()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.0"/>
-  <testcase name="pedestrians do not affect a vehicle after it clears the zebra crossing()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.005"/>
-  <testcase name="independent direct exits advance concurrently without car overlaps()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.041"/>
+  <testcase name="pedestrian obstruction starts one rollback to the vehicle parking pose()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.021"/>
+  <testcase name="each parking access reaches the nearest outlet without a perimeter lap()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.008"/>
+  <testcase name="side road paths turn smoothly from parking into a connected outlet()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.02"/>
+  <testcase name="moving vehicle boxes cannot overlap while parallel traffic may pass side by side()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.001"/>
+  <testcase name="pedestrians do not affect a vehicle after it clears the zebra crossing()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.008"/>
+  <testcase name="independent direct exits advance concurrently without car overlaps()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.064"/>
   <testcase name="rotated sprite bounds prevent removal while a transformed corner remains visible()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.001"/>
-  <testcase name="vehicles merging from adjacent exits reserve the shared departure corridor()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.017"/>
-  <testcase name="legacy level can use a direct exit opposite the configured vehicle front()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.001"/>
-  <testcase name="vehicles taking separate nearest outlets exit without collisions()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.006"/>
-  <testcase name="separate lanes on the same edge depart concurrently()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.003"/>
-  <testcase name="HUD-safe departure bends stay continuous and end with the road direction()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.022"/>
+  <testcase name="vehicles merging from adjacent exits reserve the shared departure corridor()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.032"/>
+  <testcase name="legacy level can use a direct exit opposite the configured vehicle front()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.002"/>
+  <testcase name="vehicles taking separate nearest outlets exit without collisions()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.007"/>
+  <testcase name="separate lanes on the same edge depart concurrently()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.002"/>
+  <testcase name="HUD-safe departure bends stay continuous and end with the road direction()" classname="com.traffic.escape.compat.ExitDrivePathTest" time="0.032"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

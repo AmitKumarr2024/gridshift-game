@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.ScreenUiTransitionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:57:52.576Z" hostname="ASUS-TUF-AMIT" time="0.013">
+<testsuite name="com.traffic.escape.compat.ScreenUiTransitionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:36:29.430Z" hostname="ASUS-TUF-AMIT" time="0.014">
   <properties/>
   <testcase name="screen fade completes over a short bounded interval()" classname="com.traffic.escape.compat.ScreenUiTransitionTest" time="0.002"/>
   <testcase name="splash stays visible until artwork is ready and two seconds have elapsed()" classname="com.traffic.escape.compat.ScreenUiTransitionTest" time="0.002"/>
   <testcase name="level loading percentage follows bounded monotonic preparation progress()" classname="com.traffic.escape.compat.ScreenUiTransitionTest" time="0.002"/>
-  <testcase name="loading screen cannot complete until assets and minimum display time are ready()" classname="com.traffic.escape.compat.ScreenUiTransitionTest" time="0.001"/>
-  <testcase name="level loading waits for preparation and a short visible progress interval()" classname="com.traffic.escape.compat.ScreenUiTransitionTest" time="0.0"/>
+  <testcase name="loading screen cannot complete until assets and minimum display time are ready()" classname="com.traffic.escape.compat.ScreenUiTransitionTest" time="0.002"/>
+  <testcase name="level loading waits for preparation and a short visible progress interval()" classname="com.traffic.escape.compat.ScreenUiTransitionTest" time="0.001"/>
   <testcase name="splash cover bounds preserve artwork aspect ratio and fill viewport()" classname="com.traffic.escape.compat.ScreenUiTransitionTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

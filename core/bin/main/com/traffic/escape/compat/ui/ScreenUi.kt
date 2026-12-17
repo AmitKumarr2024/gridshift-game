@@ -2440,6 +2440,68 @@ class ScreenUi(
         )
     }
 
+    fun drawLevelSelectCard(
+        bounds: UiBounds,
+        levelNumber: Int,
+        stars: Int,
+        state: LevelCardState,
+        glowAlpha: Float,
+        pressed: Boolean = false
+    ) {
+        val background = "ui/level-select/tile-background.png"
+        val locked = state == LevelCardState.LOCKED
+        drawFittedSpriteExact(background, bounds, pressed)
+        if (state == LevelCardState.CURRENT) {
+            drawTintedSprite(
+                background,
+                bounds,
+                Color(0.2f, 1f, 0.05f, glowAlpha.coerceIn(0f, 0.3f))
+            )
+        }
+        val centerX = bounds.left + bounds.width / 2f
+        drawText(
+            levelNumber.toString().padStart(2, '0'),
+            centerX,
+            bounds.bottom + bounds.height * 0.52f,
+            if (locked) MENU_MUTED else Color.WHITE,
+            scale * 1.16f,
+            bounds.width * 0.78f,
+            bounds.height * 0.42f
+        )
+        if (locked) {
+            drawFittedSpriteExact(
+                "ui/level-select/lock.png",
+                UiBounds(
+                    centerX - bounds.width * 0.105f,
+                    bounds.bottom + bounds.height * 0.12f,
+                    bounds.width * 0.21f,
+                    bounds.height * 0.27f
+                )
+            )
+        } else {
+            val starSize = min(bounds.width * 0.22f, bounds.height * 0.27f)
+            val starGap = starSize * 0.12f
+            val starsWidth = starSize * 3f + starGap * 2f
+            val firstStarX = centerX - starsWidth / 2f
+            repeat(3) { starIndex ->
+                val starPath = if (starIndex < stars) {
+                    "ui/level-select/star-full.png"
+                } else {
+                    "ui/level-select/star-empty.png"
+                }
+                drawFittedSpriteExact(
+                    starPath,
+                    UiBounds(
+                        firstStarX + starIndex * (starSize + starGap),
+                        bounds.bottom + bounds.height * 0.12f,
+                        starSize,
+                        starSize
+                    )
+                )
+            }
+        }
+    }
+
     fun drawModernSwitch(bounds: UiBounds, enabled: Boolean, pressed: Boolean = false) {
         val bounds = configuredButtonBounds(bounds)
         val trackWidth = min(bounds.width * 0.78f, bounds.height * 1.15f)

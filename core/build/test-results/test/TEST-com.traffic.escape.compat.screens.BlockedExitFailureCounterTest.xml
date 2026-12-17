@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.screens.BlockedExitFailureCounterTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:57:52.694Z" hostname="ASUS-TUF-AMIT" time="0.003">
+<testsuite name="com.traffic.escape.compat.screens.BlockedExitFailureCounterTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:36:29.555Z" hostname="ASUS-TUF-AMIT" time="0.002">
   <properties/>
-  <testcase name="failure is triggered on the third blocked exit and resets for retry()" classname="com.traffic.escape.compat.screens.BlockedExitFailureCounterTest" time="0.003"/>
+  <testcase name="failure is triggered on the third blocked exit and resets for retry()" classname="com.traffic.escape.compat.screens.BlockedExitFailureCounterTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -380,6 +380,8 @@ class NavigationAndLayoutTest {
     @Test
     fun `level pages only include real levels and never leave the page count empty`() {
         assertEquals(LEVELS_PER_PAGE, LEVEL_SELECTION_COLUMNS * LEVEL_SELECTION_ROWS)
+        assertEquals(5, LEVEL_SELECTION_COLUMNS)
+        assertEquals(4, LEVEL_SELECTION_ROWS)
         assertEquals(20, LEVELS_PER_PAGE)
         assertEquals(1, levelSelectionPageCount(0))
         assertEquals(1, levelSelectionPageCount(1))

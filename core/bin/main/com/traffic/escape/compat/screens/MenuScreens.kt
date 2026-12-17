@@ -374,6 +374,7 @@ class LevelSelectionScreen(
 ) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
     private var currentPage = 0
     private var pressedCardIndex: Int? = null
+    private var animationElapsed = 0f
     private val levelIds = levels.map(LevelDefinition::id)
     private val pageCount = levelSelectionPageCount(levels.size)
     private val levelsOnPage: Int
@@ -382,60 +383,76 @@ class LevelSelectionScreen(
         get() = levelsOnPage.coerceIn(1, LEVEL_SELECTION_COLUMNS)
     private val rows: Int
         get() = if (levelsOnPage == 0) 1 else (levelsOnPage + columns - 1) / columns
-    private val sparsePage: Boolean
-        get() = levelsOnPage <= 2
-
+    private val headerBounds: UiBounds
+        get() {
+            val (width, height) = screenSize()
+            val headerWidth = min(width * 0.76f, height * 0.75f)
+            val headerHeight = headerWidth * (100f / 291f)
+            val bottom = min(height * 0.82f, height - headerHeight - 12f)
+            return UiBounds((width - headerWidth) / 2f, bottom, headerWidth, headerHeight)
+        }
+    private val challengeBounds: UiBounds
+        get() {
+            val (width, height) = screenSize()
+            val bannerWidth = min(width * 0.66f, height * 1.55f)
+            val bannerHeight = bannerWidth * (52f / 288f)
+            val bottom = min(height * 0.75f, headerBounds.bottom - bannerHeight - height * 0.025f)
+            return UiBounds((width - bannerWidth) / 2f, bottom, bannerWidth, bannerHeight)
+        }
+    private val panelBounds: UiBounds
+        get() {
+            val (width, height) = screenSize()
+            return UiBounds(width * 0.045f, height * 0.16f, width * 0.91f, height * 0.58f)
+        }
+    private val promptBounds: UiBounds
+        get() {
+            val (width, height) = screenSize()
+            val promptWidth = min(width * 0.76f, height * 0.54f)
+            val promptHeight = promptWidth * (58f / 302f)
+            return UiBounds((width - promptWidth) / 2f, height * 0.035f, promptWidth, promptHeight)
+        }
     private val backButton: UiBounds
         get() {
             val size = min(ui.viewport.worldWidth * 0.14f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
             return UiBounds(12f, ui.viewport.worldHeight - size - 12f, size, size)
         }
     private val gridTop: Float
-        get() = ui.viewport.worldHeight * if (sparsePage) 0.77f else 0.81f
+        get() = ui.viewport.worldHeight * 0.66f
     private val gridBottom: Float
-        get() = ui.viewport.worldHeight * if (sparsePage) 0.23f else 0.18f
+        get() = ui.viewport.worldHeight * 0.29f
     private val cardHeight: Float
         get() {
+            val width = ui.viewport.worldWidth
+            val height = ui.viewport.worldHeight
             val heightLimited = (gridTop - gridBottom - rowGap * (rows - 1)) / rows
-            val widthLimited = (
-                ui.viewport.worldWidth - 32f - (columns - 1) * columnGap
-                ) / columns / (158f / 202f)
-            val preferredHeight = if (sparsePage) {
-                min(300f, ui.viewport.worldHeight * 0.36f)
-            } else {
-                150f
-            }
-            return min(preferredHeight, min(heightLimited, widthLimited))
+            val widthLimited = (width * 0.82f - (columns - 1) * columnGap) / columns
+            val preferredHeight = height * if (levelsOnPage <= 2) 0.24f else 0.115f
+            return min(widthLimited, min(heightLimited, preferredHeight))
         }
     private val rowGap: Float
-        get() = max(4f, min(8f, ui.viewport.worldHeight * 0.01f))
+        get() = max(4f, min(8f, ui.viewport.worldHeight * 0.02f))
     private val columnGap: Float
-        get() = max(5f, ui.viewport.worldWidth * 0.018f)
+        get() = max(4f, min(8f, ui.viewport.worldWidth * 0.02f))
     private val columnStep: Float
         get() = cardWidth + columnGap
     private val cardWidth: Float
-        get() = min(
-            cardHeight * (158f / 202f),
-            (ui.viewport.worldWidth - 32f - (columns - 1) * columnGap) / columns
-        )
+        get() = cardHeight
     private val gridContentHeight: Float
         get() = rows * cardHeight + (rows - 1) * rowGap
     private val firstRowTop: Float
         get() = (gridTop + gridBottom + gridContentHeight) / 2f
     private val previousPageButton: UiBounds
-        get() = UiBounds(
-            ui.viewport.worldWidth * 0.16f,
-            ui.viewport.worldHeight * 0.075f,
-            MIN_UI_TOUCH_TARGET,
-            MIN_UI_TOUCH_TARGET
-        )
+        get() {
+            val (width, height) = screenSize()
+            val buttonSize = min(58f, height * 0.12f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
+            return UiBounds(width * 0.015f, height * 0.46f, buttonSize, buttonSize)
+        }
     private val nextPageButton: UiBounds
-        get() = UiBounds(
-            ui.viewport.worldWidth * 0.74f,
-            ui.viewport.worldHeight * 0.075f,
-            MIN_UI_TOUCH_TARGET,
-            MIN_UI_TOUCH_TARGET
-        )
+        get() {
+            val (width, height) = screenSize()
+            val buttonSize = min(58f, height * 0.12f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
+            return UiBounds(width - buttonSize - width * 0.015f, height * 0.46f, buttonSize, buttonSize)
+        }
 
     private fun cardBounds(slot: Int): UiBounds {
         val row = slot / columns
@@ -464,6 +481,10 @@ class LevelSelectionScreen(
             val point = ui.unproject(screenX, screenY)
             if (buttonContains(backButton, point.x, point.y)) {
                 pressButton(pointer, backButton, point.x, point.y)
+                return true
+            }
+            if (buttonContains(promptBounds, point.x, point.y)) {
+                pressButton(pointer, promptBounds, point.x, point.y)
                 return true
             }
             when {
@@ -509,6 +530,12 @@ class LevelSelectionScreen(
                     currentPage = levelSelectionPageAfter(currentPage, pageCount, -1)
                 released == nextPageButton ->
                     currentPage = levelSelectionPageAfter(currentPage, pageCount, 1)
+                released == promptBounds -> {
+                    val currentIndex = levels.indexOfFirst { it.id == progress.currentLevelId() }
+                    levels.getOrNull(currentIndex)
+                        ?.takeIf { progress.isUnlocked(levelIds, currentIndex) }
+                        ?.let(onSelect)
+                }
                 released != null && pressedIndex != null && pressedIndex in levels.indices &&
                     progress.isUnlocked(levelIds, pressedIndex) -> onSelect(levels[pressedIndex])
             }
@@ -521,37 +548,33 @@ class LevelSelectionScreen(
     override fun render(delta: Float) {
         ui.begin(backdrop = UiBackdrop.MODERN_MENU)
         val (width, height) = screenSize()
-        if (!sparsePage) {
-            val panelWidth = width * 0.95f
-            ui.drawModernPanel(
-                UiBounds(
-                    (width - panelWidth) / 2f,
-                    gridBottom - 8f,
-                    panelWidth,
-                    gridTop - gridBottom + 16f
-                )
-            )
+        animationElapsed = (animationElapsed + delta.coerceIn(0f, 0.1f)) % 5.4f
+        val glowAlpha = 0.08f + (0.5f + 0.5f * sin(animationElapsed * 6.2831855f / 5.4f)) * 0.16f
+        check(ui.drawCoverSpriteIfLoaded(LEVEL_SELECT_BACKGROUND)) {
+            "The Level Select background is not loaded."
         }
-        ui.drawModernButton(
+        ui.drawSprite(LEVEL_SELECT_PANEL, panelBounds)
+        ui.drawFittedSpriteExact(LEVEL_SELECT_HEADER, headerBounds)
+        ui.drawTintedSprite(
+            LEVEL_SELECT_HEADER,
+            headerBounds,
+            Color(1f, 0.88f, 0.3f, glowAlpha)
+        )
+        ui.drawFittedSpriteExact(LEVEL_SELECT_CHALLENGE, challengeBounds)
+        ui.drawFittedSpriteExact(
+            LEVEL_SELECT_CHECK_LEFT,
+            UiBounds(headerBounds.left - headerBounds.width * 0.14f, headerBounds.bottom + headerBounds.height * 0.2f,
+                headerBounds.width * 0.12f, headerBounds.height * 0.22f)
+        )
+        ui.drawFittedSpriteExact(
+            LEVEL_SELECT_CHECK_RIGHT,
+            UiBounds(headerBounds.right + headerBounds.width * 0.02f, headerBounds.bottom + headerBounds.height * 0.2f,
+                headerBounds.width * 0.12f, headerBounds.height * 0.22f)
+        )
+        ui.drawFittedSpriteExact(
+            LEVEL_SELECT_BACK_BUTTON,
             backButton,
-            "<",
             pressed = buttonPressed(backButton)
-        )
-        ui.drawText(
-            "LEVEL SELECT",
-            width / 2f,
-            height * 0.92f,
-            WHITE,
-            1.12f,
-            width * 0.7f
-        )
-        ui.drawText(
-            if (levelsOnPage == 1) "1 CHALLENGE READY" else "CHOOSE A CHALLENGE",
-            width / 2f,
-            height * 0.865f,
-            MUTED,
-            0.72f,
-            width * 0.7f
         )
         repeat(levelsOnPage) { slot ->
             val bounds = cardBounds(slot)
@@ -566,48 +589,65 @@ class LevelSelectionScreen(
                 else -> LevelCardState.UNLOCKED
             }
             val levelStars = level?.let { progress.stars(it.id) } ?: 0
-            ui.drawModernLevelCard(
+            ui.drawLevelSelectCard(
                 bounds,
                 index + 1,
                 levelStars,
                 cardState,
+                glowAlpha,
                 pressed = buttonPressed(bounds)
             )
         }
         if (levelsOnPage == 0) {
             ui.drawText("NO LEVELS AVAILABLE", width / 2f, height * 0.5f, MUTED, 0.9f, width * 0.8f)
-        } else if (levelsOnPage == 1) {
-            ui.drawText("TAP THE CARD TO PLAY", width / 2f, height * 0.105f, MUTED, 0.72f, width * 0.8f)
         }
+        ui.drawFittedSpriteExact(
+            LEVEL_SELECT_TAP_PROMPT,
+            promptBounds,
+            pressed = buttonPressed(promptBounds)
+        )
         if (pageCount > 1) {
-            ui.drawModernButton(
+            ui.drawFittedSpriteExact(
+                LEVEL_SELECT_PREVIOUS,
                 previousPageButton,
-                "<",
-                enabled = currentPage > 0,
                 pressed = buttonPressed(previousPageButton)
             )
-            ui.drawPageDots(width / 2f, height * 0.095f, pageCount, currentPage)
-            ui.drawModernButton(
+            ui.drawPageDots(width / 2f, panelBounds.bottom + panelBounds.height * 0.12f, pageCount, currentPage)
+            ui.drawFittedSpriteExact(
+                LEVEL_SELECT_NEXT,
                 nextPageButton,
-                ">",
-                enabled = currentPage < pageCount - 1,
                 pressed = buttonPressed(nextPageButton)
             )
             ui.drawText(
-                "${currentPage + 1} / $pageCount",
-                width / 2f,
-                max(12f, height * 0.035f),
-                MUTED,
-                0.8f
+                "${currentPage * LEVELS_PER_PAGE + 1}–${min((currentPage + 1) * LEVELS_PER_PAGE, levels.size)} of ${levels.size}",
+                width / 2f + width * 0.2f,
+                panelBounds.bottom + panelBounds.height * 0.09f,
+                Color.WHITE,
+                0.62f,
+                width * 0.25f,
+                panelBounds.height * 0.12f
             )
         }
         ui.finishFrame(delta)
     }
+
+    private companion object {
+        const val LEVEL_SELECT_BACKGROUND = "ui/level-select/background.png"
+        const val LEVEL_SELECT_BACK_BUTTON = "ui/about/about-back-button.png"
+        const val LEVEL_SELECT_PANEL = "ui/level-select/panel.png"
+        const val LEVEL_SELECT_HEADER = "ui/level-select/header.png"
+        const val LEVEL_SELECT_CHALLENGE = "ui/level-select/challenge-ready.png"
+        const val LEVEL_SELECT_TAP_PROMPT = "ui/level-select/tap-to-play.png"
+        const val LEVEL_SELECT_PREVIOUS = "ui/level-select/page-previous.png"
+        const val LEVEL_SELECT_NEXT = "ui/level-select/page-next.png"
+        const val LEVEL_SELECT_CHECK_LEFT = "ui/level-select/check-left.png"
+        const val LEVEL_SELECT_CHECK_RIGHT = "ui/level-select/check-right.png"
+    }
 }
 
 internal const val LEVELS_PER_PAGE = 20
-internal const val LEVEL_SELECTION_COLUMNS = 4
-internal const val LEVEL_SELECTION_ROWS = 5
+internal const val LEVEL_SELECTION_COLUMNS = 5
+internal const val LEVEL_SELECTION_ROWS = 4
 
 internal fun levelSelectionPageCount(levelCount: Int): Int {
     require(levelCount >= 0)
