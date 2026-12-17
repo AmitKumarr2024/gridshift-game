@@ -3,6 +3,7 @@ package com.traffic.escape.compat.screens
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Input
 import com.badlogic.gdx.InputAdapter
+import com.badlogic.gdx.InputMultiplexer
 import com.badlogic.gdx.ScreenAdapter
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
@@ -23,6 +24,7 @@ import com.traffic.escape.compat.data.LevelProgressRepository
 import com.traffic.escape.compat.engine.ClearanceTimer
 import com.traffic.escape.compat.engine.LevelVictoryTrigger
 import com.traffic.escape.compat.engine.MoveCounter
+import com.traffic.escape.compat.engine.MoveUndoHistory
 import com.traffic.escape.compat.engine.PuzzleEngine
 import com.traffic.escape.compat.engine.TapExitController
 import com.traffic.escape.compat.engine.TapExitResult
@@ -161,7 +163,7 @@ class GameScreen(
     private lateinit var worldProjection: WorldProjection
 
     private var state: BoardState = engine.initialState
-    private val undoHistory = mutableListOf<UndoSnapshot>()
+    private val undoHistory = MoveUndoHistory()
     private val renderPositions = engine.vehicles.associate { vehicle ->
         vehicle.id to RenderPosition(0f, 0f)
     }.toMutableMap()
@@ -174,7 +176,7 @@ class GameScreen(
     private val exitDriveYieldCheck: (ActiveExitDrive, DrivePose) -> Boolean = { drive, pose ->
         val walkerIndex = pedestrianRenderer.walkerNearVehicle(pose, drive.vehicle, layout.cellSize)
         if (walkerIndex != null) warningWalkerIndex = walkerIndex
-        pedestrianRenderer.blocksVehicle(pose, drive.vehicle, layout.cellSize)
+        drive.pedestrianCrossing?.let(pedestrianRenderer::isCrossingOccupied) == true
     }
     private val collisionShake = VehicleCollisionShake()
     private val elasticObstacleResponse = ElasticObstacleResponse()
@@ -188,8 +190,8 @@ class GameScreen(
     private var screenFadeElapsed = 0f
     private val transitionShade = Color(0f, 0f, 0f, 1f)
     private var pressedControl: GameControl? = null
-    private var pressedControlPointer = -1
     private var pressedControlInside = false
+    private var gameInput: GameInput? = null
     private val hintExecutor: ExecutorService =
         Executors.newSingleThreadExecutor { runnable ->
             Thread(runnable, "hint-solver").apply { isDaemon = true }
@@ -227,7 +229,8 @@ class GameScreen(
         }
         Gdx.input.setCatchKey(Input.Keys.BACK, true)
         Gdx.input.setCatchKey(Input.Keys.ESCAPE, true)
-        Gdx.input.inputProcessor = GameInput()
+        val input = gameInput ?: GameInput().also { gameInput = it }
+        Gdx.input.inputProcessor = input
     }
 
     override fun resize(width: Int, height: Int) {
@@ -244,20 +247,24 @@ class GameScreen(
         layout = preparedScene.layout
         uiLayout = GameUiLayout.create(layout, Gdx.graphics.density.coerceAtLeast(1f))
         controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
-        worldProjection = preparedScene.projection
+        val sceneProjection = preparedScene.projection
+        worldProjection = sceneProjection.translatedVertically(
+            -layout.screenHeight * PARKING_BOARD_VERTICAL_SHIFT_RATIO
+        )
         val decorations = cityRenderer.resize(
             level,
             layout,
-            worldProjection,
+            sceneProjection,
             preparedScene.roadBounds,
             preparedScene.placements
         )
         pedestrianRenderer.resize(level, layout, uiLayout, decorations, worldProjection)
         val worldMatrix = viewport.camera.combined.cpy().mul(worldProjection.matrix())
+        val sceneMatrix = viewport.camera.combined.cpy().mul(sceneProjection.matrix())
         boardRenderer.projection = worldMatrix
         roadRenderer.projection = worldMatrix
         roadRenderer.backgroundProjection = viewport.camera.combined
-        cityRenderer.projection = worldMatrix
+        cityRenderer.projection = sceneMatrix
         cityRenderer.backgroundProjection = viewport.camera.combined
         pedestrianRenderer.projection = worldMatrix
         pedestrianRenderer.uiProjection = uiViewport.camera.combined
@@ -293,17 +300,19 @@ class GameScreen(
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
 
         roadRenderer.update(dt)
-        roadRenderer.drawGround()
-        cityRenderer.drawBackground()
+        drawGameplayBackground()
+        roadRenderer.drawRiverFlow()
         sortActiveExitRenderOrder()
-        roadRenderer.drawRoadNetwork()
-        cityRenderer.drawForeground()
         roadRenderer.drawDepartureConnections()
         pedestrianRenderer.update(
             dt,
             screenPaused || winVisible,
             activeExitRenderOrder
-                .filter { !it.sequence.isReturningToParking && it.isOnPedestrianCrossing }
+                .filter {
+                    !it.sequence.isReturningToParking &&
+                        it.isOnPedestrianCrossing &&
+                        !pedestrianRenderer.isCrossingOccupied(it.pedestrianCrossing)
+                }
                 .map { it.pedestrianObstacle }
         )
         pedestrianRenderer.draw()
@@ -320,7 +329,8 @@ class GameScreen(
             hiddenVehicleIds = hiddenVehicleIds,
             collisionShake = collisionShake,
             elasticObstacleResponse = elasticObstacleResponse,
-            hint = vehicleHint
+            hint = vehicleHint,
+            selectedVehicleId = vehicleMovementController.activeVehicleId
         )
         effectsRenderer.draw(
             layout = layout,
@@ -374,26 +384,37 @@ class GameScreen(
         }
     }
 
+    private fun drawGameplayBackground() {
+        val texture = uiTextures[GAMEPLAY_BACKGROUND_PATH]
+            ?: error("No loaded UI texture is mapped to '$GAMEPLAY_BACKGROUND_PATH'.")
+        batch.projectionMatrix = uiViewport.camera.combined
+        batch.begin()
+        batch.color = Color.WHITE
+        batch.draw(texture, 0f, 0f, uiViewport.worldWidth, uiViewport.worldHeight)
+        batch.end()
+    }
+
     override fun hide() {
         screenPaused = true
-        vehicleMovementController.release()
-        pressedControl = null
-        pressedControlPointer = -1
-        pressedControlInside = false
-        if (Gdx.input.inputProcessor is GameInput) Gdx.input.inputProcessor = null
+        gameInput?.cancelGesture()
+        detachInputProcessor()
         collisionShake.reset()
     }
 
     override fun pause() {
         screenPaused = true
+        gameInput?.cancelGesture()
         collisionShake.reset()
     }
 
     override fun resume() {
+        gameInput?.cancelGesture()
         screenPaused = false
     }
 
     override fun dispose() {
+        gameInput?.cancelGesture()
+        vehicleMovementController.reset()
         hintGeneration++
         hintExecutor.shutdownNow()
         if (::font.isInitialized) font.dispose()
@@ -411,19 +432,12 @@ class GameScreen(
         }
         warningWalkerIndex = null
         if (activeExitSafetyDrives.isNotEmpty()) {
-            val pedestrianImpacts = ExitDriveSafety.advance(
+            ExitDriveSafety.advance(
                 activeExitSafetyDrives,
                 delta,
                 layout.cellSize,
                 exitDriveYieldCheck
             )
-            pedestrianImpacts.forEach { drive ->
-                collisionShake.start(drive.vehicleId)
-                hintText = "Pedestrian blocked - try again"
-                vehicleHint = null
-                hintTimer = COLLISION_FEEDBACK_SECONDS
-                audioManager.play(AudioCue.INVALID_MOVE)
-            }
         }
         pedestrianRenderer.setWarningWalker(warningWalkerIndex)
         var activeIndex = 0
@@ -483,6 +497,17 @@ class GameScreen(
         if (hintTimer == 0f) {
             hintText = null
             vehicleHint = null
+        }
+    }
+
+    private fun detachInputProcessor() {
+        val input = gameInput ?: return
+        when (val current = Gdx.input.inputProcessor) {
+            input -> Gdx.input.inputProcessor = null
+            is InputMultiplexer -> {
+                current.removeProcessor(input)
+                if (current.processors.size == 0) Gdx.input.inputProcessor = null
+            }
         }
     }
 
@@ -620,9 +645,12 @@ class GameScreen(
         completion.move?.let { move ->
             when (val applied = engine.applyMove(state, move)) {
                 is com.traffic.escape.compat.engine.MoveResult.Success -> {
-                    if (!completion.exitRequested) {
-                        undoHistory += UndoSnapshot(state, moveCounter.moves)
-                    }
+                    undoHistory.record(
+                        applied,
+                        state,
+                        moveCounter.moves,
+                        exitRequested = completion.exitRequested
+                    )
                     state = applied.state
                     if (!completion.exitRequested) moveCounter.record(applied)
                 }
@@ -637,14 +665,13 @@ class GameScreen(
     }
 
     private fun canUndoLastMove(): Boolean =
-        undoHistory.isNotEmpty() &&
+        undoHistory.canUndo &&
             exitDrives.isEmpty() &&
-            vehicleMovementController.activeVehicleId == null &&
             !winVisible
 
     private fun undoLastMove() {
         if (!canUndoLastMove()) return
-        val previous = undoHistory.removeAt(undoHistory.lastIndex)
+        val previous = checkNotNull(undoHistory.takeLast())
         hintGeneration++
         hintSearchState = null
         state = previous.state
@@ -750,74 +777,92 @@ class GameScreen(
 
     private fun maximumVehicleSpeed(vehicle: Vehicle): Float =
         when (CarSpriteCatalog.skinFor(vehicle, level.targetVehicleId).type) {
-            VehicleVisualType.COMPACT, VehicleVisualType.HATCHBACK, VehicleVisualType.SPORTS -> 2.4f
-            VehicleVisualType.SEDAN -> 2f
-            VehicleVisualType.TAXI -> 2f
-            VehicleVisualType.SUV, VehicleVisualType.PICKUP -> 1.7f
-            VehicleVisualType.VAN -> 1.45f
-        }
-
-    private fun axisCoordinate(vehicle: Vehicle, logicalX: Float, logicalY: Float): Float =
-        when (vehicle.orientation) {
-            Orientation.HORIZONTAL -> (logicalX - layout.boardLeft) / layout.cellSize
-            Orientation.VERTICAL -> (layout.boardTop - logicalY) / layout.cellSize
+            VehicleVisualType.COMPACT, VehicleVisualType.HATCHBACK, VehicleVisualType.SPORTS -> 1.8f
+            VehicleVisualType.SEDAN -> 1.5f
+            VehicleVisualType.TAXI -> 1.5f
+            VehicleVisualType.SUV, VehicleVisualType.PICKUP -> 1.3f
+            VehicleVisualType.VAN -> 1.1f
         }
 
     private inner class GameInput : InputAdapter() {
+        private val pointerCapture = PointerCapture()
         private var dragVehicleId: String? = null
         private var dragStartAxisCoordinate = 0f
         private var dragMovementStarted = false
         private var collisionAttemptId = 0L
+        private var completionActionPressed = false
 
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer != 0 || button != 0) return false
+            if (button != 0) return false
+            if (pointerCapture.isCaptured) return true
             val uiPoint = screenToUi(screenX, screenY)
             val control = controls.activeControlAt(uiPoint.x, uiPoint.y)
             if (control != null) {
+                if (!pointerCapture.capture(pointer)) return true
                 pressedControl = control
-                pressedControlPointer = pointer
                 pressedControlInside = true
                 return true
             }
             val world = screenToWorld(screenX, screenY)
             if (winVisible) {
                 if (uiLayout.containsCompletionAction(world.x, world.y)) {
-                    audioManager.play(AudioCue.BUTTON_CLICK)
-                    resetLevel()
+                    pointerCapture.capture(pointer)
+                    completionActionPressed = true
                 }
                 return true
             }
             if (engine.isLevelComplete(state)) return true
             if (vehicleMovementController.isDragging) return true
             val logical = worldProjection.unproject(world.x, world.y)
-            val cell = layout.boardPositionAt(logical.x, logical.y) ?: return false
-            val vehicleId = engine.occupiedCells(state)[cell] ?: return false
+            val vehicleId = when (
+                val target = resolveGameplayInputTarget(
+                    control,
+                    VehicleTouchGeometry.hitTest(engine, state, layout, logical.x, logical.y)
+                )
+            ) {
+                is GameplayInputTarget.Vehicle -> target.vehicleId
+                is GameplayInputTarget.Control, null -> return false
+            }
             if (vehicleMovementController.isMoving(vehicleId)) return true
+            if (!pointerCapture.capture(pointer)) return true
             val vehicle = engine.vehicles.first { it.id == vehicleId }
             if (vehicleMovementController.begin(state, vehicleId, maximumVehicleSpeed(vehicle))) {
                 dragVehicleId = vehicleId
-                dragStartAxisCoordinate = axisCoordinate(vehicle, logical.x, logical.y)
+                dragStartAxisCoordinate = VehicleTouchGeometry.axisCoordinate(
+                    vehicle,
+                    layout,
+                    logical.x,
+                    logical.y
+                )
                 dragMovementStarted = false
                 nextCollisionAttemptId++
                 collisionAttemptId = nextCollisionAttemptId
+            } else {
+                pointerCapture.cancel()
             }
             return true
         }
 
         override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
+            if (!pointerCapture.isCaptured) return false
+            if (!pointerCapture.owns(pointer)) return true
             val control = pressedControl
             if (control != null) {
-                if (pointer != pressedControlPointer) return false
                 val uiPoint = screenToUi(screenX, screenY)
                 pressedControlInside = controls.activeControlAt(uiPoint.x, uiPoint.y) == control
                 return true
             }
+            if (completionActionPressed) return true
             val vehicleId = dragVehicleId ?: return false
-            if (pointer != 0) return false
             val vehicle = engine.vehicles.first { it.id == vehicleId }
             val world = screenToWorld(screenX, screenY)
             val logical = worldProjection.unproject(world.x, world.y)
-            val delta = axisCoordinate(vehicle, logical.x, logical.y) - dragStartAxisCoordinate
+            val delta = VehicleTouchGeometry.axisCoordinate(
+                vehicle,
+                layout,
+                logical.x,
+                logical.y
+            ) - dragStartAxisCoordinate
             if (!dragMovementStarted && kotlin.math.abs(delta) >= DRAG_START_THRESHOLD_CELLS) {
                 clearanceTimer.start()
                 dragMovementStarted = true
@@ -829,30 +874,64 @@ class GameScreen(
         }
 
         override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (!pointerCapture.isCaptured) return false
+            if (!pointerCapture.owns(pointer)) return true
+            if (button != 0) {
+                cancelGesture()
+                return true
+            }
             val control = pressedControl
             if (control != null) {
-                if (pointer != pressedControlPointer || button != 0) return false
                 val uiPoint = screenToUi(screenX, screenY)
                 val shouldActivate = controls.activeControlAt(uiPoint.x, uiPoint.y) == control
-                pressedControl = null
-                pressedControlPointer = -1
-                pressedControlInside = false
+                clearGestureState()
                 if (shouldActivate) {
                     if (control != GameControl.Undo || canUndoLastMove()) uiSettings.vibrateIfEnabled()
                     handleControlTouch(control)
                 }
                 return true
             }
-            if (pointer != 0 || button != 0 || dragVehicleId == null) return false
-            if (dragMovementStarted) uiSettings.vibrateIfEnabled()
-            vehicleMovementController.release()
-            dragVehicleId = null
-            dragMovementStarted = false
+            if (completionActionPressed) {
+                val world = screenToWorld(screenX, screenY)
+                val shouldActivate = uiLayout.containsCompletionAction(world.x, world.y)
+                clearGestureState()
+                if (shouldActivate) {
+                    audioManager.play(AudioCue.BUTTON_CLICK)
+                    resetLevel()
+                }
+                return true
+            }
+            if (dragVehicleId != null) {
+                if (dragMovementStarted) uiSettings.vibrateIfEnabled()
+                vehicleMovementController.release()
+            }
+            clearGestureState()
+            return true
+        }
+
+        override fun touchCancelled(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (!pointerCapture.isCaptured) return false
+            if (!pointerCapture.owns(pointer)) return true
+            cancelGesture()
             return true
         }
 
         override fun keyDown(keycode: Int): Boolean {
             return dispatchBackAction(keycode, Input.Keys.BACK, Input.Keys.ESCAPE, onPauseRequest)
+        }
+
+        fun cancelGesture() {
+            if (dragVehicleId != null) vehicleMovementController.cancelDrag()
+            clearGestureState()
+        }
+
+        private fun clearGestureState() {
+            pointerCapture.cancel()
+            pressedControl = null
+            pressedControlInside = false
+            completionActionPressed = false
+            dragVehicleId = null
+            dragMovementStarted = false
         }
 
         private fun handleControlTouch(control: GameControl) {
@@ -878,11 +957,6 @@ class GameScreen(
             }
         }
     }
-
-    private data class UndoSnapshot(
-        val state: BoardState,
-        val moves: Int
-    )
 
     private class ActiveExit(
         val vehicleId: String,
@@ -934,7 +1008,9 @@ class GameScreen(
     }
 
     private companion object {
-        const val DRIVE_SPEED_CELLS_PER_SECOND = 10f
+        const val GAMEPLAY_BACKGROUND_PATH = "ui/hud/gameplay-background.png"
+        const val PARKING_BOARD_VERTICAL_SHIFT_RATIO = 0.025f
+        const val DRIVE_SPEED_CELLS_PER_SECOND = 6f
         const val COINS_PER_CLEARED_CAR = 10
         const val HINT_DISPLAY_SECONDS = 5f
         const val COLLISION_FEEDBACK_SECONDS = 1.6f

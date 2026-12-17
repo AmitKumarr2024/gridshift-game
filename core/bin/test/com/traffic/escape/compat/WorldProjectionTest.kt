@@ -9,7 +9,6 @@ import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.ui.CityDecorationLayout
 import com.traffic.escape.compat.ui.DecorationBounds
 import com.traffic.escape.compat.ui.GameLayout
-import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import com.traffic.escape.compat.ui.WorldPoint
 import com.traffic.escape.compat.ui.WorldProjection
 import kotlin.test.Test
@@ -19,7 +18,7 @@ import kotlin.math.atan2
 
 class WorldProjectionTest {
     @Test
-    fun `world axes match the balanced reference tilt and remain reversible`() {
+    fun `default portrait projection preserves its balanced tilt and remains reversible`() {
         val projection = WorldProjection.fit(
             DecorationBounds(0f, 0f, 500f, 800f),
             WorldProjection.safeViewport(720f, 1600f)
@@ -38,6 +37,40 @@ class WorldProjectionTest {
         val restored = projection.unproject(projected.x, projected.y)
         assertEquals(source.x, restored.x, 0.001f)
         assertEquals(source.y, restored.y, 0.001f)
+    }
+
+    @Test
+    fun `gameplay projection keeps portrait board axes upright`() {
+        val projection = WorldProjection.fit(
+            DecorationBounds(0f, 0f, 500f, 800f),
+            WorldProjection.safeViewport(720f, 1600f),
+            alignToBoard = true
+        )
+        val xAxis = projection.projectDirection(1f, 0f)
+        val yAxis = projection.projectDirection(0f, 1f)
+
+        assertTrue(xAxis.x > 0f && xAxis.y == 0f)
+        assertTrue(yAxis.x in -0.001f..0.001f && yAxis.y > 0f)
+        assertEquals(0f, xAxis.x * yAxis.x + xAxis.y * yAxis.y, 0.001f)
+    }
+
+    @Test
+    fun `vertical translation moves the projected scene without breaking touch mapping`() {
+        val projection = WorldProjection.fit(
+            DecorationBounds(0f, 0f, 500f, 800f),
+            WorldProjection.safeViewport(720f, 1600f),
+            alignToBoard = true
+        )
+        val shifted = projection.translatedVertically(-24f)
+        val point = WorldPoint(250f, 400f)
+        val originalScreen = projection.project(point.x, point.y)
+        val shiftedScreen = shifted.project(point.x, point.y)
+        val restored = shifted.unproject(shiftedScreen.x, shiftedScreen.y)
+
+        assertEquals(originalScreen.x, shiftedScreen.x, 0.001f)
+        assertEquals(originalScreen.y - 24f, shiftedScreen.y, 0.001f)
+        assertEquals(point.x, restored.x, 0.001f)
+        assertEquals(point.y, restored.y, 0.001f)
     }
 
     @Test
@@ -65,10 +98,7 @@ class WorldProjectionTest {
         val screenSizes = listOf(
             320f to 720f,
             400f to 800f,
-            720f to 1600f,
-            800f to 400f,
-            1280f to 720f,
-            1600f to 720f
+            720f to 1600f
         )
         val board = BoardSize(rows = 12, columns = 8)
         val level = level(board)
@@ -113,32 +143,6 @@ class WorldProjectionTest {
                     val logical = projection.unproject(screen.x, screen.y)
                     assertEquals(cell, layout.boardPositionAt(logical.x, logical.y))
                 }
-            }
-
-            @Test
-            fun `landscape environment including the sidewalk remains inside the gameplay viewport`() {
-                val layout = GameLayout.create(1600f, 720f, BoardSize(rows = 12, columns = 8))
-                val viewport = WorldProjection.safeViewport(layout)
-                val projection = WorldProjection.fit(WorldProjection.sceneBounds(layout), viewport)
-                val sidewalk = projection.project(RoadEnvironmentLayout.cityBounds(layout).sidewalk)
-                val board = projection.project(
-                    DecorationBounds(layout.boardLeft, layout.boardBottom, layout.boardRight, layout.boardTop)
-                )
-
-                assertTrue(sidewalk.left >= viewport.left - 0.01f)
-                assertTrue(sidewalk.bottom >= viewport.bottom - 0.01f)
-                assertTrue(sidewalk.right <= viewport.right + 0.01f)
-                assertTrue(sidewalk.top <= viewport.top + 0.01f)
-                assertTrue(board.left > viewport.left)
-                assertTrue(board.bottom > viewport.bottom)
-                assertTrue(board.right < viewport.right)
-                assertTrue(board.top < viewport.top)
-                assertEquals(
-                    (viewport.left + viewport.right) / 2f,
-                    (projection.project(WorldProjection.sceneBounds(layout)).left +
-                        projection.project(WorldProjection.sceneBounds(layout)).right) / 2f,
-                    0.01f
-                )
             }
 
             val cellBounds = projection.project(

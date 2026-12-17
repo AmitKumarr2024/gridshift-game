@@ -294,6 +294,21 @@ object RoadNetworkLayout {
     fun centerlines(level: LevelDefinition, layout: GameLayout): List<List<RoadCenterlinePoint>> =
         create(level, layout).segments.map { it.centerline }
 
+    fun parkingConnector(layout: GameLayout, exit: Exit): List<RoadCenterlinePoint> {
+        val access = accessPoint(layout, exit)
+        return listOf(access, roadEntryPoint(layout, exit, access))
+    }
+
+    fun parkingConnectorToRoadEdge(layout: GameLayout, exit: Exit): List<RoadCenterlinePoint> {
+        val access = accessPoint(layout, exit)
+        val metrics = RoadEnvironmentLayout.roadMetrics(layout)
+        val surfaceHalfWidth = metrics.roadWidth / 2f + metrics.curbWidth
+        val overlap = layout.cellSize * CONNECTOR_ROAD_OVERLAP_CELL_RATIO
+        val distance = RoadEnvironmentLayout.roadCenterlineOffset(layout) - surfaceHalfWidth + overlap
+        require(distance > 0f) { "The parking connector must reach the perimeter road surface." }
+        return listOf(access, roadEntryPoint(layout, exit, access, distance))
+    }
+
     private fun roundedClosedPolyline(
         points: List<RoadCenterlinePoint>,
         radius: Float
@@ -359,9 +374,9 @@ object RoadNetworkLayout {
     private fun roadEntryPoint(
         layout: GameLayout,
         exit: Exit,
-        access: RoadCenterlinePoint
+        access: RoadCenterlinePoint,
+        distance: Float = RoadEnvironmentLayout.roadCenterlineOffset(layout)
     ): RoadCenterlinePoint {
-        val distance = RoadEnvironmentLayout.roadCenterlineOffset(layout)
         return when (exit.side) {
             ExitSide.LEFT -> access.copy(x = access.x - distance)
             ExitSide.RIGHT -> access.copy(x = access.x + distance)
@@ -487,4 +502,5 @@ object RoadNetworkLayout {
     private const val LOOP_JOURNEY_FRACTION = 0.92f
     private const val LOOP_JOURNEY_ENTRY_FRACTION = 1f - LOOP_JOURNEY_FRACTION
     private const val LOOP_DISTANCE_EPSILON = 0.0001f
+    private const val CONNECTOR_ROAD_OVERLAP_CELL_RATIO = 0.02f
 }

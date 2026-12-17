@@ -15,6 +15,7 @@ class BoardRenderer(
     carTextures: Map<String, Texture>
 ) {
     private val vehicleRenderer = VehicleRenderer(batch, carTextures)
+    private val selectionHighlightColor = Color(0.28f, 0.84f, 1f, 0.82f)
     private var cachedLevel: LevelDefinition? = null
     private var cachedLayout: GameLayout? = null
     private var curbSegments: List<ParkingCurbSegment> = emptyList()
@@ -36,7 +37,8 @@ class BoardRenderer(
         hiddenVehicleIds: Set<String> = emptySet(),
         collisionShake: VehicleCollisionShake? = null,
         elasticObstacleResponse: ElasticObstacleResponse? = null,
-        hint: VehicleHint? = null
+        hint: VehicleHint? = null,
+        selectedVehicleId: String? = null
     ) {
         val left = layout.boardLeft
         val bottom = layout.boardBottom
@@ -79,6 +81,7 @@ class BoardRenderer(
             surfaceHeight,
             cell
         )
+        drawBoardGrid(surfaceLeft, surfaceBottom, surfaceWidth, surfaceHeight, level, cell)
         drawCurbs(left, bottom, width, height, curbThickness, cell, elasticObstacleResponse)
         drawAccessAprons()
         shapes.end()
@@ -111,11 +114,35 @@ class BoardRenderer(
             )
         }
         batch.end()
+        selectedVehicleId?.let { drawSelectionHighlight(level, layout, positions, it) }
         hint?.takeIf { it.vehicleId !in hiddenVehicleIds }?.let { vehicleHint ->
             val vehicle = level.vehicles.firstOrNull { it.id == vehicleHint.vehicleId } ?: return@let
             val position = positions[vehicle.id] ?: return@let
             drawHintArrow(vehicle, position, layout, vehicleHint.direction)
         }
+    }
+
+    private fun drawSelectionHighlight(
+        level: LevelDefinition,
+        layout: GameLayout,
+        positions: Map<String, RenderPosition>,
+        vehicleId: String
+    ) {
+        val vehicle = level.vehicles.firstOrNull { it.id == vehicleId } ?: return
+        val position = positions[vehicleId] ?: return
+        val horizontal = vehicle.orientation == Orientation.HORIZONTAL
+        val cell = layout.cellSize
+        val left = layout.boardLeft + position.column * cell
+        val top = layout.boardTop - position.row * cell
+        val width = (if (horizontal) vehicle.length else 1) * cell
+        val height = (if (horizontal) 1 else vehicle.length) * cell
+        val inset = cell * SELECTION_HIGHLIGHT_INSET_RATIO
+
+        shapes.projectionMatrix = projection
+        shapes.begin(ShapeRenderer.ShapeType.Line)
+        shapes.color = selectionHighlightColor
+        shapes.rect(left + inset, top - height + inset, width - inset * 2f, height - inset * 2f)
+        shapes.end()
     }
 
     private fun prepareVehicleOrder(
@@ -465,6 +492,26 @@ class BoardRenderer(
         }
     }
 
+    private fun drawBoardGrid(
+        left: Float,
+        bottom: Float,
+        width: Float,
+        height: Float,
+        level: LevelDefinition,
+        cellSize: Float
+    ) {
+        shapes.color = BOARD_GRID
+        val lineWidth = maxOf(0.75f, cellSize * BOARD_GRID_LINE_RATIO)
+        for (column in 1 until level.board.columns) {
+            val x = left + column * cellSize - lineWidth / 2f
+            shapes.rect(x, bottom, lineWidth, height)
+        }
+        for (row in 1 until level.board.rows) {
+            val y = bottom + row * cellSize - lineWidth / 2f
+            shapes.rect(left, y, width, lineWidth)
+        }
+    }
+
     private fun noise(seed: Int): Int {
         var value = seed
         value = (value xor (value ushr 16)) * NOISE_MULTIPLIER_ONE
@@ -478,6 +525,7 @@ class BoardRenderer(
     var projection: com.badlogic.gdx.math.Matrix4 = com.badlogic.gdx.math.Matrix4()
 
     private companion object {
+        const val SELECTION_HIGHLIGHT_INSET_RATIO = 0.04f
         const val CURB_THICKNESS_RATIO = 0.12f
         const val CURB_END_RADIUS_RATIO = 0.45f
         const val CURB_MARKING_THICKNESS_RATIO = 0.018f
@@ -488,6 +536,7 @@ class BoardRenderer(
         const val GRAIN_LENGTH_RANGE_RATIO = 0.045f
         const val GRAIN_THICKNESS_RATIO = 0.02f
         const val GRAIN_DARK_FREQUENCY = 5
+        const val BOARD_GRID_LINE_RATIO = 0.012f
         const val HINT_ARROW_START_OFFSET = 0.15f
         const val HINT_ARROW_LENGTH = 0.88f
         const val HINT_ARROW_HEAD_LENGTH = 0.24f
@@ -505,12 +554,13 @@ class BoardRenderer(
         val BOARD_FRONT_FACE = Color(0.25f, 0.24f, 0.22f, 1f)
         val BOARD_RIGHT_FACE = Color(0.3f, 0.29f, 0.27f, 1f)
         val BOARD_EDGE = Color(0.23f, 0.25f, 0.25f, 1f)
-        val BOARD = Color(0.46f, 0.43f, 0.38f, 1f)
+        val BOARD = Color.valueOf("505963")
+        val BOARD_GRID = Color(0.87f, 0.92f, 0.96f, 0.22f)
         val CURB = Color(0.58f, 0.57f, 0.53f, 1f)
         val CURB_HIGHLIGHT = Color(0.9f, 0.86f, 0.72f, 0.62f)
         val CURB_SHADE = Color(0.65f, 0.61f, 0.52f, 0.48f)
-        val GRAIN_LIGHT = Color(0.8f, 0.76f, 0.68f, 0.12f)
-        val GRAIN_DARK = Color(0.19f, 0.18f, 0.16f, 0.16f)
+        val GRAIN_LIGHT = Color(0.89f, 0.93f, 0.97f, 0.08f)
+        val GRAIN_DARK = Color(0.12f, 0.15f, 0.19f, 0.12f)
         val HINT_ARROW = Color(0.08f, 0.84f, 0.88f, 1f)
         val HINT_ARROW_OUTLINE = Color(0.02f, 0.08f, 0.13f, 1f)
     }

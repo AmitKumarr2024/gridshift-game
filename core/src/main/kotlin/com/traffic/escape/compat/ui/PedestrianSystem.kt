@@ -17,7 +17,6 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.hypot
 
 class PedestrianAnimator(
     private val frameDurationSeconds: Float = PedestrianAssetCatalog.FRAME_DURATION_SECONDS
@@ -72,7 +71,8 @@ data class PedestrianRoute(
     val spriteWidth: Float,
     val spriteHeight: Float,
     val waypoints: List<Pair<Float, Float>> = emptyList(),
-    val loops: Boolean = false
+    val loops: Boolean = false,
+    val crossingExits: Set<Exit> = emptySet()
 ) {
     val points: List<Pair<Float, Float>>
         get() = if (waypoints.isEmpty()) listOf(startX to startY, endX to endY) else waypoints
@@ -315,6 +315,17 @@ class PedestrianSystem(walkers: List<PedestrianWalker>) {
         safetyMargin: Float = cellSize * WARNING_MARGIN_CELL_RATIO
     ): Int? = walkerIndex(pose, vehicle, cellSize, safetyMargin)
 
+    fun isCrossingOccupied(crossing: PedestrianCrossingMarking): Boolean =
+        walkers.any { walker ->
+            crossing.exit in walker.route.crossingExits &&
+                crossing.overlapsWalker(
+                    walker.x,
+                    walker.y,
+                    walker.route.spriteWidth,
+                    walker.route.spriteHeight
+                )
+        }
+
     private fun walkerIndex(
         pose: DrivePose,
         vehicle: Vehicle,
@@ -357,7 +368,8 @@ data class PedestrianCrossingMarking(
     val centerY: Float,
     val tangentX: Float,
     val tangentY: Float,
-    val roadWidth: Float
+    val roadWidth: Float,
+    val stripeScale: Float = roadWidth
 ) {
     private val bounds by lazy { RoadSurfaceGeometry.crossingBounds(this) }
 
@@ -371,35 +383,76 @@ data class PedestrianCrossingMarking(
             bounds.right,
             bounds.top
         )
+
+    fun overlapsWalker(x: Float, y: Float, width: Float, height: Float): Boolean {
+        require(width > 0f && height > 0f)
+        return bounds.intersects(
+            DecorationBounds(
+                x - width / 2f,
+                y - height / 2f,
+                x + width / 2f,
+                y + height / 2f
+            )
+        )
+    }
 }
 
 object PedestrianLayout {
-    private const val MAX_WALKERS = 4
     private const val ROUTE_CLEARANCE = 0.05f
+
+    private data class CrossingWalkEndpoints(
+        val exit: Exit,
+        val inner: Pair<Float, Float>,
+        val outer: Pair<Float, Float>
+    )
 
     fun crossingMarkings(
         level: LevelDefinition,
         layout: GameLayout,
         projection: WorldProjection? = null
     ): List<PedestrianCrossingMarking> {
-        val spriteHeight = pedestrianSpriteHeight(layout)
-        val crossingDistance = pedestrianCorridorOffset(layout, spriteHeight)
-        return RoadDepartureLayout.create(level, layout, projection)
-            .groupBy { it.exit }
-            .values
-            .mapNotNull { departures ->
-                val departure = departures.firstOrNull() ?: return@mapNotNull null
-                val point = pointAlong(departure.centerline, crossingDistance)
-                    ?: return@mapNotNull null
-                PedestrianCrossingMarking(
-                    exit = departure.exit,
-                    centerX = point.first.first,
-                    centerY = point.first.second,
-                    tangentX = point.second.first,
-                    tangentY = point.second.second,
-                    roadWidth = departure.roadWidth
-                )
+        val metrics = RoadEnvironmentLayout.roadMetrics(layout)
+        val roadSurfaceHalfWidth = metrics.roadWidth / 2f + metrics.curbWidth
+        val greenLaneDepth = RoadEnvironmentLayout.roadCenterlineOffset(layout) - roadSurfaceHalfWidth
+        require(greenLaneDepth > 0f) { "The parking board must have a green lane before the perimeter road." }
+        val crossingWidth = roadSurfaceHalfWidth * 2f
+        return level.parkingAccesses.distinct().map { exit ->
+            val outwardX = when (exit.side) {
+                ExitSide.LEFT -> -1f
+                ExitSide.RIGHT -> 1f
+                ExitSide.TOP, ExitSide.BOTTOM -> 0f
             }
+            val outwardY = when (exit.side) {
+                ExitSide.TOP -> 1f
+                ExitSide.BOTTOM -> -1f
+                ExitSide.LEFT, ExitSide.RIGHT -> 0f
+            }
+            val boardEdgeX = when (exit.side) {
+                ExitSide.LEFT -> layout.boardLeft
+                ExitSide.RIGHT -> layout.boardRight
+                ExitSide.TOP, ExitSide.BOTTOM ->
+                    layout.boardLeft + (exit.position + 0.5f) * layout.cellSize
+            }
+            val boardEdgeY = when (exit.side) {
+                ExitSide.TOP -> layout.boardTop
+                ExitSide.BOTTOM -> layout.boardBottom
+                ExitSide.LEFT, ExitSide.RIGHT ->
+                    layout.boardTop - (exit.position + 0.5f) * layout.cellSize
+            }
+            val center = RoadCenterlinePoint(
+                boardEdgeX + outwardX * greenLaneDepth / 2f,
+                boardEdgeY + outwardY * greenLaneDepth / 2f
+            )
+            PedestrianCrossingMarking(
+                exit = exit,
+                centerX = center.x,
+                centerY = center.y,
+                tangentX = outwardX,
+                tangentY = outwardY,
+                roadWidth = crossingWidth,
+                stripeScale = greenLaneDepth
+            )
+        }
     }
 
     fun create(
@@ -414,8 +467,6 @@ object PedestrianLayout {
             PedestrianAssetCatalog.FRAME_HEIGHT
 
         val board = DecorationBounds(layout.boardLeft, layout.boardBottom, layout.boardRight, layout.boardTop)
-        val offset = pedestrianCorridorOffset(layout, spriteHeight)
-        val centerline = board.expanded(offset)
         val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
         val restricted = buildList {
             add(board)
@@ -441,83 +492,85 @@ object PedestrianLayout {
                 ).map { DecorationBounds(it.left, it.bottom, it.right, it.top) }
             )
         }
-        val cornerInset = max(spriteWidth, spriteHeight) + ROUTE_CLEARANCE
-        val corridorRoutes = mapOf(
-            ExitSide.BOTTOM to PedestrianRoute(
-                startX = centerline.left + cornerInset,
-                startY = centerline.bottom,
-                endX = centerline.right - cornerInset,
-                endY = centerline.bottom,
+        val crossings = crossingMarkings(level, layout, projection)
+        return ExitSide.entries.mapNotNull { side ->
+            val sideCrossings = crossings
+                .filter { it.exit.side == side }
+                .sortedBy { crossing ->
+                    if (side == ExitSide.LEFT || side == ExitSide.RIGHT) {
+                        crossing.centerY
+                    } else {
+                        crossing.centerX
+                    }
+                }
+            if (sideCrossings.isEmpty()) return@mapNotNull null
+
+            val walksHorizontally = side == ExitSide.LEFT || side == ExitSide.RIGHT
+            val spriteHalfExtent = if (walksHorizontally) spriteWidth / 2f else spriteHeight / 2f
+            val innerDistance = spriteHalfExtent + layout.cellSize * ROUTE_CLEARANCE
+            val greenLaneDepth = sideCrossings.first().stripeScale
+            val outerDistance = greenLaneDepth - spriteHalfExtent - layout.cellSize * ROUTE_CLEARANCE
+            if (outerDistance <= innerDistance) return@mapNotNull null
+            val endpoints = sideCrossings.map { crossing ->
+                val outwardX = when (side) {
+                    ExitSide.LEFT -> -1f
+                    ExitSide.RIGHT -> 1f
+                    ExitSide.TOP, ExitSide.BOTTOM -> 0f
+                }
+                val outwardY = when (side) {
+                    ExitSide.TOP -> 1f
+                    ExitSide.BOTTOM -> -1f
+                    ExitSide.LEFT, ExitSide.RIGHT -> 0f
+                }
+                val boardEdgeX = when (side) {
+                    ExitSide.LEFT -> layout.boardLeft
+                    ExitSide.RIGHT -> layout.boardRight
+                    ExitSide.TOP, ExitSide.BOTTOM -> crossing.centerX
+                }
+                val boardEdgeY = when (side) {
+                    ExitSide.TOP -> layout.boardTop
+                    ExitSide.BOTTOM -> layout.boardBottom
+                    ExitSide.LEFT, ExitSide.RIGHT -> crossing.centerY
+                }
+                fun pointAt(distance: Float) =
+                    boardEdgeX + outwardX * distance to boardEdgeY + outwardY * distance
+                CrossingWalkEndpoints(
+                    exit = crossing.exit,
+                    inner = pointAt(innerDistance),
+                    outer = pointAt(outerDistance)
+                )
+            }
+            val waypoints = mutableListOf(endpoints.first().inner)
+            endpoints.forEachIndexed { index, opening ->
+                waypoints += opening.outer
+                waypoints += opening.inner
+                if (index < endpoints.lastIndex) waypoints += endpoints[index + 1].inner
+            }
+            if (waypoints.last() != waypoints.first()) waypoints += waypoints.first()
+
+            val route = PedestrianRoute(
+                startX = waypoints.first().first,
+                startY = waypoints.first().second,
+                endX = waypoints.last().first,
+                endY = waypoints.last().second,
                 spriteWidth = spriteWidth,
-                spriteHeight = spriteHeight
-            ),
-            ExitSide.TOP to PedestrianRoute(
-                startX = centerline.left + cornerInset,
-                startY = centerline.top,
-                endX = centerline.right - cornerInset,
-                endY = centerline.top,
-                spriteWidth = spriteWidth,
-                spriteHeight = spriteHeight
-            ),
-            ExitSide.LEFT to PedestrianRoute(
-                startX = centerline.left,
-                startY = centerline.bottom + cornerInset,
-                endX = centerline.left,
-                endY = centerline.top - cornerInset,
-                spriteWidth = spriteWidth,
-                spriteHeight = spriteHeight
-            ),
-            ExitSide.RIGHT to PedestrianRoute(
-                startX = centerline.right,
-                startY = centerline.bottom + cornerInset,
-                endX = centerline.right,
-                endY = centerline.top - cornerInset,
-                spriteWidth = spriteWidth,
-                spriteHeight = spriteHeight
+                spriteHeight = spriteHeight,
+                waypoints = waypoints,
+                loops = true,
+                crossingExits = endpoints.map { it.exit }.toSet()
             )
-        )
-        val routes = crossingMarkings(level, layout, projection).mapNotNull { crossing ->
-            corridorRoutes[crossing.exit.side]
-        }.distinct()
-        val selected = mutableListOf<PedestrianRoute>()
-        routes.forEach { route ->
             if (isClearOfRestrictedBounds(route, restricted) &&
-                isClearOnScreen(route, layout, ui, projection) &&
-                selected.none { it.bounds.expanded(ROUTE_CLEARANCE).intersects(route.bounds) }
+                isClearOnScreen(route, layout, ui, projection)
             ) {
-                selected += route
+                route
+            } else {
+                null
             }
         }
-        return selected.take(MAX_WALKERS)
-    }
-
-    private fun pedestrianCorridorOffset(layout: GameLayout, spriteHeight: Float): Float {
-        val innerRoadEdge = RoadEnvironmentLayout.roadCenterlineOffset(layout) -
-            RoadEnvironmentLayout.roadMetrics(layout).roadWidth / 2f
-        return innerRoadEdge - spriteHeight / 2f - layout.cellSize * 0.05f
     }
 
     private fun pedestrianSpriteHeight(layout: GameLayout): Float =
-        min(layout.cellSize * 0.78f, 64f)
-
-    private fun pointAlong(
-        points: List<RoadCenterlinePoint>,
-        requestedDistance: Float
-    ): Pair<Pair<Float, Float>, Pair<Float, Float>>? {
-        var remaining = requestedDistance
-        points.zipWithNext().forEach { (start, end) ->
-            val dx = end.x - start.x
-            val dy = end.y - start.y
-            val length = hypot(dx, dy)
-            if (length <= 0.0001f) return@forEach
-            if (remaining <= length) {
-                return (start.x + dx * remaining / length to start.y + dy * remaining / length) to
-                    (dx / length to dy / length)
-            }
-            remaining -= length
-        }
-        return null
-    }
+        min(layout.cellSize * 0.7f, 64f)
 
     private fun isClearOfRestrictedBounds(
         route: PedestrianRoute,
@@ -639,6 +692,9 @@ class PedestrianRenderer(
 
     fun blocksVehicle(pose: DrivePose, vehicle: Vehicle, cellSize: Float): Boolean =
         system.blocksVehicle(pose, vehicle, cellSize)
+
+    fun isCrossingOccupied(crossing: PedestrianCrossingMarking): Boolean =
+        system.isCrossingOccupied(crossing)
 
     fun walkerNearVehicle(pose: DrivePose, vehicle: Vehicle, cellSize: Float): Int? =
         system.warningWalkerIndex(pose, vehicle, cellSize)

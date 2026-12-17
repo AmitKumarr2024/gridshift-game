@@ -1022,7 +1022,7 @@ object ExitDriveSafety {
         shouldYield: (ActiveExitDrive, DrivePose) -> Boolean = { _, _ -> false }
     ): List<ActiveExitDrive> {
         require(deltaSeconds >= 0f)
-        var pedestrianImpacts: MutableList<ActiveExitDrive>? = null
+        val yieldingDrives = mutableListOf<ActiveExitDrive>()
         var index = 0
         while (index < drives.size) {
             val drive = drives[index]
@@ -1041,12 +1041,8 @@ object ExitDriveSafety {
                         shouldYield
                     ))
             ) {
-                sequence.startReturnToParking()
-                val impacts = pedestrianImpacts ?: mutableListOf<ActiveExitDrive>().also {
-                    pedestrianImpacts = it
-                }
-                impacts += drive
-                candidateDistance = sequence.previewDistance(deltaSeconds)
+                candidateDistance = sequence.distanceTravelled
+                yieldingDrives += drive
             }
             if (sequence.isReturningToParking &&
                 shouldYieldAtCrossing(
@@ -1109,7 +1105,7 @@ object ExitDriveSafety {
             }
             index++
         }
-        return pedestrianImpacts ?: emptyList()
+        return yieldingDrives
     }
 
     private fun shouldYieldAtCrossing(

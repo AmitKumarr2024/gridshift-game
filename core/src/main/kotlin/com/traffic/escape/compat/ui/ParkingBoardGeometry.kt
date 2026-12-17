@@ -3,6 +3,7 @@ package com.traffic.escape.compat.ui
 import com.traffic.escape.compat.model.Exit
 import com.traffic.escape.compat.model.ExitSide
 import com.traffic.escape.compat.model.LevelDefinition
+import kotlin.math.abs
 
 data class ParkingCurbSegment(
     val id: String,
@@ -126,26 +127,26 @@ object ParkingBoardGeometry {
     }
 
     fun accessAprons(level: LevelDefinition, layout: GameLayout): List<BoardAccessApron> {
-        val roadWidth = RoadEnvironmentLayout.roadMetrics(layout).roadWidth
-        val halfRoadWidth = roadWidth / 2f
+        val roadMetrics = RoadEnvironmentLayout.roadMetrics(layout)
+        val halfRoadSurfaceWidth = roadMetrics.roadWidth / 2f + roadMetrics.curbWidth
         val apronDepth = layout.cellSize * ACCESS_APRON_DEPTH_CELL_RATIO
-        return level.parkingAccesses.map { exit ->
+        return level.parkingAccesses.distinct().map { exit ->
             val bounds = when (exit.side) {
                 ExitSide.LEFT, ExitSide.RIGHT -> {
                     val centerY = layout.boardTop - (exit.position + 0.5f) * layout.cellSize
                     if (exit.side == ExitSide.LEFT) {
                         DecorationBounds(
                             layout.boardLeft,
-                            centerY - halfRoadWidth,
+                            centerY - halfRoadSurfaceWidth,
                             layout.boardLeft + apronDepth,
-                            centerY + halfRoadWidth
+                            centerY + halfRoadSurfaceWidth
                         )
                     } else {
                         DecorationBounds(
                             layout.boardRight - apronDepth,
-                            centerY - halfRoadWidth,
+                            centerY - halfRoadSurfaceWidth,
                             layout.boardRight,
-                            centerY + halfRoadWidth
+                            centerY + halfRoadSurfaceWidth
                         )
                     }
                 }
@@ -153,16 +154,16 @@ object ParkingBoardGeometry {
                     val centerX = layout.boardLeft + (exit.position + 0.5f) * layout.cellSize
                     if (exit.side == ExitSide.TOP) {
                         DecorationBounds(
-                            centerX - halfRoadWidth,
+                            centerX - halfRoadSurfaceWidth,
                             layout.boardTop - apronDepth,
-                            centerX + halfRoadWidth,
+                            centerX + halfRoadSurfaceWidth,
                             layout.boardTop
                         )
                     } else {
                         DecorationBounds(
-                            centerX - halfRoadWidth,
+                            centerX - halfRoadSurfaceWidth,
                             layout.boardBottom,
-                            centerX + halfRoadWidth,
+                            centerX + halfRoadSurfaceWidth,
                             layout.boardBottom + apronDepth
                         )
                     }

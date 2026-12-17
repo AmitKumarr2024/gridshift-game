@@ -82,7 +82,8 @@ object CityDecorationLayout {
         val layout = GameLayout.create(pixelWidth / density, pixelHeight / density, level.board)
         val projection = WorldProjection.fit(
             WorldProjection.sceneBounds(layout),
-            WorldProjection.safeViewport(layout)
+            WorldProjection.safeViewport(layout),
+            alignToBoard = true
         )
         val roadBounds = RoadDepartureLayout.roadSurfaceBounds(level, layout, projection)
         val placements = create(level, layout, projection, roadBounds)
@@ -203,9 +204,6 @@ object CityDecorationLayout {
             .pedestrianPath
             .expanded(cell * TREE_PEDESTRIAN_CLEARANCE_CELL_RATIO)
         val treeSizes = listOf(0.78f, 0.84f, 0.9f)
-        val landscape = layout.screenWidth > layout.screenHeight
-        val decorationScale = landscapeDecorationScale(layout)
-        val countScale = if (landscape) LANDSCAPE_SCENERY_SCALE else 1f
         val treeClearance = cell * TREE_CLEARANCE_CELL_RATIO
         val cornerInset = cell * TREE_CORNER_INSET_CELL_RATIO
 
@@ -214,7 +212,7 @@ object CityDecorationLayout {
             val edgeLength = if (horizontal) sidewalk.width else sidewalk.height
             val availableLength = (edgeLength - cornerInset * 2f).coerceAtLeast(0f)
             val intervals = floor(
-                availableLength / (cell * TREE_SPACING_CELL_RATIO / countScale)
+                availableLength / (cell * TREE_SPACING_CELL_RATIO)
             ).toInt().coerceAtLeast(1)
             val slotCount = intervals + 1
             val spacing = if (slotCount == 1) 0f else availableLength / intervals
@@ -231,7 +229,7 @@ object CityDecorationLayout {
                         Edge.BOTTOM -> 0.75f
                         Edge.LEFT, Edge.RIGHT -> 0.55f
                     }
-                val treeHeight = cell * sizeRatio * decorationScale
+                val treeHeight = cell * sizeRatio
                 val scale = treeHeight / sprite.height
                 val width = sprite.width * scale
                 val height = sprite.height * scale
@@ -268,10 +266,7 @@ object CityDecorationLayout {
                 val projectedBounds = projection?.project(bounds) ?: bounds
                 val overlapsExisting = placements.any { existing ->
                     val treeOverlap = overlaps(bounds, existing.bounds, projection)
-                    val bothTrees = landscape &&
-                        sprite.path in roadsideTreePaths &&
-                        existing.path in roadsideTreePaths
-                    (!bothTrees && treeOverlap) ||
+                    treeOverlap ||
                         existing.entrancePaths.any { overlaps(bounds, it, projection) }
                 }
                 val clear = bounds.left >= 0f && bounds.bottom >= 0f &&
@@ -366,25 +361,16 @@ object CityDecorationLayout {
             layout.cellSize * MIN_BUILDING_SETBACK_CELL_RATIO,
             roadSetback + layout.cellSize * BUILDING_ROAD_GAP_CELL_RATIO
         )
-        val businessSites = if (layout.screenWidth > layout.screenHeight) {
-            val ratios = listOf(0.08f, 0.25f, 0.42f, 0.58f, 0.75f, 0.92f)
-            Edge.entries.flatMap { edge ->
-                ratios.mapIndexed { index, ratio ->
-                    BuildingSite(buildingPaths[(edge.ordinal + index) % buildingPaths.size], edge, ratio)
-                }
-            }
-        } else {
-            listOf(
-                BuildingSite(buildingPaths[0], Edge.TOP, 0.18f),
-                BuildingSite(buildingPaths[1], Edge.TOP, 0.82f),
-                BuildingSite(buildingPaths[1], Edge.BOTTOM, 0.18f),
-                BuildingSite(buildingPaths[0], Edge.BOTTOM, 0.82f),
-                BuildingSite(buildingPaths[0], Edge.LEFT, 0.2f),
-                BuildingSite(buildingPaths[1], Edge.LEFT, 0.8f),
-                BuildingSite(buildingPaths[1], Edge.RIGHT, 0.2f),
-                BuildingSite(buildingPaths[0], Edge.RIGHT, 0.8f)
-            )
-        }
+        val businessSites = listOf(
+            BuildingSite(buildingPaths[0], Edge.TOP, 0.18f),
+            BuildingSite(buildingPaths[1], Edge.TOP, 0.82f),
+            BuildingSite(buildingPaths[1], Edge.BOTTOM, 0.18f),
+            BuildingSite(buildingPaths[0], Edge.BOTTOM, 0.82f),
+            BuildingSite(buildingPaths[0], Edge.LEFT, 0.2f),
+            BuildingSite(buildingPaths[1], Edge.LEFT, 0.8f),
+            BuildingSite(buildingPaths[1], Edge.RIGHT, 0.2f),
+            BuildingSite(buildingPaths[0], Edge.RIGHT, 0.8f)
+        )
 
         businessSites.forEach { site ->
             val candidate = placementAtEdge(
@@ -446,7 +432,7 @@ object CityDecorationLayout {
                 maxWidth = cell * YARD_GARDEN_WIDTH_CELL_RATIO,
                 maxHeight = cell * YARD_GARDEN_HEIGHT_CELL_RATIO,
                 sidewalk = sidewalk,
-                sizeScale = landscapeDecorationScale(layout, site.gardenPath)
+                sizeScale = 1f
             )
             if (!isClearPlacement(
                     garden,
@@ -471,7 +457,7 @@ object CityDecorationLayout {
                 gap = cell * YARD_CLUSTER_GAP_CELL_RATIO,
                 maxWidth = cell * YARD_GRASS_WIDTH_CELL_RATIO,
                 maxHeight = cell * YARD_GRASS_HEIGHT_CELL_RATIO,
-                sizeScale = landscapeDecorationScale(layout, grassPath)
+                sizeScale = 1f
             )
             if (isClearPlacement(
                     grass,
@@ -521,7 +507,7 @@ object CityDecorationLayout {
                 maxWidth = cell * YARD_ACCENT_WIDTH_CELL_RATIO,
                 maxHeight = cell * YARD_ACCENT_HEIGHT_CELL_RATIO,
                 sidewalk = sidewalk,
-                sizeScale = landscapeDecorationScale(layout, accentPath)
+                sizeScale = 1f
             )
             if (isClearPlacement(
                     accent,
@@ -723,16 +709,6 @@ object CityDecorationLayout {
             protectedBounds.none(screenBounds::intersects)
     }
 
-    private fun landscapeDecorationScale(layout: GameLayout, path: String? = null): Float =
-        if (
-            layout.screenWidth > layout.screenHeight &&
-            (path == null || path.startsWith("nature/") || path.startsWith("city/buildings/"))
-        ) {
-            LANDSCAPE_SCENERY_SCALE
-        } else {
-            1f
-        }
-
     private enum class Edge {
         TOP,
         BOTTOM,
@@ -748,7 +724,6 @@ object CityDecorationLayout {
     private const val TREE_PEDESTRIAN_CLEARANCE_CELL_RATIO = 0.06f
     private const val TREE_CORNER_INSET_CELL_RATIO = 0.65f
     private const val TREE_SPACING_CELL_RATIO = 2.6f
-    private const val LANDSCAPE_SCENERY_SCALE = 3f
     private const val YARD_GAP_CELL_RATIO = 1.3f
     private const val YARD_GARDEN_WIDTH_CELL_RATIO = 3.1f
     private const val YARD_GARDEN_HEIGHT_CELL_RATIO = 1.35f

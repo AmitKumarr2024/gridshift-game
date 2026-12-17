@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.ParkingBoardGeometryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:36:28.033Z" hostname="ASUS-TUF-AMIT" time="0.246">
+<testsuite name="com.traffic.escape.compat.ParkingBoardGeometryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:33:45.797Z" hostname="ASUS-TUF-AMIT" time="0.276">
   <properties/>
-  <testcase name="access aprons connect every road lane without covering raised board edges()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.046"/>
-  <testcase name="surface rendering geometry preserves logical cells and the level solver solution()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.19"/>
-  <testcase name="board depth faces and top surface remain inside portrait and landscape framing()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.003"/>
-  <testcase name="perimeter curbs stay in bounds and leave every exit lane open()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.003"/>
+  <testcase name="board depth faces and top surface remain inside portrait framing()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.02"/>
+  <testcase name="surface rendering geometry preserves logical cells and the level solver solution()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.204"/>
+  <testcase name="perimeter curbs leave every parking exit opening clear()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.006"/>
+  <testcase name="each parking access has its own apron()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.015"/>
+  <testcase name="every opening has an apron while every car route remains available()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.004"/>
+  <testcase name="level one has one perimeter walker covering three openings per side()" classname="com.traffic.escape.compat.ParkingBoardGeometryTest" time="0.022"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

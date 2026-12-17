@@ -94,8 +94,8 @@ class ThoughtBubbleGeometryTest {
     }
 
     @Test
-    fun `bubble dimensions remain screen bounded in portrait and landscape`() {
-        listOf(1600f to 720f, 720f to 1600f).forEach { (width, height) ->
+    fun `bubble dimensions remain screen bounded in portrait`() {
+        listOf(400f to 800f, 720f to 1600f).forEach { (width, height) ->
             val shape = ThoughtBubbleGeometry.layout(
                 headX = width * 0.5f,
                 headTop = height * 0.42f,

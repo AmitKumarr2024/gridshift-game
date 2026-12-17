@@ -4,7 +4,6 @@ import com.traffic.escape.compat.model.LevelDefinition
 import java.util.Random
 import kotlin.math.floor
 import kotlin.math.min
-import kotlin.math.sqrt
 
 object ForestDecorationLayout {
     fun groundBounds(layout: GameLayout): DecorationBounds =
@@ -16,11 +15,7 @@ object ForestDecorationLayout {
         projection: WorldProjection?,
         protectedDecorations: List<CityDecorationPlacement> = emptyList()
     ): List<CityDecorationPlacement> {
-        val landscape = layout.screenWidth > layout.screenHeight
-        val decorationScale = if (landscape) LANDSCAPE_DECORATION_SCALE else 1f
-        val densityScale = if (landscape) LANDSCAPE_DENSITY_SCALE else 1f
-        val placementLimit = MAX_PLACEMENTS *
-            if (landscape) LANDSCAPE_PLACEMENT_MULTIPLIER else 1
+        val placementLimit = MAX_PLACEMENTS
         val projectionScale = projection?.fitScale ?: 1f
         val board = DecorationBounds(
             layout.boardLeft,
@@ -28,21 +23,7 @@ object ForestDecorationLayout {
             layout.boardRight,
             layout.boardTop
         )
-        val landscapeScreenBlockers = if (landscape) {
-            val controls = GameControlsLayout.create(layout.screenWidth, layout.screenHeight)
-            GameHudLayout.create(layout, controls).reservedBounds.map {
-                DecorationBounds(it.left, it.bottom, it.right, it.top)
-            } + DecorationBounds(
-                layout.restartLeft,
-                layout.restartBottom,
-                layout.restartLeft + layout.restartWidth,
-                layout.restartBottom + layout.restartHeight
-            )
-        } else {
-            emptyList()
-        }
         val blockedScreenBounds = buildList {
-            addAll(landscapeScreenBlockers)
             add(projection?.project(board) ?: board)
             addAll(RoadEnvironmentLayout.perimeterRoadSurfaceBounds(layout).map {
                 projection?.project(it) ?: it
@@ -66,47 +47,31 @@ object ForestDecorationLayout {
                 layout.screenHeight.toBits().toLong()
         )
         val placements = mutableListOf<CityDecorationPlacement>()
-        val landscapeCandidates = mutableListOf<CityDecorationPlacement>()
         val cell = layout.cellSize * projectionScale
         val blockedBounds = BoundsIndex(blockedScreenBounds, cell * 4f)
-        val acceptedBuildingBounds = mutableListOf<DecorationBounds>()
-        val rowStep = cell * GRID_ROW_STEP_CELL_RATIO / densityScale
-        val columnStep = cell * GRID_COLUMN_STEP_CELL_RATIO / densityScale
+        val rowStep = cell * GRID_ROW_STEP_CELL_RATIO
+        val columnStep = cell * GRID_COLUMN_STEP_CELL_RATIO
         val rows = floor(layout.screenHeight / rowStep).toInt()
 
         for (row in 0..rows) {
             val y = (row + 0.5f) * rowStep + random.nextFloat() * rowStep * GRID_JITTER_RATIO
             var x = random.nextFloat() * columnStep
-            while (x <= layout.screenWidth && (landscape || placements.size < placementLimit)) {
+            while (x <= layout.screenWidth && placements.size < placementLimit) {
                 val screenX = x + random.nextFloat() * columnStep * GRID_JITTER_RATIO
                 val screenY = y + random.nextFloat() * rowStep * GRID_JITTER_RATIO
-                val candidate = createPlacement(screenX, screenY, cell, random, landscape, decorationScale)
+                val candidate = createPlacement(screenX, screenY, cell, random)
                 val bounds = candidate.bounds
                 val clear = bounds.left >= 0f && bounds.bottom >= 0f &&
                     bounds.right <= layout.screenWidth && bounds.top <= layout.screenHeight &&
                     !blockedBounds.intersectsAny(bounds)
-                if (clear) {
-                    if (landscape) {
-                        landscapeCandidates += candidate
-                    } else if (
-                        !overlapsBuilding(candidate, placements) &&
-                        !overlapsBuilding(candidate, protectedDecorations)
-                    ) {
-                        placements += candidate
-                    }
+                if (
+                    clear &&
+                    !overlapsBuilding(candidate, placements) &&
+                    !overlapsBuilding(candidate, protectedDecorations)
+                ) {
+                    placements += candidate
                 }
                 x += columnStep * (GRID_STEP_VARIATION_MIN + random.nextFloat() * GRID_STEP_VARIATION_RANGE)
-            }
-        }
-        if (landscape) {
-            for (candidate in landscapeCandidates.shuffled(random)) {
-                if (placements.size >= placementLimit) break
-                val candidateBounds = candidate.bounds
-                val isBuilding = candidate.path.startsWith("city/buildings/")
-                if (!isBuilding || acceptedBuildingBounds.none(candidateBounds::intersects)) {
-                    placements += candidate
-                    if (isBuilding) acceptedBuildingBounds += candidateBounds
-                }
             }
         }
         return placements
@@ -180,29 +145,20 @@ object ForestDecorationLayout {
         centerX: Float,
         centerY: Float,
         cell: Float,
-        random: Random,
-        landscape: Boolean,
-        decorationScale: Float
+        random: Random
     ): CityDecorationPlacement {
         val category = random.nextInt(CATEGORY_COUNT)
         val path: String
         val heightRatio: Float
         val maxWidthRatio: Float
         when {
-            landscape && category < LANDSCAPE_BUILDING_CATEGORY_LIMIT -> {
-                path = landscapeBuildingPaths[random.nextInt(landscapeBuildingPaths.size)]
-                heightRatio = 2.8f
-                maxWidthRatio = 8f
-            }
             category < TREE_CATEGORY_LIMIT -> {
-                val paths = if (landscape) EnvironmentSpriteCatalog.treePaths else forestTreePaths
-                path = paths[random.nextInt(paths.size)]
+                path = forestTreePaths[random.nextInt(forestTreePaths.size)]
                 heightRatio = 1.08f + random.nextFloat() * 0.36f
                 maxWidthRatio = 1.25f
             }
             category < BUSH_CATEGORY_LIMIT -> {
-                val paths = if (landscape) EnvironmentSpriteCatalog.bushPaths else forestBushPaths
-                path = paths[random.nextInt(paths.size)]
+                path = forestBushPaths[random.nextInt(forestBushPaths.size)]
                 heightRatio = 0.78f + random.nextFloat() * 0.24f
                 maxWidthRatio = 1.35f
             }
@@ -217,18 +173,16 @@ object ForestDecorationLayout {
                 maxWidthRatio = 1.35f
             }
             else -> {
-                val paths = if (landscape) landscapeGardenAndPlantPaths else listOf(PLANT_PATH)
-                path = paths[random.nextInt(paths.size)]
-                val garden = path in EnvironmentSpriteCatalog.gardenPaths
-                heightRatio = if (garden) 0.68f else 0.86f
-                maxWidthRatio = if (garden) 1.35f else 1.05f
+                path = PLANT_PATH
+                heightRatio = 0.86f
+                maxWidthRatio = 1.05f
             }
         }
         val sprite = EnvironmentSpriteCatalog.sprite(path)
-        val height = cell * heightRatio * decorationScale
+        val height = cell * heightRatio
         val width = min(
             sprite.width * height / sprite.height,
-            cell * maxWidthRatio * decorationScale
+            cell * maxWidthRatio
         )
         val scale = width / sprite.width
         val actualHeight = sprite.height * scale
@@ -255,12 +209,6 @@ object ForestDecorationLayout {
         }
     }
 
-    private val landscapeBuildingPaths = listOf(
-        "city/buildings/cafe/cafe-building.png",
-        "city/buildings/convenience-store/convenience-store.png"
-    )
-    private val landscapeGardenAndPlantPaths =
-        EnvironmentSpriteCatalog.gardenPaths + "nature/decorative-plants/plant-broad-leaf-green.png"
     private const val PLANT_PATH = "nature/decorative-plants/plant-broad-leaf-green.png"
     private val forestTreePaths = listOf(
         "nature/trees/tree-green-leafy.png",
@@ -283,10 +231,6 @@ object ForestDecorationLayout {
     private const val GRID_STEP_VARIATION_RANGE = 0.45f
     private const val RIVER_BANK_CLEARANCE_RATIO = 0.35f
     private const val MAX_PLACEMENTS = 360
-    private const val LANDSCAPE_PLACEMENT_MULTIPLIER = 3
-    private const val LANDSCAPE_DECORATION_SCALE = 3f
-    private val LANDSCAPE_DENSITY_SCALE = sqrt(3f)
-    private const val LANDSCAPE_BUILDING_CATEGORY_LIMIT = 7
     private const val CATEGORY_COUNT = 100
     private const val TREE_CATEGORY_LIMIT = 29
     private const val BUSH_CATEGORY_LIMIT = 53

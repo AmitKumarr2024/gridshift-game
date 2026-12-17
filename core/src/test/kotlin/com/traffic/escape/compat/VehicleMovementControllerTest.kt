@@ -63,8 +63,8 @@ class VehicleMovementControllerTest {
 
         assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
         assertNull(controller.dragTo(engine.initialState, 1.6f))
-        controller.advance(0.1f)
         assertTrue(requireNotNull(controller.pose()).column > 0f)
+        assertEquals(1f, controller.pose()?.row)
         controller.release()
         val completion = advanceUntilComplete(controller)
 
@@ -72,6 +72,22 @@ class VehicleMovementControllerTest {
         val applied = engine.applyMove(engine.initialState, requireNotNull(completion.move))
         assertTrue(applied is MoveResult.Success)
         assertEquals(3, applied.state.positions.single().column)
+    }
+
+    @Test
+    fun `vertical drag follows the finger without changing its column`() {
+        val engine = PuzzleEngine(verticalOpenLevel())
+        val controller = VehicleMovementController(engine)
+
+        assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
+        assertNull(controller.dragTo(engine.initialState, 0.75f))
+        val pose = requireNotNull(controller.pose())
+
+        assertEquals(1f, pose.column)
+        assertEquals(1.75f, pose.row, 0.001f)
+        controller.release()
+        val completion = advanceUntilComplete(controller)
+        assertEquals(1, completion.move?.deltaCells)
     }
 
     @Test
@@ -99,6 +115,7 @@ class VehicleMovementControllerTest {
         assertEquals(MovementOutcome.BLOCKED, impact.outcome)
         assertEquals("blocker", impact.struckVehicleId)
         assertNull(impact.curbId)
+        assertTrue(requireNotNull(controller.pose()).column <= 1f)
     }
 
     @Test
@@ -167,6 +184,7 @@ class VehicleMovementControllerTest {
         assertTrue(curbController.begin(curbEngine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
         val curbImpact = curbController.dragTo(curbEngine.initialState, 1.4f)
         assertEquals("right", curbImpact?.curbId)
+        assertTrue(requireNotNull(curbController.pose()).column <= 2f)
 
         val exitEngine = PuzzleEngine(exitLevel())
         val exitController = VehicleMovementController(exitEngine)
@@ -181,6 +199,22 @@ class VehicleMovementControllerTest {
         val moved = exitEngine.applyMove(exitEngine.initialState, requireNotNull(completion.move))
         assertTrue(moved is MoveResult.Success)
         assertTrue(exitEngine.canVehicleExit(moved.state, "car", exitEngine.level.exits.single()))
+    }
+
+    @Test
+    fun `cancelled drag restores the original board state and permits another pointer`() {
+        val engine = PuzzleEngine(openLevel())
+        val controller = VehicleMovementController(engine)
+
+        assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
+        controller.dragTo(engine.initialState, 0.8f)
+        assertTrue(requireNotNull(controller.pose()).column > 1f)
+        controller.cancelDrag()
+
+        assertNull(controller.pose())
+        assertFalse(controller.isDragging)
+        assertNull(controller.advance(1f / 60f))
+        assertTrue(controller.begin(engine.initialState, "car", maximumSpeedCellsPerSecond = 2f))
     }
 
     private fun advanceUntilComplete(controller: VehicleMovementController): VehicleMotionCompletion {
@@ -236,6 +270,19 @@ class VehicleMovementControllerTest {
         targetVehicleId = "car",
         vehicles = listOf(
             Vehicle("car", Orientation.HORIZONTAL, 2, 1, 1, frontSide = ExitSide.RIGHT)
+        ),
+        schemaVersion = 3,
+        optimalMoveCount = 1
+    )
+
+    private fun verticalOpenLevel() = LevelDefinition(
+        id = "vertical-open-lane",
+        title = "Vertical Open Lane",
+        board = BoardSize(4, 4),
+        exits = listOf(Exit(ExitSide.BOTTOM, 1)),
+        targetVehicleId = "car",
+        vehicles = listOf(
+            Vehicle("car", Orientation.VERTICAL, 2, 1, 1, frontSide = ExitSide.BOTTOM)
         ),
         schemaVersion = 3,
         optimalMoveCount = 1

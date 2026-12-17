@@ -148,7 +148,7 @@ class RoadDepartureLayoutTest {
     fun `projected departure destinations clear the viewport across aspect ratios`() {
         val source = requireNotNull(javaClass.classLoader.getResource("level-1.json"))
         val levels = LevelRepository().loadAll(FileHandle(File(source.toURI()).parentFile))
-        val screenSizes = listOf(320f to 720f, 720f to 1600f, 800f to 400f, 1280f to 720f)
+        val screenSizes = listOf(320f to 720f, 720f to 1600f)
 
         levels.forEach { level ->
             screenSizes.forEach { (width, height) ->
@@ -216,8 +216,6 @@ class RoadDepartureLayoutTest {
             320f to 720f,
             400f to 800f,
             720f to 1600f,
-            800f to 400f,
-            1280f to 720f
         )
 
         levels.forEach { level ->
@@ -339,6 +337,32 @@ class RoadDepartureLayoutTest {
             ),
             "The bottom and right outlets must share a connected perimeter road."
         )
+    }
+
+    @Test
+    fun `parking connectors join the single perimeter road without redrawing its loop`() {
+        val level = fourSideLevel()
+        val layout = GameLayout.create(720f, 1600f, level.board)
+        val perimeterRoadBounds = RoadEnvironmentLayout.perimeterRoadSurfaceBounds(layout)
+        val routes = RoadDepartureLayout.create(level, layout).associateBy { it.exit }
+
+        level.parkingAccesses.forEach { exit ->
+            val connector = RoadNetworkLayout.parkingConnector(layout, exit)
+            val route = checkNotNull(routes[exit])
+            assertEquals(2, connector.size)
+            assertEquals(route.parkingAccessPoint.first, connector.first().x, 0.01f)
+            assertEquals(route.parkingAccessPoint.second, connector.first().y, 0.01f)
+            val entryBounds = DecorationBounds(
+                connector.last().x - 0.01f,
+                connector.last().y - 0.01f,
+                connector.last().x + 0.01f,
+                connector.last().y + 0.01f
+            )
+            assertTrue(
+                perimeterRoadBounds.any { it.intersects(entryBounds) },
+                "The ${exit.side} parking connector must meet the perimeter road."
+            )
+        }
     }
 
     @Test

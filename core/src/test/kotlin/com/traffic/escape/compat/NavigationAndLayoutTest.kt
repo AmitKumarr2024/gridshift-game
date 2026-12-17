@@ -7,11 +7,15 @@ import com.traffic.escape.compat.data.LevelProgressStore
 import com.traffic.escape.compat.screens.LEVELS_PER_PAGE
 import com.traffic.escape.compat.screens.LEVEL_SELECTION_COLUMNS
 import com.traffic.escape.compat.screens.LEVEL_SELECTION_ROWS
+import com.traffic.escape.compat.screens.levelSelectionDisplayedLevelCount
 import com.traffic.escape.compat.screens.levelSelectionPageAfter
 import com.traffic.escape.compat.screens.levelSelectionPageCount
 import com.traffic.escape.compat.screens.levelSelectionPageStart
 import com.traffic.escape.compat.screens.SETTINGS_ROW_COUNT
+import com.traffic.escape.compat.screens.settingsAudioSliderBounds
+import com.traffic.escape.compat.screens.settingsPanelBounds
 import com.traffic.escape.compat.screens.settingsRowBounds
+import com.traffic.escape.compat.screens.settingsToggleBounds
 import com.traffic.escape.compat.screens.ScreenNavigation
 import com.traffic.escape.compat.screens.ScreenRoute
 import com.traffic.escape.compat.screens.aboutScreenLayout
@@ -19,14 +23,13 @@ import com.traffic.escape.compat.screens.dispatchBackAction
 import com.traffic.escape.compat.screens.homeScreenLayout
 import com.traffic.escape.compat.screens.homeProgressSummary
 import com.traffic.escape.compat.screens.HomeProgressSummary
+import com.traffic.escape.compat.screens.pauseScreenLayout
 import com.traffic.escape.compat.model.BoardSize
 import com.traffic.escape.compat.model.LevelDefinition
 import com.traffic.escape.compat.model.Orientation
 import com.traffic.escape.compat.model.Position
 import com.traffic.escape.compat.model.Vehicle
 import com.traffic.escape.compat.settings.PreferencesUiSettingsStore
-import com.traffic.escape.compat.settings.ScreenOrientation
-import com.traffic.escape.compat.settings.ScreenOrientationController
 import com.traffic.escape.compat.settings.UiSettings
 import com.traffic.escape.compat.settings.UiSettingsRepository
 import com.traffic.escape.compat.screens.AboutScreenLayout
@@ -101,6 +104,9 @@ class NavigationAndLayoutTest {
             val layout = aboutScreenLayout(width, height)
 
             assertAboutLayoutFits(layout, width, height)
+            assertTrue(layout.gameIcon.bottom > layout.gameTitle.top)
+            assertTrue(layout.gameTitle.bottom > layout.versionTag.top)
+            assertTrue(layout.versionTag.bottom > layout.poweredBy.top)
             assertTrue(layout.poweredBy.bottom > layout.descriptionPanel.top)
             assertTrue(layout.descriptionPanel.bottom > layout.actions.first().top)
             assertTrue(layout.actions[0].bottom > layout.actions[1].top)
@@ -110,18 +116,14 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `about layout fits landscape content with separated action buttons`() {
-        val width = 800f
-        val height = 400f
-        val layout = aboutScreenLayout(width, height)
+    fun `pause portrait layout keeps the existing vertical actions`() {
+        val layout = pauseScreenLayout(360f, 800f)
 
-        assertTrue(layout.landscape)
-        assertAboutLayoutFits(layout, width, height)
-        assertTrue(layout.poweredBy.bottom > layout.descriptionPanel.top)
-        assertTrue(layout.descriptionPanel.bottom > layout.actions.first().top)
-        assertTrue(layout.actions[0].right < layout.actions[1].left)
-        assertTrue(layout.actions[1].right < layout.actions[2].left)
-        assertTrue(layout.actions.all { it.left >= layout.panel.left && it.right <= layout.panel.right })
+        assertEquals(4, layout.buttons.size)
+        assertTrue(layout.buttons.all { it.left == layout.buttons.first().left })
+        assertTrue((0 until layout.buttons.lastIndex).all {
+            layout.buttons[it].bottom > layout.buttons[it + 1].top
+        })
     }
 
     @Test
@@ -213,37 +215,24 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `ui settings persist scale vibration and orientation`() {
+    fun `ui settings persist scale vibration and tutorial state`() {
         val preferences = MemoryPreferences()
-        val appliedOrientations = mutableListOf<ScreenOrientation>()
-        val controller = object : ScreenOrientationController {
-            override fun applyOrientation(orientation: ScreenOrientation) {
-                appliedOrientations += orientation
-            }
-        }
-        val repository = UiSettingsRepository(PreferencesUiSettingsStore(preferences), controller)
+        val repository = UiSettingsRepository(PreferencesUiSettingsStore(preferences))
 
         assertEquals(UiSettings(), repository.settings)
         repository.setVibrationEnabled(true)
         repository.setUiScale(1.15f)
-        repository.setOrientation(ScreenOrientation.Landscape)
         repository.markTutorialSeen()
 
         assertEquals(
-            UiSettings(true, 1.15f, ScreenOrientation.Landscape, tutorialSeen = true),
+            UiSettings(true, 1.15f, tutorialSeen = true),
             PreferencesUiSettingsStore(preferences).load()
         )
-        assertEquals(listOf(ScreenOrientation.Auto, ScreenOrientation.Landscape), appliedOrientations)
     }
 
     @Test
     fun `ui scale is clamped to supported bounds`() {
-        val repository = UiSettingsRepository(
-            PreferencesUiSettingsStore(MemoryPreferences()),
-            object : ScreenOrientationController {
-                override fun applyOrientation(orientation: ScreenOrientation) = Unit
-            }
-        )
+        val repository = UiSettingsRepository(PreferencesUiSettingsStore(MemoryPreferences()))
 
         repository.setUiScale(5f)
         assertEquals(UiSettings.MAX_UI_SCALE, repository.settings.uiScale)
@@ -252,15 +241,22 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `settings controls fit without overlap in portrait and landscape layouts`() {
-        listOf(320f to 400f, 320f to 568f, 400f to 800f, 568f to 320f, 800f to 400f, 1280f to 720f)
+    fun `settings controls fit without overlap in portrait layouts`() {
+        listOf(
+            320f to 400f,
+            320f to 568f,
+            360f to 800f,
+            400f to 800f,
+            720f to 1600f
+        )
             .forEach { (width, height) ->
-                val panel = UiBounds(width * 0.06f, height * 0.005f, width * 0.88f, height * 0.99f)
+                val panel = settingsPanelBounds(width, height)
                 val rows = (0 until SETTINGS_ROW_COUNT).map { settingsRowBounds(it, width, height) }
-
+                val sliders = (0..1).map { settingsAudioSliderBounds(it, width, height) }
+                val toggles = (0..2).map { settingsToggleBounds(it, width, height) }
                 assertTrue(rows.all {
                     it.left >= panel.left && it.right <= panel.right &&
-                        it.bottom >= panel.bottom && it.top <= height * 0.88f
+                        it.bottom >= panel.bottom && it.top <= panel.top
                 }, "Settings rows exceed the panel at ${width}x$height: $rows")
                 rows.indices.forEach { first ->
                     (first + 1 until rows.size).forEach { second ->
@@ -272,12 +268,20 @@ class NavigationAndLayoutTest {
                         )
                     }
                 }
+                assertTrue(sliders.indices.all {
+                    sliders[it].left >= rows[it].left && sliders[it].right < toggles[it].left &&
+                        sliders[it].top <= rows[it].top && sliders[it].bottom >= rows[it].bottom
+                }, "Audio sliders do not fit their rows at ${width}x$height.")
+                assertTrue(toggles.indices.all {
+                    toggles[it].left >= rows[it].left && toggles[it].right <= rows[it].right &&
+                        toggles[it].bottom >= rows[it].bottom && toggles[it].top <= rows[it].top
+                }, "Settings toggles do not fit their rows at ${width}x$height.")
             }
     }
 
     @Test
-    fun `home elements fit without overlap in portrait and landscape layouts`() {
-            listOf(320f to 400f, 400f to 800f, 568f to 320f, 800f to 400f, 1280f to 720f)
+    fun `home elements fit without overlap in portrait layouts`() {
+            listOf(320f to 568f, 360f to 800f, 400f to 800f, 720f to 1600f)
                 .forEach { (width, height) ->
                     val layout = homeScreenLayout(width, height)
                     val elements = listOf(
@@ -325,8 +329,8 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `fixed camera keeps board cells directly touchable in portrait and landscape`() {
-        listOf(320f to 720f, 400f to 800f, 800f to 400f, 1280f to 720f).forEach { (width, height) ->
+    fun `fixed camera keeps board cells directly touchable in portrait`() {
+        listOf(320f to 720f, 400f to 800f, 720f to 1600f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(12, 8))
             val cell = Position(5, 3)
             val center = layout.cellCenter(cell)
@@ -341,8 +345,8 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `fixed camera keeps the board and city sidewalk inside portrait and landscape screens`() {
-        listOf(320f to 720f, 400f to 800f, 800f to 400f, 1280f to 720f).forEach { (width, height) ->
+    fun `fixed camera keeps the board and city sidewalk inside portrait screens`() {
+        listOf(320f to 720f, 400f to 800f, 720f to 1600f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(12, 8))
             val sidewalk = RoadEnvironmentLayout.cityBounds(layout).sidewalk
             assertTrue(
@@ -358,7 +362,7 @@ class NavigationAndLayoutTest {
 
     @Test
     fun `undo hint restart and pause controls remain inside the fixed gameplay viewport`() {
-        listOf(360f to 800f, 800f to 400f).forEach { (width, height) ->
+        listOf(360f to 800f, 720f to 1600f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(12, 8))
             val controls = GameControlsLayout.create(width, height)
             val gameplayControls = listOf(
@@ -378,7 +382,7 @@ class NavigationAndLayoutTest {
     }
 
     @Test
-    fun `level pages only include real levels and never leave the page count empty`() {
+    fun `level selection fills a twenty-card page and provides five locked-placeholder pages`() {
         assertEquals(LEVELS_PER_PAGE, LEVEL_SELECTION_COLUMNS * LEVEL_SELECTION_ROWS)
         assertEquals(5, LEVEL_SELECTION_COLUMNS)
         assertEquals(4, LEVEL_SELECTION_ROWS)
@@ -388,6 +392,11 @@ class NavigationAndLayoutTest {
         assertEquals(5, levelSelectionPageCount(100))
         assertEquals(6, levelSelectionPageCount(101))
         assertEquals(80, levelSelectionPageStart(4))
+        assertEquals(100, levelSelectionDisplayedLevelCount(0))
+        assertEquals(100, levelSelectionDisplayedLevelCount(1))
+        assertEquals(100, levelSelectionDisplayedLevelCount(100))
+        assertEquals(101, levelSelectionDisplayedLevelCount(101))
+        assertEquals(5, levelSelectionPageCount(levelSelectionDisplayedLevelCount(1)))
     }
 
     @Test

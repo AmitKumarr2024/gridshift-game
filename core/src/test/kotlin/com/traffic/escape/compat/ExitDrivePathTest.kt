@@ -33,7 +33,7 @@ class ExitDrivePathTest {
     )
 
     @Test
-    fun `pedestrian obstruction starts one rollback to the vehicle parking pose`() {
+    fun `vehicle waits at an occupied zebra crossing and resumes after it clears`() {
         val board = BoardSize(8, 8)
         val level = level(board, ExitSide.RIGHT)
         val layout = GameLayout.create(400f, 800f, board)
@@ -46,28 +46,39 @@ class ExitDrivePathTest {
             .first { crossing.overlapsVehicle(path.poseAt(it), vehicle, layout.cellSize) }
         sequence.advanceToDistance(crossingDistance)
         val drive = ActiveExitDrive(vehicle.id, vehicle, sequence, crossing)
-        val parkingPose = sequence.path.poseAt(0f)
-
-        val impacts = ExitDriveSafety.advance(
+        var crossingOccupied = true
+        val waitingDrives = ExitDriveSafety.advance(
             listOf(drive),
             1f / 60f,
             layout.cellSize,
-            { _, _ -> true }
+            { _, _ -> crossingOccupied }
         )
-        assertEquals(listOf(vehicle.id), impacts.map(ActiveExitDrive::vehicleId))
-        assertTrue(sequence.isReturningToParking)
-        assertTrue(sequence.distanceTravelled < sequence.path.totalDistance)
+        assertEquals(listOf(vehicle.id), waitingDrives.map(ActiveExitDrive::vehicleId))
+        assertFalse(sequence.isReturningToParking)
+        assertEquals(crossingDistance, sequence.distanceTravelled)
 
-        repeat(240) {
-            val repeatedImpacts = ExitDriveSafety.advance(
+        repeat(10) {
+            val stillWaiting = ExitDriveSafety.advance(
                 listOf(drive),
                 1f / 60f,
-                layout.cellSize
+                layout.cellSize,
+                { _, _ -> crossingOccupied }
             )
-            assertTrue(repeatedImpacts.isEmpty())
+            assertEquals(listOf(drive), stillWaiting)
+            assertEquals(crossingDistance, sequence.distanceTravelled)
         }
-        assertTrue(sequence.hasReturnedToParking)
-        assertEquals(parkingPose, sequence.pose)
+
+        crossingOccupied = false
+        assertTrue(
+            ExitDriveSafety.advance(
+                listOf(drive),
+                1f / 60f,
+                layout.cellSize,
+                { _, _ -> crossingOccupied }
+            ).isEmpty()
+        )
+        assertTrue(sequence.distanceTravelled > crossingDistance)
+        assertFalse(sequence.isReturningToParking)
     }
 
     @Test

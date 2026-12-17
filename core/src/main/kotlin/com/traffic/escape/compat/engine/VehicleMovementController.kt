@@ -118,6 +118,9 @@ class VehicleMovementController(
         }
 
         motion.targetOffset = clamped
+        motion.offset = clamped
+        motion.velocity = 0f
+        motion.accumulator = 0f
         motion.reservedCells = candidateRoute
         motion.exitRequested = canExit
         motion.exitDirection = if (canExit) direction else 0
@@ -146,6 +149,12 @@ class VehicleMovementController(
                 .coerceIn(-motion.negativeLimit, motion.positiveLimit)
                 .toFloat()
         }
+        draggingVehicleId = null
+    }
+
+    fun cancelDrag() {
+        val vehicleId = draggingVehicleId ?: return
+        activeMotions.remove(vehicleId)
         draggingVehicleId = null
     }
 

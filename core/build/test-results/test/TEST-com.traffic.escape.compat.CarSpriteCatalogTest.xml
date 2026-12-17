@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CarSpriteCatalogTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:36:24.461Z" hostname="ASUS-TUF-AMIT" time="0.029">
+<testsuite name="com.traffic.escape.compat.CarSpriteCatalogTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:33:43.760Z" hostname="ASUS-TUF-AMIT" time="0.032">
   <properties/>
-  <testcase name="every skin maps to one existing oriented car image()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.008"/>
-  <testcase name="visual catalog uses unique stable keys and supported vehicle types()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.002"/>
-  <testcase name="vehicle identity maps consistently to catalog skins and missing skins fall back safely()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.003"/>
-  <testcase name="vehicle artwork is 8 to 12 percent larger without stretching or leaving its footprint()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.003"/>
+  <testcase name="every skin maps to one existing oriented car image()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.01"/>
+  <testcase name="visual catalog uses unique stable keys and supported vehicle types()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.0"/>
+  <testcase name="vehicle identity maps consistently to catalog skins and missing skins fall back safely()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.004"/>
+  <testcase name="vehicle artwork is 8 to 12 percent larger without stretching or leaving its footprint()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.004"/>
   <testcase name="missing sprite resolves to the renderer placeholder instead of failing catalog lookup()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.003"/>
-  <testcase name="vehicle artwork rotates to face each exit without changing its aspect ratio()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.001"/>
+  <testcase name="vehicle artwork rotates to face each exit without changing its aspect ratio()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.002"/>
   <testcase name="vehicle image fit preserves aspect ratio within short and long footprints()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.001"/>
-  <testcase name="hint directions follow the vehicle axis and signed move()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.002"/>
+  <testcase name="hint directions follow the vehicle axis and signed move()" classname="com.traffic.escape.compat.CarSpriteCatalogTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

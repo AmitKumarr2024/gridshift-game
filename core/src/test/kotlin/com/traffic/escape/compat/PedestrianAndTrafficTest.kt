@@ -15,19 +15,44 @@ import com.traffic.escape.compat.ui.PedestrianAnimator
 import com.traffic.escape.compat.ui.PedestrianAssetCatalog
 import com.traffic.escape.compat.ui.PedestrianDirection
 import com.traffic.escape.compat.ui.PedestrianLayout
+import com.traffic.escape.compat.ui.PedestrianCrossingMarking
+import com.traffic.escape.compat.ui.PedestrianRoute
 import com.traffic.escape.compat.ui.PedestrianSystem
 import com.traffic.escape.compat.ui.PedestrianVehicleObstacle
 import com.traffic.escape.compat.ui.PedestrianWalker
+import com.traffic.escape.compat.ui.RoadCenterlinePoint
 import com.traffic.escape.compat.ui.RoadDepartureLayout
+import com.traffic.escape.compat.ui.RoadNetworkLayout
+import com.traffic.escape.compat.ui.RoadEnvironmentLayout
 import com.traffic.escape.compat.ui.RoadSurfaceGeometry
 import com.traffic.escape.compat.ui.WorldProjection
 import com.traffic.escape.compat.ui.DriveCollision
 import com.traffic.escape.compat.ui.DrivePose
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class PedestrianAndTrafficTest {
+    @Test
+    fun `shared driveway curb flares gently into the perimeter road`() {
+        val surface = RoadSurfaceGeometry.connectorSurface(
+            RoadCenterlinePoint(10f, 20f),
+            RoadCenterlinePoint(10f, 40f),
+            startWidth = 8f,
+            endWidth = 12f
+        )
+
+        assertEquals(8f, kotlin.math.hypot(
+            surface.first.x - surface.fourth.x,
+            surface.first.y - surface.fourth.y
+        ), 0.01f)
+        assertEquals(12f, kotlin.math.hypot(
+            surface.second.x - surface.third.x,
+            surface.second.y - surface.third.y
+        ), 0.01f)
+    }
+
     @Test
     fun `pedestrian assets and animation support every manifest direction`() {
         assertEquals(8, PedestrianAssetCatalog.characterIds.size)
@@ -139,8 +164,8 @@ class PedestrianAndTrafficTest {
     }
 
     @Test
-    fun `pedestrian routes cross exit roads and clear the parking boundary`() {
-        val screenSizes = listOf(320f to 720f, 400f to 800f, 800f to 400f, 1280f to 720f)
+    fun `pedestrian routes stay in the green lane between parking and road`() {
+        val screenSizes = listOf(320f to 720f, 400f to 800f, 720f to 1600f)
         for ((width, height) in screenSizes) {
             for (board in listOf(BoardSize(6, 6), BoardSize(8, 12), BoardSize(12, 8), BoardSize(12, 12))) {
                 for (side in ExitSide.entries) {
@@ -162,17 +187,18 @@ class PedestrianAndTrafficTest {
                     assertEquals(1, markings.size)
                     assertEquals(side, markings.single().exit.side)
                     if (routes.isEmpty()) continue
-                    assertTrue(routes.size <= 4)
+                    assertEquals(1, routes.size)
+                    assertEquals(setOf(markings.single().exit), routes.single().crossingExits)
                     val boardBounds = DecorationBounds(
                         layout.boardLeft,
                         layout.boardBottom,
                         layout.boardRight,
                         layout.boardTop
                     )
-                    val roadBounds = RoadDepartureLayout.roadSurfaceBounds(level, layout)
+                    val roadBounds = RoadEnvironmentLayout.perimeterRoadSurfaceBounds(layout)
 
                     routes.forEach { route ->
-                        assertEquals(minOf(layout.cellSize * 0.78f, 64f), route.spriteHeight, 0.001f)
+                        assertEquals(minOf(layout.cellSize * 0.7f, 64f), route.spriteHeight, 0.001f)
                         assertEquals(
                             route.spriteHeight * PedestrianAssetCatalog.FRAME_WIDTH /
                                 PedestrianAssetCatalog.FRAME_HEIGHT,
@@ -187,24 +213,23 @@ class PedestrianAndTrafficTest {
                             kotlin.math.abs(start.first - end.first) < 0.01f ||
                                 kotlin.math.abs(start.second - end.second) < 0.01f
                         })
-                        val segmentBounds = segmentBounds(
-                            route.points.first(),
-                            route.points.last(),
-                            route.spriteWidth,
-                            route.spriteHeight
-                        )
-                        assertTrue(!segmentBounds.intersects(boardBounds))
+                        val segmentBounds = route.points.zipWithNext().map { (start, end) ->
+                            segmentBounds(start, end, route.spriteWidth, route.spriteHeight)
+                        }
+                        assertTrue(segmentBounds.all { !it.intersects(boardBounds) })
                         assertTrue(
-                            roadBounds.any(segmentBounds::intersects),
-                            "Pedestrian route $route misses the exit road for ${width}x$height, board=$board, exit=$side."
+                            segmentBounds.none { bounds -> roadBounds.any(bounds::intersects) },
+                            "Pedestrian route $route enters the perimeter road for ${width}x$height, board=$board, exit=$side."
                         )
                         assertTrue(
                             decorations.filterNot(CityDecorationPlacement::isBackground)
-                                .none { segmentBounds.intersects(it.bounds) }
+                                .none { placement -> segmentBounds.any { it.intersects(placement.bounds) } }
                         )
-                        val projectedBounds = projection.project(segmentBounds)
-                        assertTrue(projectedBounds.left >= 0f && projectedBounds.bottom >= 0f)
-                        assertTrue(projectedBounds.right <= width && projectedBounds.top <= height)
+                        segmentBounds.forEach { bounds ->
+                            val projectedBounds = projection.project(bounds)
+                            assertTrue(projectedBounds.left >= 0f && projectedBounds.bottom >= 0f)
+                            assertTrue(projectedBounds.right <= width && projectedBounds.top <= height)
+                        }
                     }
                 }
             }
@@ -237,7 +262,7 @@ class PedestrianAndTrafficTest {
     }
 
     @Test
-    fun `pedestrian routes are deterministic and remain capped on the live board`() {
+    fun `pedestrian routes are deterministic and include every opening on the live board`() {
         val layout = GameLayout.create(400f, 800f, BoardSize(8, 12))
         val level = levelFor(BoardSize(8, 12), ExitSide.RIGHT)
         val decorations = CityDecorationLayout.create(level, layout)
@@ -245,7 +270,7 @@ class PedestrianAndTrafficTest {
 
         val routes = PedestrianLayout.create(level, layout, ui, decorations)
 
-        assertTrue(routes.size <= 4)
+        assertEquals(level.parkingAccesses.distinct().size, routes.size)
         assertEquals(routes, PedestrianLayout.create(level, layout, ui, decorations))
     }
 
@@ -271,6 +296,35 @@ class PedestrianAndTrafficTest {
         assertEquals(0, system.warningWalkerIndex(approachingPose, vehicle, 30f))
         assertTrue(!system.blocksVehicle(DrivePose(50f, 100f, 0f), vehicle, 30f))
         assertEquals(null, system.warningWalkerIndex(DrivePose(50f, 100f, 0f), vehicle, 30f))
+    }
+
+    @Test
+    fun `pedestrian occupancy is scoped to its zebra crossing and clears after walking through`() {
+        val exit = Exit(ExitSide.RIGHT, 4)
+        val crossing = PedestrianCrossingMarking(
+            exit = exit,
+            centerX = 50f,
+            centerY = 50f,
+            tangentX = 1f,
+            tangentY = 0f,
+            roadWidth = 20f
+        )
+        val route = PedestrianRoute(
+            startX = 0f,
+            startY = 50f,
+            endX = 100f,
+            endY = 50f,
+            spriteWidth = 10f,
+            spriteHeight = 10f,
+            crossingExits = setOf(exit)
+        )
+        val system = PedestrianSystem(
+            listOf(PedestrianWalker(route, initialCharacterIndex = 0, speed = 10f, initialDistance = 50f))
+        )
+
+        assertTrue(system.isCrossingOccupied(crossing))
+        system.update(2f)
+        assertTrue(!system.isCrossingOccupied(crossing))
     }
 
     @Test
@@ -351,13 +405,17 @@ class PedestrianAndTrafficTest {
     }
 
     @Test
-    fun `crossing markings and walkers cover all four exit sides`() {
+    fun `crossing markings and walkers cover every parking opening`() {
         val board = BoardSize(8, 8)
         val exits = listOf(
             Exit(ExitSide.LEFT, 3),
+            Exit(ExitSide.LEFT, 1),
             Exit(ExitSide.RIGHT, 4),
+            Exit(ExitSide.RIGHT, 6),
             Exit(ExitSide.TOP, 2),
-            Exit(ExitSide.BOTTOM, 5)
+            Exit(ExitSide.TOP, 5),
+            Exit(ExitSide.BOTTOM, 5),
+            Exit(ExitSide.BOTTOM, 1)
         )
         val vehicles = listOf(
             Vehicle("west", Orientation.HORIZONTAL, 2, 3, 0, ExitSide.LEFT),
@@ -384,11 +442,93 @@ class PedestrianAndTrafficTest {
         )
 
         assertEquals(ExitSide.entries.toSet(), markings.map { it.exit.side }.toSet())
-        assertEquals(4, routes.size, "Expected a pedestrian corridor on every side: $routes")
-        assertTrue(routes.all { route ->
-            kotlin.math.abs(route.points.first().first - route.points.last().first) < 0.01f ||
-                kotlin.math.abs(route.points.first().second - route.points.last().second) < 0.01f
-        })
+        assertEquals(exits.size, markings.size)
+        assertEquals(exits.toSet(), markings.map { it.exit }.toSet())
+        val metrics = RoadEnvironmentLayout.roadMetrics(layout)
+        val roadSurfaceHalfWidth = metrics.roadWidth / 2f + metrics.curbWidth
+        val greenLaneDepth = RoadEnvironmentLayout.roadCenterlineOffset(layout) - roadSurfaceHalfWidth
+        val crossingWidth = roadSurfaceHalfWidth * 2f
+        val boardBounds = DecorationBounds(layout.boardLeft, layout.boardBottom, layout.boardRight, layout.boardTop)
+        markings.forEach { crossing ->
+            when (crossing.exit.side) {
+                ExitSide.LEFT -> {
+                    assertEquals(-1f, crossing.tangentX)
+                    assertEquals(0f, crossing.tangentY)
+                }
+                ExitSide.RIGHT -> {
+                    assertEquals(1f, crossing.tangentX)
+                    assertEquals(0f, crossing.tangentY)
+                }
+                ExitSide.TOP -> {
+                    assertEquals(0f, crossing.tangentX)
+                    assertEquals(1f, crossing.tangentY)
+                }
+                ExitSide.BOTTOM -> {
+                    assertEquals(0f, crossing.tangentX)
+                    assertEquals(-1f, crossing.tangentY)
+                }
+            }
+            assertEquals(crossingWidth, crossing.roadWidth, 0.01f)
+            assertEquals(greenLaneDepth, crossing.stripeScale, 0.01f)
+            val expectedCenter = when (crossing.exit.side) {
+                ExitSide.LEFT -> layout.boardLeft - greenLaneDepth / 2f to
+                    layout.boardTop - (crossing.exit.position + 0.5f) * layout.cellSize
+                ExitSide.RIGHT -> layout.boardRight + greenLaneDepth / 2f to
+                    layout.boardTop - (crossing.exit.position + 0.5f) * layout.cellSize
+                ExitSide.TOP -> layout.boardLeft + (crossing.exit.position + 0.5f) * layout.cellSize to
+                    layout.boardTop + greenLaneDepth / 2f
+                ExitSide.BOTTOM -> layout.boardLeft + (crossing.exit.position + 0.5f) * layout.cellSize to
+                    layout.boardBottom - greenLaneDepth / 2f
+            }
+            assertEquals(expectedCenter.first, crossing.centerX, 0.01f)
+            assertEquals(expectedCenter.second, crossing.centerY, 0.01f)
+            val zebraBounds = RoadSurfaceGeometry.crossingBounds(crossing)
+            assertTrue(crossing.centerX in zebraBounds.left..zebraBounds.right)
+            assertTrue(crossing.centerY in zebraBounds.bottom..zebraBounds.top)
+            assertTrue(!zebraBounds.intersects(boardBounds), "The ${crossing.exit.side} crossing must not enter parking.")
+            assertTrue(
+                RoadEnvironmentLayout.perimeterRoadSurfaceBounds(layout).none(zebraBounds::intersects),
+                "The ${crossing.exit.side} crossing must stay in the green lane, off the perimeter road."
+            )
+        }
+        assertEquals(ExitSide.entries.size, routes.size)
+        assertEquals(exits.toSet(), routes.flatMap { it.crossingExits }.toSet())
+        routes.forEach { route ->
+            val side = route.crossingExits.map { it.side }.distinct().single()
+            assertEquals(exits.filter { it.side == side }.toSet(), route.crossingExits)
+            assertTrue(route.loops)
+            assertEquals(route.points.first(), route.points.last())
+            assertTrue(route.points.zipWithNext().all { (start, end) ->
+                kotlin.math.abs(start.first - end.first) < 0.01f ||
+                    kotlin.math.abs(start.second - end.second) < 0.01f
+            })
+            assertTrue(!route.bounds.intersects(boardBounds), "Pedestrian entered the parking board: $route")
+            route.crossingExits.forEach { exit ->
+                val crossing = markings.single { it.exit == exit }
+                val crossingSegment = route.points.zipWithNext().firstOrNull { (start, end) ->
+                    if (side == ExitSide.LEFT || side == ExitSide.RIGHT) {
+                        kotlin.math.abs(start.second - crossing.centerY) < 0.01f &&
+                            kotlin.math.abs(end.second - crossing.centerY) < 0.01f &&
+                            crossing.centerX in minOf(start.first, end.first)..maxOf(start.first, end.first)
+                    } else {
+                        kotlin.math.abs(start.first - crossing.centerX) < 0.01f &&
+                            kotlin.math.abs(end.first - crossing.centerX) < 0.01f &&
+                            crossing.centerY in minOf(start.second, end.second)..maxOf(start.second, end.second)
+                    }
+                }
+                assertTrue(crossingSegment != null, "Walker route misses zebra crossing $exit.")
+                val (start, end) = requireNotNull(crossingSegment)
+                assertTrue(
+                    crossing.overlapsWalker(
+                        (start.first + end.first) / 2f,
+                        (start.second + end.second) / 2f,
+                        route.spriteWidth,
+                        route.spriteHeight
+                    ),
+                    "Walker route must occupy the zebra crossing for $exit."
+                )
+            }
+        }
 
         val projection = WorldProjection.fit(
             WorldProjection.sceneBounds(layout),

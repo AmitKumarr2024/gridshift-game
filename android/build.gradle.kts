@@ -84,6 +84,9 @@ val copyUiAssets by tasks.registering(Copy::class) {
             "ui/buttons/hint-button.png",
             "ui/buttons/pause-button.png",
             "ui/hud/gameplay-pause-button.png",
+            "ui/hud/gameplay-background.png",
+            "ui/hud/gameplay-laurel-left.png",
+            "ui/hud/gameplay-laurel-right.png",
             "ui/hud/gameplay-moves-panel.png",
             "ui/hud/gameplay-level-panel.png",
             "ui/hud/gameplay-cars-panel.png",
@@ -131,18 +134,10 @@ val copyUiAssets by tasks.registering(Copy::class) {
             "ui/settings/settings-screen-sound-row.png",
             "ui/settings/settings-screen-music-row.png",
             "ui/settings/settings-screen-vibration-row.png",
-            "ui/settings/settings-screen-orientation-row.png",
             "ui/settings/settings-screen-privacy-row.png",
             "ui/settings/settings-screen-about-row.png",
             "ui/settings/settings-screen-switch-on.png",
             "ui/settings/settings-screen-switch-off.png",
-            "ui/settings/settings-screen-auto-button.png",
-            "ui/settings/settings-screen-auto-button-off.png",
-            "ui/settings/settings-screen-portrait-button.png",
-            "ui/settings/settings-screen-landscape-button.png",
-            "ui/settings/settings-screen-portrait-selected.png",
-            "ui/settings/settings-screen-landscape-selected.png",
-            "ui/settings/settings-screen-orientation-panel.png",
             "ui/about/about-background.png",
             "ui/about/about-panel.png",
             "ui/about/about-header.png",
@@ -234,6 +229,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+        buildConfigField("String", "DEVELOPER_CREDIT", "\"dailyseeto.com\"")
     }
 
     compileOptions {

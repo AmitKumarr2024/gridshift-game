@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:36:24.495Z" hostname="ASUS-TUF-AMIT" time="2.865">
+<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:33:43.798Z" hostname="ASUS-TUF-AMIT" time="1.354">
   <properties/>
-  <testcase name="dense live parking board retains visible buildings in a lush jungle scene()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.523"/>
-  <testcase name="prepared city scenes include layouts for portrait and landscape viewports()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.407"/>
-  <testcase name="city placement is deterministic for the live board layout()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.014"/>
-  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="1.54"/>
-  <testcase name="building frontages are at least one and a half times the previous scale and remain clear()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.143"/>
-  <testcase name="environment catalog covers existing nature art with an explicit tree fallback()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.002"/>
-  <testcase name="landscape background scenery stays clear of the board HUD and roads()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.045"/>
-  <testcase name="roadside jungle trees form a dense deterministic line clear of roads pedestrians and HUD on M12()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.175"/>
+  <testcase name="prepared city scene includes a portrait viewport layout()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.381"/>
+  <testcase name="dense live parking board retains visible buildings in a lush jungle scene()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.18"/>
+  <testcase name="city placement is deterministic for the live board layout()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.018"/>
+  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.375"/>
+  <testcase name="building frontages are at least one and a half times the previous scale and remain clear()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.166"/>
+  <testcase name="environment catalog covers existing nature art with an explicit tree fallback()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.001"/>
+  <testcase name="roadside jungle trees form a dense deterministic line clear of roads pedestrians and HUD on M12()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.225"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

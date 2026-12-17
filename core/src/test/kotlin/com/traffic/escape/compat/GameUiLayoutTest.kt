@@ -41,16 +41,13 @@ class GameUiLayoutTest {
     }
 
     @Test
-    fun `parking board stays clear of HUD and action hit regions across aspect ratios`() {
+    fun `parking board stays clear of HUD and action hit regions in portrait`() {
         listOf(
             320f to 720f,
             360f to 640f,
             390f to 844f,
             411f to 915f,
-            720f to 320f,
-            800f to 400f,
-            1280f to 480f,
-            1600f to 720f
+            720f to 1600f
         ).forEach { (width, height) ->
             listOf(BoardSize(12, 12), BoardSize(12, 8)).forEach { boardSize ->
                 val screen = GameLayout.create(width, height, boardSize)
@@ -58,7 +55,9 @@ class GameUiLayoutTest {
                 val hud = GameHudLayout.create(screen, controls)
                 val board = UiBounds(screen.boardLeft, screen.boardBottom, screen.boardWidth, screen.boardHeight)
 
-                assertTrue(hud.topBar.width >= width * 0.93f)
+                assertTrue(
+                    hud.topBar.width >= width * 0.93f
+                )
                 assertFalse(overlaps(board, hud.topBar), "Board overlaps the unified HUD at ${width}x$height.")
                 hud.reservedBounds.forEach { reserved ->
                     assertFalse(overlaps(board, reserved), "Board overlaps $reserved at ${width}x$height.")
@@ -81,13 +80,7 @@ class GameUiLayoutTest {
             320f to 720f,
             411f to 914f,
             480f to 800f,
-            720f / 1.75f to 1600f / 1.75f,
-            1600f / 1.75f to 720f / 1.75f,
-            800f to 400f,
-            1024f to 600f,
-            1280f to 720f,
-            1600f to 720f,
-            1920f to 1080f
+            720f / 1.75f to 1600f / 1.75f
         ).forEach { (width, height) ->
             val screen = GameLayout.create(width, height)
             val controls = GameControlsLayout.create(width, height)
@@ -135,16 +128,7 @@ class GameUiLayoutTest {
             assertTrue(statusCards.all {
                 it.bottom == hud.statusPanel.bottom && it.height == hud.statusPanel.height
             })
-            if (width > height) {
-                assertTrue(hud.movePanel.width >= 48f)
-            }
-            assertTrue(hud.statusPanel.bottom > controls.pause.bottom)
-            assertTrue(hud.statusPanel.top < controls.pause.top)
-            val expectedStatusHeight = if (width > height) {
-                minOf(40f, height * 0.08f, controls.pause.height * 0.7f)
-            } else {
-                minOf(56f, height * 0.08f, controls.pause.height * 0.92f)
-            }
+            val expectedStatusHeight = minOf(56f, height * 0.08f, controls.pause.height * 0.92f)
             assertEquals(expectedStatusHeight, hud.statusPanel.height, 0.01f)
             val separatePanels = listOf(
                 hud.statusPanel,
@@ -160,12 +144,9 @@ class GameUiLayoutTest {
                 }
             }
             assertTrue(
-                hud.carsPanel.width >=
-                    if (width > height) minOf(width * 0.08f, 112f) else width * 0.1f
+                hud.carsPanel.width >= width * 0.1f
             )
-            if (width <= height) {
-                assertTrue(statusCards.all { it.width >= width * 0.1f })
-            }
+            assertTrue(statusCards.all { it.width >= width * 0.1f })
             assertTrue(statusCards.all { it.bottom > controls.undo.top })
             assertTrue(controls.undo.right < controls.hint.left)
             assertEquals(controls.undo.width, controls.hint.width, 0.01f)
@@ -174,12 +155,15 @@ class GameUiLayoutTest {
             assertTrue(controls.undo.height >= 44f)
             val controlMargin = minOf(18f, width * 0.045f)
             val controlGap = minOf(14f, width * 0.04f)
-            val availableActionWidth = if (width > height) {
-                minOf(96f, (width - controlMargin * 2f - controlGap) / 2f)
-            } else {
-                (width - controlMargin * 2f - controlGap) / 2f
-            }
-            assertEquals(minOf(128f, availableActionWidth), controls.undo.width, 0.01f)
+            val availableActionWidth = (width - controlMargin * 2f - controlGap) / 2f
+            val expectedActionHeight = minOf(56f, maxOf(44f, height * 0.075f))
+            val expectedActionWidth = minOf(128f, availableActionWidth)
+            assertEquals(expectedActionWidth, controls.undo.width, 0.01f)
+            assertEquals(
+                expectedActionHeight,
+                controls.undo.height,
+                0.01f
+            )
             assertEquals(controls.undo.width, controls.hint.width, 0.01f)
             listOf(controls.pause, controls.restart, controls.undo, controls.hint).forEach { bounds ->
                 assertTrue(bounds.left >= 0f && bounds.bottom >= 0f)
@@ -229,8 +213,8 @@ class GameUiLayoutTest {
     }
 
     @Test
-    fun `landscape level moves and cars text stay inside their panels`() {
-        listOf(1600f to 720f, 1280f to 720f, 800f to 400f).forEach { (width, height) ->
+    fun `level moves and cars text stay inside their panels in portrait`() {
+        listOf(400f to 800f, 720f to 1600f).forEach { (width, height) ->
             val screen = GameLayout.create(width, height)
             val controls = GameControlsLayout.create(width, height)
             val hud = GameHudLayout.create(screen, controls)
@@ -259,8 +243,8 @@ class GameUiLayoutTest {
     }
 
     @Test
-    fun `UI artwork preserves aspect and stays within portrait and landscape screens`() {
-        listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
+    fun `UI artwork preserves aspect and stays within portrait screens`() {
+        listOf(400f to 800f, 720f to 1600f).forEach { (width, height) ->
             listOf(BoardSize(6, 6), BoardSize(12, 12), BoardSize(12, 8)).forEach { board ->
                 listOf(1f, 2.5f).forEach { density ->
                     val screen = GameLayout.create(width, height, board)

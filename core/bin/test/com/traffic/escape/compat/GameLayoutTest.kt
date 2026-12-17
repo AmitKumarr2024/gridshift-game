@@ -15,22 +15,14 @@ import kotlin.test.assertTrue
 
 class GameLayoutTest {
     @Test
-    fun `default rectangular board fits and stays centered in portrait and landscape`() {
-        listOf(400f to 800f, 800f to 400f, 1600f to 720f).forEach { (width, height) ->
+    fun `default rectangular board fits and stays centered in portrait`() {
+        listOf(320f to 720f, 400f to 800f, 720f to 1600f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height)
             assertEquals(BoardSize(12, 8), layout.board)
             assertEquals(layout.cellSize * 8f, layout.boardWidth)
             assertEquals(layout.cellSize * 12f, layout.boardHeight)
             assertEquals(width / 2f, layout.boardLeft + layout.boardWidth / 2f)
-            if (width > height) {
-                assertEquals(
-                    layout.gameplayBounds.bottom + layout.gameplayBounds.height / 2f,
-                    layout.boardBottom + layout.boardHeight / 2f,
-                    0.001f
-                )
-            } else {
-                assertEquals(height * 0.49f, layout.boardBottom + layout.boardHeight / 2f)
-            }
+            assertEquals(height * 0.472f, layout.boardBottom + layout.boardHeight / 2f)
 
             val center = layout.cellCenter(Position(5, 3))
             assertEquals(Position(5, 3), layout.boardPositionAt(center.x, center.y))
@@ -38,14 +30,11 @@ class GameLayoutTest {
     }
 
     @Test
-    fun `parking board clears the HUD and bottom touch controls across aspect ratios`() {
+    fun `parking board clears the HUD and bottom touch controls in portrait`() {
         listOf(
             320f to 720f,
             411f to 914f,
-            800f to 400f,
-            914f to 411f,
-            1600f to 720f,
-            1280f to 720f
+            720f to 1600f
         ).forEach { (width, height) ->
             val layout = GameLayout.create(width, height)
             val controls = GameControlsLayout.create(width, height)
@@ -65,17 +54,6 @@ class GameLayoutTest {
 
             assertTrue(layout.boardLeft >= 0f && layout.boardRight <= width)
             assertTrue(layout.boardBottom >= controls.undo.top)
-            if (width > height) {
-                assertTrue(layout.gameplayBounds.bottom > controls.undo.top)
-                assertTrue(layout.gameplayBounds.top < hud.pauseButton.bottom)
-                assertTrue(layout.gameplayBounds.left < layout.gameplayBounds.right)
-                assertTrue(layout.gameplayBounds.bottom < layout.gameplayBounds.top)
-                assertEquals(
-                    layout.gameplayBounds.bottom + layout.gameplayBounds.height / 2f,
-                    layout.boardBottom + layout.boardHeight / 2f,
-                    0.001f
-                )
-            }
             hudBounds.forEach { bounds ->
                 assertTrue(
                     board.right <= bounds.left || board.left >= bounds.right ||
@@ -93,8 +71,8 @@ class GameLayoutTest {
     }
 
     @Test
-    fun `restart button bounds are usable in both orientations`() {
-        listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
+    fun `restart button bounds are usable in portrait`() {
+        listOf(400f to 800f, 720f to 1600f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height)
             assertNotNull(layout.takeIf {
                 it.containsRestart(
@@ -106,8 +84,8 @@ class GameLayoutTest {
     }
 
     @Test
-    fun `configured rectangular boards retain square cells in portrait and landscape`() {
-        listOf(400f to 800f, 800f to 400f, 1600f to 720f).forEach { (width, height) ->
+    fun `configured rectangular boards retain square cells in portrait`() {
+        listOf(400f to 800f, 720f to 1600f).forEach { (width, height) ->
             listOf(BoardSize(6, 6), BoardSize(8, 8), BoardSize(12, 12), BoardSize(12, 8)).forEach { board ->
                 val layout = GameLayout.create(width, height, board)
                 assertTrue(kotlin.math.abs(layout.boardWidth - layout.cellSize * board.columns) < 0.001f)

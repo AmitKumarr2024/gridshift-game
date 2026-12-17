@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.PedestrianAndTrafficTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:36:28.281Z" hostname="ASUS-TUF-AMIT" time="0.3">
+<testsuite name="com.traffic.escape.compat.PedestrianAndTrafficTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:33:46.075Z" hostname="ASUS-TUF-AMIT" time="0.24">
   <properties/>
-  <testcase name="crossing markings and walkers cover all four exit sides()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.018"/>
-  <testcase name="pedestrian routes cross exit roads and clear the parking boundary()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.233"/>
-  <testcase name="pedestrian routes are deterministic and remain capped on the live board()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.003"/>
-  <testcase name="walkers reverse deterministically cycle characters and respect pause()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.026"/>
+  <testcase name="walkers reverse deterministically cycle characters and respect pause()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.019"/>
   <testcase name="looping pedestrians turn with their connected footpath()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
-  <testcase name="pedestrian layout returns no walkers when every crossing is obstructed()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
-  <testcase name="pedestrians yield only when their crossing occupies a moving vehicle()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.002"/>
-  <testcase name="pedestrian in the parallel sidewalk lane does not block a vehicle()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.0"/>
-  <testcase name="pedestrian stops before an active vehicle and resumes after it clears()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.004"/>
-  <testcase name="pedestrian gait follows distance travelled and stops when blocked()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
+  <testcase name="pedestrian layout returns no walkers when every crossing is obstructed()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.002"/>
+  <testcase name="crossing markings and walkers cover every parking opening()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.018"/>
+  <testcase name="pedestrians yield only when their crossing occupies a moving vehicle()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.003"/>
+  <testcase name="pedestrian routes are deterministic and include every opening on the live board()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.004"/>
+  <testcase name="pedestrian occupancy is scoped to its zebra crossing and clears after walking through()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
+  <testcase name="pedestrian in the parallel sidewalk lane does not block a vehicle()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
+  <testcase name="shared driveway curb flares gently into the perimeter road()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
+  <testcase name="pedestrian stops before an active vehicle and resumes after it clears()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.007"/>
+  <testcase name="pedestrian gait follows distance travelled and stops when blocked()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.002"/>
+  <testcase name="pedestrian routes stay in the green lane between parking and road()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.168"/>
   <testcase name="nearby warning identifies the closest pedestrian()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
-  <testcase name="pedestrian assets and animation support every manifest direction()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.0"/>
+  <testcase name="pedestrian assets and animation support every manifest direction()" classname="com.traffic.escape.compat.PedestrianAndTrafficTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -351,7 +351,7 @@ class PuzzleEngineTest {
     }
 
     @Test
-    fun `repeated pedestrian blocks roll back occupancy and allow unlimited retries`() {
+    fun `pedestrian at the zebra holds the car in its exit animation`() {
         val level = tapLevel(
             listOf(Vehicle("target", Orientation.HORIZONTAL, 2, 4, 0, ExitSide.RIGHT)),
             listOf(Exit(ExitSide.RIGHT, 4))
@@ -361,59 +361,34 @@ class PuzzleEngineTest {
         val layout = GameLayout.create(400f, 800f, level.board)
         val vehicle = engine.vehicles.single()
         val crossing = PedestrianLayout.crossingMarkings(level, layout).single()
-        val occupiedCells = engine.occupiedCells(engine.initialState)
-        val victoryTrigger = LevelVictoryTrigger()
-        var state = engine.initialState
+        val started = assertIs<TapExitResult.Started>(controller.tap(engine.initialState, "target"))
+        assertTrue(started.move.escapes)
+        val departing = controller.markDeparting(engine.initialState, "target")
+        val path = ExitDrivePath.create(
+            level,
+            layout,
+            started.exit,
+            vehicle,
+            engine.initialState.positions.single()
+        )
+        val sequence = ExitDriveSequence(path, layout.cellSize * 4f)
+        val crossingDistance = (0..10_000)
+            .map { path.totalDistance * it / 10_000f }
+            .first { crossing.overlapsVehicle(path.poseAt(it), vehicle, layout.cellSize) }
+        sequence.advanceToDistance(crossingDistance)
+        val drive = ActiveExitDrive("target", vehicle, sequence, crossing)
 
-        repeat(100) {
-            val started = assertIs<TapExitResult.Started>(controller.tap(state, "target"))
-            assertTrue(started.move.escapes)
-            val departing = controller.markDeparting(state, "target")
-            val path = ExitDrivePath.create(
-                level,
-                layout,
-                started.exit,
-                vehicle,
-                state.positions.single()
-            )
-            val sequence = ExitDriveSequence(path, layout.cellSize * 4f)
-            val crossingDistance = (0..10_000)
-                .map { path.totalDistance * it / 10_000f }
-                .first { crossing.overlapsVehicle(path.poseAt(it), vehicle, layout.cellSize) }
-            sequence.advanceToDistance(crossingDistance)
-            val drive = ActiveExitDrive("target", vehicle, sequence, crossing)
-
-            assertTrue(departing.departingVehicleIds.contains("target"))
-            assertTrue(engine.occupiedCells(departing).isEmpty())
-            val impacts = ExitDriveSafety.advance(
-                listOf(drive),
-                1f / 60f,
-                layout.cellSize,
-                { _, _ -> true }
-            )
-            assertEquals(listOf("target"), impacts.map(ActiveExitDrive::vehicleId))
-            assertTrue(sequence.isReturningToParking)
-
-            repeat(360) {
-                if (!sequence.hasReturnedToParking) {
-                    ExitDriveSafety.advance(listOf(drive), 1f / 60f, layout.cellSize)
-                }
-            }
-            assertTrue(sequence.hasReturnedToParking)
-
-            state = controller.cancelExit(departing, "target")
-            assertEquals(engine.initialState, state)
-            assertTrue(controller.movingVehicleIds.isEmpty())
-            assertEquals(occupiedCells, engine.occupiedCells(state))
-            assertFalse(
-                victoryTrigger.tryTrigger(
-                    engine.isLevelComplete(state),
-                    controller.movingVehicleIds.isNotEmpty()
-                )
-            )
-        }
-
-        assertIs<TapExitResult.Started>(controller.tap(state, "target"))
+        assertTrue(departing.departingVehicleIds.contains("target"))
+        assertTrue(engine.occupiedCells(departing).isEmpty())
+        val waitingDrives = ExitDriveSafety.advance(
+            listOf(drive),
+            1f / 60f,
+            layout.cellSize,
+            { _, _ -> true }
+        )
+        assertEquals(listOf("target"), waitingDrives.map(ActiveExitDrive::vehicleId))
+        assertFalse(sequence.isReturningToParking)
+        assertEquals(crossingDistance, sequence.distanceTravelled)
     }
 
     @Test

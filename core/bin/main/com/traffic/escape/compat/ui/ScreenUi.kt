@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.GlyphLayout
+import com.badlogic.gdx.graphics.g2d.NinePatch
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
@@ -122,6 +123,12 @@ class ScreenUi(
     private val italicTextTransform = Matrix4()
     private val savedTextTransform = Matrix4()
     private val pointer = Vector3()
+    private val levelSelectPanelPatch by lazy {
+        NinePatch(textures.getValue("ui/level-select/panel.png"), 30, 30, 30, 30)
+    }
+    private val levelSelectTilePatch by lazy {
+        NinePatch(textures.getValue("ui/level-select/tile-background-tight.png"), 12, 12, 12, 12)
+    }
     private var transitionElapsed = 0f
     private var homeAnimationElapsed = 0f
     private var cityAmbientElapsed = 0f
@@ -453,9 +460,8 @@ class ScreenUi(
         } else {
             bounds
         }
-        val landscape = pageBoardBounds.width > pageBoardBounds.height * 1.6f
-        val columns = if (landscape) 10 else 6
-        val rows = if (landscape) 3 else 4
+        val columns = 6
+        val rows = 4
         val cell = min(pageBoardBounds.width / columns, pageBoardBounds.height / rows)
         val boardWidth = cell * columns
         val boardHeight = cell * rows
@@ -505,20 +511,9 @@ class ScreenUi(
 
         drawCar(2, 1, 2, true, TUTORIAL_TARGET_CAR_PATH)
         if (page == 2) {
-            if (landscape) {
-                drawCar(0, 0, 2, false, TUTORIAL_VERTICAL_CAR_PATH)
-                drawCar(6, 2, 3, true, TUTORIAL_HORIZONTAL_CAR_PATH)
-                drawCar(3, 0, 2, true, TUTORIAL_HORIZONTAL_CAR_PATH)
-            } else {
-                drawCar(0, 0, 2, false, TUTORIAL_VERTICAL_CAR_PATH)
-                drawCar(5, 2, 2, false, TUTORIAL_HORIZONTAL_CAR_PATH)
-                drawCar(3, 0, 2, true, TUTORIAL_HORIZONTAL_CAR_PATH)
-            }
-        } else if (landscape) {
-            drawCar(0, 0, 2, true, TUTORIAL_HORIZONTAL_CAR_PATH)
-            drawCar(5, 0, 2, false, TUTORIAL_VERTICAL_CAR_PATH)
-            drawCar(8, 1, 2, false, TUTORIAL_VERTICAL_CAR_PATH)
-            drawCar(6, 2, 3, true, TUTORIAL_ALT_CAR_PATH)
+            drawCar(0, 0, 2, false, TUTORIAL_VERTICAL_CAR_PATH)
+            drawCar(5, 2, 2, false, TUTORIAL_HORIZONTAL_CAR_PATH)
+            drawCar(3, 0, 2, true, TUTORIAL_HORIZONTAL_CAR_PATH)
         } else {
             drawCar(0, 0, 2, true, TUTORIAL_HORIZONTAL_CAR_PATH)
             drawCar(4, 0, 2, false, TUTORIAL_VERTICAL_CAR_PATH)
@@ -854,7 +849,7 @@ class ScreenUi(
         shapes.end()
     }
 
-    fun drawSplashCar(bounds: UiBounds) {
+    fun drawSplashCar(bounds: UiBounds, bodyColor: Color = FRONT_CAR_RED) {
         val shadow = UiBounds(
             bounds.left + bounds.width * 0.08f,
             bounds.bottom - bounds.height * 0.015f,
@@ -892,7 +887,7 @@ class ScreenUi(
                 body.height - bounds.height * 0.04f
             ),
             bounds.height * 0.25f,
-            FRONT_CAR_RED
+            bodyColor
         )
         fillRoundRect(
             UiBounds(
@@ -902,7 +897,7 @@ class ScreenUi(
                 body.height * 0.4f
             ),
             bounds.height * 0.1f,
-            FRONT_CAR_HOOD
+            bodyColor.cpy().lerp(Color.WHITE, 0.15f)
         )
 
         val windshieldLeft = body.left + body.width * 0.26f
@@ -1573,15 +1568,38 @@ class ScreenUi(
         )
     }
 
-    fun drawPageDots(centerX: Float, centerY: Float, pageCount: Int, currentPage: Int) {
+    fun drawLevelSelectPageInfo(bounds: UiBounds) {
+        val inset = bounds.height * 0.06f
+        fillRoundRect(bounds, bounds.height / 2f, PAUSE_PANEL_NEON_BORDER)
+        val faceBounds = UiBounds(
+            bounds.left + inset,
+            bounds.bottom + inset,
+            bounds.width - inset * 2f,
+            bounds.height - inset * 2f
+        )
+        fillRoundRect(faceBounds, faceBounds.height / 2f, PAUSE_PANEL_FACE)
+    }
+
+    fun drawPageDots(
+        centerX: Float,
+        centerY: Float,
+        pageCount: Int,
+        currentPage: Int,
+        dotSpacing: Float = 12f,
+        dotRadius: Float = 4f
+    ) {
         val visibleCount = min(pageCount, 5)
         val start = (currentPage - visibleCount / 2).coerceIn(0, max(0, pageCount - visibleCount))
-        val spacing = 12f
-        val firstX = centerX - (visibleCount - 1) * spacing / 2f
+        val firstX = centerX - (visibleCount - 1) * dotSpacing / 2f
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         repeat(visibleCount) { index ->
             shapes.color = if (index + start == currentPage) GOLD else PAGE_DOT
-            shapes.circle(firstX + index * spacing, centerY, if (index + start == currentPage) 4f else 3f, 16)
+            shapes.circle(
+                firstX + index * dotSpacing,
+                centerY,
+                if (index + start == currentPage) dotRadius else dotRadius * 0.75f,
+                16
+            )
         }
         shapes.end()
     }
@@ -2448,34 +2466,38 @@ class ScreenUi(
         glowAlpha: Float,
         pressed: Boolean = false
     ) {
-        val background = "ui/level-select/tile-background.png"
         val locked = state == LevelCardState.LOCKED
-        drawFittedSpriteExact(background, bounds, pressed)
+        val cardTint = when {
+            pressed -> PRESSED_ICON_TINT
+            locked -> LEVEL_CARD_LOCKED_TINT
+            else -> Color.WHITE
+        }
+        drawNinePatch(levelSelectTilePatch, bounds, cardTint)
         if (state == LevelCardState.CURRENT) {
-            drawTintedSprite(
-                background,
+            drawNinePatch(
+                levelSelectTilePatch,
                 bounds,
-                Color(0.2f, 1f, 0.05f, glowAlpha.coerceIn(0f, 0.3f))
+                Color(0.2f, 1f, 0.05f, (0.25f + glowAlpha).coerceIn(0f, 0.5f))
             )
         }
         val centerX = bounds.left + bounds.width / 2f
         drawText(
             levelNumber.toString().padStart(2, '0'),
             centerX,
-            bounds.bottom + bounds.height * 0.52f,
-            if (locked) MENU_MUTED else Color.WHITE,
+            bounds.bottom + bounds.height * 0.56f,
+            Color.WHITE,
             scale * 1.16f,
             bounds.width * 0.78f,
             bounds.height * 0.42f
         )
         if (locked) {
             drawFittedSpriteExact(
-                "ui/level-select/lock.png",
+                "ui/level-select/lock-tight.png",
                 UiBounds(
-                    centerX - bounds.width * 0.105f,
+                    centerX - bounds.width * 0.135f,
                     bounds.bottom + bounds.height * 0.12f,
-                    bounds.width * 0.21f,
-                    bounds.height * 0.27f
+                    bounds.width * 0.27f,
+                    bounds.height * 0.34f
                 )
             )
         } else {
@@ -2485,9 +2507,9 @@ class ScreenUi(
             val firstStarX = centerX - starsWidth / 2f
             repeat(3) { starIndex ->
                 val starPath = if (starIndex < stars) {
-                    "ui/level-select/star-full.png"
+                    "ui/level-select/star-full-tight.png"
                 } else {
-                    "ui/level-select/star-empty.png"
+                    "ui/level-select/star-empty-tight.png"
                 }
                 drawFittedSpriteExact(
                     starPath,
@@ -2500,6 +2522,27 @@ class ScreenUi(
                 )
             }
         }
+
+    }
+
+    fun drawLevelSelectPanel(bounds: UiBounds) {
+        drawNinePatch(levelSelectPanelPatch, bounds, Color.WHITE)
+    }
+
+    fun drawLevelSelectDecorations(signBounds: UiBounds, signPostBounds: UiBounds, coneBounds: UiBounds) {
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = Color.valueOf("35465A")
+        shapes.rect(
+            signPostBounds.left - signPostBounds.width * 0.35f,
+            signPostBounds.bottom,
+            signPostBounds.width * 1.7f,
+            signPostBounds.height
+        )
+        shapes.color = Color.valueOf("C2CFDB")
+        shapes.rect(signPostBounds.left, signPostBounds.bottom, signPostBounds.width, signPostBounds.height)
+        shapes.end()
+        drawFittedSpriteExact("ui/level-select/parking-sign.png", signBounds)
+        drawFittedSpriteExact("ui/level-select/cone.png", coneBounds)
     }
 
     fun drawModernSwitch(bounds: UiBounds, enabled: Boolean, pressed: Boolean = false) {
@@ -2723,10 +2766,20 @@ class ScreenUi(
         font.data.setScale(oldX, oldY)
     }
 
-    fun drawSprite(path: String, bounds: UiBounds) {
+    fun drawSprite(path: String, bounds: UiBounds, tint: Color = Color.WHITE) {
         val texture = textures[path] ?: error("No loaded UI texture is mapped to '$path'.")
         batch.begin()
+        batch.color = tint
         batch.draw(texture, bounds.left, bounds.bottom, bounds.width, bounds.height)
+        batch.color = Color.WHITE
+        batch.end()
+    }
+
+    private fun drawNinePatch(patch: NinePatch, bounds: UiBounds, tint: Color) {
+        batch.begin()
+        batch.color = tint
+        patch.draw(batch, bounds.left, bounds.bottom, bounds.width, bounds.height)
+        batch.color = Color.WHITE
         batch.end()
     }
 
@@ -3447,6 +3500,7 @@ class ScreenUi(
         private val MENU_PANEL = Color.valueOf("FFFFFF")
         private val MENU_PANEL_PRESSED = Color.valueOf("EAF1F4")
         private val MENU_BORDER = Color.valueOf("D5E0E7")
+        private val LEVEL_CARD_LOCKED_TINT = Color.valueOf("AAB6C4")
         private val MENU_ACCENT = Color.valueOf("247F79")
         private val MENU_ACCENT_BORDER = Color.valueOf("155D59")
         private val MENU_ACCENT_HIGHLIGHT = Color.valueOf("75C9BF")
@@ -3469,6 +3523,9 @@ class ScreenUi(
         private const val HOME_ROUNDED_CORNER_SEGMENTS = 64
         private val HOME_SHADOW = Color(0.01f, 0.03f, 0.07f, 0.78f)
         private val HOME_BRAND_BORDER = Color.valueOf("273B4B")
+        private val PAUSE_PANEL_GLOW = Color(0f, 0.70f, 1f, 0.22f)
+        private val PAUSE_PANEL_NEON_BORDER = Color.valueOf("00CFFF")
+        private val PAUSE_PANEL_FACE = Color.valueOf("062653")
         private val HOME_BRAND_PLATE = Color(0.012f, 0.021f, 0.032f, 0.94f)
         private val HOME_BRAND_GLOSS = Color(0.78f, 0.87f, 0.94f, 0.38f)
         private val HOME_BRAND_SHADOW = Color.valueOf("081521")

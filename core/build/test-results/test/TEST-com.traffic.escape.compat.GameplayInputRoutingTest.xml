@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.GameplayInputRoutingTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:33:45.436Z" hostname="ASUS-TUF-AMIT" time="0.016">
+  <properties/>
+  <testcase name="empty space does not resolve to a gameplay target()" classname="com.traffic.escape.compat.GameplayInputRoutingTest" time="0.005"/>
+  <testcase name="HUD control takes priority over a vehicle under the same point()" classname="com.traffic.escape.compat.GameplayInputRoutingTest" time="0.002"/>
+  <testcase name="cancellation clears a captured pointer for screen transition and resume()" classname="com.traffic.escape.compat.GameplayInputRoutingTest" time="0.006"/>
+  <testcase name="pointer capture ignores extra pointers and releases only its owner()" classname="com.traffic.escape.compat.GameplayInputRoutingTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

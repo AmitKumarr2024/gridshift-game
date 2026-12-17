@@ -40,7 +40,7 @@ class RoadEnvironmentLayoutTest {
 
     @Test
     fun `city sidewalk segments join around the board and stay in the viewport`() {
-        listOf(400f to 800f, 800f to 400f).forEach { (width, height) ->
+        listOf(400f to 800f, 720f to 1600f).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(8, 12))
             val city = RoadEnvironmentLayout.cityBounds(layout)
             val sidewalks = RoadEnvironmentLayout.sidewalkSegments(layout)
@@ -160,9 +160,7 @@ class RoadEnvironmentLayoutTest {
     fun `sidewalk outer curve offsets the road corner by asphalt curb and pavement widths`() {
         listOf(
             400f to 800f,
-            720f to 1600f,
-            800f to 400f,
-            1280f to 720f
+            720f to 1600f
         ).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, BoardSize(8, 12))
             val metrics = RoadEnvironmentLayout.roadMetrics(layout)
@@ -186,9 +184,7 @@ class RoadEnvironmentLayoutTest {
         val level = LevelRepository().load(FileHandle(File(source.toURI())))
         listOf(
             400f to 800f,
-            720f to 1600f,
-            800f to 400f,
-            1280f to 720f
+            720f to 1600f
         ).forEach { (width, height) ->
             val layout = GameLayout.create(width, height, level.board)
             val projection = WorldProjection.fit(

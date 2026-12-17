@@ -28,6 +28,17 @@ class WorldProjection private constructor(
         y = fitScale * (xAxisY * worldX + yAxisY * worldY)
     )
 
+    fun translatedVertically(amount: Float): WorldProjection =
+        WorldProjection(
+            xAxisX,
+            xAxisY,
+            yAxisX,
+            yAxisY,
+            offsetX,
+            offsetY + amount,
+            fitScale
+        )
+
     fun projectedBoundsRadius(halfWidth: Float, halfHeight: Float): WorldPoint =
         WorldPoint(
             x = fitScale * (abs(xAxisX) * halfWidth + abs(yAxisX) * halfHeight),
@@ -75,11 +86,13 @@ class WorldProjection private constructor(
     companion object {
         private const val X_AXIS_ANGLE_DEGREES = -2f
         private const val Y_AXIS_ANGLE_DEGREES = 85f
-        private const val LANDSCAPE_X_AXIS_ANGLE_DEGREES = -85f
-        private const val LANDSCAPE_Y_AXIS_ANGLE_DEGREES = 2f
         private const val Y_AXIS_DEPTH_SCALE = 0.96f
 
-        fun fit(scene: DecorationBounds, viewport: DecorationBounds): WorldProjection {
+        fun fit(
+            scene: DecorationBounds,
+            viewport: DecorationBounds,
+            alignToBoard: Boolean = false
+        ): WorldProjection {
             require(scene.width > 0f && scene.height > 0f) {
                 "The world scene bounds must have positive dimensions."
             }
@@ -87,17 +100,13 @@ class WorldProjection private constructor(
                 "The projection viewport bounds must have positive dimensions."
             }
             val degreesToRadians = Math.PI.toFloat() / 180f
-            val landscape = viewport.width > viewport.height
-            val xAxisAngle = (
-                if (landscape) LANDSCAPE_X_AXIS_ANGLE_DEGREES else X_AXIS_ANGLE_DEGREES
-                ) * degreesToRadians
-            val yAxisAngle = (
-                if (landscape) LANDSCAPE_Y_AXIS_ANGLE_DEGREES else Y_AXIS_ANGLE_DEGREES
-                ) * degreesToRadians
+            val xAxisAngle = (if (alignToBoard) 0f else X_AXIS_ANGLE_DEGREES) * degreesToRadians
+            val yAxisAngle = (if (alignToBoard) 90f else Y_AXIS_ANGLE_DEGREES) * degreesToRadians
+            val depthScale = if (alignToBoard) 1f else Y_AXIS_DEPTH_SCALE
             val xAxisX = cos(xAxisAngle)
             val xAxisY = sin(xAxisAngle)
-            val yAxisX = cos(yAxisAngle) * Y_AXIS_DEPTH_SCALE
-            val yAxisY = sin(yAxisAngle) * Y_AXIS_DEPTH_SCALE
+            val yAxisX = cos(yAxisAngle) * depthScale
+            val yAxisY = sin(yAxisAngle) * depthScale
             val projectedCorners = listOf(
                 scene.left to scene.bottom,
                 scene.left to scene.top,
@@ -147,9 +156,6 @@ class WorldProjection private constructor(
 
         fun sceneBounds(layout: GameLayout): DecorationBounds {
             val margin = max(1f, layout.cellSize * SCENE_MARGIN_RATIO)
-            if (layout.screenWidth > layout.screenHeight) {
-                return RoadEnvironmentLayout.cityBounds(layout).sidewalk.expanded(margin)
-            }
             val board = DecorationBounds(
                 layout.boardLeft,
                 layout.boardBottom,

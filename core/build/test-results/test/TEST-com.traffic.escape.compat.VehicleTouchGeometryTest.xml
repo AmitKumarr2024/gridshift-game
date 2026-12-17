@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.traffic.escape.compat.VehicleTouchGeometryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:33:47.162Z" hostname="ASUS-TUF-AMIT" time="0.01">
+  <properties/>
+  <testcase name="projection round trip preserves a touch on a rendered vehicle()" classname="com.traffic.escape.compat.VehicleTouchGeometryTest" time="0.003"/>
+  <testcase name="axis coordinate uses horizontal x and vertical y displacement only()" classname="com.traffic.escape.compat.VehicleTouchGeometryTest" time="0.003"/>
+  <testcase name="hit testing rejects empty space and transparent sprite margins()" classname="com.traffic.escape.compat.VehicleTouchGeometryTest" time="0.001"/>
+  <testcase name="hit testing selects the visible horizontal or vertical vehicle sprite()" classname="com.traffic.escape.compat.VehicleTouchGeometryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

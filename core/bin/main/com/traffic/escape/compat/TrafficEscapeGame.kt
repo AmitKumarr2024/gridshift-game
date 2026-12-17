@@ -32,10 +32,7 @@ import com.traffic.escape.compat.screens.SettingsScreen
 import com.traffic.escape.compat.screens.VictoryScreen
 import com.traffic.escape.compat.solver.BfsSolver
 import com.traffic.escape.compat.solver.SolverResult
-import com.traffic.escape.compat.settings.NoOpScreenOrientationController
 import com.traffic.escape.compat.settings.PreferencesUiSettingsStore
-import com.traffic.escape.compat.settings.ScreenOrientation
-import com.traffic.escape.compat.settings.ScreenOrientationController
 import com.traffic.escape.compat.settings.UiSettingsRepository
 import com.traffic.escape.compat.ui.EffectAssetCatalog
 import com.traffic.escape.compat.ui.CarSpriteCatalog
@@ -48,9 +45,10 @@ import com.traffic.escape.compat.ui.UiAssetCatalog
 import java.util.concurrent.Executors
 
 class TrafficEscapeGame(
-    private val orientationController: ScreenOrientationController = NoOpScreenOrientationController,
     private val aboutActionHandler: AboutActionHandler = NoOpAboutActionHandler,
-    private val developmentToolsEnabled: Boolean = false
+    private val developmentToolsEnabled: Boolean = false,
+    private val aboutVersionName: String = "1.0.0",
+    private val aboutDeveloperCredit: String = "dailyseeto.com"
 ) : Game() {
     private lateinit var assetManager: AssetManager
     private lateinit var effectTextures: Map<String, com.badlogic.gdx.graphics.Texture>
@@ -79,7 +77,6 @@ class TrafficEscapeGame(
     private var levelPreparationProgress = 0f
     private var startupAssetsLoaded = false
     private var startupInitialized = false
-    private var startupPortraitOverride = false
     lateinit var audioManager: GameAudioManager
         private set
     private lateinit var uiSettings: UiSettingsRepository
@@ -88,9 +85,7 @@ class TrafficEscapeGame(
     override fun create() {
         if (developmentToolsEnabled) developerRuntime = DeveloperRuntime()
         assetManager = AssetManager()
-        uiSettings = UiSettingsRepository(PreferencesUiSettingsStore(), orientationController)
-        startupPortraitOverride = uiSettings.settings.orientation != ScreenOrientation.Portrait
-        if (startupPortraitOverride) orientationController.applyOrientation(ScreenOrientation.Portrait)
+        uiSettings = UiSettingsRepository(PreferencesUiSettingsStore())
         UiAssetCatalog.queue(assetManager)
         AudioAssetCatalog.queue(assetManager)
         queuedCarSpritePaths = CarSpriteCatalog.queue(assetManager) { path ->
@@ -127,7 +122,6 @@ class TrafficEscapeGame(
                             assetsReady = { startupAssetsLoaded },
                             uiSettings = uiSettings,
                             onComplete = {
-                                restoreStartupOrientation()
                                 initializeLoadedResources()
                                 showHome(push = false)
                             }
@@ -153,12 +147,6 @@ class TrafficEscapeGame(
         uiTextures = visibleTextures(UiAssetCatalog.loadedTextures(assetManager))
         levels = LevelRepository().loadAll(Gdx.files.internal("levels"))
         progress = LevelProgressRepository(PreferencesLevelProgressStore())
-    }
-
-    private fun restoreStartupOrientation() {
-        if (!startupPortraitOverride) return
-        startupPortraitOverride = false
-        orientationController.applyOrientation(uiSettings.settings.orientation)
     }
 
     override fun dispose() {
@@ -286,7 +274,9 @@ class TrafficEscapeGame(
                 visibleTextures(environmentTextures),
                 uiSettings,
                 aboutActionHandler,
-                onBack = { returnToPreviousRoute() }
+                onBack = { returnToPreviousRoute() },
+                versionName = aboutVersionName,
+                developerCredit = aboutDeveloperCredit
             ),
             push
         )
@@ -344,10 +334,7 @@ class TrafficEscapeGame(
         val pixelHeight = Gdx.graphics.height.coerceAtLeast(1)
         val density = Gdx.graphics.density.coerceAtLeast(1f)
         val pushLoading = navigation.current != ScreenRoute.VICTORY
-        val viewportSizes = listOf(
-            pixelWidth to pixelHeight,
-            pixelHeight to pixelWidth
-        ).distinct()
+        val viewportSizes = listOf(pixelWidth to pixelHeight)
 
         val loadingScreen = LevelLoadingScreen(
             visibleTextures(uiTextures),

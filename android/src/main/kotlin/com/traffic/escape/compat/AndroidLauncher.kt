@@ -2,32 +2,28 @@ package com.traffic.escape.compat
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
 import com.badlogic.gdx.backends.android.AndroidApplication
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration
 import com.traffic.escape.compat.screens.AboutAction
 import com.traffic.escape.compat.screens.AboutActionHandler
-import com.traffic.escape.compat.settings.ScreenOrientation
-import com.traffic.escape.compat.settings.ScreenOrientationController
 
-class AndroidLauncher : AndroidApplication(), ScreenOrientationController, AboutActionHandler {
+class AndroidLauncher : AndroidApplication(), AboutActionHandler {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val configuration = AndroidApplicationConfiguration().apply {
             useImmersiveMode = true
         }
-        initialize(TrafficEscapeGame(this, this, BuildConfig.DEBUG), configuration)
-    }
-
-    override fun applyOrientation(orientation: ScreenOrientation) {
-        val requested = when (orientation) {
-            ScreenOrientation.Auto -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
-            ScreenOrientation.Portrait -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            ScreenOrientation.Landscape -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        }
-        runOnUiThread { requestedOrientation = requested }
+        initialize(
+            TrafficEscapeGame(
+                this,
+                BuildConfig.DEBUG,
+                BuildConfig.VERSION_NAME,
+                BuildConfig.DEVELOPER_CREDIT
+            ),
+            configuration
+        )
     }
 
     override fun launch(action: AboutAction, onUnavailable: () -> Unit) {

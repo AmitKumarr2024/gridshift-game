@@ -43,22 +43,16 @@ class CityDecorationLayoutTest {
     }
 
     @Test
-    fun `prepared city scenes include layouts for portrait and landscape viewports`() {
+    fun `prepared city scene includes a portrait viewport layout`() {
         val level = denseLiveLevel()
         val density = 1.75f
-        val scenes = listOf(
-            CityDecorationLayout.prepare(level, 720, 1600, density),
-            CityDecorationLayout.prepare(level, 1600, 720, density)
-        )
+        val scene = CityDecorationLayout.prepare(level, 720, 1600, density)
 
-        assertEquals(720, scenes[0].pixelWidth)
-        assertEquals(1600, scenes[0].pixelHeight)
-        assertEquals(1600, scenes[1].pixelWidth)
-        assertEquals(720, scenes[1].pixelHeight)
-        assertTrue(scenes.all { it.roadBounds.isNotEmpty() })
-        assertTrue(scenes.all { it.placements.isNotEmpty() })
-        assertTrue(scenes[0].layout.screenHeight > scenes[0].layout.screenWidth)
-        assertTrue(scenes[1].layout.screenWidth > scenes[1].layout.screenHeight)
+        assertEquals(720, scene.pixelWidth)
+        assertEquals(1600, scene.pixelHeight)
+        assertTrue(scene.roadBounds.isNotEmpty())
+        assertTrue(scene.placements.isNotEmpty())
+        assertTrue(scene.layout.screenHeight > scene.layout.screenWidth)
     }
 
     @Test
@@ -77,11 +71,11 @@ class CityDecorationLayoutTest {
             "The suburban scene should reuse existing roadside businesses in spaced groups; " +
                 "found $buildingCount in ${decorations.map { it.path }} with layout $layout."
         )
-        val landscapeCount = decorations.count { it.path.startsWith("nature/") }
+        val natureCount = decorations.count { it.path.startsWith("nature/") }
         assertTrue(
-            landscapeCount >= 80,
+            natureCount >= 80,
             "The live board should be surrounded by dense forest landscaping; " +
-                "found $landscapeCount in ${decorations.map { it.path }}."
+                "found $natureCount in ${decorations.map { it.path }}."
         )
         val forestCover = decorations.filter { it.isBackground }
         assertTrue(
@@ -127,7 +121,7 @@ class CityDecorationLayoutTest {
             decorations.size >= 10,
             "The live board should retain visible businesses and layered jungle scenery; " +
                 "found ${decorations.count { it.path.startsWith("city/buildings/") }} buildings and " +
-                "$landscapeCount nature sprites among ${decorations.size} decorations."
+                "$natureCount nature sprites among ${decorations.size} decorations."
         )
     }
 
@@ -185,7 +179,7 @@ class CityDecorationLayoutTest {
 
     @Test
     fun `decorations stay clear of puzzle roads HUD and all exit routes`() {
-        val screenSizes = listOf(400f to 800f, 800f to 400f)
+        val screenSizes = listOf(400f to 800f, 720f to 1600f)
         val exitSides = ExitSide.entries
 
         screenSizes.forEach { (width, height) ->
@@ -287,11 +281,6 @@ class CityDecorationLayoutTest {
                             assertTrue(sidewalkScreenBounds.none(projectedBounds::intersects))
                             assertTrue(perimeterRoadScreenBounds.none(projectedBounds::intersects))
                             assertTrue(routeBounds.none(projectedBounds::intersects))
-                            if (width > height) {
-                                assertTrue(hudBounds.none(projectedBounds::intersects))
-                                assertTrue(controlBounds.none(projectedBounds::intersects))
-                                assertTrue(!projectedBounds.intersects(restartBounds))
-                            }
                         } else {
                             if (decoration.path.startsWith("nature/")) {
                                 assertTrue(
@@ -381,93 +370,6 @@ class CityDecorationLayoutTest {
         assertEquals(
             CityDecorationLayout.create(level, layout),
             CityDecorationLayout.create(level, layout)
-        )
-    }
-
-    @Test
-    fun `landscape background scenery stays clear of the board HUD and roads`() {
-        val board = BoardSize(8, 12)
-        val (level, _) = levelFor(board, ExitSide.RIGHT)
-        val landscapeLayout = GameLayout.create(800f, 400f, board)
-        val landscapeProjection = WorldProjection.fit(
-            WorldProjection.sceneBounds(landscapeLayout),
-            WorldProjection.safeViewport(800f, 400f)
-        )
-        val landscapeBackground = CityDecorationLayout.create(level, landscapeLayout, landscapeProjection)
-            .filter(CityDecorationPlacement::isBackground)
-
-        assertTrue(landscapeBackground.isNotEmpty())
-        assertTrue(landscapeBackground.any { it.path.startsWith("city/buildings/") })
-        assertTrue(landscapeBackground.any { it.path.startsWith("nature/trees/") })
-        assertTrue(landscapeBackground.any { it.path.contains("flower") })
-        val landscapePaths = landscapeBackground.map { it.path }.toSet()
-        assertTrue(EnvironmentSpriteCatalog.treePaths.any(landscapePaths::contains))
-        assertTrue(EnvironmentSpriteCatalog.bushPaths.any(landscapePaths::contains))
-        assertTrue(EnvironmentSpriteCatalog.grassPaths.any(landscapePaths::contains))
-        assertTrue(EnvironmentSpriteCatalog.flowerbedPaths.any(landscapePaths::contains))
-        assertTrue(EnvironmentSpriteCatalog.gardenPaths.any(landscapePaths::contains))
-        val controls = com.traffic.escape.compat.ui.GameControlsLayout.create(800f, 400f)
-        val hudBounds = GameHudLayout.create(landscapeLayout, controls).reservedBounds.map {
-            DecorationBounds(it.left, it.bottom, it.right, it.top)
-        }
-
-        @Test
-        fun `central river island is absent while neighborhood gardens remain in portrait and landscape`() {
-            listOf(720f to 1600f, 1600f to 720f).forEach { (width, height) ->
-                val board = BoardSize(8, 12)
-                val layout = GameLayout.create(width, height, board)
-                val projection = WorldProjection.fit(
-                    WorldProjection.sceneBounds(layout),
-                    WorldProjection.safeViewport(width, height)
-                )
-                val (level, _) = levelFor(board, ExitSide.RIGHT)
-                val gardens = CityDecorationLayout.create(level, layout, projection)
-                    .filter { it.path in EnvironmentSpriteCatalog.gardenPaths }
-
-                assertTrue(gardens.isNotEmpty(), "Neighborhood gardens should remain at ${width}x$height.")
-                assertTrue(
-                    gardens.none { it.width >= layout.cellSize * 4.3f },
-                    "The oversized central river-island garden must be absent at ${width}x$height: $gardens."
-                )
-            }
-        }
-        val boardBounds = landscapeProjection.project(
-            DecorationBounds(
-                landscapeLayout.boardLeft,
-                landscapeLayout.boardBottom,
-                landscapeLayout.boardRight,
-                landscapeLayout.boardTop
-            )
-        )
-        val protectedScreenBounds = buildList {
-            addAll(hudBounds)
-            add(boardBounds)
-            addAll(
-                RoadEnvironmentLayout.perimeterRoadSurfaceBounds(landscapeLayout)
-                    .map(landscapeProjection::project)
-            )
-            addAll(
-                RoadEnvironmentLayout.sidewalkSegments(landscapeLayout)
-                    .map(landscapeProjection::project)
-            )
-            addAll(RoadDepartureLayout.roadSurfaceBounds(level, landscapeLayout, landscapeProjection))
-        }
-        landscapeBackground.forEach { decoration ->
-            assertTrue(
-                decoration.bounds.left >= 0f && decoration.bounds.bottom >= 0f &&
-                    decoration.bounds.right <= landscapeLayout.screenWidth &&
-                    decoration.bounds.top <= landscapeLayout.screenHeight
-            )
-            assertTrue(protectedScreenBounds.none(decoration.bounds::intersects))
-        }
-        val projectedCellSize = landscapeLayout.cellSize * landscapeProjection.fitScale
-        assertTrue(
-            landscapeBackground.filter { it.path.startsWith("city/buildings/") }
-                .all { it.height >= projectedCellSize * 2.8f * 3f * 0.9f },
-            "Landscape background buildings should retain the 3x scale: " +
-                landscapeBackground.filter { it.path.startsWith("city/buildings/") }
-                    .map { it.path to it.height } +
-                " at projected cell $projectedCellSize."
         )
     }
 

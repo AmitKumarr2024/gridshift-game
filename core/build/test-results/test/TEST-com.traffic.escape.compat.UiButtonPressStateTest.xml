@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.UiButtonPressStateTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:36:29.456Z" hostname="ASUS-TUF-AMIT" time="0.002">
+<testsuite name="com.traffic.escape.compat.UiButtonPressStateTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:33:47.102Z" hostname="ASUS-TUF-AMIT" time="0.006">
   <properties/>
-  <testcase name="button ignores another pointer and does not replace an active press()" classname="com.traffic.escape.compat.UiButtonPressStateTest" time="0.001"/>
-  <testcase name="button activates only when the original pointer releases inside its target()" classname="com.traffic.escape.compat.UiButtonPressStateTest" time="0.0"/>
+  <testcase name="button ignores another pointer and does not replace an active press()" classname="com.traffic.escape.compat.UiButtonPressStateTest" time="0.004"/>
+  <testcase name="button activates only when the original pointer releases inside its target()" classname="com.traffic.escape.compat.UiButtonPressStateTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
