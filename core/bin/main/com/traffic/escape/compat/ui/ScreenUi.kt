@@ -124,6 +124,7 @@ class ScreenUi(
     private val pointer = Vector3()
     private var transitionElapsed = 0f
     private var homeAnimationElapsed = 0f
+    private var cityAmbientElapsed = 0f
     private val homePlayArrowRegion by lazy {
         val texture = textures[HOME_PLAY_ARROW_PATH]
             ?: error("No loaded UI texture is mapped to '$HOME_PLAY_ARROW_PATH'.")
@@ -168,9 +169,23 @@ class ScreenUi(
         drawCityBackdrop(backdrop)
     }
 
+    fun drawDimOverlay(alpha: Float) {
+        val blendingEnabled = Gdx.gl.glIsEnabled(GL20.GL_BLEND)
+        Gdx.gl.glEnable(GL20.GL_BLEND)
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
+        DIM_OVERLAY_COLOR.a = alpha.coerceIn(0f, 1f)
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = DIM_OVERLAY_COLOR
+        shapes.rect(0f, 0f, viewport.worldWidth, viewport.worldHeight)
+        shapes.end()
+        if (!blendingEnabled) Gdx.gl.glDisable(GL20.GL_BLEND)
+    }
+
     fun finishFrame(delta: Float) {
         homeAnimationElapsed = (homeAnimationElapsed + delta.coerceAtLeast(0f)) %
             HOME_ANIMATION_LOOP_SECONDS
+        cityAmbientElapsed = (cityAmbientElapsed + delta.coerceIn(0f, 0.1f)) %
+            CITY_AMBIENT_LOOP_SECONDS
         transitionElapsed = (transitionElapsed + delta.coerceAtLeast(0f))
             .coerceAtMost(SCREEN_FADE_DURATION_SECONDS)
         val alpha = screenFadeOverlayAlpha(transitionElapsed)
@@ -2783,8 +2798,10 @@ class ScreenUi(
         } else {
             drawCityRoad(width, height)
         }
-        drawCloud(width * 0.14f, height * 0.97f, width * 0.2f)
-        drawCloud(width * 0.84f, height * 0.95f, width * 0.17f)
+        val firstCloudWidth = width * 0.2f
+        val secondCloudWidth = width * 0.17f
+        drawCloud(animatedCloudCenterX(0.14f, firstCloudWidth, width), height * 0.97f, firstCloudWidth)
+        drawCloud(animatedCloudCenterX(0.84f, secondCloudWidth, width), height * 0.95f, secondCloudWidth)
 
         batch.projectionMatrix = viewport.camera.combined
         batch.begin()
@@ -3146,6 +3163,14 @@ class ScreenUi(
         shapes.end()
     }
 
+    private fun animatedCloudCenterX(initialFraction: Float, cloudWidth: Float, viewportWidth: Float): Float {
+        val cloudFraction = cloudWidth / viewportWidth
+        val cycleWidth = 1f + cloudFraction
+        val start = initialFraction + cloudFraction / 2f
+        val drift = cityAmbientElapsed * CITY_CLOUD_DRIFT_SPEED
+        return ((start + drift) % cycleWidth - cloudFraction / 2f) * viewportWidth
+    }
+
     private fun drawPromoCar(bounds: UiBounds) {
         val centerX = bounds.left + bounds.width / 2f
         val centerY = bounds.bottom + bounds.height / 2f
@@ -3320,6 +3345,7 @@ class ScreenUi(
         private const val TUTORIAL_ALT_CAR_PATH = "cars/sports/orange-striped-sports.png"
 
         private val BACKGROUND = Color.valueOf("F3F6F8")
+        private val DIM_OVERLAY_COLOR = Color(0f, 0f, 0f, 0f)
         private val MENU_BG_BOTTOM = Color.valueOf("EEF3F6")
         private val MENU_BG_TOP = Color.valueOf("FCFDFE")
         private val MENU_PANEL = Color.valueOf("FFFFFF")
@@ -3501,6 +3527,8 @@ class ScreenUi(
         private val PROGRESS_BORDER = Color.valueOf("C9D8E1")
         private val PROGRESS_TRACK = Color.valueOf("E7EEF2")
         private val CLOUD_COLOR = Color(1f, 1f, 1f, 0.62f)
+        private const val CITY_CLOUD_DRIFT_SPEED = 0.006f
+        private const val CITY_AMBIENT_LOOP_SECONDS = 7800f
         private val CITY_HORIZON = Color(0.63f, 0.8f, 0.67f, 1f)
         private val CITY_GROUND = Color(0.27f, 0.55f, 0.25f, 1f)
         private val CITY_ROAD = Color(0.2f, 0.23f, 0.28f, 1f)

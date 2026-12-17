@@ -346,12 +346,8 @@ class GameHud(
         val centerY = bounds.bottom + bounds.height * 0.85f
         val radius = min(bounds.width * 0.095f, bounds.height * 0.2f)
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.color = HINT_BADGE_SHADOW
-        shapes.circle(centerX, centerY - radius * 0.12f, radius * 1.08f, 40)
-        shapes.color = Color.WHITE
-        shapes.circle(centerX, centerY, radius, 40)
         shapes.color = HINT_BADGE_CENTER
-        shapes.circle(centerX, centerY, radius * 0.86f, 40)
+        shapes.circle(centerX, centerY, radius, 40)
         shapes.end()
         val idlePulse = 1f + (sin(animationTime * 2.8f).toFloat() + 1f) * 0.01f
         val countText = formatHintBadgeCount(count)
@@ -897,7 +893,6 @@ class GameHud(
         private val HUD_COUNTER_GOLD = Color.valueOf("FFCB05")
         private val HUD_DISABLED_TINT = Color(0.74f, 0.79f, 0.84f, 1f)
         private val HINT_BADGE_CENTER = Color.valueOf("F22D24")
-        private val HINT_BADGE_SHADOW = Color.valueOf("9C1616")
         val LABEL_DISABLED = Color.valueOf("87949D")
         val BUTTON_COLOR = Color.valueOf("247F79")
         val BUTTON_BORDER = Color.valueOf("1C6A65")

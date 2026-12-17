@@ -26,6 +26,7 @@ import com.traffic.escape.compat.ui.UiHomeButtonStyle
 import com.traffic.escape.compat.ui.UiHomeGlyph
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 abstract class UiGameScreen(
     protected val textures: Map<String, Texture>,
@@ -779,14 +780,23 @@ class PauseScreen(
     private val onHome: () -> Unit,
     uiSettings: UiSettingsRepository
 ) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
+    private var pauseLightElapsed = 0f
+
     private val buttons: List<UiBounds>
-        get() = (0..3).map {
-            centeredButton(
-                it,
-                4,
-                ui.viewport.worldWidth * 0.7f,
-                max(MIN_UI_TOUCH_TARGET, ui.viewport.worldHeight * 0.085f)
-            )
+        get() {
+            val (width, height) = screenSize()
+            val panelWidth = min(width * 0.86f, height * 0.42f)
+            val buttonHeight = max(MIN_UI_TOUCH_TARGET, height * 0.083f)
+            val buttonWidth = min(buttonHeight * PAUSE_BUTTON_ASPECT_RATIO, panelWidth * 0.84f)
+            return (0..3).map { index ->
+                val centerY = height * (0.67f - index * 0.105f)
+                UiBounds(
+                    (width - buttonWidth) / 2f,
+                    centerY - buttonHeight / 2f,
+                    buttonWidth,
+                    buttonHeight
+                )
+            }
         }
 
     override val input: InputProcessor = object : InputAdapter() {
@@ -822,25 +832,63 @@ class PauseScreen(
     }
 
     override fun render(delta: Float) {
+        pauseLightElapsed = (pauseLightElapsed + delta.coerceIn(0f, 0.1f)) % PAUSE_LIGHT_CYCLE_SECONDS
+        val lightPulse =
+            (sin(pauseLightElapsed * Math.PI.toFloat() * 2f / PAUSE_LIGHT_CYCLE_SECONDS).toFloat() + 1f) / 2f
         ui.begin()
+        ui.drawDimOverlay(PAUSE_DIM_BASE_ALPHA + lightPulse * PAUSE_DIM_PULSE_ALPHA)
         val (width, height) = screenSize()
-        ui.drawTitle("PAUSED")
-        ui.drawPanel(UiBounds(width * 0.08f, height * 0.2f, width * 0.84f, height * 0.62f))
-        listOf("RESUME", "RESTART", "SETTINGS", "HOME").forEachIndexed { index, text ->
-            val icon = when (index) {
-                0 -> "ui/buttons/resume-button.png"
-                1 -> "ui/buttons/restart-button.png"
-                2 -> "ui/icons/settings-icon.png"
-                else -> "ui/buttons/home-button.png"
-            }
-            ui.drawButton(
-                buttons[index],
-                text,
-                spritePath = icon,
-                pressed = buttonPressed(buttons[index])
+        val panelWidth = min(width * 0.86f, height * 0.42f)
+        val naturalPanelHeight = panelWidth / PAUSE_PANEL_ASPECT_RATIO
+        val panelHeight = max(naturalPanelHeight, height * PAUSE_PANEL_HEIGHT_RATIO)
+        val panelTop = (height + naturalPanelHeight) / 2f
+        val panel = UiBounds(
+            (width - panelWidth) / 2f,
+            panelTop - panelHeight,
+            panelWidth,
+            panelHeight
+        )
+        ui.drawSprite(PAUSE_PANEL_PATH, panel)
+
+        val headerWidth = min(width * 0.76f, panel.width * 0.94f)
+        val headerHeight = headerWidth / PAUSE_HEADER_ASPECT_RATIO
+        val header = UiBounds(
+            (width - headerWidth) / 2f,
+            panel.top + headerHeight * 0.46f - headerHeight / 2f,
+            headerWidth,
+            headerHeight
+        )
+        ui.drawFittedSpriteExact(PAUSE_HEADER_PATH, header)
+
+        listOf(
+            PAUSE_RESUME_BUTTON_PATH,
+            PAUSE_RESTART_BUTTON_PATH,
+            PAUSE_SETTINGS_BUTTON_PATH,
+            PAUSE_HOME_BUTTON_PATH
+        ).forEachIndexed { index, path ->
+            ui.drawFittedSpriteExact(
+                path,
+                ui.configuredButtonBounds(buttons[index]),
+                buttonPressed(buttons[index])
             )
         }
         ui.finishFrame(delta)
+    }
+
+    private companion object {
+        const val PAUSE_PANEL_PATH = "ui/pause/pause-panel.png"
+        const val PAUSE_HEADER_PATH = "ui/pause/pause-header.png"
+        const val PAUSE_RESUME_BUTTON_PATH = "ui/pause/pause-resume-button.png"
+        const val PAUSE_RESTART_BUTTON_PATH = "ui/pause/pause-restart-button.png"
+        const val PAUSE_SETTINGS_BUTTON_PATH = "ui/pause/pause-settings-button.png"
+        const val PAUSE_HOME_BUTTON_PATH = "ui/pause/pause-home-button.png"
+        const val PAUSE_PANEL_ASPECT_RATIO = 500f / 640f
+        const val PAUSE_HEADER_ASPECT_RATIO = 475f / 250f
+        const val PAUSE_BUTTON_ASPECT_RATIO = 475f / 100f
+        const val PAUSE_PANEL_HEIGHT_RATIO = 0.55f
+        const val PAUSE_LIGHT_CYCLE_SECONDS = 12f
+        const val PAUSE_DIM_BASE_ALPHA = 0.16f
+        const val PAUSE_DIM_PULSE_ALPHA = 0.045f
     }
 }
 
