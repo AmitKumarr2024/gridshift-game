@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T03:33:38.914Z" hostname="ASUS-TUF-AMIT" time="1.908">
+<testsuite name="com.traffic.escape.compat.CityDecorationLayoutTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:20:55.350Z" hostname="ASUS-TUF-AMIT" time="1.903">
   <properties/>
-  <testcase name="dense live parking board retains visible buildings in a lush jungle scene()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.403"/>
-  <testcase name="prepared city scenes include layouts for portrait and landscape viewports()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.199"/>
+  <testcase name="dense live parking board retains visible buildings in a lush jungle scene()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.561"/>
+  <testcase name="prepared city scenes include layouts for portrait and landscape viewports()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.266"/>
   <testcase name="city placement is deterministic for the live board layout()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.014"/>
-  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.983"/>
-  <testcase name="building frontages are at least one and a half times the previous scale and remain clear()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.095"/>
+  <testcase name="decorations stay clear of puzzle roads HUD and all exit routes()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.83"/>
+  <testcase name="building frontages are at least one and a half times the previous scale and remain clear()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.064"/>
   <testcase name="environment catalog covers existing nature art with an explicit tree fallback()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.001"/>
-  <testcase name="landscape background scenery stays clear of the board HUD and roads()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.029"/>
-  <testcase name="roadside jungle trees form a dense deterministic line clear of roads pedestrians and HUD on M12()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.169"/>
+  <testcase name="landscape background scenery stays clear of the board HUD and roads()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.017"/>
+  <testcase name="roadside jungle trees form a dense deterministic line clear of roads pedestrians and HUD on M12()" classname="com.traffic.escape.compat.CityDecorationLayoutTest" time="0.141"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

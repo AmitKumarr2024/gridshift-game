@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.LevelRepositoryTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-17T03:33:41.083Z" hostname="ASUS-TUF-AMIT" time="0.247">
+<testsuite name="com.traffic.escape.compat.LevelRepositoryTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:20:57.467Z" hostname="ASUS-TUF-AMIT" time="0.296">
   <properties/>
-  <testcase name="rejects invalid level data with validation details()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.005"/>
-  <testcase name="rejects schema version two exit positions outside the board()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.004"/>
-  <testcase name="current level keeps its 8 by 12 board and logical vehicle footprints()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.02"/>
-  <testcase name="rejects pedestrian route whose configured crossings do not reach its destination()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.003"/>
+  <testcase name="rejects invalid level data with validation details()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.004"/>
+  <testcase name="rejects schema version two exit positions outside the board()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
+  <testcase name="current level keeps its 8 by 12 board and logical vehicle footprints()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.014"/>
+  <testcase name="rejects pedestrian route whose configured crossings do not reach its destination()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.004"/>
   <testcase name="rejects unsupported level schema versions()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
   <testcase name="parses and validates json level definition()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
   <testcase name="parses optional vehicle skin ids and defaults them to stable vehicle ids()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
   <testcase name="parses schema version two exits from board configuration()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
-  <testcase name="parses explicit front sides in schema version three()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
-  <testcase name="parses configured pedestrian routes crossings and bounds()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.003"/>
-  <testcase name="loads level files in numeric order and ignores non-json files()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.032"/>
-  <testcase name="every packaged source level has valid unique placement and a BFS solution()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.164"/>
+  <testcase name="parses explicit front sides in schema version three()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.001"/>
+  <testcase name="parses configured pedestrian routes crossings and bounds()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.002"/>
+  <testcase name="loads level files in numeric order and ignores non-json files()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.109"/>
+  <testcase name="every packaged source level has valid unique placement and a BFS solution()" classname="com.traffic.escape.compat.LevelRepositoryTest" time="0.146"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

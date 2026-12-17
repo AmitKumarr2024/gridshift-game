@@ -1144,6 +1144,9 @@ class SettingsScreen(
         Privacy
     }
 
+    private var settingsAnimationElapsed = 0f
+    private val headerPulseTint = Color.WHITE.cpy()
+
     private val backButton: UiBounds
         get() {
             val size = min(ui.viewport.worldWidth * 0.14f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
@@ -1151,13 +1154,23 @@ class SettingsScreen(
         }
     private val panel: UiBounds
         get() {
+            val expandedLayout = ui.viewport.worldHeight >= 700f &&
+                ui.viewport.worldHeight >= ui.viewport.worldWidth
+            val bottom = ui.viewport.worldHeight * if (expandedLayout) 0.10f else 0.04f
             return UiBounds(
-                ui.viewport.worldWidth * 0.06f,
-                ui.viewport.worldHeight * 0.005f,
-                ui.viewport.worldWidth * 0.88f,
-                ui.viewport.worldHeight * 0.99f
+                ui.viewport.worldWidth * 0.05f,
+                bottom,
+                ui.viewport.worldWidth * 0.90f,
+                ui.viewport.worldHeight * 0.96f - bottom
             )
         }
+    private val legacyPanel: UiBounds
+        get() = UiBounds(
+            ui.viewport.worldWidth * 0.06f,
+            ui.viewport.worldHeight * 0.005f,
+            ui.viewport.worldWidth * 0.88f,
+            ui.viewport.worldHeight * 0.99f
+        )
     private var infoPage: InfoPage? = null
     private var activeSlider: UiBounds? = null
 
@@ -1167,10 +1180,10 @@ class SettingsScreen(
 
     private fun toggleBounds(index: Int): UiBounds {
         val row = rowBounds(index)
-        val width = row.width * 0.28f
-        val height = min(row.height, max(MIN_UI_TOUCH_TARGET, row.height * 0.72f))
+        val width = row.width * 0.22f
+        val height = max(MIN_UI_TOUCH_TARGET, row.height * 0.68f)
         val centerY = row.bottom + row.height * 0.5f
-        return UiBounds(row.left + row.width * 0.68f, centerY - height / 2f, width, height)
+        return UiBounds(row.left + row.width * 0.76f, centerY - height / 2f, width, height)
     }
 
     private val musicToggle: UiBounds get() = toggleBounds(1)
@@ -1181,12 +1194,18 @@ class SettingsScreen(
     private val orientationButtons: List<UiBounds>
         get() {
             val row = rowBounds(3)
-            val gap = max(3f, row.width * 0.015f)
-            val totalWidth = row.width * 0.57f
-            val width = (totalWidth - gap * 2f) / 3f
-            val left = row.left + row.width * 0.4f
+            val width = row.width * SETTINGS_ORIENTATION_BUTTON_WIDTH_RATIO
+            val gap = row.width * SETTINGS_ORIENTATION_BUTTON_GAP_RATIO
+            val left = row.left + row.width * SETTINGS_ORIENTATION_BUTTON_LEFT_RATIO
+            val visualHeight = min(
+                row.height * SETTINGS_ORIENTATION_BUTTON_HEIGHT_RATIO,
+                width / SETTINGS_ORIENTATION_ASPECT
+            )
+            val height = max(MIN_UI_TOUCH_TARGET, visualHeight)
+            val centerY = row.bottom + row.height * SETTINGS_ORIENTATION_BUTTON_CENTER_Y_RATIO
+            val bottom = centerY - height / 2f
             return (0..2).map { index ->
-                UiBounds(left + index * (width + gap), row.bottom, width, row.height)
+                UiBounds(left + index * (width + gap), bottom, width, height)
             }
         }
     private val privacyAboutButtons: List<UiBounds>
@@ -1194,7 +1213,13 @@ class SettingsScreen(
 
     private fun audioVolumeSlider(index: Int): UiBounds {
         val row = rowBounds(index)
-        return UiBounds(row.left + row.width * 0.07f, row.bottom + row.height * 0.12f, row.width * 0.52f, 7f)
+        val height = max(4f, row.height * 0.12f)
+        return UiBounds(
+            row.left + row.width * 0.23f,
+            row.bottom + row.height * 0.32f,
+            row.width * 0.52f,
+            height
+        )
     }
 
     private fun sliderTouchBounds(bounds: UiBounds): UiBounds {
@@ -1319,8 +1344,16 @@ class SettingsScreen(
     }
 
     override fun render(delta: Float) {
+        if (ui.viewport.worldWidth > ui.viewport.worldHeight) {
+            renderLegacySettings(delta)
+        } else {
+            renderReferenceSettings(delta)
+        }
+    }
+
+    private fun renderLegacySettings(delta: Float) {
         ui.begin(backdrop = UiBackdrop.MODERN_MENU)
-        ui.drawModernPanel(panel,         fillAlpha = 0.58f)
+        ui.drawModernPanel(legacyPanel, fillAlpha = 0.58f)
         ui.drawText(
             when (infoPage) {
                 InfoPage.Privacy -> "PRIVACY"
@@ -1346,7 +1379,7 @@ class SettingsScreen(
             pressed = buttonPressed(backButton)
         )
         if (infoPage != null) {
-            drawInfoPage(infoPage!!)
+            drawInfoPage(infoPage!!, legacyPanel)
             ui.finishFrame(delta)
             return
         }
@@ -1372,6 +1405,151 @@ class SettingsScreen(
         ui.finishFrame(delta)
     }
 
+    private fun renderReferenceSettings(delta: Float) {
+        settingsAnimationElapsed = (settingsAnimationElapsed + delta.coerceIn(0f, 0.1f)) % SETTINGS_LIGHT_CYCLE
+        val pulse = 0.5f + 0.5f * sin(settingsAnimationElapsed * TWO_PI / SETTINGS_LIGHT_CYCLE)
+        ui.begin(backdrop = UiBackdrop.CITY)
+        ui.drawDimOverlay(0.10f + pulse * 0.04f)
+        drawSettingsPanelSlices()
+        if (infoPage == null) {
+            ui.drawFittedSpriteExact(SETTINGS_HEADER_ASSET, settingsHeaderBounds())
+            headerPulseTint.a = 0.025f + pulse * 0.06f
+            ui.drawTintedSprite(SETTINGS_HEADER_ASSET, settingsHeaderBounds(), headerPulseTint)
+            ui.drawFittedSpriteExact(SETTINGS_PREFERENCES_ASSET, settingsPreferencesBounds())
+        } else {
+            ui.drawText(
+                "PRIVACY",
+                ui.viewport.worldWidth / 2f,
+                ui.viewport.worldHeight * 0.86f,
+                GOLD,
+                1.05f,
+                ui.viewport.worldWidth * 0.7f
+            )
+        }
+        ui.drawFittedSpriteExact(SETTINGS_BACK_ASSET, backButton, pressed = buttonPressed(backButton))
+        if (infoPage != null) {
+            drawInfoPage(infoPage!!, panel)
+            ui.finishFrame(delta)
+            return
+        }
+
+        val settings = audioManager.settings
+        for (index in 0 until SETTINGS_ROW_COUNT) {
+            val rowAsset = if (index == ORIENTATION_ROW_INDEX) {
+                SETTINGS_ORIENTATION_PANEL_ASSET
+            } else {
+                SETTINGS_ROW_ASSETS[index]
+            }
+            ui.drawSprite(rowAsset, rowBounds(index))
+        }
+        drawAssetAudioControls(settings.sfxEnabled, sfxToggle, sfxVolumeSlider, settings.sfxVolume)
+        drawAssetAudioControls(
+            settings.musicEnabled,
+            musicToggle,
+            musicVolumeSlider,
+            settings.musicVolume
+        )
+        drawAssetSwitch(uiSettings.settings.vibrationEnabled, vibrationToggle)
+        drawAssetOrientationButtons()
+        ui.finishFrame(delta)
+    }
+
+    private fun drawSettingsPanelSlices() {
+        val frame = panel
+        val capHeight = frame.width * SETTINGS_PANEL_CAP_RATIO
+        val footerHeight = frame.width * SETTINGS_PANEL_FOOTER_RATIO
+        val middleHeight = (frame.height - capHeight - footerHeight).coerceAtLeast(1f)
+        ui.drawSprite(
+            SETTINGS_PANEL_FOOTER_ASSET,
+            UiBounds(frame.left, frame.bottom, frame.width, footerHeight)
+        )
+        ui.drawSprite(
+            SETTINGS_PANEL_MIDDLE_ASSET,
+            UiBounds(frame.left, frame.bottom + footerHeight, frame.width, middleHeight)
+        )
+        ui.drawSprite(
+            SETTINGS_PANEL_TOP_ASSET,
+            UiBounds(frame.left, frame.top - capHeight, frame.width, capHeight)
+        )
+    }
+
+    private fun settingsHeaderBounds(): UiBounds {
+        val width = min(ui.viewport.worldWidth * 0.61f, panel.width * 0.78f)
+        val height = width / SETTINGS_HEADER_ASPECT
+        return UiBounds(
+            (ui.viewport.worldWidth - width) / 2f,
+            ui.viewport.worldHeight * 0.92f - height / 2f,
+            width,
+            height
+        )
+    }
+
+    private fun settingsPreferencesBounds(): UiBounds {
+        val width = min(ui.viewport.worldWidth * 0.76f, panel.width * 0.9f)
+        val height = width / SETTINGS_PREFERENCES_ASPECT
+        return UiBounds(
+            (ui.viewport.worldWidth - width) / 2f,
+            ui.viewport.worldHeight * 0.82f - height / 2f,
+            width,
+            height
+        )
+    }
+
+    private fun drawAssetAudioControls(
+        enabled: Boolean,
+        toggle: UiBounds,
+        volumeSlider: UiBounds,
+        volume: Float
+    ) {
+        ui.drawSettingsSlider(volumeSlider, volume, pressed = activeSlider == volumeSlider)
+        drawAssetSwitch(enabled, toggle)
+    }
+
+    private fun drawAssetSwitch(enabled: Boolean, toggle: UiBounds) {
+        ui.drawFittedSpriteExact(
+            if (enabled) SETTINGS_SWITCH_ON_ASSET else SETTINGS_SWITCH_OFF_ASSET,
+            ui.configuredButtonBounds(toggle),
+            pressed = buttonPressed(toggle)
+        )
+    }
+
+    private fun drawAssetOrientationButtons() {
+        val row = rowBounds(ORIENTATION_ROW_INDEX)
+        val centerY = row.bottom + row.height * SETTINGS_ORIENTATION_BUTTON_CENTER_Y_RATIO
+        val visualHeight = min(
+            row.height * SETTINGS_ORIENTATION_BUTTON_HEIGHT_RATIO,
+            row.width * SETTINGS_ORIENTATION_BUTTON_WIDTH_RATIO / SETTINGS_ORIENTATION_ASPECT
+        )
+        val selected = uiSettings.settings.orientation
+        orientationButtons.forEachIndexed { index, bounds ->
+            val path = when (ORIENTATIONS[index]) {
+                ScreenOrientation.Auto ->
+                    if (selected == ScreenOrientation.Auto) {
+                        SETTINGS_AUTO_BUTTON_ASSET
+                    } else {
+                        SETTINGS_AUTO_BUTTON_OFF_ASSET
+                    }
+                ScreenOrientation.Portrait ->
+                    if (selected == ScreenOrientation.Portrait) {
+                        SETTINGS_PORTRAIT_SELECTED_ASSET
+                    } else {
+                        SETTINGS_PORTRAIT_BUTTON_ASSET
+                    }
+                ScreenOrientation.Landscape ->
+                    if (selected == ScreenOrientation.Landscape) {
+                        SETTINGS_LANDSCAPE_SELECTED_ASSET
+                    } else {
+                        SETTINGS_LANDSCAPE_BUTTON_ASSET
+                    }
+            }
+            ui.drawFittedSpriteExact(
+                path,
+                UiBounds(bounds.left, centerY - visualHeight / 2f, bounds.width, visualHeight),
+                pressed = buttonPressed(bounds)
+            )
+        }
+    }
+
     private fun drawOrientationRow() {
         val row = rowBounds(3)
         ui.drawText(
@@ -1394,9 +1572,9 @@ class SettingsScreen(
         }
     }
 
-    private fun drawInfoPage(page: InfoPage) {
-        val centerX = panel.left + panel.width / 2f
-        val maxWidth = panel.width * 0.84f
+    private fun drawInfoPage(page: InfoPage, contentPanel: UiBounds) {
+        val centerX = contentPanel.left + contentPanel.width / 2f
+        val maxWidth = contentPanel.width * 0.84f
         val lines = when (page) {
             InfoPage.Privacy -> listOf(
                 "Progress and preferences are stored",
@@ -1405,12 +1583,12 @@ class SettingsScreen(
                 "or network access."
             )
         }
-        val firstY = panel.bottom + panel.height * 0.69f
+        val firstY = contentPanel.bottom + contentPanel.height * 0.69f
         lines.forEachIndexed { index, line ->
             ui.drawText(
                 line,
                 centerX,
-                firstY - index * panel.height * 0.12f,
+                firstY - index * contentPanel.height * 0.12f,
                 if (index == 0) GOLD else WHITE,
                 if (index == 0) 0.9f else 0.78f,
                 maxWidth
@@ -1419,6 +1597,42 @@ class SettingsScreen(
     }
 
     private companion object {
+        const val SETTINGS_LIGHT_CYCLE = 7.5f
+        const val TWO_PI = 6.2831855f
+        const val ORIENTATION_ROW_INDEX = 3
+        const val SETTINGS_PANEL_CAP_RATIO = 160f / 440f
+        const val SETTINGS_PANEL_FOOTER_RATIO = 130f / 440f
+        const val SETTINGS_HEADER_ASPECT = 425f / 162f
+        const val SETTINGS_PREFERENCES_ASPECT = 445f / 56f
+        const val SETTINGS_ORIENTATION_ASPECT = 145f / 53f
+        const val SETTINGS_ORIENTATION_BUTTON_WIDTH_RATIO = 0.268f
+        const val SETTINGS_ORIENTATION_BUTTON_GAP_RATIO = 0.014f
+        const val SETTINGS_ORIENTATION_BUTTON_LEFT_RATIO = 0.087f
+        const val SETTINGS_ORIENTATION_BUTTON_HEIGHT_RATIO = 0.30f
+        const val SETTINGS_ORIENTATION_BUTTON_CENTER_Y_RATIO = 0.435f
+        const val SETTINGS_PANEL_TOP_ASSET = "ui/settings/settings-screen-panel-top.png"
+        const val SETTINGS_PANEL_MIDDLE_ASSET = "ui/settings/settings-screen-panel-middle.png"
+        const val SETTINGS_PANEL_FOOTER_ASSET = "ui/settings/settings-screen-panel-footer.png"
+        const val SETTINGS_HEADER_ASSET = "ui/settings/settings-screen-header.png"
+        const val SETTINGS_BACK_ASSET = "ui/settings/settings-screen-back-button.png"
+        const val SETTINGS_PREFERENCES_ASSET = "ui/settings/settings-screen-preferences.png"
+        const val SETTINGS_SWITCH_ON_ASSET = "ui/settings/settings-screen-switch-on.png"
+        const val SETTINGS_SWITCH_OFF_ASSET = "ui/settings/settings-screen-switch-off.png"
+        const val SETTINGS_AUTO_BUTTON_ASSET = "ui/settings/settings-screen-auto-button.png"
+        const val SETTINGS_AUTO_BUTTON_OFF_ASSET = "ui/settings/settings-screen-auto-button-off.png"
+        const val SETTINGS_PORTRAIT_BUTTON_ASSET = "ui/settings/settings-screen-portrait-button.png"
+        const val SETTINGS_PORTRAIT_SELECTED_ASSET = "ui/settings/settings-screen-portrait-selected.png"
+        const val SETTINGS_LANDSCAPE_BUTTON_ASSET = "ui/settings/settings-screen-landscape-button.png"
+        const val SETTINGS_LANDSCAPE_SELECTED_ASSET = "ui/settings/settings-screen-landscape-selected.png"
+        const val SETTINGS_ORIENTATION_PANEL_ASSET = "ui/settings/settings-screen-orientation-panel.png"
+        val SETTINGS_ROW_ASSETS = listOf(
+            "ui/settings/settings-screen-sound-row.png",
+            "ui/settings/settings-screen-music-row.png",
+            "ui/settings/settings-screen-vibration-row.png",
+            "ui/settings/settings-screen-orientation-row.png",
+            "ui/settings/settings-screen-privacy-row.png",
+            "ui/settings/settings-screen-about-row.png"
+        )
         val ORIENTATIONS = listOf(
             ScreenOrientation.Auto,
             ScreenOrientation.Portrait,
@@ -1434,8 +1648,8 @@ internal fun settingsRowBounds(index: Int, width: Float, height: Float): UiBound
     require(index in 0 until SETTINGS_ROW_COUNT)
     require(width > 0f && height > 0f)
 
-    val panel = UiBounds(width * 0.06f, height * 0.005f, width * 0.88f, height * 0.99f)
     if (width > height) {
+        val panel = UiBounds(width * 0.06f, height * 0.005f, width * 0.88f, height * 0.99f)
         val gap = max(4f, min(8f, panel.height * 0.018f))
         val rowHeight = min(
             80f,
@@ -1455,16 +1669,24 @@ internal fun settingsRowBounds(index: Int, width: Float, height: Float): UiBound
         )
     }
 
-    val gap = max(1.5f, min(6f, panel.height * 0.006f))
-    val regular = max(MIN_UI_TOUCH_TARGET, min(52f, panel.height * 0.065f))
-    val audio = max(MIN_UI_TOUCH_TARGET, min(58f, panel.height * 0.072f))
-    val orientation = max(54f, min(72f, panel.height * 0.095f))
+    val expandedLayout = height >= 700f
+    val panelBottom = if (expandedLayout) height * 0.10f else height * 0.04f
+    val panel = UiBounds(width * 0.05f, panelBottom, width * 0.90f, height * 0.96f - panelBottom)
+    val gap = if (expandedLayout) {
+        15.5f
+    } else {
+        max(4f, min(16f, panel.height * 0.02f))
+    }
+    val regular = max(48f, min(if (expandedLayout) 66f else 62f, panel.height * 0.083f))
+    val audio = max(48f, min(if (expandedLayout) 68f else 66f, panel.height * 0.092f))
+    val orientation = if (expandedLayout) {
+        max(90f, min(110f, (panel.width - 24f) / 2.985f))
+    } else {
+        max(50f, min(68f, panel.height * 0.095f))
+    }
     val heights = listOf(audio, audio, regular, orientation, regular, regular)
     val contentHeight = heights.sum() + gap * (SETTINGS_ROW_COUNT - 1)
-    val firstTop = max(
-        min(panel.bottom + (panel.height + contentHeight) / 2f, height * 0.86f),
-        panel.bottom + contentHeight
-    )
+    val firstTop = max(height * if (expandedLayout) 0.80f else 0.81f, panel.bottom + contentHeight)
     val offset = (0 until index).fold(0f) { total, row -> total + heights[row] + gap }
     return UiBounds(
         panel.left + 12f,

@@ -2501,6 +2501,36 @@ class ScreenUi(
         shapes.end()
     }
 
+    fun drawSettingsSlider(bounds: UiBounds, value: Float, pressed: Boolean = false) {
+        val bounds = configuredButtonBounds(bounds)
+        val radius = bounds.height * 1.2f
+        val track = UiBounds(
+            bounds.left + radius,
+            bounds.bottom,
+            (bounds.width - radius * 2f).coerceAtLeast(0f),
+            bounds.height
+        )
+        val fillWidth = track.width * value.coerceIn(0f, 1f)
+        fillRoundRect(track, bounds.height / 2f, SETTINGS_SLIDER_TRACK)
+        if (fillWidth > 0f) {
+            fillRoundRect(
+                UiBounds(track.left, bounds.bottom, fillWidth, bounds.height),
+                bounds.height / 2f,
+                SETTINGS_SLIDER_FILL
+            )
+        }
+        val thumbX = track.left + fillWidth
+        val thumbY = bounds.bottom + bounds.height / 2f
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color = SETTINGS_SLIDER_SHADOW
+        shapes.circle(thumbX, thumbY, bounds.height * if (pressed) 1.08f else 0.96f, 24)
+        shapes.color = SETTINGS_SLIDER_RIM
+        shapes.circle(thumbX, thumbY, bounds.height * 0.78f, 24)
+        shapes.color = SETTINGS_SLIDER_THUMB
+        shapes.circle(thumbX, thumbY, bounds.height * 0.58f, 24)
+        shapes.end()
+    }
+
     fun drawModernActionRow(bounds: UiBounds, label: String, pressed: Boolean = false) {
         val bounds = configuredButtonBounds(bounds)
         drawModernPanelRaw(bounds, fillAlpha = if (pressed) 1f else 0.94f)
@@ -2692,6 +2722,10 @@ class ScreenUi(
 
     fun drawFittedSpriteExact(path: String, bounds: UiBounds, pressed: Boolean = false) {
         drawSpriteFit(path, bounds, if (pressed) PRESSED_ICON_TINT else Color.WHITE)
+    }
+
+    fun drawTintedSprite(path: String, bounds: UiBounds, tint: Color) {
+        drawSpriteFit(path, bounds, tint)
     }
 
     fun drawFittedSpriteIfLoaded(path: String, bounds: UiBounds): Boolean {
@@ -3356,6 +3390,11 @@ class ScreenUi(
         private val MENU_ACCENT_HIGHLIGHT = Color.valueOf("75C9BF")
         private val MENU_ACCENT_PRESSED = Color.valueOf("175F5A")
         private val MENU_ACCENT_GLOW = Color(0.14f, 0.52f, 0.49f, 0.07f)
+        private val SETTINGS_SLIDER_TRACK = Color.valueOf("08264C")
+        private val SETTINGS_SLIDER_FILL = Color.valueOf("76D317")
+        private val SETTINGS_SLIDER_SHADOW = Color.valueOf("06172E")
+        private val SETTINGS_SLIDER_RIM = Color.valueOf("B8C6D5")
+        private val SETTINGS_SLIDER_THUMB = Color.valueOf("F5F8FC")
         private val MENU_SHADOW = Color(0.12f, 0.19f, 0.25f, 0.14f)
         private val MENU_INK = Color.valueOf("FFFFFF")
         private val MENU_TEXT = Color.valueOf("243542")
