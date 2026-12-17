@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.RoadEnvironmentLayoutTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:20:59.366Z" hostname="ASUS-TUF-AMIT" time="0.222">
+<testsuite name="com.traffic.escape.compat.RoadEnvironmentLayoutTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:57:52.430Z" hostname="ASUS-TUF-AMIT" time="0.145">
   <properties/>
-  <testcase name="lane dashes span sampled exit-road straights but skip rounded turns()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.002"/>
+  <testcase name="lane dashes span sampled exit-road straights but skip rounded turns()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.003"/>
   <testcase name="perimeter road receives evenly spaced lane dashes()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.001"/>
   <testcase name="road surface metrics and sidewalk clearances scale with the board cell size()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.001"/>
-  <testcase name="rounded sidewalk ring uses curved inner and outer corners()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.003"/>
+  <testcase name="rounded sidewalk ring uses curved inner and outer corners()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.004"/>
   <testcase name="sidewalk outer curve offsets the road corner by asphalt curb and pavement widths()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.001"/>
-  <testcase name="decorated sidewalk tiles stay in their bands without covering gameplay routes()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.206"/>
-  <testcase name="city sidewalk segments join around the board and stay in the viewport()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.002"/>
-  <testcase name="catalog retains the existing road assets and declared connections()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.002"/>
+  <testcase name="decorated sidewalk tiles stay in their bands without covering gameplay routes()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.132"/>
+  <testcase name="city sidewalk segments join around the board and stay in the viewport()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.001"/>
+  <testcase name="catalog retains the existing road assets and declared connections()" classname="com.traffic.escape.compat.RoadEnvironmentLayoutTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

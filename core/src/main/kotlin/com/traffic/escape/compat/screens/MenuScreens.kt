@@ -1696,6 +1696,168 @@ internal fun settingsRowBounds(index: Int, width: Float, height: Float): UiBound
     )
 }
 
+internal data class AboutScreenLayout(
+    val landscape: Boolean,
+    val panel: UiBounds,
+    val header: UiBounds,
+    val backButton: UiBounds,
+    val checkers: List<UiBounds>,
+    val gameIcon: UiBounds,
+    val gameTitle: UiBounds,
+    val laurels: List<UiBounds>,
+    val versionTag: UiBounds,
+    val poweredBy: UiBounds,
+    val dividers: List<UiBounds>,
+    val descriptionPanel: UiBounds,
+    val descriptionText: UiBounds,
+    val actions: List<UiBounds>,
+    val footer: UiBounds
+)
+
+internal fun aboutScreenLayout(width: Float, height: Float): AboutScreenLayout {
+    require(width > 0f && height > 0f)
+
+    fun centered(boxWidth: Float, boxHeight: Float, centerX: Float, centerY: Float) =
+        UiBounds(centerX - boxWidth / 2f, centerY - boxHeight / 2f, boxWidth, boxHeight)
+
+    if (width > height) {
+        val panel = UiBounds(width * 0.035f, height * 0.04f, width * 0.93f, height * 0.92f)
+        val headerWidth = min(width * 0.26f, min(height * 0.50f, panel.width * 0.30f))
+        val backSize = min(height * 0.17f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
+        val checkerWidth = min(panel.width * 0.13f, width * 0.14f)
+        val iconSize = min(height * 0.38f, panel.height * 0.43f)
+        val titleWidth = min(panel.width * 0.30f, width * 0.30f)
+        val title = centered(titleWidth, titleWidth / (382f / 48f), width * 0.21f, height * 0.20f)
+        val laurelWidth = height * 0.045f
+        val laurelGap = width * 0.012f
+        val versionWidth = width * 0.16f
+        val poweredWidth = width * 0.29f
+        val description = UiBounds(width * 0.38f, height * 0.36f, width * 0.58f, height * 0.29f)
+        val actionWidth = panel.width * 0.25f
+        val actionGap = panel.width * 0.035f
+        val actionHeight = height * 0.13f
+        val actionStart = (width - (actionWidth * 3f + actionGap * 2f)) / 2f
+        val footerWidth = panel.width * 0.36f
+        return AboutScreenLayout(
+            landscape = true,
+            panel = panel,
+            header = centered(headerWidth, headerWidth / (205f / 84f), width / 2f, height * 0.85f),
+            backButton = UiBounds(width * 0.05f, height - backSize - 8f, backSize, backSize),
+            checkers = listOf(
+                centered(checkerWidth, checkerWidth / (88f / 29f), panel.left + panel.width * 0.18f, height * 0.71f),
+                centered(checkerWidth, checkerWidth / (88f / 29f), panel.right - panel.width * 0.18f, height * 0.71f)
+            ),
+            gameIcon = centered(iconSize, iconSize, width * 0.21f, height * 0.52f),
+            gameTitle = title,
+            laurels = listOf(
+                centered(laurelWidth, height * 0.16f, title.left - laurelWidth / 2f - laurelGap, height * 0.20f),
+                centered(laurelWidth, height * 0.16f, title.right + laurelWidth / 2f + laurelGap, height * 0.20f)
+            ),
+            versionTag = centered(versionWidth, versionWidth / (115f / 40f), width * 0.50f, height * 0.82f),
+            poweredBy = centered(poweredWidth, poweredWidth / (202f / 40f), width * 0.79f, height * 0.82f),
+            dividers = listOf(
+                centered(width * 0.05f, width * 0.05f / (77f / 18f), width * 0.61f, height * 0.82f),
+                centered(width * 0.05f, width * 0.05f / (77f / 18f), width * 0.93f, height * 0.82f)
+            ),
+            descriptionPanel = description,
+            descriptionText = centered(
+                width * 0.52f,
+                width * 0.52f / (336f / 66f),
+                description.left + description.width * 0.51f,
+                description.bottom + description.height * 0.54f
+            ),
+            actions = (0..2).map { index ->
+                UiBounds(
+                    actionStart + index * (actionWidth + actionGap),
+                    height * 0.18f,
+                    actionWidth,
+                    actionHeight
+                )
+            },
+            footer = centered(footerWidth, footerWidth / (312f / 50f), width / 2f, height * 0.095f)
+        )
+    }
+
+    val panel = UiBounds(width * 0.07f, height * 0.035f, width * 0.86f, height * 0.92f)
+    val headerWidth = min(width * 0.46f, panel.width * 0.55f)
+    val iconSize = min(width * 0.38f, height * 0.18f)
+    val titleWidth = panel.width * 0.70f
+    val titleHeight = titleWidth / (382f / 48f)
+    val title = centered(titleWidth, titleHeight, width / 2f, height * 0.615f)
+    val laurelWidth = panel.width * 0.08f
+    val laurelGap = width * 0.015f
+    val versionWidth = width * 0.20f
+    val poweredWidth = width * 0.40f
+    val descriptionHeight = height * 0.145f
+    val descriptionTop = height * 0.507f
+    val description = UiBounds(
+        (width - panel.width * 0.88f) / 2f,
+        descriptionTop - descriptionHeight,
+        panel.width * 0.88f,
+        descriptionHeight
+    )
+    val actionWidth = panel.width * 0.84f
+    val compactLayout = height < 700f
+    val actionHeight = max(MIN_UI_TOUCH_TARGET, height * 0.06f)
+    val actionGap = if (compactLayout) {
+        max(4f, height * 0.012f)
+    } else {
+        max(10f, height * 0.018f)
+    }
+    val actionBottom = height * if (compactLayout) 0.10f else 0.14f
+    val footerWidth = panel.width * 0.84f
+    val backSize = min(width * 0.115f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
+    return AboutScreenLayout(
+        landscape = false,
+        panel = panel,
+        header = centered(headerWidth, headerWidth / (205f / 84f), width / 2f, height * 0.93f),
+        backButton = UiBounds(
+            width * 0.045f,
+            height - backSize - 12f,
+            backSize,
+            backSize
+        ),
+        checkers = listOf(
+            centered(panel.width * 0.14f, panel.width * 0.14f / (88f / 29f), panel.left + panel.width * 0.16f, height * 0.87f),
+            centered(panel.width * 0.14f, panel.width * 0.14f / (88f / 29f), panel.right - panel.width * 0.16f, height * 0.87f)
+        ),
+        gameIcon = centered(iconSize, iconSize * 1.25f, width / 2f, height * 0.75875f),
+        gameTitle = title,
+        laurels = listOf(
+            centered(laurelWidth, height * 0.075f, title.left - laurelWidth / 2f - laurelGap, height * 0.615f),
+            centered(laurelWidth, height * 0.075f, title.right + laurelWidth / 2f + laurelGap, height * 0.615f)
+        ),
+        versionTag = centered(versionWidth, versionWidth / (115f / 40f), width / 2f, height * 0.575f),
+        poweredBy = centered(poweredWidth, poweredWidth / (202f / 40f), width / 2f, height * 0.535f),
+        dividers = listOf(
+            centered(width * 0.10f, width * 0.10f / (77f / 18f), width * 0.18f, height * 0.535f),
+            centered(width * 0.10f, width * 0.10f / (77f / 18f), width * 0.82f, height * 0.535f)
+        ),
+        descriptionPanel = description,
+        descriptionText = centered(
+            panel.width * 0.82f,
+            panel.width * 0.82f / (336f / 66f),
+            width / 2f,
+            description.bottom + description.height * 0.57f
+        ),
+        actions = (0..2).map { index ->
+            val rowFromBottom = 2 - index
+            UiBounds(
+                panel.left + panel.width * 0.08f,
+                actionBottom + rowFromBottom * (actionHeight + actionGap),
+                actionWidth,
+                actionHeight
+            )
+        },
+        footer = centered(
+            footerWidth,
+            footerWidth / (312f / 50f),
+            width / 2f,
+            height * if (compactLayout) 0.075f else 0.09f
+        )
+    )
+}
+
 class AboutScreen(
     textures: Map<String, Texture>,
     environmentTextures: Map<String, Texture>,
@@ -1704,32 +1866,21 @@ class AboutScreen(
     private val onBack: () -> Unit
 ) : UiGameScreen(textures, environmentTextures, uiSettings = uiSettings) {
     private var feedback: String? = null
+    private var animationElapsed = 0f
+    private val headerPulseTint = Color.WHITE.cpy()
+
+    private val layout: AboutScreenLayout
+        get() = aboutScreenLayout(ui.viewport.worldWidth, ui.viewport.worldHeight)
 
     private val panel: UiBounds
-        get() = UiBounds(
-            ui.viewport.worldWidth * 0.06f,
-            ui.viewport.worldHeight * 0.035f,
-            ui.viewport.worldWidth * 0.88f,
-            ui.viewport.worldHeight * 0.92f
-        )
+        get() = layout.panel
+
     private val backButton: UiBounds
-        get() {
-            val size = min(ui.viewport.worldWidth * 0.14f, 54f).coerceAtLeast(MIN_UI_TOUCH_TARGET)
-            return UiBounds(12f, ui.viewport.worldHeight - size - 12f, size, size)
-        }
-    private val actionHeight: Float
-        get() = max(MIN_UI_TOUCH_TARGET, min(58f, ui.viewport.worldHeight * 0.075f))
-    private val actionGap: Float
-        get() = max(4f, min(10f, ui.viewport.worldHeight * 0.015f))
+        get() = layout.backButton
+
     private val actionButtons: List<UiBounds>
-        get() {
-            val bottom = panel.bottom + panel.height * 0.05f
-            return (0..2).map { index ->
-                val offset = (2 - index) * (actionHeight + actionGap)
-                UiBounds(panel.left + panel.width * 0.08f, bottom + offset,
-                    panel.width * 0.84f, actionHeight)
-            }
-        }
+        get() = layout.actions
+
     private val actionDefinitions = listOf(
         Triple(AboutAction.RATE, "RATE US", UiAboutActionGlyph.RATING),
         Triple(AboutAction.SHARE, "SHARE GAME", UiAboutActionGlyph.SHARE),
@@ -1781,58 +1932,88 @@ class AboutScreen(
     }
 
     override fun render(delta: Float) {
-        ui.begin()
-        val (width, height) = screenSize()
-        ui.drawPanel(panel)
-        ui.drawTitle("ABOUT")
-        ui.drawBackButton(backButton, pressed = buttonPressed(backButton))
-        val iconSize = min(min(width * 0.48f, height * 0.25f), 180f)
-        ui.drawGameIcon(
-            UiBounds((width - iconSize) / 2f, height * 0.58f, iconSize, iconSize)
-        )
-        ui.drawText(
-            "CAR PARKING PUZZLE",
-            width / 2f,
-            height * 0.56f,
-            WHITE,
-            0.88f,
-            width * 0.8f
-        )
-        ui.drawText(
-            "v1.0.0 · Powered by dailyseeto.com",
-            width / 2f,
-            height * 0.535f,
-            MUTED,
-            0.72f,
-            width * 0.84f
-        )
-        val description = if (width > height) {
-            "A fun and challenging parking puzzle game. Slide the cars, solve the puzzle, and escape!"
-        } else {
-            "A fun and challenging parking puzzle game.\nSlide the cars, solve the puzzle, and escape!"
+        animationElapsed = (animationElapsed + delta.coerceIn(0f, 0.1f)) % ABOUT_LIGHT_CYCLE
+        val pulse = 0.5f + 0.5f * sin(animationElapsed * ABOUT_TWO_PI / ABOUT_LIGHT_CYCLE)
+        val screen = layout
+        ui.begin(backdrop = UiBackdrop.CITY)
+        check(ui.drawCoverSpriteIfLoaded(ABOUT_BACKGROUND_ASSET)) {
+            "Missing About screen background."
         }
-        ui.drawText(description, width / 2f, height * 0.47f, WHITE, 0.7f, panel.width * 0.82f,
-            maxHeight = height * 0.085f)
+        ui.drawDimOverlay(0.025f + pulse * 0.025f)
+        ui.drawSprite(ABOUT_PANEL_ASSET, screen.panel)
+        screen.checkers.forEachIndexed { index, bounds ->
+            ui.drawFittedSpriteExact(CHECKER_ASSETS[index], bounds)
+        }
+        ui.drawFittedSpriteExact(ABOUT_HEADER_ASSET, screen.header)
+        headerPulseTint.a = 0.025f + pulse * 0.065f
+        ui.drawTintedSprite(ABOUT_HEADER_ASSET, screen.header, headerPulseTint)
+        ui.drawFittedSpriteExact(ABOUT_BACK_ASSET, screen.backButton, pressed = buttonPressed(backButton))
+        ui.drawSprite(ABOUT_GAME_ICON_ASSET, screen.gameIcon)
+        ui.drawFittedSpriteExact(ABOUT_GAME_TITLE_ASSET, screen.gameTitle)
+        screen.laurels.forEachIndexed { index, bounds ->
+            ui.drawFittedSpriteExact(LAUREL_ASSETS[index], bounds)
+        }
+        ui.drawFittedSpriteExact(ABOUT_VERSION_ASSET, screen.versionTag)
+        ui.drawFittedSpriteExact(ABOUT_POWERED_BY_ASSET, screen.poweredBy)
+        screen.dividers.forEachIndexed { index, bounds ->
+            ui.drawFittedSpriteExact(DIVIDER_ASSETS[index], bounds)
+        }
+        ui.drawSprite(ABOUT_DESCRIPTION_PANEL_ASSET, screen.descriptionPanel)
+        ui.drawFittedSpriteExact(ABOUT_DESCRIPTION_TEXT_ASSET, screen.descriptionText)
+        ui.drawFittedSpriteExact(ABOUT_FOOTER_ASSET, screen.footer)
         val actions = actionButtons
-        actionDefinitions.forEachIndexed { index, (_, label, glyph) ->
-            ui.drawAboutAction(
-                actions[index],
-                label,
-                glyph,
-                pressed = buttonPressed(actions[index])
+        actions.forEachIndexed { index, bounds ->
+            ui.drawFittedSpriteExact(
+                ACTION_ASSETS[index],
+                bounds,
+                pressed = buttonPressed(bounds)
             )
         }
         feedback?.let {
             ui.drawText(
                 it,
-                width / 2f,
-                height * 0.39f,
-                GOLD,
+                ui.viewport.worldWidth / 2f,
+                screen.descriptionPanel.bottom + screen.descriptionPanel.height * 0.15f,
+                FEEDBACK_GOLD,
                 0.62f,
-                panel.width * 0.88f,
+                panel.width * 0.84f,
                 maxHeight = 28f
             )
         }
         ui.finishFrame(delta)
+    }
+
+    private companion object {
+        const val ABOUT_LIGHT_CYCLE = 6.5f
+        const val ABOUT_TWO_PI = 6.2831855f
+        const val ABOUT_BACKGROUND_ASSET = "ui/about/about-background.png"
+        const val ABOUT_PANEL_ASSET = "ui/about/about-panel.png"
+        const val ABOUT_HEADER_ASSET = "ui/about/about-header.png"
+        const val ABOUT_BACK_ASSET = "ui/about/about-back-button.png"
+        const val ABOUT_GAME_ICON_ASSET = "ui/brand/game-icon.png"
+        const val ABOUT_GAME_TITLE_ASSET = "ui/about/about-game-title.png"
+        const val ABOUT_VERSION_ASSET = "ui/about/about-version-tag.png"
+        const val ABOUT_POWERED_BY_ASSET = "ui/about/about-powered-by.png"
+        const val ABOUT_DESCRIPTION_PANEL_ASSET = "ui/about/about-description-panel.png"
+        const val ABOUT_DESCRIPTION_TEXT_ASSET = "ui/about/about-description-text.png"
+        const val ABOUT_FOOTER_ASSET = "ui/about/about-footer-decoration.png"
+        val FEEDBACK_GOLD = Color.valueOf("FFE38A")
+        val CHECKER_ASSETS = listOf(
+            "ui/about/about-checker-left.png",
+            "ui/about/about-checker-right.png"
+        )
+        val LAUREL_ASSETS = listOf(
+            "ui/about/about-laurel-left.png",
+            "ui/about/about-laurel-right.png"
+        )
+        val DIVIDER_ASSETS = listOf(
+            "ui/about/about-divider-left.png",
+            "ui/about/about-divider-right.png"
+        )
+        val ACTION_ASSETS = listOf(
+            "ui/about/about-rate-button.png",
+            "ui/about/about-share-button.png",
+            "ui/about/about-contact-button.png"
+        )
     }
 }

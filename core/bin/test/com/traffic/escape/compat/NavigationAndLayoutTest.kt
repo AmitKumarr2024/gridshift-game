@@ -14,6 +14,7 @@ import com.traffic.escape.compat.screens.SETTINGS_ROW_COUNT
 import com.traffic.escape.compat.screens.settingsRowBounds
 import com.traffic.escape.compat.screens.ScreenNavigation
 import com.traffic.escape.compat.screens.ScreenRoute
+import com.traffic.escape.compat.screens.aboutScreenLayout
 import com.traffic.escape.compat.screens.dispatchBackAction
 import com.traffic.escape.compat.screens.homeScreenLayout
 import com.traffic.escape.compat.screens.homeProgressSummary
@@ -28,6 +29,7 @@ import com.traffic.escape.compat.settings.ScreenOrientation
 import com.traffic.escape.compat.settings.ScreenOrientationController
 import com.traffic.escape.compat.settings.UiSettings
 import com.traffic.escape.compat.settings.UiSettingsRepository
+import com.traffic.escape.compat.screens.AboutScreenLayout
 import com.traffic.escape.compat.ui.GameLayout
 import com.traffic.escape.compat.ui.GameControlsLayout
 import com.traffic.escape.compat.ui.GameUiLayout
@@ -91,6 +93,35 @@ class NavigationAndLayoutTest {
         assertTrue(navigation.isGameplayPaused)
         assertEquals(ScreenRoute.SETTINGS, navigation.back())
         assertTrue(navigation.isGameplayPaused)
+    }
+
+    @Test
+    fun `about layout keeps portrait controls and content inside the screen`() {
+        listOf(360f to 800f, 320f to 568f).forEach { (width, height) ->
+            val layout = aboutScreenLayout(width, height)
+
+            assertAboutLayoutFits(layout, width, height)
+            assertTrue(layout.poweredBy.bottom > layout.descriptionPanel.top)
+            assertTrue(layout.descriptionPanel.bottom > layout.actions.first().top)
+            assertTrue(layout.actions[0].bottom > layout.actions[1].top)
+            assertTrue(layout.actions[1].bottom > layout.actions[2].top)
+            assertTrue(layout.actions.all { it.left >= layout.panel.left && it.right <= layout.panel.right })
+        }
+    }
+
+    @Test
+    fun `about layout fits landscape content with separated action buttons`() {
+        val width = 800f
+        val height = 400f
+        val layout = aboutScreenLayout(width, height)
+
+        assertTrue(layout.landscape)
+        assertAboutLayoutFits(layout, width, height)
+        assertTrue(layout.poweredBy.bottom > layout.descriptionPanel.top)
+        assertTrue(layout.descriptionPanel.bottom > layout.actions.first().top)
+        assertTrue(layout.actions[0].right < layout.actions[1].left)
+        assertTrue(layout.actions[1].right < layout.actions[2].left)
+        assertTrue(layout.actions.all { it.left >= layout.panel.left && it.right <= layout.panel.right })
     }
 
     @Test
@@ -363,6 +394,26 @@ class NavigationAndLayoutTest {
         assertEquals(1, levelSelectionPageAfter(0, 5, 1))
         assertEquals(4, levelSelectionPageAfter(4, 5, 1))
         assertEquals(3, levelSelectionPageAfter(4, 5, -1))
+    }
+
+    private fun assertAboutLayoutFits(layout: AboutScreenLayout, width: Float, height: Float) {
+        val bounds = listOf(
+            layout.panel,
+            layout.header,
+            layout.backButton,
+            layout.gameIcon,
+            layout.gameTitle,
+            layout.versionTag,
+            layout.poweredBy,
+            layout.descriptionPanel,
+            layout.descriptionText,
+            layout.footer
+        ) + layout.checkers + layout.laurels + layout.dividers + layout.actions
+
+        bounds.forEach {
+            assertTrue(it.left >= 0f && it.bottom >= 0f, "About element starts outside the screen: $it")
+            assertTrue(it.right <= width && it.top <= height, "About element ends outside the screen: $it")
+        }
     }
 
     private class MemoryLevelProgressStore : LevelProgressStore {

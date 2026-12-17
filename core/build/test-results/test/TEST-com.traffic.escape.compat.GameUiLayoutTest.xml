@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.traffic.escape.compat.GameUiLayoutTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:20:57.442Z" hostname="ASUS-TUF-AMIT" time="0.017">
+<testsuite name="com.traffic.escape.compat.GameUiLayoutTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-17T04:57:50.872Z" hostname="ASUS-TUF-AMIT" time="0.018">
   <properties/>
   <testcase name="hint badge count formats single double and capped values()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.002"/>
   <testcase name="landscape level moves and cars text stay inside their panels()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.001"/>
-  <testcase name="UI artwork preserves aspect and stays within portrait and landscape screens()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.002"/>
-  <testcase name="hint budget runs out and refills when the level restarts()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.002"/>
+  <testcase name="UI artwork preserves aspect and stays within portrait and landscape screens()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.001"/>
+  <testcase name="hint budget runs out and refills when the level restarts()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.003"/>
   <testcase name="parking board stays clear of HUD and action hit regions across aspect ratios()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.004"/>
-  <testcase name="gameplay HUD fits responsive screens with only move level and car cards()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.004"/>
+  <testcase name="gameplay HUD fits responsive screens with only move level and car cards()" classname="com.traffic.escape.compat.GameUiLayoutTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
